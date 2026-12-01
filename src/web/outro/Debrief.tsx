@@ -7,7 +7,7 @@
  * which part of the picture it will leave open. Screen only.
  */
 
-import { useEffect, useState, type CSSProperties, type Ref } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type Ref } from "react";
 import { playHover } from "../briefing/soundHooks.js";
 import { THREAT_NAMES, THREAT_RGB } from "../briefing/types.js";
 import { TYPE_COLOUR } from "../glyphs.js";
@@ -56,7 +56,11 @@ function Counts({ items }: { items: { key: string; label: string; n: number; rgb
   );
 }
 
+/** Where "Return to ..." goes: the Command Deck, or the Animations gallery for an outro played from it (designer 2026-12-01). */
+export const ReturnTo = createContext("Command Deck");
+
 export function Debrief({ cardRef, stats, shown, still, back, onBack }: { cardRef: Ref<HTMLElement>; stats: CampaignStats; shown: boolean; still: boolean; back: Ref<HTMLButtonElement>; onBack: () => void }) {
+  const returnTo = useContext(ReturnTo);
   const score = useCountUp(stats.score, shown, still);
   // The engine's score lines: the missions go into the Threat row, the rest is listed under the score.
   const ids = new Set(stats.missions.map((m) => m.id));
@@ -192,7 +196,7 @@ export function Debrief({ cardRef, stats, shown, still, back, onBack }: { cardRe
       </div>
       <footer className="ou-foot">
         <button ref={back} type="button" className="bf-btn bf-primary ou-return" data-action="outro-return" tabIndex={shown ? 0 : -1} onPointerEnter={playHover} onClick={onBack}>
-          Return to Command Deck
+          Return to {returnTo}
         </button>
       </footer>
     </aside>

@@ -15,6 +15,7 @@ import { gateBusy, runGate } from "../briefing/Gate.js";
 import { lossOutroFor, LOSS_OUTROS, outroFor } from "./index.js";
 import { campaignStatsOf, sampleStats } from "./stats.js";
 import { companyTheme } from "./themes.js";
+import { ReturnTo } from "./Debrief.js";
 import type { CampaignStats } from "./types.js";
 
 /** Does this finished game get an outro? Every scored game: a won Campaign its victory outro, a loss or a concede a loss outro (designer 2026-11-24). */
@@ -23,7 +24,7 @@ export function hasOutro(state: GameState): boolean {
   return state.ending !== undefined && state.outcome !== undefined && !state.settings.playtest;
 }
 
-function Show({ company, stats, preview, outro, onLeave }: { company: string; stats: CampaignStats; preview?: boolean; outro?: string | undefined; onLeave: () => void }) {
+function Show({ company, stats, preview, outro, returnTo, onLeave }: { company: string; stats: CampaignStats; preview?: boolean; outro?: string | undefined; returnTo?: string | undefined; onLeave: () => void }) {
   const theme = useMemo(() => companyTheme(company), [company]);
   // A loss: one of the two loss outros, picked once at random when the page opens (or the one previewed).
   // Picked once, at random, when the page opens (a won game: one of VICTORY_POOL; a loss: one of the two loss outros).
@@ -35,7 +36,7 @@ function Show({ company, stats, preview, outro, onLeave }: { company: string; st
   const { Component, name } = pick;
   if (typeof document === "undefined") return null;
   return createPortal(
-    <>
+    <ReturnTo.Provider value={returnTo ?? "Command Deck"}>
       <Component
         companyTheme={theme}
         vesselId={company}
@@ -43,11 +44,11 @@ function Show({ company, stats, preview, outro, onLeave }: { company: string; st
         onComplete={() => {
           if (gateBusy()) return;
           // The gate closes over the outro; behind its doors the menu is put in place.
-          runGate({ title: "COMMAND DECK", sub: stats.campaignName, acc: theme.primary, onMid: onLeave });
+          runGate({ title: (returnTo ?? "Command Deck").toUpperCase(), sub: stats.campaignName, acc: theme.primary, onMid: onLeave });
         }}
       />
       {preview && <div className="ou-preview">Preview · {name} · sample numbers</div>}
-    </>,
+    </ReturnTo.Provider>,
     document.body,
   );
 }
@@ -59,9 +60,9 @@ export function VictoryOutro({ data, state, onLeave }: { data: GameData; state: 
 }
 
 /** `outro`: which one to show (System options lists them all); none: the Company's own. */
-export function OutroPreview({ data, campaign, company, outro, onClose }: { data: GameData; campaign: string; company: string; outro?: string | undefined; onClose: () => void }) {
+export function OutroPreview({ data, campaign, company, outro, returnTo, onClose }: { data: GameData; campaign: string; company: string; outro?: string | undefined; returnTo?: string | undefined; onClose: () => void }) {
   // A loss outro is previewed as a lost game (sample numbers: two missions done).
   const loss = LOSS_OUTROS.some((o) => o.id === outro);
   const stats = useMemo(() => sampleStats(data, campaign, company, loss ? "lost" : "won"), [data, campaign, company, loss]);
-  return <Show company={company} stats={stats} preview outro={outro} onLeave={onClose} />;
+  return <Show company={company} stats={stats} preview outro={outro} returnTo={returnTo} onLeave={onClose} />;
 }

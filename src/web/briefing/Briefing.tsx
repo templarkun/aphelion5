@@ -9,7 +9,7 @@ import { SoundSettings } from "../SoundSettings.js";
 import { CELEBRATION_PREVIEWS, type PreviewWhat } from "../celebrate/previewBoards.js";
 import { LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { BarChart3, Check, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
+import { BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import type { Profile } from "../../engine/state.js";
 import { CampaignSelect, loreOf } from "./CampaignSelect.js";
@@ -47,6 +47,8 @@ export interface BriefingProps {
   onStats?: (() => void) | undefined;
   /** The Features page (designer 2026-11-22). */
   onFeatures?: (() => void) | undefined;
+  /** The Animations gallery (designer 2026-12-01): every intro, outro and celebration. */
+  onAnimations?: (() => void) | undefined;
   /** Open the Campaign editor (Developer tools). */
   onEditor?: (() => void) | undefined;
 }
@@ -157,6 +159,11 @@ export function Briefing(p: BriefingProps) {
         {p.onFeatures && (
           <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Features" title="Features" data-action="open-features" onClick={() => (playSelect(), p.onFeatures?.())}>
             <Sparkles size={22} />
+          </button>
+        )}
+        {p.onAnimations && (
+          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Animations gallery" title="Animations" data-action="open-animations" onClick={() => (playSelect(), p.onAnimations?.())}>
+            <Clapperboard size={22} />
           </button>
         )}
         {p.onStats && (

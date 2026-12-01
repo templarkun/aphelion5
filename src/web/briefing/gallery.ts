@@ -1,0 +1,231 @@
+/**
+ * The Animations gallery (designer 2026-12-01): every intro, outro and mission celebration of the
+ * game on one page of the Command Deck, beside Features, each with a small moving preview, played
+ * full screen when pressed and back to the gallery when it ends (AnimationsPage.tsx).
+ *
+ * STANDING RULE (designer 2026-12-01): every new animation goes into this list the round it is made
+ * (a new intro style, outro, kill, win, Salvage milestone, or any other film of its own), with its
+ * preview pictures (`npm run build:gallery`, scripts/build-gallery.mjs). tests/unit/gallery.test.ts
+ * fails when an intro style, an outro or a celebration piece is missing here or has no pictures.
+ *
+ * Screen only: nothing here is a rule of the game.
+ */
+
+import { LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
+import { KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
+import type { PreviewOmega } from "../celebrate/previewBoards.js";
+import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
+import { STYLES } from "./styles/index.js";
+
+/** What pressing a card plays. */
+export type GalleryPlay =
+  | { kind: "intro"; style: string }
+  | { kind: "missionIntro" }
+  | { kind: "gate" }
+  | { kind: "outro"; outro: string }
+  | { kind: "kill"; piece: string; omega: PreviewOmega }
+  | { kind: "win"; win: string };
+
+export interface GalleryItem {
+  /** Unique; also the name of its preview pictures (art/gallery/<id>-1.webp ...). */
+  id: string;
+  name: string;
+  /** One or two plain sentences. */
+  note: string;
+  /** About how long it plays at Normal speed, in seconds (an outro: until its Debrief). */
+  seconds: number;
+  play: GalleryPlay;
+  /** A small group heading inside its section ("Alpha", "5th Power Node" ...). */
+  group?: string;
+  /** A short mark on the card ("Random pool", "Comparison only" ...). */
+  tag?: string;
+  /** Preview picture moments in seconds after it starts (default: 30%, 55% and 80% of `seconds`; a kill 25%, 45%, 62%). */
+  shots?: readonly number[];
+}
+
+export interface GallerySection {
+  id: string;
+  title: string;
+  /** When it plays in a game. */
+  sub: string;
+  items: GalleryItem[];
+}
+
+const round1 = (s: number) => Math.round(s * 10) / 10;
+
+// ---------------------------------------------------------------------------------------------
+// Intros and openings
+
+const INTRO_NOTES: Record<string, { title: string; note: string; seconds: number }> = {
+  intro1: { title: "Ringed planet", note: "The first style: a ringed planet turning in deep space, the ship on ion trails, brackets lock on and the camera dives into the Command Deck.", seconds: 10 },
+  intro2: { title: "Capital ship", note: "Close on the capital ship's drives as they light, pull back over the planet at sunrise, lock on, and the ship burns away into the Command Deck.", seconds: 10 },
+};
+
+const intros: GalleryItem[] = [
+  ...STYLES.map((s) => ({
+    id: `intro-${s.id}`,
+    name: INTRO_NOTES[s.id]?.title ?? s.name,
+    note: INTRO_NOTES[s.id]?.note ?? s.note,
+    seconds: round1(s.intro.fullSeconds ?? INTRO_NOTES[s.id]?.seconds ?? 10),
+    play: { kind: "intro", style: s.id } as const,
+    tag: `Style ${s.name}`,
+  })),
+  {
+    id: "mission-intro",
+    name: "Mission intro",
+    note: "Before every mission: warp stars, the mission's name, its map drawn sector by sector, the objective and Threat, then the ring opens on the Field.",
+    seconds: 5,
+    play: { kind: "missionIntro" },
+    shots: [0.9, 2.2, 3.6],
+  },
+  {
+    id: "logo-gate",
+    name: "Logo gate",
+    note: "Between screens: blast doors slam shut, the Aphelion mark builds on the join with a shock wave and sparks, and the doors open on the next screen.",
+    seconds: 2.2,
+    play: { kind: "gate" },
+    shots: [0.45, 0.9, 1.4],
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Campaign outros
+
+const OUTRO_SECONDS: Record<string, number> = {
+  terraformer2: 13.2,
+  surface: 10.6,
+  orbital: 10.1,
+  homecoming: 9.6,
+  starchart: 18.0,
+  sunforge: 23.5,
+  terraformer: 11.5,
+  signal: 10.4,
+  withdrawal: 11.0,
+};
+
+/** Picture moments chosen by eye where the default ones miss the film's best moments. */
+const OUTRO_SHOTS: Record<string, readonly number[]> = {
+  homecoming: [4.2, 7.4, 8.9],
+  terraformer: [3.0, 6.0, 8.2],
+  signal: [2.5, 4.6, 6.0],
+  withdrawal: [3.6, 6.8, 8.4],
+};
+
+const victory: GalleryItem[] = OUTROS.map((o) => ({
+  id: `outro-${o.id}`,
+  name: o.name,
+  note: o.note,
+  seconds: OUTRO_SECONDS[o.id] ?? 12,
+  play: { kind: "outro", outro: o.id } as const,
+  tag: (VICTORY_POOL as readonly string[]).includes(o.id) ? "Random pool" : "Comparison only",
+  ...(OUTRO_SHOTS[o.id] ? { shots: OUTRO_SHOTS[o.id] } : {}),
+}));
+
+const loss: GalleryItem[] = LOSS_OUTROS.map((o) => ({
+  id: `outro-${o.id}`,
+  name: o.name,
+  note: o.note,
+  seconds: OUTRO_SECONDS[o.id] ?? 11,
+  play: { kind: "outro", outro: o.id } as const,
+  ...(OUTRO_SHOTS[o.id] ? { shots: OUTRO_SHOTS[o.id] } : {}),
+}));
+
+// ---------------------------------------------------------------------------------------------
+// Mission celebrations
+
+const WIN_SECONDS: Record<string, number> = {
+  missionComplete: WIN.total,
+  perimeterSweep: SWEEP.total,
+  sectorFlip: FLIP.total,
+  chainSurge: SURGE.total,
+  beaconSpiral: BEACON.total,
+  resonance: RESONANCE.total,
+  murmuration: MURMUR.total,
+  singularity: SINGULAR.total,
+  armillary: ARMILLARY.total,
+  aurora: AURORA.total,
+  circuitTrace: CIRCUIT.total,
+};
+
+const WIN_NOTES: Record<string, string> = {
+  missionComplete: "The Mission bar's cells flare and turn gold, a crackling energy sweep crosses the whole Field tracing every sector's edge, and the Mission Complete banner lands.",
+  perimeterSweep: "The cells charge and burst, a ring of energy sweeps out off the Field, every sector's edge flashes and stays secured with corner ticks.",
+  sectorFlip: "Column by column each sector lifts, turns over showing its circuit underside, and slams down with a ring of dust.",
+  chainSurge: "An arc runs along the Mission bar, a bolt strikes the Field and the surge leaps sector to sector, then runs home to the bar.",
+  beaconSpiral: "Brackets lock the cells, one beam of falling particles per sector in a spiral to the middle, and a pillar of light rises off the page.",
+  resonance: "A drop of light falls into the Field, rings echo off its edges, the board rings in four beats and locks in a gold lattice.",
+  murmuration: "Hundreds of drones leave the cells, fly through every sector, and form an emblem round the banner before they burst.",
+  singularity: "Threads of light feed a black core, the board falls in turning, then a nova flings the tiles back to their places under a gold halo.",
+  armillary: "Three orbs draw great rings of particles that tumble in 3D over the Field, then fall into one plane and lock as a triple halo.",
+  aurora: "Night falls, three curtains of aurora fold down the Field, gather into one band and meet in a crown that flares gold.",
+  circuitTrace: "The board becomes a circuit: traces race along every edge, each sector powers up as its last edge closes, then a gold lock.",
+};
+
+const wins: GalleryItem[] = WIN_PIECES.map((p) => ({
+  id: `win-${p.id}`,
+  name: p.name,
+  note: WIN_NOTES[p.id] ?? "",
+  seconds: round1(WIN_SECONDS[p.id] ?? 5.5),
+  play: { kind: "win", win: p.id } as const,
+}));
+
+const KILL_NOTES: Record<string, string> = {
+  alphaDown: "Zoom on the unit, brackets lock, violet fractures of light, the glyph flares and collapses in a burst of shards.",
+  alphaPurge: "A containment cage of particle walls locks round the Alpha, crushes it, and a pillar of light leaves its Wreck under a scan line.",
+  alphaRail: "A sight line from beyond the Field, seven coils light, the slug crosses in bullet time and strikes in a cone of debris.",
+  alphaErase: "A projected grid and a scan bar turn the unit into a lattice of particles that unravels on a curling wind.",
+  alphaBurnout: "Overloaded from within: veins creep in, three surges, and the core blows out upwards in a fountain of sparks.",
+  alphaTether: "Three harpoons bite into its corners, the tethers pull taut and thrum, and the tile is torn into three pieces.",
+  betaBreach: "Three surges with arcs, molten streams through cracks, implosion, white-out, a fireball and shock fronts off the screen.",
+  betaBarrage: "A kill box round seven sectors, eight shells walk in, the shield breaks and a lance from orbit leaves a ring of fire.",
+  betaCryo: "Six emitters freeze it with frost lines, it struggles slower and slower, cracks, and shatters into ice shards.",
+  gammaHorizon: "The board tilts back, a black sphere sags space into a well, the sectors round it are pulled in, then a jet of light flips them back.",
+  gammaArray: "Every sector's edge lights ring by ring, a dome of shield cells breaks, the Gamma is lifted out as a column and cut into slices.",
+  gammaShatter: "Fractures to every edge, the tile bursts into shards tumbling in bullet time, then a white-gold flash and a distortion wave.",
+  salvageNodes: "Energy of three colours circles the sector, four streams pour in for the Power Nodes already taken, and it ignites into a column of energy up to the Mission bar.",
+  salvageFusion: "Confinement rings spin up like a gyroscope, ignition into a small sun, and the fifth star flies out to close a pentagon.",
+  salvageCascade: "Five charge cells in an arc light one by one, the node becomes a crystal of the three colours, and the cells discharge into the sector.",
+  salvageCleared: "A ring of particles scans the sector just cleared, beams leap to the other Cleared sectors, and the three lock with flashing edges.",
+  salvageClaim: "A claim stake strikes the sector and projects a hologram, arches of particles wake the other two Cleared sectors, and the three lock.",
+  salvageSurvey: "A ping, range rings and a radar sweep twice round the Field, blips, contour lines, and brackets snap round the three sectors.",
+};
+
+const omegaOf = (p: { for: readonly string[] }): PreviewOmega => (p.for.includes("Beta") ? "Beta" : p.for.includes("Gamma") ? "Gamma" : p.for.includes("Alpha") ? "Alpha" : "Salvage");
+
+const kills: GalleryItem[] = KILL_PIECES.map((p) => ({
+  id: `kill-${p.id}`,
+  name: p.name,
+  note: KILL_NOTES[p.id] ?? "",
+  seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
+  play: { kind: "kill", piece: p.id, omega: omegaOf(p) } as const,
+  group: `${omegaOf(p)} killed`,
+}));
+
+const salvage: GalleryItem[] = [...SALVAGE_PIECES]
+  .sort((a, b) => (a.for[0] === b.for[0] ? 0 : a.for[0] === "Power Nodes" ? -1 : 1))
+  .map((p) => ({
+    id: `salvage-${p.id}`,
+    name: p.name,
+    note: KILL_NOTES[p.id] ?? "",
+    seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
+    play: { kind: "kill", piece: p.id, omega: "Salvage" } as const,
+    group: p.for.includes("Power Nodes") ? "5th Power Node taken" : "3rd Cleared sector",
+  }));
+
+export const GALLERY: GallerySection[] = [
+  { id: "intros", title: "Intros", sub: "When the game opens, before every mission, and between screens.", items: intros },
+  { id: "victory", title: "Campaign victory outros", sub: "After the last mission is won: one of the random pool, then the Debrief.", items: victory },
+  { id: "loss", title: "Campaign loss outros", sub: "After a lost or conceded Campaign: one of these at random, then the Debrief.", items: loss },
+  { id: "wins", title: "Mission wins", sub: "After every mission won: one of these at random.", items: wins },
+  { id: "kills", title: "Omega kills", sub: "When the last Omega unit an Eliminate mission needs is destroyed: one of its type at random.", items: kills },
+  { id: "salvage", title: "Salvage milestones", sub: "Salvage missions: the 5th Power Node taken, or the 3rd sector Cleared with five taken.", items: salvage },
+];
+
+export const GALLERY_ITEMS: GalleryItem[] = GALLERY.flatMap((s) => s.items);
+
+/** The preview picture moments of an item, in seconds after it starts. */
+export function shotsOf(it: GalleryItem): readonly number[] {
+  // A kill or a Salvage milestone zooms back out in its last third: its pictures come earlier.
+  const at = it.play.kind === "kill" ? [0.25, 0.45, 0.62] : [0.3, 0.55, 0.8];
+  return it.shots ?? at.map((f) => round1(it.seconds * f));
+}

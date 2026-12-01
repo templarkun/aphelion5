@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { isStill } from "../motion.js";
 import { markIntroSeen } from "./prefs.js";
 import { playEngineHum, playFlyBy, playOrbitLock, stopEngineHum } from "./soundHooks.js";
-import { briefStyle } from "./styles/index.js";
+import { briefStyle, STYLES } from "./styles/index.js";
 
 const SKIP_WINDOW = 1000;
 const LEAVE_MS = 420;
@@ -31,10 +31,11 @@ export function Logo({ size = 120, draw = false }: { size?: number; draw?: boole
   );
 }
 
-export function IntroSequence({ mode, onDone }: { mode: "full" | "short"; onDone: () => void }) {
+export function IntroSequence({ mode, onDone, styleId, preview }: { mode: "full" | "short"; onDone: () => void; styleId?: string; preview?: boolean }) {
   const still = isStill();
   // The style chosen when this intro started: a switch in the middle does not change the film.
-  const style = useRef(briefStyle()).current;
+  // The Animations gallery names the style to show (designer 2026-12-01), whatever style is chosen.
+  const style = useRef(STYLES.find((s) => s.id === styleId) ?? briefStyle()).current;
   const film = style.intro;
   const long = mode === "full" && !still;
   const cv = useRef<HTMLCanvasElement>(null);
@@ -47,7 +48,7 @@ export function IntroSequence({ mode, onDone }: { mode: "full" | "short"; onDone
   function finish(): void {
     if (done.current) return;
     done.current = true;
-    if (mode === "full") markIntroSeen(style.id);
+    if (mode === "full" && !preview) markIntroSeen(style.id);
     stopEngineHum();
     setLeaving(true);
     setTimeout(onDone, still ? 0 : LEAVE_MS);

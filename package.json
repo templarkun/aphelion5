@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test:ui": "vite build && node scripts/ui-check.mjs",
     "build:artifact": "node scripts/build-artifact.mjs",
-    "build:audio": "node scripts/build-audio.mjs"
+    "build:audio": "node scripts/build-audio.mjs",
+    "build:gallery": "node scripts/build-gallery.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

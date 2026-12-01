@@ -22,12 +22,15 @@ import type { Answer, Option, Question } from "../engine/questions.js";
 import { Briefing } from "./briefing/Briefing.js";
 import { StatsPage } from "./briefing/stats/StatsPage.js";
 import { FeaturesPage } from "./briefing/FeaturesPage.js";
+import { AnimationsPage } from "./briefing/AnimationsPage.js";
+import type { GalleryItem } from "./briefing/gallery.js";
+import type { GalleryChoice } from "./briefing/AnimationsPage.js";
 import { CampaignEditor } from "./briefing/editor/CampaignEditor.js";
 import { IntroSequence } from "./briefing/IntroSequence.js";
 import { applyLoadout } from "./briefing/launch.js";
 import { type IntroMode, introMode } from "./briefing/prefs.js";
 import { briefStyle } from "./briefing/styles/index.js";
-import { GateHost } from "./briefing/Gate.js";
+import { GateHost, runGate } from "./briefing/Gate.js";
 import { MissionIntro } from "./briefing/MissionIntro.js";
 import { hasOutro, OutroPreview, VictoryOutro } from "./outro/VictoryOutro.js";
 import { MissionPrep, prepKind } from "./briefing/MissionPrep.js";
@@ -62,7 +65,7 @@ import { type WinShow, winOf } from "./celebrate/detect.js";
 import { MissionWin, type Shake } from "./celebrate/MissionWin.js";
 import { CelebrationSkip } from "./celebrate/CelebrationSkip.js";
 import { CelebrationPreview } from "./celebrate/CelebrationPreview.js";
-import type { PreviewWhat } from "./celebrate/previewBoards.js";
+import { previewBoards, type PreviewWhat } from "./celebrate/previewBoards.js";
 import type { SessionView } from "../engine/session.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -114,8 +117,11 @@ export function App() {
   const [intro, setIntro] = useState<IntroMode>(() => introMode(briefStyle().id));
   // An outro looked at from System options (made-up numbers; no game is touched).
   // A page over the briefing: statistics and achievements, or the Campaign editor (Developer tools).
-  const [page, setPage] = useState<"stats" | "features" | "editor" | undefined>();
-  const [outroPreview, setOutroPreview] = useState<{ campaign: string; company: string; outro: string } | undefined>();
+  const [page, setPage] = useState<"stats" | "features" | "animations" | "editor" | undefined>();
+  const [outroPreview, setOutroPreview] = useState<{ campaign: string; company: string; outro: string; gallery?: boolean } | undefined>();
+  // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
+  const [introPreview, setIntroPreview] = useState<{ style: string } | undefined>();
+  const [missionIntroPreview, setMissionIntroPreview] = useState<GameState | undefined>();
   // A mission celebration looked at from System options (a made-up Field; no game is touched).
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
   // A mission playtest from the Campaign editor (designer 2026-11-27): its own data and game, never saved.
@@ -171,6 +177,7 @@ export function App() {
       {intro !== "off" && <IntroSequence key={intro} mode={intro} onDone={() => setIntro("off")} />}
       {page === "stats" && <StatsPage data={data} profile={profile} onBack={() => setPage(undefined)} />}
       {page === "features" && <FeaturesPage onBack={() => setPage(undefined)} />}
+      {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview)} />}
       {page === "editor" && !playtest && (
         <CampaignEditor
           data={data}
@@ -185,11 +192,26 @@ export function App() {
           }}
         />
       )}
-      {outroPreview && <OutroPreview data={data} campaign={outroPreview.campaign} company={outroPreview.company} outro={outroPreview.outro} onClose={() => setOutroPreview(undefined)} />}
+      {outroPreview && <OutroPreview data={data} campaign={outroPreview.campaign} company={outroPreview.company} outro={outroPreview.outro} returnTo={outroPreview.gallery ? "Gallery" : undefined} onClose={() => setOutroPreview(undefined)} />}
+      {introPreview && <IntroSequence key={`preview-${introPreview.style}`} mode="full" styleId={introPreview.style} preview onDone={() => setIntroPreview(undefined)} />}
+      {missionIntroPreview && <MissionIntro data={data} state={missionIntroPreview} onDone={() => setMissionIntroPreview(undefined)} />}
       {celebPreview && <CelebrationPreview key={`${celebPreview.what.kind}:${celebPreview.what.omega}:${celebPreview.what.piece}:${celebPreview.company}`} data={data} company={celebPreview.company} what={celebPreview.what} onClose={() => setCelebPreview(undefined)} />}
       <GateHost />
     </>
   );
+
+  /** The Animations gallery's cards: each plays over the gallery and gives it back when it ends. */
+  function playFromGallery(it: GalleryItem, ch: GalleryChoice): void {
+    const pl = it.play;
+    if (pl.kind === "intro") setIntroPreview({ style: pl.style });
+    else if (pl.kind === "outro") setOutroPreview({ campaign: data.campaigns[0]!.prefix, company: ch.company, outro: pl.outro, gallery: true });
+    else if (pl.kind === "kill") setCelebPreview({ company: ch.company, what: { kind: "kill", omega: pl.omega, piece: pl.piece, label: it.name } });
+    else if (pl.kind === "win") setCelebPreview({ company: ch.company, what: { kind: "win", omega: ch.winOn, win: pl.win, label: it.name } });
+    else if (pl.kind === "missionIntro") {
+      const b = previewBoards(data, ch.company, "Alpha");
+      if (b) setMissionIntroPreview(b.start);
+    } else if (pl.kind === "gate") runGate({ title: "APHELION 5", sub: "Command deck", onMid: () => {} });
+  }
 
   function screen() {
   if (playtest) {
@@ -251,6 +273,7 @@ export function App() {
         onPreviewCelebration={(company, what) => setCelebPreview({ company, what })}
         onStats={() => setPage("stats")}
         onFeatures={() => setPage("features")}
+        onAnimations={() => setPage("animations")}
         onEditor={() => setPage("editor")}
         onLaunch={(l) => {
           // The compiled loadout answers the engine's setup questions (7.1); the Threat screen comes next (7.2 step 3).

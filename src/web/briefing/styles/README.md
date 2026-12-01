@@ -28,6 +28,7 @@ styles/<id>/Lock.tsx    the animation over the screen when a choice is confirmed
 2. In its `index.ts` give it its `id`, `name` and one-line `note`.
 3. In its `style.css` change `:root[data-bf-style="..."]` to the new id, then the colours.
 4. List it in `STYLES` in `styles/index.ts` and import its `style.css` in `src/web/main.tsx`.
+5. Its intro goes into the animations gallery (designer 2026-12-01, a standing rule): add a line for it in `INTRO_NOTES` of `src/web/briefing/gallery.ts` with a one-line note, then `npm run build:gallery -- <its id>` for its three preview pictures (`art/gallery/`). `tests/unit/gallery.test.ts` fails until both are done.
 
 The shared sheet `../briefing.css` holds the layout and the shapes a style gets when it changes
 nothing (they are the shapes first made for `intro1`). `npm run test:ui` plays every style's

@@ -81,6 +81,7 @@ five Power Node badges and three Cleared sector badges (`WinShow.sub`, `badges`;
 4. Times in seconds in `timeline.ts`; silent sound hooks in `briefing/soundHooks.ts`; a preview
    button in System options (`CELEBRATION_PREVIEWS` in `previewBoards.ts`; a new Omega type needs its
    made-up board there too); test scenarios in batch 13.
+5. Animations gallery (designer 2026-12-01, a standing rule): add it to `src/web/briefing/gallery.ts` with a one-line note, then `npm run build:gallery -- <its id>` for its three preview pictures (`art/gallery/`). `tests/unit/gallery.test.ts` fails until both are done.
 
 Every piece follows the speed setting; with reduced motion or the speed Instant it shows a still
 picture for `STILL` seconds. Every moving thing is worked out from the time alone.

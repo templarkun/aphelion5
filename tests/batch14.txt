@@ -57,6 +57,10 @@
 # scripts/ui-victory.mjs.
 # Two more Alpha kills, 2026-11-28: Burnout (T14_KILL_05) and Tether Rip (T14_KILL_06), one of six
 # Alpha kills at random per mission. CHANGED note on T14_KILL_02. Checked by the same files.
+# The Animations gallery, 2026-12-01: a page beside Features with every intro, outro and mission
+# celebration (T14_ANIM_01), played from it and back (T14_ANIM_02), its choices (T14_ANIM_03), and the
+# standing rule that every new animation joins it (T14_ANIM_04). CHANGED note on T14_R27_04. Checked by
+# tests/unit/gallery.test.ts and scripts/ui-gallery.mjs (browser group `gallery`).
 ################################################################################
 
 === FORMAT SPEC ===
@@ -119,6 +123,8 @@ note: every Feature is open for now. Later a Feature not yet earned shows a lock
       the achievement that gives it, and cannot be chosen.
 note: the in-game Menu keeps its short Features list, ending with "With previews: Command Deck ›
       Features".
+CHANGED (designer 2026-12-01): the Animations gallery's clapperboard button now sits between the
+      sparkles button and Statistics (T14_ANIM_01).
 CHANGED (designer 2026-11-22, round 28): nine cards (two new: Energy Gyro reward, Overload End:
       Exposure) and 63 choices in all (T14_R28_01-06, T14_R28_10).
 CHANGED (designer 2026-11-22, round 29): ten cards (new: Overload End button) and 74 choices in all
@@ -1140,3 +1146,58 @@ then: "Tap twice to skip" jumps to the end and the Debrief; reduced motion or In
 note: Generic like Homecoming and Star Chart: the Company lends its colours and name only, so any
       Company can be given it. One of six victory outros a won Campaign picks at random (T14_WIN_04).
       Silent until its sounds are uploaded (audio batch 5 in docs/audio-hooks.md).
+
+id: T14_ANIM_01
+title: The Animations gallery on the Command Deck
+source: designer 2026-12-01 ("do the same with all the intros, outros, mission celebrations. Arrange
+        them neatly ... Put it on a new page, and add a new button next to Features.")
+given: the Command Deck (briefing)
+when: tap the clapperboard button in the top bar, right after the sparkles (Features) button
+then: a page "Animations" in the briefing's look, with Back to the Command Deck, and a row of chips
+      (one per group, with its count) that scroll to the group; the chip of the group in view is lit.
+then: six groups, each a panel with its name, count and when it plays in a game:
+      Intros (2 game intros, one per menu style; the Mission intro; the logo gate);
+      Campaign victory outros (7: Terraformer 2.0, Surface Terraform, Orbital Claim, Homecoming,
+      Star Chart, Sunforge marked "Random pool"; Terraformer 1.0 marked "Comparison only");
+      Campaign loss outros (Signal Lost, Withdrawal);
+      Mission wins (all 11);
+      Omega kills (Alpha killed 6, Beta killed 3, Gamma killed 3, each under its own small heading);
+      Salvage milestones (5th Power Node taken 3, 3rd Cleared sector 3).
+      42 cards in all.
+then: each card: a small moving preview (three pictures of the real animation fading one into the
+      next), its length in seconds, its name and a line on what happens; a play mark on hover.
+given: a phone (390 px)
+then: two cards to a row with the preview, length and name (no line of text), no sideways scroll.
+given: reduced motion
+then: the previews stand still on their middle picture.
+
+id: T14_ANIM_02
+title: A card plays its animation, then the gallery comes back
+source: designer 2026-12-01 ("At the end of each preview, it should return to that preview page.")
+given: the Animations gallery, scrolled to any card
+when: tap a card
+then: the animation plays over the whole screen as in a game (made-up Field and sample numbers as
+      the System options previews); the previews in the gallery stop meanwhile.
+then: when it ends, or is skipped (two taps), the gallery is there again, scrolled where it was:
+      a game intro and the Mission intro when they finish; the logo gate when its doors open; a
+      kill, win or Salvage milestone when it closes; an outro from its Debrief, whose button now
+      reads "Return to Gallery" and closes the gate "GALLERY" over the film.
+note: nothing is saved and no game is touched; a game intro played here does not count as seen.
+
+id: T14_ANIM_03
+title: The gallery's choices: Company colours and the mission a win is played on
+source: Claude 2026-12-01 (to show every outro and win as it can look in a game)
+given: the Animations gallery
+then: the outro groups have "Company colours" (one button per Company, the first lit); the outros
+      play in that Company's colours and name.
+then: Mission wins have "Played on" Eliminate Alpha (lit at first) / Eliminate Beta / Eliminate
+      Gamma / Salvage; a win plays on that made-up mission, with its banner ("SALVAGE ..." etc.).
+then: the choices stay while the page is open; Back to the Command Deck forgets them.
+
+id: T14_ANIM_04
+title: Every new animation joins the gallery
+source: designer 2026-12-01 ("All newly created animations should go directly there.")
+then: a new intro style, outro, kill, win or Salvage milestone (or any other animation of its own)
+      appears in the gallery the round it is made, in its group, with its three preview pictures.
+note: tests/unit/gallery.test.ts fails when an intro style, an outro or a celebration piece is not on
+      the gallery or has no pictures (pictures from npm run build:gallery).

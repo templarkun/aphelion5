@@ -108,6 +108,8 @@ plain page elements over the canvas, written each frame from `surface/telemetry.
    Debrief (`Debrief.tsx`). System options gets its preview button from `OUTROS` by itself.
 2. List it in `OUTROS` (`index.ts`).
 3. When the designer says which Company it belongs to, add the line to `OUTRO_OF_COMPANY`.
+4. Animations gallery 
+   (designer 2026-12-01, a standing rule): add it to `src/web/briefing/gallery.ts` with a one-line note, then `npm run build:gallery -- <its id>` for its three preview pictures (`art/gallery/`). `tests/unit/gallery.test.ts` fails until both are done.
 
 The Debrief's numbers (`stats.ts`): the engine's own score and lines, the missions won, the
 Modules held, and the game's statistics, counted by the engine as the game is played
