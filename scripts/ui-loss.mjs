@@ -1,11 +1,12 @@
 // Browser check of the loss outros (designer 2026-11-24): a lost or conceded game plays Signal Lost or Withdrawal
 // (one of the two at random), four acts in order, then the Debrief ("Campaign conceded" / "Campaign lost") with
-// the game's own score; "Return to Command Deck" goes back to the briefing. Both are previewed from System options
+// the game's own score; "Return to Command Deck" goes back to the briefing. Both are previewed from the Animations gallery
 // at 1400 and 390 px (two taps skip on the phone), and with reduced motion only the still picture and the card.
 // Called by ui-smoke.mjs (group "outro"); can also run alone: node scripts/ui-loss.mjs [url] [outDir].
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { playOutro } from "./ui-play.mjs";
 
 async function open(browser, url, w, h, reduced = false) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? "reduce" : "no-preference" });
@@ -31,8 +32,7 @@ export async function lossCheck(browser, url, out) {
     for (const [w, h] of [[1400, 900], [390, 844]]) {
       const pg = await open(browser, url, w, h);
       watch(pg);
-      await pg.getByRole("button", { name: "System options" }).click();
-      await pg.locator(`[data-action=outro-preview][data-outro-id=${id}]`).click();
+      await playOutro(pg, id);
       const shown = await pg.waitForSelector(`[data-outro=${id}]`, { timeout: 5000 }).then(() => true, () => false);
       if (!shown) {
         fails.push(`${id} ${w}: not shown`);
@@ -66,8 +66,7 @@ export async function lossCheck(browser, url, out) {
   {
     const pg = await open(browser, url, 1400, 900, true);
     watch(pg);
-    await pg.getByRole("button", { name: "System options" }).click();
-    await pg.locator("[data-action=outro-preview][data-outro-id=withdrawal]").click();
+    await playOutro(pg, "withdrawal");
     await pg.waitForTimeout(900);
     const phase = await attr(pg, "data-phase");
     const act = await attr(pg, "data-act");

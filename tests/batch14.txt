@@ -59,7 +59,8 @@
 # Alpha kills at random per mission. CHANGED note on T14_KILL_02. Checked by the same files.
 # The Animations gallery, 2026-12-01: a page beside Features with every intro, outro and mission
 # celebration (T14_ANIM_01), played from it and back (T14_ANIM_02), its choices (T14_ANIM_03), and the
-# standing rule that every new animation joins it (T14_ANIM_04). CHANGED note on T14_R27_04. Checked by
+# standing rule that every new animation joins it (T14_ANIM_04); System options without the
+# preview list (T14_ANIM_05). CHANGED note on T14_R27_04. Checked by
 # tests/unit/gallery.test.ts and scripts/ui-gallery.mjs (browser group `gallery`).
 ################################################################################
 
@@ -611,7 +612,7 @@ id: T14_LOSS_04
 title: Withdrawal: the capital ship under heavy fire, every hit shaking the picture and leaving damage
 source: designer 2026-12-01 ("I want ship from Intro Capital Ship ... Make real, impactful, real
       dramatic attacks ... screen shake on each impact, and deal real visible damage to the ship")
-given: the loss outro Withdrawal plays (Animations gallery or System options)
+given: the loss outro Withdrawal plays (or the Animations gallery > Withdrawal)
 then: the Flagship is the intro's capital ship (the same lit, plated model with windows, lamps,
       tower, dish and drives), seen from above its starboard quarter over the burning planet.
 then: eleven hits before the jump: three siege lances (2.55 s on the bow, 5.3 s on the hangar
@@ -1209,8 +1210,7 @@ title: A card plays its animation, then the gallery comes back
 source: designer 2026-12-01 ("At the end of each preview, it should return to that preview page.")
 given: the Animations gallery, scrolled to any card
 when: tap a card
-then: the animation plays over the whole screen as in a game (made-up Field and sample numbers as
-      the System options previews); the previews in the gallery stop meanwhile.
+then: the animation plays over the whole screen as in a game (made-up Field and sample numbers); the previews in the gallery stop meanwhile.
 then: when it ends, or is skipped (two taps), the gallery is there again, scrolled where it was:
       a game intro and the Mission intro when they finish; the logo gate when its doors open; a
       kill, win or Salvage milestone when it closes; an outro from its Debrief, whose button now
@@ -1234,3 +1234,13 @@ then: a new intro style, outro, kill, win or Salvage milestone (or any other ani
       appears in the gallery the round it is made, in its group, with its three preview pictures.
 note: tests/unit/gallery.test.ts fails when an intro style, an outro or a celebration piece is not on
       the gallery or has no pictures (pictures from npm run build:gallery).
+
+id: T14_ANIM_05
+title: System options has no animation previews
+source: designer 2026-12-01 ("Redundant, remove the list.")
+given: the Command Deck
+when: open System options
+then: no "Play <outro>" buttons and no "Mission celebrations" buttons; the drawer keeps auto-answer,
+      Developer mode, seed, Import / Paste, Resume, Style, the intro switch, "Replay the full intro"
+      and the sound sliders.
+then: every intro, outro, kill, win and Salvage milestone is played from the Animations gallery only.

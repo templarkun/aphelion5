@@ -78,9 +78,8 @@ five Power Node badges and three Cleared sector badges (`WinShow.sub`, `badges`;
    shake, lift, squash top to bottom, hide, bring to front) and its banner styling. The Field's dim
    is drawn by the Field itself (its tiles darken a little): a layer laid over the page did not show
    over the Field in the browser check.
-4. Times in seconds in `timeline.ts`; silent sound hooks in `briefing/soundHooks.ts`; a preview
-   button in System options (`CELEBRATION_PREVIEWS` in `previewBoards.ts`; a new Omega type needs its
-   made-up board there too); test scenarios in batch 13.
+4. Times in seconds in `timeline.ts`; silent sound hooks in `briefing/soundHooks.ts`; a new Omega type needs its
+   made-up board in `previewBoards.ts` (the gallery plays every piece on it); test scenarios in batch 13.
 5. Animations gallery (designer 2026-12-01, a standing rule): add it to `src/web/briefing/gallery.ts` with a one-line note, then `npm run build:gallery -- <its id>` for its three preview pictures (`art/gallery/`). `tests/unit/gallery.test.ts` fails until both are done.
 
 Every piece follows the speed setting; with reduced motion or the speed Instant it shows a still
@@ -124,8 +123,8 @@ armillaryFx.ts         Armillary: the three tumbling rings, the sectors they tou
 auroraFx.ts            Aurora: the night, the three curtains, the band and its crown
 circuitFx.ts           Circuit Trace: the circuit laid from the sectors, the traces, sectors powering up, the lock
 CelebrationSkip.tsx    "Tap twice to skip", catches every tap while a piece plays
-CelebrationPreview.tsx System options: the pieces on a made-up Field
-previewBoards.ts       that Field (Mission 1 for Alpha, 3 for Beta, 7 for Gamma, 2 for Salvage) and the buttons (also used by the tests)
+CelebrationPreview.tsx the Animations gallery: the pieces on a made-up Field
+previewBoards.ts       that Field (Mission 1 for Alpha, 3 for Beta, 7 for Gamma, 2 for Salvage) and `CELEBRATION_PREVIEWS` (used by the tests)
 celebrate.css          their looks (prefix cb-)
 ```
 
