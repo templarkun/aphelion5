@@ -19,7 +19,7 @@ Terraformer 1.0 is kept only to compare). `DEFAULT_OUTRO` is used only when noth
 | `homecoming` | Homecoming (designer 2026-11-27), in the random pool. Generic (any Company: the Company's colours, a plain hull): by the Company's home world the Flagship drops out of its jump (flash, streak, ring of particles); 14 escorts peel in on particle trails and form an honour guard; one salute burst per mission won on a tracer from the Flagship; the station's 24 ring lights come on; the Flagship comes to rest at the docking arm, the clamps lock (8.9 s); the escorts peel away. About 11.6 seconds. |
 | `starchart` | Star Chart (designer 2026-11-27; made longer and bigger the same day: the longest victory film), in the random pool. Generic: a comet of the Company's light runs the Campaign's road and one star per mission won ignites with its tag, one companion per Threat column; streams draw the constellation and a star chart unfolds round it (rings, degrees, the Campaign's name); the stars pour their light into the middle and a new star is born (flash, rays, rings); the camera flies back through streaking stars onto a 3D spiral galaxy, the constellation marked on an arm; a wave of the Company's light crosses the galaxy and the core answers. About 21 seconds, Debrief at 18 s. |
 | `sunforge` | Sunforge (designer 2026-11-28: "spectacular ... Be ambitious"), in the random pool; the longest victory film and the only one in five acts. Generic: a blazing star, the Flagship in silhouette releases its construction swarm; the swarm builds a Goldberg shell of 362 hexagonal panels round the star, poles first, the light squeezed into beams through the last gaps; one keystone per mission won closes them (its tag beside it), total eclipse, two thrums in the dark; the seams ignite in the Company's colour pole to pole, polar jets erupt (white flash, shake, shock rings through the camera); the camera pulls back over the system, a beam lights one world per mission won and its orbit, a lattice of hexagons spreads across the system. About 27 seconds, Debrief at 23.5 s. |
-| `terraformer` | Terraformer 1.0, kept as it was to compare (System options only). Bay doors, one pylon per mission won falls through the air, each hit sends a shock wave over the ground and turns it into a lit sector in the Company's colours; the sun rises. About 11.5 seconds. |
+| `terraformer` | Terraformer 1.0, kept as it was to compare (gallery only). Bay doors, one pylon per mission won falls through the air, each hit sends a shock wave over the ground and turns it into a lit sector in the Company's colours; the sun rises. About 11.5 seconds. |
 
 ## The loss outros (designer 2026-11-24)
 
@@ -105,7 +105,7 @@ plain page elements over the canvas, written each frame from `surface/telemetry.
 
 1. Write its component beside `TerraformerVictoryOutro.tsx`. It takes `OutroProps` and calls
    `onComplete` when the player is done. Give it "Tap twice to skip" (`SkipHint.tsx`) and the
-   Debrief (`Debrief.tsx`). System options gets its preview button from `OUTROS` by itself.
+   Debrief (`Debrief.tsx`).
 2. List it in `OUTROS` (`index.ts`).
 3. When the designer says which Company it belongs to, add the line to `OUTRO_OF_COMPANY`.
 4. Animations gallery 
@@ -128,6 +128,5 @@ Sunforge's to audio batch 5 (`playSunforgeSwarm`, `playSunforgeShell`, `playSunf
 The loss outros' hooks are already wired to audio batch 3
 names (`docs/audio-hooks.md`) and end with `playDefeatResolve` (`sfx-mission-lost`).
 
-To look at an outro without playing a Campaign: System options (the gear) > "Play Terraformer 2.0",
-"Play Surface Terraform", "Play Orbital Claim", "Play Homecoming", "Play Star Chart", "Play Sunforge" or "Play Terraformer 1.0"; the loss outros "Play
-Signal Lost" and "Play Withdrawal" (sample numbers of a lost game).
+To look at an outro without playing a Campaign: the Animations gallery (clapperboard button beside
+Features on the Command Deck), sections "Campaign victory outros" and "Campaign loss outros" (sample numbers).

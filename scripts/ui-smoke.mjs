@@ -15,6 +15,7 @@ import { lossCheck as runLossCheck } from "./ui-loss.mjs";
 import { victoryCheck as runVictoryCheck } from "./ui-victory.mjs";
 import { soundCheck as runSoundCheck } from "./ui-sound.mjs";
 import { galleryCheck as runGalleryCheck } from "./ui-gallery.mjs";
+import { openGallery, outroCards, playOutro } from "./ui-play.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const url = process.argv[2] ?? "http://localhost:4173";
@@ -1325,9 +1326,9 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript((st) => { try { localStorage.setItem("aphelion5.intro", "off"); localStorage.setItem("aphelion5.style", st); } catch {} }, style);
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    const listed = await pg.locator("[data-action=outro-preview]").count(); // 7 victory outros + 2 loss outros (2026-11-27: Homecoming, Star Chart; 2026-11-28: Sunforge)
-    await pg.locator(`[data-action=outro-preview][data-outro-id=${version}]`).click();
+    await openGallery(pg);
+    const listed = await outroCards(pg); // 7 victory outros + 2 loss outros, on the Animations gallery (System options lists none since 2026-12-01)
+    await playOutro(pg, version);
     const shown = await pg.waitForSelector(`[data-outro=${version}]`, { timeout: 4000 }).then(() => true, () => false);
     const badge = await pg.locator(".ou-preview").count();
     await pg.waitForTimeout(1500);
@@ -1360,10 +1361,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    const button = pg.locator("[data-action=outro-preview][data-outro-id=surface]");
-    const label = ((await button.innerText().catch(() => "")) ?? "").trim();
-    await button.click();
+    const label = await playOutro(pg, "surface");
     const shown = await pg.waitForSelector("[data-outro=surface]", { timeout: 4000 }).then(() => true, () => false);
     const t0 = Date.now();
     const at = async (k) => (await pg.locator("[data-outro]").getAttribute(k).catch(() => null)) ?? "";
@@ -1403,8 +1401,8 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator(".brief[data-step=campaign]").count()) === 1;
     await pg.close();
-    const ok = shown && /^play surface terraform \(/i.test(label) && /surface terraform/i.test(badge) && skip === 1 && debrief && room && acts === "1234" && spires === "3" && far === "4" && (w !== 1400 || (filmMs > 9500 && filmMs < 24000)) &&
-      /campaign debrief/.test(text) && /final score/.test(text) && /return to command deck/.test(text) && back && sw <= w + 2;
+    const ok = shown && /^play surface terraform$/i.test(label) && /surface terraform/i.test(badge) && skip === 1 && debrief && room && acts === "1234" && spires === "3" && far === "4" && (w !== 1400 || (filmMs > 9500 && filmMs < 24000)) &&
+      /campaign debrief/.test(text) && /final score/.test(text) && /return to gallery/.test(text) && back && sw <= w + 2;
     if (!ok) fails.push(`Surface Terraform at ${w} px: shown ${shown}, label "${label}", badge "${badge}", skip ${skip}, acts ${acts}, spires ${spires}, far ${far}, film ${filmMs} ms, debrief ${debrief}, room ${room} (${JSON.stringify(card)}), back ${back}, width ${sw}`);
   }
   // Orbital Claim (designer 2026-11-19), from System options: at 1400 px the whole film untouched (four acts in order, the
@@ -1416,10 +1414,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    const button = pg.locator("[data-action=outro-preview][data-outro-id=orbital]");
-    const label = ((await button.innerText().catch(() => "")) ?? "").trim();
-    await button.click();
+    const label = await playOutro(pg, "orbital");
     const shown = await pg.waitForSelector("[data-outro=orbital]", { timeout: 4000 }).then(() => true, () => false);
     const t0 = Date.now();
     const at = async (k) => (await pg.locator("[data-outro]").getAttribute(k).catch(() => null)) ?? "";
@@ -1456,8 +1451,8 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator(".brief[data-step=campaign]").count()) === 1;
     await pg.close();
-    const ok = shown && /^play orbital claim \(/i.test(label) && /orbital claim/i.test(badge) && skip === 1 && debrief && room && acts === "1234" && claimed === "1/12/1" && (w !== 1400 || (filmMs > 9000 && filmMs < 24000)) &&
-      /campaign debrief/.test(text) && /final score/.test(text) && /return to command deck/.test(text) && back && sw <= w + 2;
+    const ok = shown && /^play orbital claim$/i.test(label) && /orbital claim/i.test(badge) && skip === 1 && debrief && room && acts === "1234" && claimed === "1/12/1" && (w !== 1400 || (filmMs > 9000 && filmMs < 24000)) &&
+      /campaign debrief/.test(text) && /final score/.test(text) && /return to gallery/.test(text) && back && sw <= w + 2;
     if (!ok) fails.push(`Orbital Claim at ${w} px: shown ${shown}, label "${label}", badge "${badge}", skip ${skip}, acts ${acts}, locked/sats/secured ${claimed}, film ${filmMs} ms, debrief ${debrief}, room ${room} (${JSON.stringify(card)}), back ${back}, width ${sw}`);
   }
   // Reduced motion: no film, the still picture of its end and the Debrief at once.
@@ -1467,8 +1462,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    await pg.locator("[data-action=outro-preview][data-outro-id=terraformer2]").click();
+    await playOutro(pg, "terraformer2");
     const debrief = await pg.waitForSelector("[data-debrief='1']", { timeout: 2500 }).then(() => true, () => false);
     const skip = await pg.locator("[data-action=outro-skip]").count();
     const hits = await pg.locator("[data-outro]").getAttribute("data-hits").catch(() => "");
@@ -1487,8 +1481,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    await pg.locator("[data-action=outro-preview][data-outro-id=surface]").click();
+    await playOutro(pg, "surface");
     const debrief = await pg.waitForSelector("[data-debrief='1']", { timeout: 3000 }).then(() => true, () => false);
     const skip = await pg.locator("[data-action=outro-skip]").count();
     const spires = await pg.locator("[data-outro]").getAttribute("data-spires").catch(() => "");
@@ -1509,8 +1502,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
-    await pg.getByRole("button", { name: "System options" }).click();
-    await pg.locator("[data-action=outro-preview][data-outro-id=orbital]").click();
+    await playOutro(pg, "orbital");
     const debrief = await pg.waitForSelector("[data-debrief='1']", { timeout: 3000 }).then(() => true, () => false);
     const skip = await pg.locator("[data-action=outro-skip]").count();
     const at = async (k) => (await pg.locator("[data-outro]").getAttribute(k).catch(() => null)) ?? "";

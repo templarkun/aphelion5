@@ -1,11 +1,12 @@
 // Browser check of Homecoming and Star Chart (designer 2026-11-27) and Sunforge (2026-11-28), victory outros, previewed
-// from System options with sample numbers (7 missions won): four acts in order, what each act shows
+// from the Animations gallery with sample numbers (7 missions won): four acts in order, what each act shows
 // (14 escorts in formation, one salute burst per mission, the clamps locked; one star per mission, the
 // links, the star chart, the new star, the flight back, the wave across the galaxy; 2026-11-27 longer), then the Debrief of a won game and back to the Command Deck. At 1400 px the film
 // runs untouched (pictures on the way, for looking at); at 390 px two taps skip; reduced motion shows only
 // the still picture and the card. Called by ui-smoke.mjs (group "outro"); alone: node scripts/ui-victory.mjs [url] [outDir].
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { playOutro } from "./ui-play.mjs";
 
 async function open(browser, url, w, h, reduced = false) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduced ? "reduce" : "no-preference" });
@@ -42,8 +43,7 @@ export async function victoryCheck(browser, url, out) {
     for (const [w, h] of [[1400, 900], [390, 844]]) {
       const pg = await open(browser, url, w, h);
       pg.on("pageerror", (e) => errors.push(`${id} ${w}: ${e.message}`));
-      await pg.getByRole("button", { name: "System options" }).click();
-      await pg.locator(`[data-action=outro-preview][data-outro-id=${id}]`).click();
+      await playOutro(pg, id);
       const shown = await pg.waitForSelector(`[data-outro=${id}]`, { timeout: 5000 }).then(() => true, () => false);
       if (!shown) {
         fails.push(`${id} ${w}: not shown`);
@@ -85,8 +85,7 @@ export async function victoryCheck(browser, url, out) {
   for (const id of Object.keys(DONE)) {
     const pg = await open(browser, url, 1400, 900, true);
     pg.on("pageerror", (e) => errors.push(`${id} still: ${e.message}`));
-    await pg.getByRole("button", { name: "System options" }).click();
-    await pg.locator(`[data-action=outro-preview][data-outro-id=${id}]`).click();
+    await playOutro(pg, id);
     await pg.waitForTimeout(900);
     const phase = await attr(pg, "data-phase");
     const act = await attr(pg, "data-act");

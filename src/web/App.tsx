@@ -122,8 +122,12 @@ export function App() {
   // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
   const [introPreview, setIntroPreview] = useState<{ style: string } | undefined>();
   const [missionIntroPreview, setMissionIntroPreview] = useState<GameState | undefined>();
-  // A mission celebration looked at from System options (a made-up Field; no game is touched).
+  // A mission celebration played from the Animations gallery (a made-up Field; no game is touched).
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
+  // The browser check plays "a kill, then the win in one answer", which has no gallery card, through this.
+  useEffect(() => {
+    (window as { __previewCelebration?: (what: PreviewWhat) => void }).__previewCelebration = (what) => setCelebPreview({ company: data.companies.companies[0]!.id, what });
+  }, [data]);
   // A mission playtest from the Campaign editor (designer 2026-11-27): its own data and game, never saved.
   const [playtest, setPlaytest] = useState<{ data: GameData; game: Game } | undefined>();
   const [ptNotice, setPtNotice] = useState<string | undefined>();
@@ -269,8 +273,6 @@ export function App() {
         setAutoAnswer={setAutoAnswer}
         error={error}
         onReplayIntro={() => setIntro("full")}
-        onPreviewOutro={(campaign, company, outro) => setOutroPreview({ campaign, company, outro })}
-        onPreviewCelebration={(company, what) => setCelebPreview({ company, what })}
         onStats={() => setPage("stats")}
         onFeatures={() => setPage("features")}
         onAnimations={() => setPage("animations")}

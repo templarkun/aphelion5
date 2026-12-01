@@ -6,9 +6,7 @@
  */
 
 import { SoundSettings } from "../SoundSettings.js";
-import { CELEBRATION_PREVIEWS, type PreviewWhat } from "../celebrate/previewBoards.js";
-import { LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import type { Profile } from "../../engine/state.js";
@@ -39,10 +37,6 @@ export interface BriefingProps {
   onImport: () => void;
   onPaste: () => void;
   onReplayIntro: () => void;
-  /** Look at an outro (OUTROS id) with the Company chosen in the briefing and made-up numbers. */
-  onPreviewOutro?: ((campaign: string, company: string, outro: string) => void) | undefined;
-  /** The mission celebrations (designer 2026-11-20): a kill, the win or both, on a made-up Field. */
-  onPreviewCelebration?: ((company: string, what: PreviewWhat) => void) | undefined;
   /** Open the statistics and achievements page. */
   onStats?: (() => void) | undefined;
   /** The Features page (designer 2026-11-22). */
@@ -316,39 +310,6 @@ export function Briefing(p: BriefingProps) {
               <button type="button" className="bf-btn" onClick={() => (setDrawer(false), p.onReplayIntro())}>
                 Replay the full intro of {style.name}
               </button>
-              {p.onPreviewOutro && (
-                <>
-                  <div className="bf-label mt-2">Outro · after the last mission is won</div>
-                  {OUTROS.map((o) => (
-                    <button key={o.id} type="button" className="bf-btn" data-action="outro-preview" data-outro-id={o.id} onClick={() => (setDrawer(false), p.onPreviewOutro?.(campaign, company, o.id))}>
-                      Play {o.name} ({co.name})
-                    </button>
-                  ))}
-                  <p className="text-[14px] text-sky-100">A preview with sample numbers. It uses the Company chosen on the Vessel step. A won Campaign plays one of {VICTORY_POOL.map((id) => OUTROS.find((o) => o.id === id)?.name).join(", ")} at random.</p>
-                  <div className="bf-label mt-2">Outro · a lost or conceded game</div>
-                  {LOSS_OUTROS.map((o) => (
-                    <button key={o.id} type="button" className="bf-btn" data-action="outro-preview" data-outro-id={o.id} onClick={() => (setDrawer(false), p.onPreviewOutro?.(campaign, company, o.id))}>
-                      Play {o.name} ({co.name})
-                    </button>
-                  ))}
-                  <p className="text-[14px] text-sky-100">A lost or conceded game plays one of these two at random, for any Company and any Campaign.</p>
-                </>
-              )}
-              {p.onPreviewCelebration && (
-                <>
-                  {(["Alpha", "Beta", "Gamma", "Salvage"] as const).map((omega) => (
-                    <Fragment key={omega}>
-                      <div className="bf-label mt-2">Mission celebrations · {omega === "Salvage" ? "Salvage" : `Eliminate ${omega}`}</div>
-                      {CELEBRATION_PREVIEWS.filter((w) => w.omega === omega).map((w) => (
-                        <button key={`${w.kind}:${w.piece ?? ""}:${w.win ?? ""}`} type="button" className="bf-btn" data-action="celebration-preview" data-kind={w.kind} data-omega={w.omega} data-piece={w.piece ?? ""} data-win-piece={w.win ?? ""} onClick={() => (setDrawer(false), p.onPreviewCelebration?.(company, w))}>
-                          Play {w.label}
-                        </button>
-                      ))}
-                    </Fragment>
-                  ))}
-                  <p className="text-[14px] text-sky-100">On a made-up Field (Mission 1 for Alpha, Mission 3 for Beta, Mission 7 for Gamma, Mission 2 for Salvage). In a game the kill plays when the last required Omega unit is destroyed, the win when the mission is won (8.2); Salvage also plays Grid Online when the fifth Power Node is taken and Sector Lock when the third sector is Cleared with five Power Nodes taken; with several of a kind, one is picked at random each mission (the three wins for every mission won). They look the same for every Company.</p>
-                </>
-              )}
             </div>
           </aside>
         </div>

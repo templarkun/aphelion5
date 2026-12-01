@@ -1,11 +1,12 @@
 // Browser check of the mission celebrations (designer 2026-11-20), called by ui-smoke.mjs; can also run
-// alone: node scripts/ui-celebrate.mjs [url] [outDir]. The previews in System options (Alpha Down, Alpha
+// alone: node scripts/ui-celebrate.mjs [url] [outDir]. The previews (Animations gallery) (Alpha Down, Alpha
 // Purge, Beta Breach, the three Gamma kills, the three wins, a kill and the win in one answer, Salvage) at 1400 and 390 px, one tap vs two taps,
 // reduced motion, and a real game won with the Developer tool: the win plays first and the Upgrade sheet
 // waits for it.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { celebrationCards, playCelebration } from "./ui-play.mjs";
 
 /** Notes every change of what the page shows (catcher, win phase and acts, preview) with its time, from the page itself. */
 async function watch(pg) {
@@ -45,10 +46,15 @@ export async function celebrateCheck(browser, url, out) {
   const preview = async (pg, kind, omega = "Alpha", piece = kind === "win" ? "" : "alphaDown", win = kind === "kill" ? "" : "missionComplete") => {
     await pg.goto(url);
     await pg.waitForSelector('.brief[data-step=campaign][data-busy="0"]', { timeout: 15000 });
-    await pg.getByRole("button", { name: "System options" }).click();
-    const listed = await pg.locator("[data-action=celebration-preview]").count();
+    // Played from the Animations gallery (System options lists none since 2026-12-01); "both" through the page's test hook.
+    let listed = 0;
+    if (kind !== "both") {
+      await pg.click("[data-action=open-animations]");
+      await pg.waitForSelector("[data-anim-play]", { timeout: 10000 });
+      listed = await celebrationCards(pg);
+    }
     await watch(pg);
-    await pg.locator(`[data-action=celebration-preview][data-kind=${kind}][data-omega=${omega}][data-piece="${piece}"][data-win-piece="${win}"]`).click();
+    await playCelebration(pg, kind, omega, piece, win);
     return listed;
   };
   /** How long the kill's catcher stayed (ms), from the page's own log. */
@@ -75,7 +81,7 @@ export async function celebrateCheck(browser, url, out) {
     const l = await log(pg);
     const ms = killMs(l);
     await pg.close();
-    if (!(listed === 80 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
+    if (!(listed === 29 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
   }
 
   // 1b. Alpha Purge (1100 px), the second Alpha kill (I21), Rail Strike (1400 px) and Alpha Erased (390 px), the third and
