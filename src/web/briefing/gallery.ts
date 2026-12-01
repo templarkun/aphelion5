@@ -100,7 +100,7 @@ const OUTRO_SECONDS: Record<string, number> = {
   sunforge: 23.5,
   terraformer: 11.5,
   signal: 10.4,
-  withdrawal: 11.0,
+  withdrawal: 14.0,
 };
 
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
@@ -108,7 +108,7 @@ const OUTRO_SHOTS: Record<string, readonly number[]> = {
   homecoming: [4.2, 7.4, 8.9],
   terraformer: [3.0, 6.0, 8.2],
   signal: [2.5, 4.6, 6.0],
-  withdrawal: [3.6, 6.8, 8.4],
+  withdrawal: [2.62, 5.45, 9.45],
 };
 
 const victory: GalleryItem[] = OUTROS.map((o) => ({

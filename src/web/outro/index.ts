@@ -97,7 +97,7 @@ export const LOSS_OUTROS: OutroDef[] = [
   {
     id: "withdrawal",
     name: "Withdrawal",
-    note: "High orbit over the lost planet: crimson veins spread over the night side, evacuation craft climb to the Flagship under fire, the jump drive gathers light and the ship is gone; debris drifts over the burning world.",
+    note: "The capital ship over the lost planet: siege lances and seeker swarms tear into it while the evacuation craft climb, every hit shakes the picture and leaves a burning breach; the hull is breached amidships, the jump, wreckage drifting over the burning world.",
     Component: WithdrawalOutro,
     kind: "loss",
   },

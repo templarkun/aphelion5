@@ -252,10 +252,11 @@ test("Signal Lost: about 10 s in four acts; the outer sectors fall first, the mi
   expect(LS.glitchAt(LS.SIGNAL.GLITCH_FULL)).toBe(1);
 });
 
-test("Withdrawal: about 11 s in four acts; the craft climb in Act 2 (one lost), the jump in Act 3, and the veins spread", () => {
+// CHANGED 2026-12-01 (designer): Withdrawal reworked (the intro's capital ship, heavy attacks): 14 s.
+test("Withdrawal: about 14 s in four acts; the craft climb in Act 2 (one lost), the jump in Act 3, and the veins spread", () => {
   const W = LS.WITHDRAW;
-  expect(W.FILM_SECONDS).toBeGreaterThanOrEqual(9);
-  expect(W.FILM_SECONDS).toBeLessThanOrEqual(12);
+  expect(W.FILM_SECONDS).toBeGreaterThanOrEqual(12);
+  expect(W.FILM_SECONDS).toBeLessThanOrEqual(15);
   expect(LS.actOf(W.ACT_AT, W.OVERRUN_AT)).toBe(1);
   expect(LS.actOf(W.ACT_AT, W.CRAFT_AT)).toBe(2);
   for (let k = 0; k < W.CRAFTS; k++) {
@@ -273,8 +274,37 @@ test("Withdrawal: about 11 s in four acts; the craft climb in Act 2 (one lost), 
   for (let t = 0; t < 9; t += 0.25) expect(LS.veinReach(t + 0.25)).toBeGreaterThanOrEqual(LS.veinReach(t));
 });
 
+// Designer 2026-12-01: "real, impactful, real dramatic attacks ... screen shake on each impact, and deal real visible damage to the ship."
+test("Withdrawal: the Flagship is hit again and again before the jump, each hit shakes the picture and takes hull", () => {
+  const W = LS.WITHDRAW;
+  const H = LS.WITHDRAW_HITS;
+  expect(H.length).toBeGreaterThanOrEqual(8);
+  expect(H.filter((h) => h.kind === "lance").length).toBeGreaterThanOrEqual(3);
+  // In order, all before the jump; the heaviest (the breach) is the last, in the jump charge.
+  for (let i = 1; i < H.length; i++) expect(H[i]!.at).toBeGreaterThan(H[i - 1]!.at);
+  expect(H[H.length - 1]!.at).toBeLessThan(W.JUMP_AT);
+  expect(H[LS.BREACH]!.at).toBeGreaterThan(W.CHARGE_AT);
+  expect(Math.max(...H.map((h) => h.dmg))).toBe(H[LS.BREACH]!.dmg);
+  // A lance gathers its charge on the ground first.
+  H.forEach((h, i) => {
+    if (h.kind === "lance") expect(LS.lanceChargeAt(i)).toBeLessThan(h.at);
+  });
+  // Every hit kicks the picture: still before it, shaking just after, settled again within about a second.
+  expect(LS.shakeAt(0.5)).toBe(0);
+  for (const h of H) {
+    expect(LS.shakeAt(h.at + 0.02)).toBeGreaterThan(LS.shakeAt(h.at - 0.01) + h.shake * 0.6);
+  }
+  expect(LS.shakeAt(W.JUMP_AT + 1.5)).toBe(0);
+  // The damage adds up and stays.
+  expect(LS.integrityAt(0)).toBe(100);
+  expect(LS.hitsBy(W.JUMP_AT)).toBe(H.length);
+  for (let t = 0; t < W.FILM_SECONDS; t += 0.1) expect(LS.integrityAt(t + 0.1)).toBeLessThanOrEqual(LS.integrityAt(t));
+  expect(LS.integrityAt(W.JUMP_AT)).toBeLessThan(30);
+  expect(LS.integrityAt(W.JUMP_AT)).toBeGreaterThan(0);
+});
+
 test("the loss outros call their own sound hooks; the last chord is batch 2's mission-lost", () => {
-  for (const f of [sound.playHostileSurge, sound.playSignalGlitch, sound.playBeaconLost, sound.playScreenCollapse, sound.playSectorOverrun, sound.playEvacLaunch, sound.playCraftLost, sound.playJumpCharge, sound.playJumpFlash, sound.playDefeatResolve]) {
+  for (const f of [sound.playHostileSurge, sound.playSignalGlitch, sound.playBeaconLost, sound.playScreenCollapse, sound.playSectorOverrun, sound.playEvacLaunch, sound.playCraftLost, sound.playSiegeLance, sound.playHullImpact, sound.playHullBreach, sound.playJumpCharge, sound.playJumpFlash, sound.playDefeatResolve]) {
     expect(typeof f).toBe("function");
     expect(() => f()).not.toThrow();
   }

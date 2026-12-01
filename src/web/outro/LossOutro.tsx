@@ -2,8 +2,8 @@
  * The loss outros (designer 2026-11-24: "two loss / conceded outros, which work for any Company, any
  * Campaign, play for either a loss or a concede, and are chosen at random"): what a lost or conceded
  * game shows at Game End (Core Rules 10.3), in place of the plain "Game over" card. Two films:
- * **Signal Lost** (the tactical display failing, loss/signal.ts) and **Withdrawal** (the Flagship
- * jumps away from the lost planet, loss/withdrawal.ts); one of them at random each time
+ * **Signal Lost** (the tactical display failing, loss/signal.ts) and **Withdrawal** (the intro's
+ * capital ship, battered by siege lances and seeker swarms, jumps away from the lost planet, loss/withdrawal.ts); one of them at random each time
  * (`pickLossOutro`, loss/timeline.ts). Built the same way as the victory outros: the same props
  * (OutroProps), the shared Debrief card (Debrief.tsx, which reads "Campaign lost" or "Campaign
  * conceded"), "Tap twice to skip" (SkipHint.tsx), every moving thing worked out from the time alone,
@@ -22,10 +22,13 @@ import {
   playDefeatResolve,
   playEvacLaunch,
   playHostileSurge,
+  playHullBreach,
+  playHullImpact,
   playJumpCharge,
   playJumpFlash,
   playScreenCollapse,
   playSectorOverrun,
+  playSiegeLance,
   playSignalGlitch,
 } from "../briefing/soundHooks.js";
 import { Debrief } from "./Debrief.js";
@@ -34,7 +37,7 @@ import type { CampaignStats, CompanyTheme, OutroProps } from "./types.js";
 import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createSignalScene } from "./loss/signal.js";
 import { createWithdrawalScene } from "./loss/withdrawal.js";
-import { aboardBy, actOf, craftEnd, glitchAt, heldAt, SIGNAL, uplinkAt, WITHDRAW, type ActNo, type LossId } from "./loss/timeline.js";
+import { aboardBy, actOf, BREACH, craftEnd, glitchAt, heldAt, hitsBy, integrityAt, shakeAt, SIGNAL, uplinkAt, WITHDRAW, WITHDRAW_HITS, type ActNo, type LossId } from "./loss/timeline.js";
 
 /** The canvas is never drawn with more points than this. */
 const MAX_PIXELS = 3.2e6;
@@ -100,18 +103,19 @@ const FILMS: Record<LossId, LossFilm> = {
       { at: WITHDRAW.OVERRUN_AT, play: playSectorOverrun },
       { at: WITHDRAW.CRAFT_AT, play: playEvacLaunch },
       { at: craftEnd(WITHDRAW.CRAFT_LOST), play: playCraftLost },
+      ...WITHDRAW_HITS.map((h, i) => ({ at: h.at, play: i === BREACH ? playHullBreach : h.kind === "lance" ? playSiegeLance : playHullImpact })),
       { at: WITHDRAW.CHARGE_AT, play: playJumpCharge },
       { at: WITHDRAW.JUMP_AT, play: playJumpFlash },
       { at: WITHDRAW.RESOLVE_AT, keep: true, play: playDefeatResolve },
-    ],
+    ].sort((a, b) => a.at - b.at),
     scene: (theme) => createWithdrawalScene({ theme }),
     caption: (t, act, s) => {
-      if (act === 1) return conceded(s) ? "Retreat ordered · the sector is abandoned" : "The sector is overrun";
-      if (act === 2) return t < craftEnd(WITHDRAW.CRAFTS - 1) ? "Evacuation craft climbing to the Flagship" : `${aboardBy(t)} craft aboard · one lost`;
-      if (act === 3) return t < WITHDRAW.JUMP_AT ? "Jump drive charging" : "Jump";
+      if (act === 1) return t < WITHDRAW_HITS[0]!.at ? (conceded(s) ? "Retreat ordered · the sector is abandoned" : "The sector is overrun") : `Siege battery firing · hull ${integrityAt(t)}%`;
+      if (act === 2) return t < craftEnd(WITHDRAW.CRAFTS - 1) ? `Evacuation under fire · hull ${integrityAt(t)}%` : `${aboardBy(t)} craft aboard · one lost · hull ${integrityAt(t)}%`;
+      if (act === 3) return t < WITHDRAW_HITS[BREACH]!.at ? "Jump drive charging" : t < WITHDRAW.JUMP_AT ? `Hull breached · ${integrityAt(t)}% · jump` : "Jump";
       return ending(s);
     },
-    marks: (t) => ({ aboard: aboardBy(t), jumped: t >= WITHDRAW.JUMP_AT ? 1 : 0 }),
+    marks: (t) => ({ aboard: aboardBy(t), hits: hitsBy(t), hull: integrityAt(t), shake: Math.round(shakeAt(t) * 100), jumped: t >= WITHDRAW.JUMP_AT ? 1 : 0 }),
   },
 };
 

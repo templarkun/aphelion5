@@ -119,6 +119,18 @@ export function playEvacLaunch(): void {
 export function playCraftLost(): void {
   sfx("craft-lost");
 }
+/** Withdrawal (reworked 2026-12-01): a siege lance from the ground burns into the Flagship's hull (Acts 1-2, three of them). */
+export function playSiegeLance(): void {
+  sfx("siege-lance");
+}
+/** Withdrawal: one seeker bolt of a swarm slams into the hull (several in a row, a few tenths of a second apart). */
+export function playHullImpact(): void {
+  sfx("hull-impact");
+}
+/** Withdrawal, Act 3: the heaviest lance breaches the hull amidships and a chain of explosions runs along it. */
+export function playHullBreach(): void {
+  sfx("hull-breach");
+}
 /** Withdrawal, Act 3: the Flagship's jump drive starts to gather light at the prow. */
 export function playJumpCharge(): void {
   sfx("jump-charge");

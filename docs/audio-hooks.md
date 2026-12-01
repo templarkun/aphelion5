@@ -141,6 +141,16 @@ A lost or conceded game plays one of two films at random, **Signal Lost** (the t
 | 8 | `sfx-forge-relay` | Act 5: a beam reaches one world (once per mission won, up to 10 in a row) | Fixed, about 0.6 s | An energy beam reaching a distant planet: a quick bright zap that travels away and lands with a soft chime-like ping. |
 | 9 | `sfx-forge-lattice` | Act 5 (22.0 s): a lattice of light spreads across the whole system | Free, about 3 s | A network of light spreading across a star system: a wide airy shimmer expanding outward with soft crystalline chimes, settling into a calm, majestic pad. |
 
+## Batch 6: Withdrawal's attacks (designer 2026-12-01)
+
+**Withdrawal** was reworked: the capital ship is hit eleven times before it jumps (siege lances from the ground, swarms of seeker bolts, and one last lance that breaches the hull, followed by a chain of explosions). Already hooked in (`briefing/soundHooks.ts`): each plays as soon as its file is uploaded; the batch 3 sounds stay as they were (`sfx-craft-lost`, `sfx-jump-charge`, `sfx-jump` now come later in the film). Same rules as the batches before; add the common style to each prompt. Upload two or three versions of `sfx-hull-impact` (`-2`, `-3`): the bolts come three and four in a row. Look at it in the Animations gallery > Withdrawal.
+
+| # | File name | When it plays | Length | Prompt |
+| --- | --- | --- | --- | --- |
+| 1 | `sfx-siege-lance` | Acts 1-2 (2.55 s, 5.3 s, 7.7 s): a beam from the ground burns into the Flagship's hull | Free, about 1.5 s | A massive energy beam fired from a planet's surface striking a warship's armour: a short charged crackle, then a heavy searing beam roar that ends in a deep metallic impact boom and a groan of tearing hull. Heavy, violent. |
+| 2 | `sfx-hull-impact` | Act 2: one seeker bolt slams into the hull (3 and 4 in a row, about 0.13 s apart) | Fixed, about 0.7 s | A guided energy missile hitting a starship's hull: a fast incoming whine cut off by a hard punchy explosion with a metallic crunch and debris rattle. Short, heavy. |
+| 3 | `sfx-hull-breach` | Act 3 (9.15 s): the heaviest lance breaches the hull amidships, five explosions run along it within a second | Free, about 2.5 s | A warship's hull breached: a huge deep detonation, then a rolling chain of secondary explosions travelling along the ship, metal shrieking and air venting into space. Catastrophic, overwhelming. |
+
 ## Already in place for later
 
 The briefing, intro, outro films and mission celebrations already have empty sound places in `src/web/briefing/soundHooks.ts` (about 60 of them: hover, chips, Threat level, engine hum, every celebration act). They are the next batches. The Field sounds above get the same kind of place when the files arrive.

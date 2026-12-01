@@ -602,6 +602,39 @@ then: about 11 seconds from high orbit. Act 1 "Sector overrun" (0-3 s): the plan
       away to the right and is gone, a ring of particles behind it. Act 4 "Aftermath": the planet
       glowing crimson, debris drifting by; the Debrief slides in at 9.2 s. Sound hooks: overrun,
       evacuation launch, craft lost, jump charge, jump, and the last chord (mission-lost) at 8.6 s.
+CHANGED (designer 2026-12-01): reworked, see T14_LOSS_04. About 14 seconds; Act 2 is "Evacuation
+      under fire" (3-8.4 s), Act 3 "Emergency jump" 8.4-11 s with the flash at 10.3 s, Act 4 from
+      11 s, Debrief at 11.6 s. The Flagship is the intro's capital ship, not a plain hull; the flak
+      that missed is replaced by the hits of T14_LOSS_04. Last chord at 11.0 s.
+
+id: T14_LOSS_04
+title: Withdrawal: the capital ship under heavy fire, every hit shaking the picture and leaving damage
+source: designer 2026-12-01 ("I want ship from Intro Capital Ship ... Make real, impactful, real
+      dramatic attacks ... screen shake on each impact, and deal real visible damage to the ship")
+given: the loss outro Withdrawal plays (Animations gallery or System options)
+then: the Flagship is the intro's capital ship (the same lit, plated model with windows, lamps,
+      tower, dish and drives), seen from above its starboard quarter over the burning planet.
+then: eleven hits before the jump: three siege lances (2.55 s on the bow, 5.3 s on the hangar
+      sponson, 7.7 s on the engine block: the drives stutter) and two seeker swarms (3 bolts from
+      3.95 s on the fore deck, 4 bolts from 6.4 s on the citadel). Before a lance fires, its battery
+      on the ground gathers light and motes and a crimson targeting glint pulses on the hull; the
+      lance is a thick beam in layers with particles racing up it and two strands winding round it.
+      Seeker bolts arc up from the planet's edge with white-hot heads and long trails of particles.
+then: every hit: a white flash over the picture, the whole picture shakes (harder for a lance), the
+      ship lurches; a fireball in lobes turning to smoke; a ring of particles over the hull round
+      the spot; sparks and chunks of torn armour flung off (dark metal, rim-lit red from below, a
+      glowing torn edge, a thread of smoke).
+then: every hit leaves its breach for the rest of the film: a scorch, a torn hole with a molten rim
+      and glowing cracks, fire and a smoke trail streaming back; the damage adds up. The caption
+      counts the hull down: 100% to 22%.
+then: at 9.15 s, during the jump charge, the heaviest lance breaches the hull amidships and five
+      explosions run along it (each shaking the picture); "Hull breached". The burning ship jumps at
+      10.3 s (flash, a streak along its course, a ring of particles); its wreckage and smoke stay,
+      drifting over the planet, as the Debrief slides in.
+note: on a phone the camera stands further back so the whole ship fits. With reduced motion or the
+      Instant speed: the still picture (aftermath) and the card, no shake.
+note: sound hooks siege-lance (each lance), hull-impact (each bolt), hull-breach (the last lance),
+      in docs/audio-hooks.md batch 6; the others as before.
 
 
 === SECTION: TWO MORE VICTORY OUTROS (designer 2026-11-27, screen only, no rule change) ===
