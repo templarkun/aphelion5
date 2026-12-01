@@ -147,9 +147,9 @@ A lost or conceded game plays one of two films at random, **Signal Lost** (the t
 
 | # | File name | When it plays | Length | Prompt |
 | --- | --- | --- | --- | --- |
-| 1 | `sfx-siege-lance` | Acts 1-2 (2.55 s, 5.3 s, 7.7 s): a beam from the ground burns into the Flagship's hull | Free, about 1.5 s | A massive energy beam fired from a planet's surface striking a warship's armour: a short charged crackle, then a heavy searing beam roar that ends in a deep metallic impact boom and a groan of tearing hull. Heavy, violent. |
+| 1 | `sfx-siege-lance` | Acts 1-2 (1.3 s, 3.2 s, 4.95 s): a beam from the ground burns into the Flagship's hull | Free, about 1.5 s | A massive energy beam fired from a planet's surface striking a warship's armour: a short charged crackle, then a heavy searing beam roar that ends in a deep metallic impact boom and a groan of tearing hull. Heavy, violent. |
 | 2 | `sfx-hull-impact` | Act 2: one seeker bolt slams into the hull (3 and 4 in a row, about 0.13 s apart) | Fixed, about 0.7 s | A guided energy missile hitting a starship's hull: a fast incoming whine cut off by a hard punchy explosion with a metallic crunch and debris rattle. Short, heavy. |
-| 3 | `sfx-hull-breach` | Act 3 (9.15 s): the heaviest lance breaches the hull amidships, five explosions run along it within a second | Free, about 2.5 s | A warship's hull breached: a huge deep detonation, then a rolling chain of secondary explosions travelling along the ship, metal shrieking and air venting into space. Catastrophic, overwhelming. |
+| 3 | `sfx-hull-breach` | Act 3 (6.15 s): the heaviest lance breaches the hull amidships, five explosions run along it within a second | Free, about 2.5 s | A warship's hull breached: a huge deep detonation, then a rolling chain of secondary explosions travelling along the ship, metal shrieking and air venting into space. Catastrophic, overwhelming. |
 
 ## Already in place for later
 

@@ -40,29 +40,30 @@ export const SIGNAL = {
 
 /**
  * Withdrawal (reworked 2026-12-01, designer: "make real, impactful, real dramatic attacks ... screen
- * shake on each impact ... real visible damage"; the ship is the intro's capital ship): from high orbit
+ * shake on each impact ... real visible damage"; the ship is the intro's capital ship; cut to 10 s the
+ * same night, designer: "reduce it to 10 seconds (reduce hit times). Keep the last impactful strike"): from high orbit
  * over the lost planet.
- *   Act 1  0.0 - 3.0   the night side, crimson veins of the enemy spreading over it; the Company's lights
+ *   Act 1  0.0 - 1.8   the night side, crimson veins of the enemy spreading over it; the Company's lights
  *                      go out; a siege battery on the ground charges and the first lance hits the bow
- *   Act 2  3.0 - 8.4   evacuation craft climb to the Flagship under fire: seeker swarms and siege lances
+ *   Act 2  1.8 - 5.4   evacuation craft climb to the Flagship under fire: seeker swarms and siege lances
  *                      hit the hull one after another, each leaves a burning breach; one craft is lost
- *   Act 3  8.4 - 11.0  the jump drive charges at the prow; the heaviest lance breaches the hull amidships
+ *   Act 3  5.4 - 7.8   the jump drive charges at the prow; the heaviest lance breaches the hull amidships
  *                      (a chain of explosions); the flash and the burning ship is gone
- *   Act 4  11.0 -      the aftermath: the planet glows crimson, the ship's wreckage drifts by; the Debrief
+ *   Act 4  7.8 -       the aftermath: the planet glows crimson, the ship's wreckage drifts by; the Debrief
  */
 export const WITHDRAW = {
-  FILM_SECONDS: 14.0,
-  ACT_AT: [0, 3.0, 8.4, 11.0] as const,
+  FILM_SECONDS: 10.0,
+  ACT_AT: [0, 1.8, 5.4, 7.8] as const,
   ACT_NAMES: ["Sector overrun", "Evacuation under fire", "Emergency jump", "Aftermath"] as const,
   /** A low rumble as the veins spread (sound hook). */
-  OVERRUN_AT: 0.3,
+  OVERRUN_AT: 0.2,
   /** The veins reach the whole night side by VEINS_FULL. */
-  VEINS_FULL: 8.5,
+  VEINS_FULL: 5.6,
   /** The evacuation craft leave the ground (sound hook), one every CRAFT_STEP, each CRAFT_FLY long. */
-  CRAFT_AT: 3.1,
+  CRAFT_AT: 1.9,
   CRAFTS: 12,
-  CRAFT_STEP: 0.18,
-  CRAFT_FLY: 1.6,
+  CRAFT_STEP: 0.12,
+  CRAFT_FLY: 1.4,
   /** This craft (index) is hit on its way up and does not arrive. */
   CRAFT_LOST: 7,
   /** A siege lance gathers its charge on the ground this long before it fires. */
@@ -70,13 +71,13 @@ export const WITHDRAW = {
   /** A seeker bolt flies this long from beyond the picture to the hull. */
   BOLT_FLY: 0.95,
   /** The jump drive starts to gather light (sound hook), then the jump's flash (sound hook). */
-  CHARGE_AT: 8.5,
-  JUMP_AT: 10.3,
+  CHARGE_AT: 5.5,
+  JUMP_AT: 7.3,
   /** The last sombre chord (sound hook: mission-lost), then the Debrief card. */
-  RESOLVE_AT: 11.0,
-  DEBRIEF_AT: 11.6,
+  RESOLVE_AT: 7.8,
+  DEBRIEF_AT: 8.4,
   /** The moment shown as one still picture with reduced motion or the Instant speed. */
-  STILL_AT: 13.0,
+  STILL_AT: 9.6,
 } as const;
 
 /** One hit on the Flagship: when it lands, what fired it, how much of the hull it takes (%), how hard it shakes the picture (0..1). */
@@ -92,17 +93,17 @@ export interface WithdrawalHit {
  * come in swarms, a few tenths of a second apart. The last lance (BREACH) is the heaviest of all.
  */
 export const WITHDRAW_HITS: readonly WithdrawalHit[] = [
-  { at: 2.55, kind: "lance", dmg: 9, shake: 0.75 },
-  { at: 3.95, kind: "bolt", dmg: 4, shake: 0.4 },
-  { at: 4.08, kind: "bolt", dmg: 4, shake: 0.4 },
-  { at: 4.22, kind: "bolt", dmg: 4, shake: 0.45 },
-  { at: 5.3, kind: "lance", dmg: 11, shake: 0.85 },
-  { at: 6.4, kind: "bolt", dmg: 3, shake: 0.4 },
-  { at: 6.52, kind: "bolt", dmg: 3, shake: 0.4 },
-  { at: 6.66, kind: "bolt", dmg: 3, shake: 0.45 },
-  { at: 6.78, kind: "bolt", dmg: 4, shake: 0.5 },
-  { at: 7.7, kind: "lance", dmg: 12, shake: 0.9 },
-  { at: 9.15, kind: "lance", dmg: 21, shake: 1 },
+  { at: 1.3, kind: "lance", dmg: 9, shake: 0.75 },
+  { at: 2.2, kind: "bolt", dmg: 4, shake: 0.4 },
+  { at: 2.33, kind: "bolt", dmg: 4, shake: 0.4 },
+  { at: 2.47, kind: "bolt", dmg: 4, shake: 0.45 },
+  { at: 3.2, kind: "lance", dmg: 11, shake: 0.85 },
+  { at: 3.95, kind: "bolt", dmg: 3, shake: 0.4 },
+  { at: 4.07, kind: "bolt", dmg: 3, shake: 0.4 },
+  { at: 4.21, kind: "bolt", dmg: 3, shake: 0.45 },
+  { at: 4.33, kind: "bolt", dmg: 4, shake: 0.5 },
+  { at: 4.95, kind: "lance", dmg: 12, shake: 0.9 },
+  { at: 6.15, kind: "lance", dmg: 21, shake: 1 },
 ];
 /** The heaviest hit, amidships during the jump charge: the hull is breached. */
 export const BREACH = WITHDRAW_HITS.length - 1;

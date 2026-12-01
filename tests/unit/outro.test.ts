@@ -252,11 +252,10 @@ test("Signal Lost: about 10 s in four acts; the outer sectors fall first, the mi
   expect(LS.glitchAt(LS.SIGNAL.GLITCH_FULL)).toBe(1);
 });
 
-// CHANGED 2026-12-01 (designer): Withdrawal reworked (the intro's capital ship, heavy attacks): 14 s.
-test("Withdrawal: about 14 s in four acts; the craft climb in Act 2 (one lost), the jump in Act 3, and the veins spread", () => {
+// CHANGED 2026-12-01 (designer): Withdrawal reworked (the intro's capital ship, heavy attacks), then cut to 10 s.
+test("Withdrawal: 10 s in four acts; the craft climb in Act 2 (one lost), the jump in Act 3, and the veins spread", () => {
   const W = LS.WITHDRAW;
-  expect(W.FILM_SECONDS).toBeGreaterThanOrEqual(12);
-  expect(W.FILM_SECONDS).toBeLessThanOrEqual(15);
+  expect(W.FILM_SECONDS).toBe(10);
   expect(LS.actOf(W.ACT_AT, W.OVERRUN_AT)).toBe(1);
   expect(LS.actOf(W.ACT_AT, W.CRAFT_AT)).toBe(2);
   for (let k = 0; k < W.CRAFTS; k++) {

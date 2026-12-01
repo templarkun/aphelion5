@@ -603,10 +603,10 @@ then: about 11 seconds from high orbit. Act 1 "Sector overrun" (0-3 s): the plan
       away to the right and is gone, a ring of particles behind it. Act 4 "Aftermath": the planet
       glowing crimson, debris drifting by; the Debrief slides in at 9.2 s. Sound hooks: overrun,
       evacuation launch, craft lost, jump charge, jump, and the last chord (mission-lost) at 8.6 s.
-CHANGED (designer 2026-12-01): reworked, see T14_LOSS_04. About 14 seconds; Act 2 is "Evacuation
-      under fire" (3-8.4 s), Act 3 "Emergency jump" 8.4-11 s with the flash at 10.3 s, Act 4 from
-      11 s, Debrief at 11.6 s. The Flagship is the intro's capital ship, not a plain hull; the flak
-      that missed is replaced by the hits of T14_LOSS_04. Last chord at 11.0 s.
+CHANGED (designer 2026-12-01): reworked, see T14_LOSS_04. About 10 seconds; Act 2 is "Evacuation
+      under fire" (1.8-5.4 s), Act 3 "Emergency jump" 5.4-7.8 s with the flash at 7.3 s, Act 4 from
+      7.8 s, Debrief at 8.4 s. The Flagship is the intro's capital ship, not a plain hull; the flak
+      that missed is replaced by the hits of T14_LOSS_04. Last chord at 7.8 s.
 
 id: T14_LOSS_04
 title: Withdrawal: the capital ship under heavy fire, every hit shaking the picture and leaving damage
@@ -634,6 +634,11 @@ then: at 9.15 s, during the jump charge, the heaviest lance breaches the hull am
       drifting over the planet, as the Debrief slides in.
 note: on a phone the camera stands further back so the whole ship fits. With reduced motion or the
       Instant speed: the still picture (aftermath) and the card, no shake.
+CHANGED (designer 2026-12-01, "reduce it to 10 seconds (reduce hit times). Keep the last impactful
+      strike"): the film is 10 s. Lances at 1.3 s (bow), 3.2 s (sponson), 4.95 s (engine block);
+      seeker swarms from 2.2 s (fore deck) and 3.95 s (citadel); the breach lance at 6.15 s, its
+      chain and its 1.15 s to the jump unchanged; jump at 7.3 s, Debrief at 8.4 s. Hits, damage and
+      shake as before.
 note: sound hooks siege-lance (each lance), hull-impact (each bolt), hull-breach (the last lance),
       in docs/audio-hooks.md batch 6; the others as before.
 
