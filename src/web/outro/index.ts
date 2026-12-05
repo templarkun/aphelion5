@@ -12,7 +12,7 @@ import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalOutro } from "./LossOutro.js";
-import { HomecomingOutro, StarChartOutro, SunforgeOutro } from "./VictoryFilmOutro.js";
+import { HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
 
@@ -60,6 +60,13 @@ export const OUTROS: OutroDef[] = [
     Component: SunforgeOutro,
   },
   {
+    // Designer 2026-12-05: "Create another spectacular end-of-campaign victory outro animation ... be ambitious." Five acts.
+    id: "voidseal",
+    name: "Void Seal",
+    note: "The darkness that swallowed the Field is a ragged dark cloud, starlight bent round it: one anchor per mission won strikes its smouldering edge, threads of light weave a web over it that draws it closed, the Flagship's lance fires; it collapses, and every swallowed star comes back as a ring of light passes.",
+    Component: VoidSealOutro,
+  },
+  {
     // Kept as it was for comparison (designer 2026-11-17: "leave this version in the menu for me to see").
     id: "terraformer",
     name: "Terraformer 1.0",
@@ -74,9 +81,9 @@ export const DEFAULT_OUTRO = "terraformer2";
 /**
  * A won Campaign plays one of these, picked at random each time, for any Company (designer 2026-11-27:
  * "leave them as a random ending for any of the company. I will assign them in the very end of
- * development"; Sunforge added 2026-11-28). Terraformer 1.0 is left out: it is kept only to compare with 2.0 (System options).
+ * development"; Sunforge added 2026-11-28, Void Seal 2026-12-05). Terraformer 1.0 is left out: it is kept only to compare with 2.0 (System options).
  */
-export const VICTORY_POOL = ["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge"] as const;
+export const VICTORY_POOL = ["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge", "voidseal"] as const;
 
 /** Company id -> outro id. THE DESIGNER'S CHOICE, deferred to the end of development (2026-11-27): empty, so every Company gets one from VICTORY_POOL at random. */
 export const OUTRO_OF_COMPANY: Record<string, string> = {};

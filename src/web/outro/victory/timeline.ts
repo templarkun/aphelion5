@@ -104,7 +104,7 @@ export const CHART = {
 } as const;
 
 /** The films' ids. */
-export const VICTORY_IDS = ["homecoming", "starchart", "sunforge"] as const;
+export const VICTORY_IDS = ["homecoming", "starchart", "sunforge", "voidseal"] as const;
 export type VictoryId = (typeof VICTORY_IDS)[number];
 
 /** n moments evenly spread from a to b (one: a). */
@@ -381,4 +381,306 @@ export function latticeReach(t: number): number {
 export function forgeShake(t: number): number {
   if (t < FORGE.JETS_AT) return t >= FORGE.THRUM[0] && t < FORGE.THRUM[0] + 0.3 ? 0.12 * (1 - (t - FORGE.THRUM[0]) / 0.3) : t >= FORGE.THRUM[1] && t < FORGE.THRUM[1] + 0.3 ? 0.18 * (1 - (t - FORGE.THRUM[1]) / 0.3) : 0;
   return Math.exp(-(t - FORGE.JETS_AT) * 2.2);
+}
+
+/**
+ * Void Seal (designer 2026-12-05: "Create another spectacular end-of-campaign victory outro animation ...
+ * be ambitious"): the darkness that swallowed the Field's starlight ("The Field went dark", the Campaign's
+ * briefing) is a void, and the Flagship seals it.
+ *   Act 1  0.0 - 4.6   The Dark Field: a void in space with no stars in it, the starlight round its rim
+ *                      bent into arcs; the Flagship comes into view below, facing it
+ *   Act 2  4.6 - 10.2  Anchors: one seal anchor per mission won leaves the Flagship's spine on a trail of
+ *                      particles and strikes the void's rim (its mission tag beside it); threads of light
+ *                      run round the rim from anchor to anchor
+ *   Act 3  10.2 - 15.2 The Weave: threads shoot across the void and weave a net; the net draws the void
+ *                      closed (two heavy pulls), its rim heats from crimson to white; the spinal lance charges
+ *   Act 4  15.2 - 19.6 Collapse: the lance fires, the void collapses to a point, a held breath, then the
+ *                      release: a white flash, a shock ring out through the camera, every swallowed star
+ *                      comes back as it passes, and the nebula hidden behind the dark is revealed
+ *   Act 5  19.6 -      Light returns: a ring of light where the void was, one beacon of the seal per
+ *                      mission won round it; the camera drifts back; the Debrief
+ */
+export const VOID = {
+  FILM_SECONDS: 25.5,
+  ACT_AT: [0, 4.6, 10.2, 15.2, 19.6] as const,
+  ACT_NAMES: ["The Dark Field", "Anchors", "The Weave", "Collapse", "Light returns"] as const,
+  /** The camera tilts down from the void and the Flagship glides into the picture (sound hook: the void's drone at 0.3 s). */
+  DRONE_AT: 0.3,
+  REVEAL_AT: 0.9,
+  SETTLE_AT: 4.2,
+  /** The anchors: the first leaves at ANCHOR_AT (sound hook, once each), the last no later than ANCHOR_AT + ANCHOR_SPAN, at most ANCHOR_STEP apart; each flies ANCHOR_FLY to the rim (sound hook as it strikes). */
+  ANCHOR_AT: 4.9,
+  ANCHOR_SPAN: 2.3,
+  ANCHOR_STEP: 0.26,
+  ANCHOR_FLY: 1.35,
+  /** Threads round the rim from anchor to anchor (sound hook at RING_AT), then across the void (the weave); each thread takes THREAD_FLY to cross. */
+  RING_AT: 8.75,
+  RING_END: 9.9,
+  WEAVE_AT: 10.3,
+  WEAVE_END: 12.3,
+  THREAD_FLY: 0.4,
+  /** The net draws the void closed between these, in two heavy pulls (sound hooks: the thrums). */
+  TIGHT_AT: 12.5,
+  TIGHT_END: 15.1,
+  THRUM: [12.95, 13.95] as const,
+  /** How small the void is drawn by the net, a share of its first size. */
+  TIGHT_TO: 0.24,
+  /** The spinal lance charges at the bow (sound hook), fires (sound hook). */
+  CHARGE_AT: 13.3,
+  FIRE_AT: 15.2,
+  /** The void collapses to a point (sound hook), the held breath, the release (sound hook): flash, shock ring, starlight. */
+  COLLAPSE_AT: 15.45,
+  FREEZE_AT: 15.9,
+  RELEASE_AT: 16.3,
+  /** The shock ring leaves the picture by WAVE_END; every swallowed star is back by STARS_END; the nebula is fully lit by NEBULA_FULL. */
+  WAVE_END: 18.0,
+  STARS_END: 17.3,
+  NEBULA_FULL: 19.6,
+  /** The seal's beacons light one per mission won round the ring of light. */
+  SEAL_AT: 17.3,
+  SEAL_END: 18.9,
+  /** The camera drifts back. */
+  PULL_AT: 19.2,
+  PULL_END: 25.0,
+  /** The last chord (sound hook: playVictoryResolve), then the Debrief card. */
+  RESOLVE_AT: 20.8,
+  DEBRIEF_AT: 21.4,
+  /** The moment shown as one still picture with reduced motion or the Instant speed. */
+  STILL_AT: 24.0,
+  /**
+   * The sky's swallowed stars (they come back at the release), how far round the void they lie and how far
+   * the shock ring reaches by WAVE_END (the picture's size units, from the void's middle; the ring is an
+   * ellipse WAVE_FLAT as high as it is wide, a ring seen a little from the side).
+   */
+  HIDDEN: 1800,
+  SKY_REACH: 2.2,
+  WAVE_REACH: 3.2,
+  WAVE_FLAT: 0.8,
+} as const;
+
+const clampV = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
+const easeV = (x: number): number => x * x * (3 - 2 * x);
+
+/** How many seal anchors: one per mission won, at least one, at most 12. */
+export function anchorCount(missions: number): number {
+  return Math.max(1, Math.min(12, missions));
+}
+/** When each anchor leaves the Flagship (it strikes the rim VOID.ANCHOR_FLY later). */
+export function anchorTimes(missions: number): number[] {
+  const n = anchorCount(missions);
+  const step = n > 1 ? Math.min(VOID.ANCHOR_STEP, VOID.ANCHOR_SPAN / (n - 1)) : 0;
+  return Array.from({ length: n }, (_, i) => VOID.ANCHOR_AT + i * step);
+}
+/** How many anchors have struck the rim by film time t. */
+export function anchorsBy(t: number, missions: number): number {
+  return anchorTimes(missions).filter((a) => t >= a + VOID.ANCHOR_FLY).length;
+}
+/** The points of the net round the rim: the anchors, and relay drones to make at least three. */
+export function netPoints(missions: number): number {
+  return Math.max(3, anchorCount(missions));
+}
+/** A knot of the net: its angle round the void (the picture's angle, down = +pi/2, before the void turns) and how far out, 0 (the heart) .. 1 (the rim). */
+export interface NetNode {
+  a: number;
+  rho: number;
+  rim: boolean;
+}
+/** One thread of the net: from knot a (already lit) to knot b, when it leaves a, and whether it runs round the rim. */
+export interface Thread {
+  a: number;
+  b: number;
+  at: number;
+  rim: boolean;
+}
+/** The whole net: its knots, its threads in the order they are spun, when each knot lights. */
+export interface Net {
+  nodes: NetNode[];
+  threads: Thread[];
+  litAt: number[];
+}
+/** When the anchors strike: the rim knot each anchor pins (nearest the ship first), and when; knots with no anchor get a relay drone with the last. */
+export function rimPins(missions: number): { order: number[]; at: number[] } {
+  const m = netPoints(missions);
+  const nA = anchorCount(missions);
+  const launches = anchorTimes(missions);
+  const order: number[] = [];
+  for (let i = 0; order.length < m; i++) {
+    order.push(i);
+    if (order.length < m) order.push(m - 1 - i);
+  }
+  const at = Array.from({ length: m }, () => launches[nA - 1]! + VOID.ANCHOR_FLY + 0.15);
+  order.slice(0, nA).forEach((j, k) => (at[j] = launches[k]! + VOID.ANCHOR_FLY));
+  return { order, at };
+}
+/** Delaunay triangles of the points (Bowyer-Watson; a few dozen points). */
+function delaunay(pts: [number, number][]): [number, number, number][] {
+  const n = pts.length;
+  const all: [number, number][] = [...pts, [-10, -10], [10, -10], [0, 10]];
+  type Tri = { i: number; j: number; k: number; cx: number; cy: number; r2: number };
+  const make = (i: number, j: number, k: number): Tri => {
+    const [ax, ay] = all[i]!;
+    const [bx, by] = all[j]!;
+    const [cx, cy] = all[k]!;
+    const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const a2 = ax * ax + ay * ay;
+    const b2 = bx * bx + by * by;
+    const c2 = cx * cx + cy * cy;
+    const ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
+    const uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+    return { i, j, k, cx: ux, cy: uy, r2: (ax - ux) ** 2 + (ay - uy) ** 2 };
+  };
+  let tris: Tri[] = [make(n, n + 1, n + 2)];
+  for (let p = 0; p < n; p++) {
+    const [px, py] = all[p]!;
+    const bad = tris.filter((t) => (px - t.cx) ** 2 + (py - t.cy) ** 2 < t.r2 - 1e-12);
+    const edges = new Map<string, [number, number]>();
+    for (const t of bad)
+      for (const [a, b] of [[t.i, t.j], [t.j, t.k], [t.k, t.i]] as const) {
+        const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+        if (edges.has(key)) edges.delete(key);
+        else edges.set(key, [a, b]);
+      }
+    tris = tris.filter((t) => !bad.includes(t));
+    for (const [a, b] of edges.values()) tris.push(make(a, b, p));
+  }
+  return tris.filter((t) => t.i < n && t.j < n && t.k < n).map((t) => [t.i, t.j, t.k]);
+}
+const nets = new Map<number, Net>();
+/**
+ * The seal's net for this many missions won: the knots on the rim (the anchors) and relay knots scattered
+ * inside, joined as triangles (no star polygons, no rings: an uneven web), spun from the rim
+ * inwards. Threads round the rim first (RING_AT .. RING_END), then across (WEAVE_AT .. WEAVE_END), each from a
+ * knot already lit; a knot lights when the first thread reaches it.
+ */
+export function netOf(missions: number): Net {
+  const m = netPoints(missions);
+  const hit = nets.get(m);
+  if (hit) return hit;
+  const step = (Math.PI * 2) / m;
+  const nodes: NetNode[] = Array.from({ length: m }, (_, j) => ({ a: Math.PI / 2 + (j + 0.5) * step, rho: 1, rim: true }));
+  // Relay knots scattered over the inside (darts thrown, none too close to another or to the rim's knots): an uneven web, not rings.
+  const inside = 0.8 * Math.cos(Math.PI / m);
+  const want = Math.max(3, Math.round(m * 1.4));
+  const gap = 0.85 * Math.sqrt((Math.PI * inside * inside) / want);
+  const pts = nodes.map((p) => [Math.cos(p.a) * p.rho, Math.sin(p.a) * p.rho] as [number, number]);
+  for (let k = 0, got = 0; k < 600 && got < want; k++) {
+    const r = inside * Math.sqrt(hashOf(5101 + m * 977 + k * 7));
+    const a = hashOf(5203 + m * 613 + k * 11) * Math.PI * 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (pts.some(([px, py], i) => Math.hypot(px - x, py - y) < gap * (i < m ? 0.9 : 1))) continue;
+    pts.push([x, y]);
+    nodes.push({ a, rho: r, rim: false });
+    got++;
+  }
+  const xy = nodes.map((p) => [Math.cos(p.a) * p.rho, Math.sin(p.a) * p.rho] as [number, number]);
+  const seen = new Set<string>();
+  const edges: [number, number][] = [];
+  for (const [i, j, k] of delaunay(xy))
+    for (const [a, b] of [[i, j], [j, k], [k, i]] as const) {
+      const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push([a, b]);
+    }
+  const { at: pin } = rimPins(missions);
+  const litAt = nodes.map((p, j) => (p.rim ? pin[j]! : Infinity));
+  // Round the rim first, knot to knot.
+  const ringAt = spread(m, VOID.RING_AT, VOID.RING_END - VOID.THREAD_FLY);
+  const threads: Thread[] = Array.from({ length: m }, (_, i) => ({ a: i, b: (i + 1) % m, at: ringAt[i]!, rim: true }));
+  // Then across, from the rim inwards: the outer threads first, in an uneven order so the weave crosses back and forth.
+  const isRing = (a: number, b: number) => a < m && b < m && ((a + 1) % m === b || (b + 1) % m === a);
+  const across = edges
+    .filter(([a, b]) => !isRing(a, b))
+    .map(([a, b]) => {
+      const [o, i] = nodes[a]!.rho >= nodes[b]!.rho ? [a, b] : [b, a];
+      return { o, i, key: 2 - nodes[o]!.rho - nodes[i]!.rho + 0.35 * hashOf(o * 31 + i * 17 + 5309) };
+    })
+    .sort((x, y) => x.key - y.key);
+  const acrossAt = spread(across.length, VOID.WEAVE_AT, VOID.WEAVE_END - VOID.THREAD_FLY);
+  // Each slot takes the first thread (in that order) with a lit end; it is spun from that end.
+  const left = [...across];
+  for (const slot of acrossAt) {
+    const k = Math.max(0, left.findIndex((e) => litAt[e.o]! < Infinity || litAt[e.i]! < Infinity));
+    const e = left.splice(k, 1)[0]!;
+    const [a, b] = litAt[e.i]! < litAt[e.o]! ? [e.i, e.o] : [e.o, e.i];
+    const at = Math.max(slot, litAt[a]!);
+    threads.push({ a, b, at, rim: false });
+    litAt[b] = Math.min(litAt[b]!, at + VOID.THREAD_FLY);
+  }
+  threads.sort((x, y) => (x.rim === y.rim ? x.at - y.at : x.rim ? -1 : 1));
+  const net = { nodes, threads, litAt };
+  nets.set(m, net);
+  return net;
+}
+/** How many threads of the net are whole by film time t. */
+export function threadsBy(t: number, missions: number): number {
+  return netOf(missions).threads.filter((th) => t >= th.at + VOID.THREAD_FLY).length;
+}
+/** How the void turns (radians) at film time t: slowly, then faster as the net draws it in, a spin as it collapses. */
+export function voidTurn(t: number): number {
+  const tight = clampV((t - VOID.TIGHT_AT) / (VOID.FREEZE_AT - VOID.TIGHT_AT));
+  return 0.03 * Math.min(t, VOID.FREEZE_AT) + 1.4 * tight * tight * tight;
+}
+/** The void's size at film time t, a share of its first size: drawn in by the net in two pulls, then collapsing to nothing. */
+export function voidSize(t: number): number {
+  if (t < VOID.TIGHT_AT) return 1;
+  if (t >= VOID.FREEZE_AT) return 0;
+  // Two heavy pulls (at the thrums), easing to TIGHT_TO.
+  const u = clampV((t - VOID.TIGHT_AT) / (VOID.TIGHT_END - VOID.TIGHT_AT));
+  const pull1 = easeV(clampV((t - VOID.THRUM[0] + 0.25) / 0.7));
+  const pull2 = easeV(clampV((t - VOID.THRUM[1] + 0.25) / 0.7));
+  const k = 0.25 * u + 0.35 * pull1 + 0.4 * pull2;
+  const tight = 1 - (1 - VOID.TIGHT_TO) * Math.min(1, k);
+  if (t < VOID.COLLAPSE_AT) return tight;
+  const c = clampV((t - VOID.COLLAPSE_AT) / (VOID.FREEZE_AT - VOID.COLLAPSE_AT));
+  return tight * (1 - c * c * c);
+}
+/** The shock ring's radius after the release, in the picture's size units from the void's middle (0 before). */
+export function sealWave(t: number): number {
+  if (t < VOID.RELEASE_AT) return 0;
+  const u = clampV((t - VOID.RELEASE_AT) / (VOID.WAVE_END - VOID.RELEASE_AT));
+  return VOID.WAVE_REACH * (1 - Math.pow(1 - u, 1.6));
+}
+/** When the shock ring reaches distance d (the same units): a swallowed star there comes back then. */
+export function waveReaches(d: number): number {
+  const k = clampV(d / VOID.WAVE_REACH);
+  const u = 1 - Math.pow(1 - k, 1 / 1.6);
+  return VOID.RELEASE_AT + u * (VOID.WAVE_END - VOID.RELEASE_AT);
+}
+/** Where swallowed star k sits, from the void's middle in the picture's size units (an ellipse, flatter than it is wide), and its distance in the wave's terms. */
+export function hiddenStar(k: number): { u: number; v: number; d: number } {
+  const a = hashOf(k * 7 + 4001) * Math.PI * 2;
+  const d = 0.06 + Math.sqrt(hashOf(k * 13 + 4003)) * (VOID.SKY_REACH - 0.06);
+  return { u: Math.cos(a) * d, v: Math.sin(a) * d * VOID.WAVE_FLAT, d };
+}
+let backAt: number[] | undefined;
+/** When each swallowed star comes back. */
+export function starReturns(): number[] {
+  return (backAt ??= Array.from({ length: VOID.HIDDEN }, (_, i) => waveReaches(hiddenStar(i).d)));
+}
+/** How many swallowed stars are back by film time t. */
+export function starsBack(t: number): number {
+  if (t < VOID.RELEASE_AT) return 0;
+  return starReturns().filter((r) => r <= t).length;
+}
+/** When each beacon of the seal lights round the ring of light: one per mission won. */
+export function beaconTimes(missions: number): number[] {
+  return spread(anchorCount(missions), VOID.SEAL_AT, VOID.SEAL_END);
+}
+/** How many beacons of the seal are lit by film time t. */
+export function beaconsBy(t: number, missions: number): number {
+  return beaconTimes(missions).filter((b) => t >= b).length;
+}
+/** How far the camera has drifted back, 0..1. */
+export function voidPull(t: number): number {
+  return easeV(clampV((t - VOID.PULL_AT) / (VOID.PULL_END - VOID.PULL_AT)));
+}
+/** The shake of the picture at film time t, 0..1: the net's pulls, the lance, the release. */
+export function voidShake(t: number): number {
+  let k = 0;
+  for (const [at, a] of [[VOID.THRUM[0], 0.14], [VOID.THRUM[1], 0.2], [VOID.FIRE_AT, 0.32]] as const) if (t >= at) k = Math.max(k, a * Math.exp(-(t - at) * 5));
+  if (t >= VOID.COLLAPSE_AT && t < VOID.FREEZE_AT) k = Math.max(k, 0.16 * ((t - VOID.COLLAPSE_AT) / (VOID.FREEZE_AT - VOID.COLLAPSE_AT)));
+  if (t >= VOID.RELEASE_AT) k = Math.max(k, Math.exp(-(t - VOID.RELEASE_AT) * 1.9));
+  return k;
 }

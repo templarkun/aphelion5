@@ -43,7 +43,17 @@ import {
   playSunforgeShell,
   playSunforgeSwarm,
   playSunforgeThrum,
+  playSealAnchorLaunch,
+  playSealAnchorStrike,
+  playSealLanceCharge,
+  playSealLanceFire,
+  playSealThrum,
+  playSealWeave,
+  playStarlightReturn,
   playVictoryResolve,
+  playVoidCollapse,
+  playVoidDrone,
+  playVoidRelease,
 } from "../briefing/soundHooks.js";
 import { Debrief } from "./Debrief.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
@@ -52,6 +62,7 @@ import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createHomecomingScene } from "./victory/homecoming.js";
 import { createStarChartScene } from "./victory/starchart.js";
 import { createSunforgeScene } from "./victory/sunforge.js";
+import { createVoidSealScene } from "./victory/voidseal.js";
 import {
   actAt,
   burstsBy,
@@ -78,6 +89,15 @@ import {
   worldCount,
   latticeReach,
   igniteAt,
+  VOID,
+  anchorCount,
+  anchorTimes,
+  anchorsBy,
+  beaconsBy,
+  starsBack,
+  threadsBy,
+  netOf,
+  voidSize,
   type VictoryId,
 } from "./victory/timeline.js";
 
@@ -203,6 +223,48 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
       jets: t >= FORGE.JETS_AT ? 1 : 0,
       relays: relaysBy(t, won(s)),
       lattice: latticeReach(t) >= 1 ? 1 : 0,
+    }),
+  },
+  voidseal: {
+    id: "voidseal",
+    ...VOID,
+    cues: (s) => [
+      { at: VOID.DRONE_AT, play: playVoidDrone },
+      ...anchorTimes(won(s)).map((at, i, all) => ({ at, play: () => playSealAnchorLaunch(i, all.length) })),
+      ...anchorTimes(won(s)).map((at, i, all) => ({ at: at + VOID.ANCHOR_FLY, play: () => playSealAnchorStrike(i, all.length) })),
+      { at: VOID.RING_AT, play: playSealWeave },
+      ...VOID.THRUM.map((at, i) => ({ at, play: () => playSealThrum(i) })),
+      { at: VOID.CHARGE_AT, play: playSealLanceCharge },
+      { at: VOID.FIRE_AT, play: playSealLanceFire },
+      { at: VOID.COLLAPSE_AT, play: playVoidCollapse },
+      { at: VOID.RELEASE_AT, play: playVoidRelease },
+      { at: VOID.RELEASE_AT + 0.35, play: playStarlightReturn },
+      { at: VOID.RESOLVE_AT, keep: true, play: playVictoryResolve },
+    ],
+    scene: (theme, stats) => createVoidSealScene({ theme, stats }),
+    caption: (t, act, s) => {
+      if (act === 1) return t < VOID.SETTLE_AT - 1 ? "The Field went dark · no starlight returns from it" : `Seal anchors armed · ${anchorCount(won(s))}`;
+      if (act === 2) return anchorsBy(t, won(s)) < anchorCount(won(s)) ? `Anchors set · ${anchorsBy(t, won(s))} of ${anchorCount(won(s))} missions` : "Threading the rim";
+      if (act === 3) {
+        const all = netOf(won(s)).threads.length;
+        if (threadsBy(t, won(s)) < all) return `Weaving the seal · ${threadsBy(t, won(s))} of ${all} threads`;
+        return t < VOID.CHARGE_AT ? "Drawing the seal closed" : "Spinal lance charging";
+      }
+      if (act === 4) {
+        if (t < VOID.COLLAPSE_AT) return "Fire";
+        if (t < VOID.RELEASE_AT) return "Collapse";
+        return starsBack(t) < VOID.HIDDEN ? "The light comes back" : "The Field is sealed";
+      }
+      return `${s.campaignName} · the Field is lit again`;
+    },
+    marks: (t, s) => ({
+      anchors: anchorsBy(t, won(s)),
+      threads: threadsBy(t, won(s)),
+      sealed: voidSize(t) <= VOID.TIGHT_TO + 1e-6 && t >= VOID.TIGHT_END ? 1 : 0,
+      fired: t >= VOID.FIRE_AT ? 1 : 0,
+      released: t >= VOID.RELEASE_AT ? 1 : 0,
+      starlight: starsBack(t),
+      beacons: beaconsBy(t, won(s)),
     }),
   },
 };
@@ -393,4 +455,7 @@ export function StarChartOutro(p: OutroProps): ReactElement {
 }
 export function SunforgeOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.sunforge} />;
+}
+export function VoidSealOutro(p: OutroProps): ReactElement {
+  return <VictoryFilmOutro {...p} film={FILMS.voidseal} />;
 }

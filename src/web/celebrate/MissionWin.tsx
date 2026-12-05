@@ -20,7 +20,8 @@
  *
  * This component also plays the other wins (designer 2026-11-21), on the same page and the same props:
  * Perimeter Sweep (sweepFx.ts), Sector Flip (flipFx.ts), Chain Surge (chainSurgeFx.ts), Beacon Spiral (beaconFx.ts),
- * Resonance (resonanceFx.ts), Murmuration (murmurationFx.ts), Singularity (singularityFx.ts), Armillary (armillaryFx.ts) (the last six designer 2026-11-27), Aurora (auroraFx.ts) and Circuit Trace (circuitFx.ts) (designer 2026-11-28). It waits for the Field and the Trophies'
+ * Resonance (resonanceFx.ts), Murmuration (murmurationFx.ts), Singularity (singularityFx.ts), Armillary (armillaryFx.ts) (the last six designer 2026-11-27), Aurora (auroraFx.ts) and Circuit Trace (circuitFx.ts) (designer 2026-11-28), Flyover
+ * (flyoverFx.ts, designer 2026-12-05). It waits for the Field and the Trophies'
  * flight, then plays the piece picked for the mission (`show.piece`), and every mission won has one:
  * Eliminate Alpha, Beta, Gamma, and Salvage.
  */
@@ -40,6 +41,11 @@ import {
   onCircuitEntry,
   onCircuitLock,
   onCircuitPower,
+  onFlyoverApproach,
+  onFlyoverBar,
+  onFlyoverBoom,
+  onFlyoverPass,
+  onFlyoverSalute,
   onArmillaryLock,
   onArmillarySpin,
   onResonanceDrop,
@@ -79,9 +85,10 @@ import { type Ripples, beatTimes, latticeOf, paintResonance, resonanceLook, ripp
 import { boardJolt, flipLook, flipStarts, paintFlip } from "./flipFx.js";
 import { arrival, shineAt } from "./shine.js";
 import { burstAt, cellAt, paintSweep, recoil } from "./sweepFx.js";
-import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLY, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, STILL, SURGE, SWEEP, WIN, span } from "./timeline.js";
+import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLY, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, STILL, SURGE, SWEEP, WIN, span } from "./timeline.js";
 import { auroraLook, paintAurora } from "./auroraFx.js";
 import { type Circuit, circuitLook, circuitOf, paintCircuit } from "./circuitFx.js";
+import { type FlyPlan, flyoverLook, flyPlanOf, paintFlyover } from "./flyoverFx.js";
 import { armillaryLook, armillaryPlan, paintArmillary } from "./armillaryFx.js";
 import { paintSingularity, singularityLook } from "./singularityFx.js";
 import { type Geo, dot, keepUp, measure, rgba, seq } from "./winKit.js";
@@ -422,6 +429,7 @@ const PIECE_TIMES: Record<string, { total: number; out: readonly [number, number
   aurora: { total: AURORA.total, out: AURORA.out, act: (t) => (t < AURORA.rise[1] ? 1 : t < AURORA.gather[0] + 0.2 ? 2 : t < AURORA.fade ? 3 : 4) },
   circuitTrace: { total: CIRCUIT.total, out: CIRCUIT.out, act: (t) => (t < CIRCUIT.drop[1] ? 1 : t < CIRCUIT.surge[0] + 0.25 ? 2 : t < CIRCUIT.cool ? 3 : 4) },
   armillary: { total: ARMILLARY.total, out: ARMILLARY.out, act: (t) => (t < ARMILLARY.spin[0] ? 1 : t < ARMILLARY.align[0] ? 2 : t < ARMILLARY.release ? 3 : 4) },
+  flyover: { total: FLYOVER.total, out: FLYOVER.out, act: (t) => (t < FLYOVER.pass ? 1 : t < FLYOVER.boom ? 2 : t < FLYOVER.settle ? 3 : 4) },
 };
 
 export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWinProps) {
@@ -474,6 +482,8 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     let touched = new Map<string, number>();
     // Circuit Trace: the board as a circuit.
     let circuit: Circuit | undefined;
+    // Flyover: the Flagship's way over the board.
+    let fly: FlyPlan | undefined;
     const flat = new Set(Object.entries(show.state.field).filter(([, st]) => st.length === 0).map(([k]) => k));
     cbs.current.onHold(still ? 0 : show.fresh);
     // The Mission bar glows gold once the win has gone through it (on <html>: React rewrites the bar's own classes).
@@ -504,7 +514,9 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
                         ? [AURORA.dim, AURORA.dimTo]
                         : id === "circuitTrace"
                           ? [CIRCUIT.dim, CIRCUIT.dimTo]
-                          : [WIN.dim, 0.34];
+                          : id === "flyover"
+                            ? [FLYOVER.dim, FLYOVER.dimTo]
+                            : [WIN.dim, 0.34];
     const dimAt = (t: number) => {
       if (still) return dimTo * Math.max(0, Math.min(1, t / 0.15, (STILL - t) / 0.15));
       return dimTo * easeOut(span(t, dimSpan)) * (1 - span(t, T.out));
@@ -533,6 +545,8 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
         if (id === "armillary") touched = armillaryPlan(r.sectors, r.fw, r.fh, r.tile);
         const cc = id === "circuitTrace" ? circuitOf(r.sectors, r.fw, r.tile) : undefined;
         circuit = cc;
+        const fp = id === "flyover" ? flyPlanOf(r, window.innerWidth, window.innerHeight) : undefined;
+        fly = fp;
         const closeOf = new Map(cc?.sectors.map((x) => [x.key, x.closes]) ?? []);
         const reach = Math.max(r.tile, ...r.sectors.map(([, x, y]) => Math.hypot(x - r.fw / 2, y - r.fh / 2)));
         // The units move as the win passes (nothing moves in the still picture).
@@ -567,6 +581,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
             const p = at.get(key);
             return p ? armillaryLook(r.fw, r.fh, p[0], p[1], t, r.tile) : undefined;
           }
+          if (id === "flyover") return fp ? flyoverLook(fp, key, t, r.tile) : undefined;
           if (id === "chainSurge") return surgeLook(t - (leapAt.get(key) ?? Infinity), r.tile);
           if (id === "beaconSpiral") return beaconLook(t - (beamAt.get(key) ?? Infinity), t, r.tile);
           if (id === "sectorFlip") return flipLook(t, flat.has(key) ? undefined : starts.get(key), r.tile, boardJolt(t, starts.values(), r.tile));
@@ -618,7 +633,9 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
                         ? { slam: AURORA.slam, sub: AURORA.sub, badgesAt: AURORA.badgesAt, badgeStep: AURORA.badgeStep, badgeFall: AURORA.badgeFall }
                         : id === "circuitTrace"
                           ? { slam: CIRCUIT.slam, sub: CIRCUIT.sub, badgesAt: CIRCUIT.badgesAt, badgeStep: CIRCUIT.badgeStep, badgeFall: CIRCUIT.badgeFall }
-                          : { slam: WIN.slam, sub: WIN.sub, badgesAt: WIN.badgesAt, badgeStep: WIN.badgeStep, badgeFall: WIN.badgeFall };
+                          : id === "flyover"
+                            ? { slam: FLYOVER.slam, sub: FLYOVER.sub, badgesAt: FLYOVER.badgesAt, badgeStep: FLYOVER.badgeStep, badgeFall: FLYOVER.badgeFall }
+                            : { slam: WIN.slam, sub: WIN.sub, badgesAt: WIN.badgesAt, badgeStep: WIN.badgeStep, badgeFall: WIN.badgeFall };
     const styleBanner = (t: number) => {
       const s = still ? 1 : span(t, B.slam);
       if (band.current) {
@@ -722,6 +739,15 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
         if (crossed(CIRCUIT.lock)) (onCircuitLock(), won(true));
         if (crossed(CIRCUIT.slam[1])) playMissionComplete();
         if (crossed(CIRCUIT.out[0])) onUpgradeSheetOpen();
+      } else if (id === "flyover") {
+        if (crossed(FLYOVER.approach[0])) onFlyoverApproach();
+        if (crossed(FLYOVER.pass)) onFlyoverPass();
+        const v = fly?.volleys ?? [];
+        v.forEach((a, i) => crossed(a) && onFlyoverSalute(i, v.length));
+        if (crossed(FLYOVER.boom)) onFlyoverBoom();
+        if (crossed(FLYOVER.bar)) (onFlyoverBar(), won(true));
+        if (crossed(FLYOVER.slam[1])) playMissionComplete();
+        if (crossed(FLYOVER.out[0])) onUpgradeSheetOpen();
       } else {
         if (crossed(WIN.wave[0])) playWinSweep();
         if (crossed(WIN.slam[1])) playMissionComplete();
@@ -792,6 +818,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
           else if (id === "armillary") paintArmillary(g, geo, t, still, all, q, touched);
           else if (id === "aurora") paintAurora(g, geo, t, still, all, q);
           else if (id === "circuitTrace" && circuit) paintCircuit(g, geo, t, still, all, q, circuit);
+          else if (id === "flyover" && fly) paintFlyover(g, geo, t, still, all, q, fly, k);
           else paint(g, geo, t, still, fade, badges, band.current?.getBoundingClientRect());
         }
         style(t, fade);

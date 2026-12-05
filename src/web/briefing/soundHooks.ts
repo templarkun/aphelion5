@@ -221,6 +221,46 @@ export function playSunforgeRelay(_index: number, _of: number): void {
 export function playSunforgeLattice(): void {
   sfx("forge-lattice");
 }
+/** Void Seal, Act 1 (designer 2026-12-05): the void's low drone as the film opens on the dark. */
+export function playVoidDrone(): void {
+  sfx("void-drone");
+}
+/** Void Seal, Act 2: one seal anchor per mission won leaves the Flagship's spine (index of of). */
+export function playSealAnchorLaunch(_index: number, _of: number): void {
+  sfx("seal-anchor-launch");
+}
+/** Void Seal, Act 2: an anchor strikes the void's smouldering edge (index of of). */
+export function playSealAnchorStrike(_index: number, _of: number): void {
+  sfx("seal-anchor-strike");
+}
+/** Void Seal, Act 2: threads of light start running from anchor to anchor (one long sound for the whole weave). */
+export function playSealWeave(): void {
+  sfx("seal-weave");
+}
+/** Void Seal, Act 3: the net pulls the void closed (twice: index 0, 1). */
+export function playSealThrum(_index: number): void {
+  sfx("seal-thrum");
+}
+/** Void Seal, Act 3: the spinal lance charges at the bow. */
+export function playSealLanceCharge(): void {
+  sfx("seal-lance-charge");
+}
+/** Void Seal, Act 4: the spinal lance fires into the void. */
+export function playSealLanceFire(): void {
+  sfx("seal-lance-fire");
+}
+/** Void Seal, Act 4: the void collapses to a point; then silence (the held breath). */
+export function playVoidCollapse(): void {
+  sfx("void-collapse");
+}
+/** Void Seal, Act 4: the release: the white flash and the ring of light out through the camera. The film's big moment. */
+export function playVoidRelease(): void {
+  sfx("void-release");
+}
+/** Void Seal, Act 4: every swallowed star comes back as the ring passes (a shimmer). */
+export function playStarlightReturn(): void {
+  sfx("starlight-return");
+}
 /**
  * Mission celebrations (designer 2026-11-20, src/web/celebrate/). The kill, Alpha Down: the last
  * required Omega unit is destroyed.
@@ -465,3 +505,24 @@ export function onCircuitPower(index: number, of: number): void {
 }
 /** Circuit Trace, Act 3: the whole circuit locks gold. */
 export function onCircuitLock(): void {}
+/** Flyover (win), Act 1: the Flagship's engines swell beyond the edge of the Field (audio batch 8 "flyover-approach"). */
+export function onFlyoverApproach(): void {
+  sfx("flyover-approach");
+}
+/** Flyover, Act 2: the Flagship roars in low over the board (audio batch 8 "flyover-pass"). */
+export function onFlyoverPass(): void {
+  sfx("flyover-pass");
+}
+/** Flyover, Act 2: a volley of salute flares leaves its flanks (index of count; audio batch 8 "flyover-salute"). */
+export function onFlyoverSalute(index: number, of: number): void {
+  void of;
+  sfx("flyover-salute", { volume: index === 0 ? 1 : 0.8 });
+}
+/** Flyover, Act 3: it pulls up and the boom runs over the board (audio batch 8 "flyover-boom"). */
+export function onFlyoverBoom(): void {
+  sfx("flyover-boom");
+}
+/** Flyover, Act 3: it crosses the Mission bar, which turns gold (audio batch 8 "flyover-bar"). */
+export function onFlyoverBar(): void {
+  sfx("flyover-bar");
+}

@@ -62,6 +62,10 @@
 # standing rule that every new animation joins it (T14_ANIM_04); System options without the
 # preview list (T14_ANIM_05). CHANGED note on T14_R27_04. Checked by
 # tests/unit/gallery.test.ts and scripts/ui-gallery.mjs (browser group `gallery`).
+# Void Seal and Flyover, 2026-12-05: a seventh victory outro (T14_OUTRO_02), one of seven at random
+# (CHANGED note on T14_WIN_04); a twelfth mission win, Flyover (T14_WIN_13), one of twelve at random
+# (CHANGED note on T14_WIN_12). Both in the Animations gallery. Checked by tests/unit/outro.test.ts,
+# tests/unit/celebrate.test.ts, scripts/ui-victory.mjs and scripts/ui-celebrate.mjs.
 ################################################################################
 
 === FORMAT SPEC ===
@@ -737,6 +741,7 @@ then: one of Terraformer 2.0, Surface Terraform, Orbital Claim, Homecoming and S
       System options says which five may play and still plays each one on its own button.
 note: Which Company gets which outro is decided at the very end of development (open questions).
 CHANGED (designer 2026-11-28): Sunforge joins them: one of six at random (T14_OUTRO_01).
+CHANGED (designer 2026-12-05): Void Seal joins them: one of seven at random (T14_OUTRO_02).
 
 id: T14_WIN_05
 title: Chain Surge
@@ -888,6 +893,35 @@ then: about 5.6 seconds on the Field. Act 1 (0-0.9 s): the Field dims; a faint d
       cold from the edge of the Field inwards, throwing off sparks; everything fades.
 note: As T14_WIN_11. Sectors that do not touch the rest of the board are reached by a jump. System
       options lists Aurora and Circuit Trace for Alpha, Beta, Gamma and Salvage (76 buttons).
+CHANGED 2026-12-05: one of twelve wins now (T14_WIN_13).
+
+id: T14_WIN_13
+title: Flyover
+source: designer 2026-12-05 ("create one more mission win celebration (which will be played after each
+        mission at random) ... be ambitious")
+given: a mission won, Flyover picked (or the Animations gallery > Flyover), Normal speed
+then: about 5.8 seconds on the Field. Act 1 (0-0.75 s): the Field dims; the Mission bar's cells light
+      one by one; a teal engine glow swells beyond the board's edge, on the side away from the bar, and
+      the tiles start to tremble.
+      Act 2 (0.75-2.75 s): the Flagship itself (the intro's capital ship, seen from above, lit by a low
+      sun, its drives burning teal) sweeps in low over the board on a curve, through the sector the
+      deciding unit left (the middle after the Developer tool), towards the Mission bar; a long trail
+      of ion particles hangs behind it; its shadow runs over the tiles (they darken under it); its
+      engine wash lifts each tile it passes, which settles back with a bounce, and kicks dust off its
+      edges. It throws a salute off its flanks in volleys: one flare per sector arcs down onto every
+      sector; each lands with a flash and a spray of sparks, the tile presses down, its corners light,
+      and the flare keeps burning on the sector, spitting sparks.
+      Act 3 (2.75-4.4 s): it banks and pulls up, climbing towards the camera (it grows), contrails off
+      its wing tips, a vapour cone of mist round its after half; the boom: a band of dust and a thin
+      uneven crest of light run out over the whole Field and every tile jolts as it passes; the ship
+      crosses the Mission bar at 3.25 s (the bar flares and turns gold) and is gone off the top of the
+      page; MISSION COMPLETE slams in at 3.8 s with its line and badges (the standard banner).
+      Act 4 (4.4-5.8 s): the trail and dust settle, the flares burn down, everything fades.
+then: two taps skip it; reduced motion or Instant: a still picture of the ship low over the board with
+      every flare landed, the bar gold and the banner, 1.5 s.
+note: the same look for every Company (I25) and every mission won (Eliminate Alpha, Beta, Gamma and
+      Salvage). Silent until its sounds are uploaded (audio batch 8 in docs/audio-hooks.md). The
+      Animations gallery has its card under Mission wins.
 
 id: T14_KILL_01
 title: Rail Strike
@@ -1185,6 +1219,41 @@ then: "Tap twice to skip" jumps to the end and the Debrief; reduced motion or In
 note: Generic like Homecoming and Star Chart: the Company lends its colours and name only, so any
       Company can be given it. One of six victory outros a won Campaign picks at random (T14_WIN_04).
       Silent until its sounds are uploaded (audio batch 5 in docs/audio-hooks.md).
+
+id: T14_OUTRO_02
+title: Void Seal, the seventh victory outro
+source: designer 2026-12-05 ("Create another spectacular end-of-campaign victory outro animation ...
+        Put more effort into creating both and be ambitious.")
+given: the Animations gallery > Void Seal (or a won Campaign that picked it), Normal speed, 7 missions
+       won
+then: about 25.5 seconds in five acts (five act marks under the caption).
+      Act 1 "The Dark Field" (0-4.6 s): out of black, a void in space: a ragged dark cloud with torn,
+      wispy edges and no stars in it, turning slowly; the starlight round it bends into arcs, its edge
+      smoulders crimson, embers flake off and dust spirals in. The camera tilts down and the Flagship
+      (the intro's capital ship) glides into the picture below it, rim-lit by it.
+      Act 2 "Anchors" (4.6-10.2 s): one seal anchor per mission won (7 here) leaves the Flagship's spine
+      on a trail of the Company's particles, curls round and strikes the void's edge with a flash and
+      sparks, its mission's tag beside it ("Anchors set · N of 7 missions"); threads of light run round the edge
+      from anchor to anchor.
+      Act 3 "The Weave" (10.2-15.2 s): threads shoot inwards from knot to knot and weave an uneven web
+      of triangles over the dark ("Weaving the seal · N of 41 threads"; each relay knot flares as a thread reaches
+      it; no thread crosses another); the web draws the void closed in two heavy pulls (12.95 s,
+      13.95 s), the threads thrum, the edge heats from crimson to white; the spinal lance charges at
+      the bow.
+      Act 4 "Collapse" (15.2-19.6 s): the lance fires; the void collapses to a point, spinning, and
+      everything near it spirals in; a held breath (only a ring of bent starlight round a black
+      pupil); at 16.3 s the release: a white flash, a ring of particles out through the camera, the
+      picture shakes, every swallowed star comes back as the ring passes it, and the nebula the dark
+      had hidden lights up behind.
+      Act 5 "Light returns" (19.6 s on): a ring of light where the void was with a newborn star in it,
+      one beacon of the seal per mission won round it; the camera drifts back; the Debrief slides in
+      at 21.4 s.
+then: "Tap twice to skip" jumps to the end and the Debrief; reduced motion or Instant shows one still
+      picture (the ring of light and the nebula) with act 5 marked and the card at once.
+note: Generic: the Company lends its colours (anchors, threads, lance, the ring, the nebula's light)
+      and its name only, so any Company can be given it. One of seven victory outros a won Campaign
+      picks at random (T14_WIN_04). Silent until its sounds are uploaded (audio batch 7 in
+      docs/audio-hooks.md). With 1-12 missions won the web has 15-72 threads.
 
 id: T14_ANIM_01
 title: The Animations gallery on the Command Deck

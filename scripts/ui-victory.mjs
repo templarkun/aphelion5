@@ -1,4 +1,4 @@
-// Browser check of Homecoming and Star Chart (designer 2026-11-27) and Sunforge (2026-11-28), victory outros, previewed
+// Browser check of Homecoming and Star Chart (designer 2026-11-27), Sunforge (2026-11-28) and Void Seal (2026-12-05), victory outros, previewed
 // from the Animations gallery with sample numbers (7 missions won): four acts in order, what each act shows
 // (14 escorts in formation, one salute burst per mission, the clamps locked; one star per mission, the
 // links, the star chart, the new star, the flight back, the wave across the galaxy; 2026-11-27 longer), then the Debrief of a won game and back to the Command Deck. At 1400 px the film
@@ -28,13 +28,15 @@ const DONE = {
   starchart: { "data-stars": "7", "data-links": "6", "data-chart": "1", "data-nova": "1", "data-ascended": "1", "data-wave": "1" },
   // Sunforge (designer 2026-11-28): five acts, the whole shell, one keystone and one world per mission won.
   sunforge: { "data-panels": "362", "data-keys": "7", "data-dark": "1", "data-ignited": "1", "data-jets": "1", "data-relays": "7", "data-lattice": "1" },
+  // Void Seal (designer 2026-12-05): five acts, one anchor per mission won, the whole web (41 threads for 7), every swallowed star back.
+  voidseal: { "data-anchors": "7", "data-threads": "41", "data-sealed": "1", "data-fired": "1", "data-released": "1", "data-starlight": "1800", "data-beacons": "7" },
 };
 /** The acts each film shows, in order. */
-const ACTS = { homecoming: "1234", starchart: "1234", sunforge: "12345" };
+const ACTS = { homecoming: "1234", starchart: "1234", sunforge: "12345", voidseal: "12345" };
 /** How long after the Debrief comes in the film still has something to finish (ms). */
-const AFTER = { homecoming: 1300, starchart: 1300, sunforge: 3200 };
+const AFTER = { homecoming: 1300, starchart: 1300, sunforge: 3200, voidseal: 1300 };
 /** Pictures on the way at 1400 px (seconds of film). */
-const SHOTS = { homecoming: [1.0, 4.6, 7.4, 10.4], starchart: [2.6, 6.4, 8.9, 10.6, 12.6, 15.4, 16.8], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5] };
+const SHOTS = { homecoming: [1.0, 4.6, 7.4, 10.4], starchart: [2.6, 6.4, 8.9, 10.6, 12.6, 15.4, 16.8], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5], voidseal: [2.5, 6.8, 9.6, 12.4, 14.8, 15.4, 16.1, 16.6, 19.0] };
 
 export async function victoryCheck(browser, url, out) {
   const fails = [];

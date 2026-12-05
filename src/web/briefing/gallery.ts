@@ -14,7 +14,7 @@
 import { LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
 import { KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
-import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
+import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
 import { STYLES } from "./styles/index.js";
 
 /** What pressing a card plays. */
@@ -98,6 +98,7 @@ const OUTRO_SECONDS: Record<string, number> = {
   homecoming: 9.6,
   starchart: 18.0,
   sunforge: 23.5,
+  voidseal: 21.4,
   terraformer: 11.5,
   signal: 10.4,
   withdrawal: 10.0,
@@ -106,6 +107,7 @@ const OUTRO_SECONDS: Record<string, number> = {
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
   homecoming: [4.2, 7.4, 8.9],
+  voidseal: [6.8, 12.4, 19.0],
   terraformer: [3.0, 6.0, 8.2],
   signal: [2.5, 4.6, 6.0],
   withdrawal: [1.38, 3.35, 6.45],
@@ -145,6 +147,7 @@ const WIN_SECONDS: Record<string, number> = {
   armillary: ARMILLARY.total,
   aurora: AURORA.total,
   circuitTrace: CIRCUIT.total,
+  flyover: FLYOVER.total,
 };
 
 const WIN_NOTES: Record<string, string> = {
@@ -159,6 +162,12 @@ const WIN_NOTES: Record<string, string> = {
   armillary: "Three orbs draw great rings of particles that tumble in 3D over the Field, then fall into one plane and lock as a triple halo.",
   aurora: "Night falls, three curtains of aurora fold down the Field, gather into one band and meet in a crown that flares gold.",
   circuitTrace: "The board becomes a circuit: traces race along every edge, each sector powers up as its last edge closes, then a gold lock.",
+  flyover: "The Flagship itself sweeps low over the Field, its shadow and engine wash rippling the tiles, drops a salute flare on every sector, then pulls up with a boom through the Mission bar.",
+};
+
+/** Picture moments chosen by eye for a win (the ship low over the board, the pull-up, the banner). */
+const WIN_SHOTS: Record<string, readonly number[]> = {
+  flyover: [2.5, 3.0, 4.6],
 };
 
 const wins: GalleryItem[] = WIN_PIECES.map((p) => ({
@@ -167,6 +176,7 @@ const wins: GalleryItem[] = WIN_PIECES.map((p) => ({
   note: WIN_NOTES[p.id] ?? "",
   seconds: round1(WIN_SECONDS[p.id] ?? 5.5),
   play: { kind: "win", win: p.id } as const,
+  ...(WIN_SHOTS[p.id] ? { shots: WIN_SHOTS[p.id] } : {}),
 }));
 
 const KILL_NOTES: Record<string, string> = {

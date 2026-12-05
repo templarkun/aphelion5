@@ -151,6 +151,35 @@ A lost or conceded game plays one of two films at random, **Signal Lost** (the t
 | 2 | `sfx-hull-impact` | Act 2: one seeker bolt slams into the hull (3 and 4 in a row, about 0.13 s apart) | Fixed, about 0.7 s | A guided energy missile hitting a starship's hull: a fast incoming whine cut off by a hard punchy explosion with a metallic crunch and debris rattle. Short, heavy. |
 | 3 | `sfx-hull-breach` | Act 3 (6.15 s): the heaviest lance breaches the hull amidships, five explosions run along it within a second | Free, about 2.5 s | A warship's hull breached: a huge deep detonation, then a rolling chain of secondary explosions travelling along the ship, metal shrieking and air venting into space. Catastrophic, overwhelming. |
 
+## Batch 7: Void Seal, the seventh victory outro (designer 2026-12-05)
+
+**Void Seal** (about 25.5 s, five acts): the darkness that swallowed the Field is a ragged dark cloud in space; the Flagship strikes one seal anchor per mission won into its smouldering edge, threads of light weave a web over it and draw it closed, the spinal lance fires, the void collapses to a point, holds its breath, and every swallowed star comes back as a ring of light passes. Already hooked in (`briefing/soundHooks.ts`): each plays as soon as its file is uploaded. It ends on `playVictoryResolve`, the victory outros' shared last chord. Same rules as the batches before; add the common style to each prompt. The held breath after the collapse (15.45-16.3 s) is meant to be nearly silent, so the release hits harder. Upload two or three versions of `sfx-seal-anchor-strike` (`-2`, `-3`): the anchors come up to 12 in a row. Look at it in the Animations gallery > Void Seal.
+
+| # | File name | When it plays | Length | Prompt |
+| --- | --- | --- | --- | --- |
+| 1 | `sfx-void-drone` | Act 1 (0.3 s): the film opens on the dark void | Free, about 4 s | The presence of a void in space that swallows light: a very low, uneasy drone with a faint distorted breathing texture and distant crackles. Ominous, slow. |
+| 2 | `sfx-seal-anchor-launch` | Act 2 (from 4.9 s): one seal anchor leaves the Flagship's spine (once per mission won, about 0.26 s apart) | Fixed, about 0.6 s | A heavy magnetic anchor launched from a warship: a short pneumatic thump and a rising electric whoosh. |
+| 3 | `sfx-seal-anchor-strike` | Act 2: an anchor strikes the void's edge (once per mission won) | Fixed, about 0.8 s | An energy spike driven into a field of darkness: a hard metallic impact with a crackling sizzle and a short low ring. |
+| 4 | `sfx-seal-weave` | Act 2-3 (8.75 s): threads of light run round the edge and then across the void, for about 3.5 s | Free, about 3.5 s | Strands of light being woven across a dark net: many quick bright zips and taut wire-like hums overlapping, building in density. |
+| 5 | `sfx-seal-thrum` | Act 3 (12.95 s and 13.95 s): the net pulls the void closed (two in a row) | Fixed, about 0.8 s | A giant net of light pulled taut: a deep plucked-cable thrum with a heavy low pulse and a faint electric shimmer. |
+| 6 | `sfx-seal-lance-charge` | Act 3 (13.3 s): the spinal lance charges at the bow for about 1.9 s | Fixed, about 1.9 s | A huge spinal energy weapon charging: a rising electric whine climbing in pitch with crackling arcs, ending at a held peak. |
+| 7 | `sfx-seal-lance-fire` | Act 4 (15.2 s): the lance fires into the void | Free, about 1.2 s | A colossal energy lance firing: a deep powerful blast with a searing beam roar, short and heavy. |
+| 8 | `sfx-void-collapse` | Act 4 (15.45 s): the void collapses to a point, then silence | Free, about 0.9 s | A void collapsing into a single point: a fast inward-sucking implosion whoosh that cuts to sudden silence. |
+| 9 | `sfx-void-release` | Act 4 (16.3 s): white flash, a ring of light out through the camera, the picture shakes (the film's big moment) | Free, about 3.5 s | Light bursting back out of a collapsed void: a huge bright boom with a rushing shockwave that sweeps past, a blinding shimmer and a long glowing tail. Epic, liberating. |
+| 10 | `sfx-starlight-return` | Act 4 (16.65 s): every swallowed star comes back as the ring passes | Free, about 2.5 s | Thousands of stars reappearing: a wide sparkling shimmer of soft crystalline chimes spreading outward, warm and hopeful. |
+
+## Batch 8: Flyover, a mission win (designer 2026-12-05)
+
+**Flyover** (about 5.8 s, on the Field after a mission won, one of twelve wins at random): the Flagship itself sweeps low over the Field, drops a salute flare on every sector, pulls up with a boom and climbs out through the Mission bar, which turns gold. Already hooked in (`briefing/soundHooks.ts`): each plays as soon as its file is uploaded. The banner keeps the shared `sfx-mission-complete`. Same rules as the batches before; add the common style to each prompt. Upload two or three versions of `sfx-flyover-salute` (`-2`, `-3`): the volleys come about 0.2 s apart. Look at it in the Animations gallery > Flyover.
+
+| # | File name | When it plays | Length | Prompt |
+| --- | --- | --- | --- | --- |
+| 1 | `sfx-flyover-approach` | Act 1 (0.15 s): the Flagship's engines swell beyond the edge of the Field | Fixed, about 0.6 s | A capital ship's engines approaching from a distance: a deep rising rumble with a building electric whine. |
+| 2 | `sfx-flyover-pass` | Act 2 (0.75 s): the Flagship roars in low over the board for about 2 s | Fixed, about 2 s | A huge starship flying low overhead: a heavy roaring engine pass that swells, rattles and pans across, with a deep doppler drop. |
+| 3 | `sfx-flyover-salute` | Act 2 (1.0-2.45 s): a volley of salute flares leaves its flanks (several, about 0.2 s apart) | Fixed, about 0.4 s | Signal flares fired in salute: a quick sharp pop with a bright fizzing hiss. |
+| 4 | `sfx-flyover-boom` | Act 3 (2.75 s): it pulls up and a boom runs over the board | Free, about 1.5 s | A sonic boom as a starship climbs away: a sharp double crack and a deep rolling thunder with a rush of wind. |
+| 5 | `sfx-flyover-bar` | Act 3 (3.25 s): it crosses the Mission bar, which turns gold | Fixed, about 0.6 s | A triumphant energy chime as a goal is locked in gold: a bright rising shimmer that lands on a warm metallic ping. |
+
 ## Already in place for later
 
 The briefing, intro, outro films and mission celebrations already have empty sound places in `src/web/briefing/soundHooks.ts` (about 60 of them: hover, chips, Threat level, engine hum, every celebration act). They are the next batches. The Field sounds above get the same kind of place when the files arrive.

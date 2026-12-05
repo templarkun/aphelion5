@@ -312,9 +312,10 @@ test("the loss outros call their own sound hooks; the last chord is batch 2's mi
 
 // CHANGED 2026-11-27 (designer): Homecoming and Star Chart added to System options.
 test("every Company gets an outro (Terraformer 2.0 until the designer deals them out; Surface Terraform, Orbital Claim, Homecoming, Star Chart and 1.0 in System options) and colours", () => {
-  // CHANGED 2026-11-28 (designer): Sunforge added, in the random pool.
-  expect(OUTROS.map((o) => o.id)).toEqual(["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge", "terraformer"]);
+  // CHANGED 2026-11-28 (designer): Sunforge added, in the random pool. CHANGED 2026-12-05: Void Seal too.
+  expect(OUTROS.map((o) => o.id)).toEqual(["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge", "voidseal", "terraformer"]);
   expect(outroFor("V1", "sunforge").name).toBe("Sunforge");
+  expect(outroFor("V2", "voidseal").name).toBe("Void Seal");
   expect(outroFor("V1", "homecoming").name).toBe("Homecoming");
   expect(outroFor("V2", "starchart").name).toBe("Star Chart");
   expect(outroFor("V2", "surface").name).toBe("Surface Terraform");
@@ -322,10 +323,10 @@ test("every Company gets an outro (Terraformer 2.0 until the designer deals them
   expect(DEFAULT_OUTRO).toBe("terraformer2");
   expect(outroFor("V1", "terraformer").id).toBe("terraformer");
   // CHANGED 2026-11-27 (designer): a won game picks one of VICTORY_POOL at random, for any Company (1.0 left out).
-  expect([...VICTORY_POOL]).toEqual(["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge"]);
+  expect([...VICTORY_POOL]).toEqual(["terraformer2", "surface", "orbital", "homecoming", "starchart", "sunforge", "voidseal"]);
   expect(outroFor("V1", "nonsense", 0).id).toBe("terraformer2");
-  expect(outroFor("V1", undefined, 0.8).id).toBe("starchart");
-  expect(outroFor("V1", undefined, 0.99).id).toBe("sunforge");
+  expect(outroFor("V1", undefined, 0.8).id).toBe("sunforge");
+  expect(outroFor("V1", undefined, 0.99).id).toBe("voidseal");
   for (const c of ["V1", "V2", "V9"]) {
     const seen = new Set(Array.from({ length: 300 }, () => outroFor(c).id));
     expect([...seen].sort()).toEqual([...VICTORY_POOL].sort());
@@ -734,4 +735,96 @@ test("Sunforge calls its own sound hooks (audio batch 5)", () => {
   expect(() => sound.playSunforgeRelay(3, 7)).not.toThrow();
   expect(sound.playSunforgeJets.toString()).toMatch(/forge-jets/);
   expect(sound.playSunforgeKeystone.toString()).toMatch(/forge-keystone/);
+});
+
+// Void Seal (designer 2026-12-05: "Create another spectacular end-of-campaign victory outro animation ... be ambitious.").
+test("Void Seal: five acts; one anchor per mission won strikes in act 2, the web is spun before the net pulls, the lance, the collapse, the held breath, the release; every swallowed star is back before the Debrief", () => {
+  const V = VT.VOID;
+  expect(V.ACT_AT.length).toBe(5);
+  expect(V.ACT_NAMES.length).toBe(5);
+  const act = (t: number) => VT.actAt(V.ACT_AT, t);
+  expect([0, V.DRONE_AT, V.SETTLE_AT, V.ANCHOR_AT, V.RING_AT, V.WEAVE_AT, V.TIGHT_AT, ...V.THRUM, V.CHARGE_AT, V.FIRE_AT, V.COLLAPSE_AT, V.FREEZE_AT, V.RELEASE_AT, V.STARS_END, V.DEBRIEF_AT].map(act)).toEqual([1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5]);
+  expect(V.FIRE_AT).toBeLessThan(V.COLLAPSE_AT);
+  expect(V.COLLAPSE_AT).toBeLessThan(V.FREEZE_AT);
+  expect(V.FREEZE_AT).toBeLessThan(V.RELEASE_AT);
+  for (const n of [1, 2, 3, 4, 5, 7, 9, 12, 15]) {
+    const launches = VT.anchorTimes(n);
+    expect(launches.length).toBe(Math.min(12, n));
+    for (const a of launches) {
+      expect(act(a)).toBe(2);
+      // Every anchor has struck before the threads start round the rim.
+      expect(a + V.ANCHOR_FLY).toBeLessThan(V.RING_AT);
+    }
+    expect(VT.anchorsBy(V.RING_AT, n)).toBe(launches.length);
+    // The net: every thread is spun from a knot already lit, the rim's first; all whole before the net pulls.
+    const net = VT.netOf(n);
+    const m = VT.netPoints(n);
+    expect(net.nodes.filter((p) => p.rim).length).toBe(m);
+    expect(net.threads.slice(0, m).every((th) => th.rim)).toBe(true);
+    for (const th of net.threads) {
+      expect(net.litAt[th.a]!).toBeLessThanOrEqual(th.at + 1e-9);
+      expect(th.at + V.THREAD_FLY).toBeLessThan(V.TIGHT_AT);
+      if (!th.rim) expect(th.at).toBeGreaterThanOrEqual(V.WEAVE_AT);
+    }
+    for (const lit of net.litAt) expect(lit).toBeLessThan(V.TIGHT_AT);
+    for (const p of net.nodes) if (!p.rim) expect(p.rho).toBeLessThan(1);
+    expect(VT.threadsBy(V.WEAVE_AT - 0.01, n)).toBe(m);
+    expect(VT.threadsBy(V.TIGHT_AT, n)).toBe(net.threads.length);
+    // A web of triangles, never star polygons: no two threads across the void cross each other.
+    const xy = net.nodes.map((p) => [Math.cos(p.a) * p.rho, Math.sin(p.a) * p.rho] as const);
+    const across = net.threads.filter((th) => !th.rim);
+    const side = (a: readonly number[], b: readonly number[], c: readonly number[]) => (b[0]! - a[0]!) * (c[1]! - a[1]!) - (b[1]! - a[1]!) * (c[0]! - a[0]!);
+    for (let i = 0; i < across.length; i++)
+      for (let j = i + 1; j < across.length; j++) {
+        const [p, q] = [xy[across[i]!.a]!, xy[across[i]!.b]!];
+        const [r, s2] = [xy[across[j]!.a]!, xy[across[j]!.b]!];
+        const shared = new Set([across[i]!.a, across[i]!.b, across[j]!.a, across[j]!.b]).size < 4;
+        if (shared) continue;
+        const crosses = side(p, q, r) * side(p, q, s2) < -1e-12 && side(r, s2, p) * side(r, s2, q) < -1e-12;
+        expect(crosses).toBe(false);
+      }
+    const beacons = VT.beaconTimes(n);
+    expect(beacons.length).toBe(launches.length);
+    for (const b of beacons) {
+      expect(b).toBeGreaterThan(V.RELEASE_AT);
+      expect(b).toBeLessThan(V.DEBRIEF_AT);
+    }
+  }
+  // The void: whole until the net pulls, drawn in to TIGHT_TO in two pulls, gone at the held breath; it never grows back.
+  expect(VT.voidSize(V.TIGHT_AT - 0.01)).toBe(1);
+  expect(VT.voidSize(V.TIGHT_END)).toBeCloseTo(V.TIGHT_TO, 9);
+  expect(VT.voidSize(V.FREEZE_AT)).toBe(0);
+  for (let t = 0; t < V.FILM_SECONDS; t += 0.05) {
+    expect(VT.voidSize(t + 0.05)).toBeLessThanOrEqual(VT.voidSize(t) + 1e-12);
+    expect(VT.voidTurn(t + 0.05)).toBeGreaterThanOrEqual(VT.voidTurn(t));
+    expect(VT.starsBack(t + 0.05)).toBeGreaterThanOrEqual(VT.starsBack(t));
+    expect(VT.sealWave(t + 0.05)).toBeGreaterThanOrEqual(VT.sealWave(t));
+    expect(VT.voidPull(t + 0.05)).toBeGreaterThanOrEqual(VT.voidPull(t));
+  }
+  // The swallowed stars come back as the ring passes them: none before the release, all by STARS_END.
+  expect(VT.starsBack(V.RELEASE_AT - 0.01)).toBe(0);
+  expect(VT.starsBack(V.STARS_END)).toBe(V.HIDDEN);
+  expect(V.WAVE_REACH).toBeGreaterThan(V.SKY_REACH);
+  for (let k = 0; k < V.HIDDEN; k += 37) {
+    const p = VT.hiddenStar(k);
+    expect(p.d).toBeLessThanOrEqual(V.SKY_REACH);
+    expect(VT.sealWave(VT.waveReaches(p.d))).toBeCloseTo(p.d, 6);
+  }
+  expect(VT.voidShake(V.RELEASE_AT)).toBe(1);
+  expect(VT.voidShake(V.ACT_AT[4])).toBeLessThan(0.05);
+  expect(VT.voidPull(V.PULL_AT)).toBe(0);
+  expect(VT.voidPull(V.PULL_END)).toBe(1);
+  expect(V.DEBRIEF_AT).toBeGreaterThan(V.RESOLVE_AT);
+  expect(V.DEBRIEF_AT).toBeLessThan(V.FILM_SECONDS);
+  expect(V.STILL_AT).toBeGreaterThan(V.SEAL_END);
+  expect(V.STILL_AT).toBeLessThan(V.FILM_SECONDS);
+});
+
+test("Void Seal calls its own sound hooks (audio batch 7)", () => {
+  for (const f of [sound.playVoidDrone, sound.playSealWeave, sound.playSealLanceCharge, sound.playSealLanceFire, sound.playVoidCollapse, sound.playVoidRelease, sound.playStarlightReturn]) expect(() => f()).not.toThrow();
+  expect(() => sound.playSealAnchorLaunch(0, 7)).not.toThrow();
+  expect(() => sound.playSealAnchorStrike(6, 7)).not.toThrow();
+  expect(() => sound.playSealThrum(1)).not.toThrow();
+  expect(sound.playVoidRelease.toString()).toMatch(/void-release/);
+  expect(sound.playSealAnchorStrike.toString()).toMatch(/seal-anchor-strike/);
 });

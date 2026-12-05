@@ -77,6 +77,8 @@ export const WIN_PIECES: Piece[] = [
   { id: "armillary", name: "Armillary", for: EVERY_MISSION },
   { id: "aurora", name: "Aurora", for: EVERY_MISSION },
   { id: "circuitTrace", name: "Circuit Trace", for: EVERY_MISSION },
+  // Designer 2026-12-05: one more, for every mission won.
+  { id: "flyover", name: "Flyover", for: EVERY_MISSION },
 ];
 
 /** A small fixed hash (FNV-1a) of a text. */

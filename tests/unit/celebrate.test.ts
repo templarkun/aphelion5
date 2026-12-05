@@ -14,12 +14,14 @@ import { countedSoFar, decidingKill, killOf, objectiveOf, omegaName, winOf, winS
 import { KILL_PIECES, pickPiece, SALVAGE_PIECES, WIN_PIECES, type Piece } from "../../src/web/celebrate/pieces.js";
 import { boardJolt, flipLook, flipPose, flipStarts } from "../../src/web/celebrate/flipFx.js";
 import { burstAt, cellAt, farthest, recoil, ringArrival, ringAt, ringShare } from "../../src/web/celebrate/sweepFx.js";
-import { ARMILLARY, AURORA, BARRAGE, BEACON, BURNOUT, CIRCUIT, TETHER, CRYO, ERASE, FLIP, MURMUR, RAIL, RESONANCE, SINGULAR, SURGE, SWEEP } from "../../src/web/celebrate/timeline.js";
+import { ARMILLARY, AURORA, BARRAGE, BEACON, BURNOUT, CIRCUIT, FLYOVER, TETHER, CRYO, ERASE, FLIP, MURMUR, RAIL, RESONANCE, SINGULAR, SURGE, SWEEP } from "../../src/web/celebrate/timeline.js";
 import { leapGrow, packetSpan, surgeCellAt, surgeLook, surgeTree } from "../../src/web/celebrate/chainSurgeFx.js";
 import { beaconLook, beaconMiddle, spiralOrder } from "../../src/web/celebrate/beaconFx.js";
 import { beatTimes, latticeOf, resonanceCellAt, resonanceLook, rippleAt, ringAt as resRingAt, ripplesOf } from "../../src/web/celebrate/resonanceFx.js";
 import { auroraLook, auroraTouch, crownAt, curtainEdge, descent } from "../../src/web/celebrate/auroraFx.js";
 import { circuitLook, circuitOf, edgeDone, litAt } from "../../src/web/celebrate/circuitFx.js";
+import { boomReaches, flyAltitude, flyCellAt, flyoverLook, flyPlanOf, flyProgress, shadeAt, shipAt, shipPoint } from "../../src/web/celebrate/flyoverFx.js";
+import type { Geo } from "../../src/web/celebrate/winKit.js";
 import { coreSize, feedCellAt, singularityLook, wellPlace, wellPull } from "../../src/web/celebrate/singularityFx.js";
 import { armillaryLook, armillaryPlan, armillaryTouch, ringAngles, ringDrawn, ringFrame } from "../../src/web/celebrate/armillaryFx.js";
 import { flightOf, headAt, murmurLook, pace, swarmCellAt } from "../../src/web/celebrate/murmurationFx.js";
@@ -30,7 +32,7 @@ import { shellSpot } from "../../src/web/celebrate/barrageFx.js";
 import { FROST_LINES, struggle } from "../../src/web/celebrate/cryoFx.js";
 import { barAt, hexHalfHeight, LATTICE, latticeAt } from "../../src/web/celebrate/eraseFx.js";
 
-const WIN_IDS = ["missionComplete", "perimeterSweep", "sectorFlip", "chainSurge", "beaconSpiral", "resonance", "murmuration", "singularity", "armillary", "aurora", "circuitTrace"];
+const WIN_IDS = ["missionComplete", "perimeterSweep", "sectorFlip", "chainSurge", "beaconSpiral", "resonance", "murmuration", "singularity", "armillary", "aurora", "circuitTrace", "flyover"];
 import { KILL_STEPS } from "../../src/web/celebrate/kills.js";
 import { betaFlows, crackTree } from "../../src/web/celebrate/cracksFx.js";
 import { CELEBRATION_PREVIEWS, PREVIEW_SEED, previewBoards } from "../../src/web/celebrate/previewBoards.js";
@@ -107,6 +109,7 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     ["armillary", every],
     ["aurora", every],
     ["circuitTrace", every],
+    ["flyover", every],
   ]);
   for (const p of KILL_PIECES) {
     expect(KILL_STEPS[p.id]).toBeTypeOf("function");
@@ -143,6 +146,7 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     "Alpha win armillary",
     "Alpha win aurora",
     "Alpha win circuitTrace",
+    "Alpha win flyover",
     "Alpha both alphaDown missionComplete",
     "Alpha both alphaPurge missionComplete",
     "Alpha both alphaRail missionComplete",
@@ -163,6 +167,7 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     "Beta win armillary",
     "Beta win aurora",
     "Beta win circuitTrace",
+    "Beta win flyover",
     "Beta both betaBreach missionComplete",
     "Beta both betaBarrage missionComplete",
     "Beta both betaCryo missionComplete",
@@ -180,6 +185,7 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     "Gamma win armillary",
     "Gamma win aurora",
     "Gamma win circuitTrace",
+    "Gamma win flyover",
     "Gamma both gammaHorizon missionComplete",
     "Gamma both gammaArray missionComplete",
     "Gamma both gammaShatter missionComplete",
@@ -194,6 +200,7 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     "Salvage win armillary",
     "Salvage win aurora",
     "Salvage win circuitTrace",
+    "Salvage win flyover",
     "Salvage kill salvageNodes",
     "Salvage kill salvageCleared",
     "Salvage kill salvageFusion",
@@ -1168,6 +1175,61 @@ test("Circuit Trace (designer 2026-11-28): the traces run along every sector edg
   expect(apart.edges.filter((e) => e.jump).length).toBe(1);
   expect(apart.at.every((x) => Number.isFinite(x))).toBe(true);
   expect(sound.onCircuitLock).toBeTypeOf("function");
+});
+
+test("Flyover (designer 2026-12-05): the Flagship sweeps low over the Field through the sector the unit left to the Mission bar, a flare per sector, a boom, the bar gold", () => {
+  expect(FLYOVER.total).toBe(5.8);
+  // The acts in order: approach, pass and salute, pull-up and boom, the bar, the banner, the fade.
+  expect(FLYOVER.approach[0] < FLYOVER.enter && FLYOVER.enter < FLYOVER.pass && FLYOVER.pass < FLYOVER.salute[0]).toBe(true);
+  expect(FLYOVER.salute[1] < FLYOVER.pullUp[0] && FLYOVER.pullUp[0] < FLYOVER.boom && FLYOVER.boom < FLYOVER.bar).toBe(true);
+  expect(FLYOVER.bar < FLYOVER.slam[0] && FLYOVER.slam[1] < FLYOVER.sub[0] && FLYOVER.settle < FLYOVER.out[0]).toBe(true);
+  expect(FLYOVER.out[1]).toBe(FLYOVER.total);
+  // A Field of 19 sectors on a 1400 x 900 page, the Mission bar top right, the unit gone from the lower left.
+  const board = hexBoard();
+  const cells = [0, 1, 2, 3, 4, 5].map((i) => ({ left: 1000 + i * 22, top: 12, width: 18, height: 18 }) as DOMRect);
+  const from = board.find(([k]) => k === "-1,0")!;
+  const geo = { fx: 300, fy: 100, fw: 800, fh: 600, tile: 70, sectors: board, ox: from[1], oy: from[2], cells } as unknown as Geo;
+  const plan = flyPlanOf(geo, 1400, 900);
+  // The way: from off the page, through the sector the unit left, ends in the middle of the Mission bar's cells.
+  const start = shipAt(plan, FLYOVER.enter - 0.2);
+  expect(start.x < 0 || start.x > 1400 || start.y < 0 || start.y > 900).toBe(true);
+  const bar = shipAt(plan, FLYOVER.bar);
+  expect(Math.hypot(bar.x - (1000 + 2.5 * 22 + 9), bar.y - 21)).toBeLessThan(1);
+  const near = Math.min(...Array.from({ length: 300 }, (_, i) => { const s = shipAt(plan, FLYOVER.enter + (i / 300) * (FLYOVER.bar - FLYOVER.enter)); return Math.hypot(s.x - (300 + from[1]), s.y - (100 + from[2])); }));
+  expect(near).toBeLessThan(10);
+  // Even speed through the pass, then faster as it climbs away; low through the pass, high past the bar.
+  expect(flyProgress(FLYOVER.enter)).toBe(0);
+  expect(flyProgress(FLYOVER.bar)).toBeCloseTo(1, 9);
+  expect(flyProgress(FLYOVER.bar + 0.3) - 1).toBeGreaterThan(0.3 / (FLYOVER.bar - FLYOVER.enter));
+  expect(flyAltitude(FLYOVER.pass)).toBe(flyAltitude(FLYOVER.enter));
+  expect(flyAltitude(FLYOVER.pullUp[1])).toBeGreaterThan(5 * flyAltitude(FLYOVER.pass));
+  // Seen from above, the ship grows as it climbs towards the camera.
+  expect(shipPoint(plan, [0, 0, 0], FLYOVER.pullUp[1])[2]).toBeGreaterThan(2 * shipPoint(plan, [0, 0, 0], FLYOVER.pass)[2]);
+  // Its bow is ahead of it along its heading.
+  const s = shipAt(plan, 2.0);
+  const [bx, by] = shipPoint(plan, [9, 0, 0], 2.0);
+  expect((bx - s.x) * Math.cos(s.head) + (by - s.y) * Math.sin(s.head)).toBeGreaterThan(0);
+  // A flare for every sector, thrown in the salute; volleys 0.2 s apart; the boom from where the ship is.
+  expect(plan.sectors.length).toBe(board.length);
+  for (const x of plan.sectors) expect(x.launch >= FLYOVER.salute[0] && x.launch <= FLYOVER.salute[1]).toBe(true);
+  expect(plan.volleys.length).toBeGreaterThan(1);
+  expect(plan.boomAt[0]).toBeCloseTo(shipAt(plan, FLYOVER.boom).x, 6);
+  expect(boomReaches(plan, plan.boomAt[0], plan.boomAt[1])).toBe(FLYOVER.boom);
+  // The sector it passes over: in its shadow, lifted by the wash, pressed by its flare, jolted by the boom; nothing before.
+  const o = plan.sectors.find((x) => x.key === "-1,0")!;
+  expect(o.near).toBeLessThan(10);
+  expect(shadeAt(plan, o.x, o.y, o.passAt)).toBeGreaterThan(0);
+  expect(flyoverLook(plan, o.key, 0.05, 70)).toBeUndefined();
+  expect(flyoverLook(plan, o.key, o.passAt + 0.2, 70)!.dy).toBeLessThan(0);
+  const land = o.launch + FLYOVER.flareFly + 0.005;
+  expect(flyoverLook(plan, o.key, land, 70)!.scale).toBeLessThan(1.1);
+  const jolt = flyoverLook(plan, o.key, boomReaches(plan, o.x, o.y) + 0.03, 70)!;
+  expect(Math.hypot(jolt.dx, jolt.dy)).toBeGreaterThan(0.5);
+  expect(flyoverLook(plan, o.key, FLYOVER.total, 70)).toBeUndefined();
+  // The cells light one by one before the ship comes in.
+  expect(flyCellAt(0, 6)).toBe(FLYOVER.cellsAt);
+  expect(flyCellAt(5, 6)).toBeLessThanOrEqual(FLYOVER.enter + 1e-9);
+  for (const h of ["onFlyoverApproach", "onFlyoverPass", "onFlyoverSalute", "onFlyoverBoom", "onFlyoverBar"]) expect((sound as Record<string, unknown>)[h]).toBeTypeOf("function");
 });
 
 test("Burnout (designer 2026-11-28): heat creeps in, three surges each stronger, the core blows upwards and the sparks fall back", () => {

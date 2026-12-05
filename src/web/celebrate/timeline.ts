@@ -854,6 +854,41 @@ export const CIRCUIT = {
   out: [4.9, 5.6] as const,
 };
 
+/**
+ * Flyover, a win (designer 2026-12-05: "create one more mission win celebration ... be ambitious";
+ * flyoverFx.ts): the Flagship (the intro's capital ship, a lit solid) sweeps low over the Field, its shadow
+ * running over the tiles, its engine wash lifting them; it drops a salute of flares, one onto every sector;
+ * it pulls up with a boom through the Mission bar, which turns gold, and away off the top of the page.
+ */
+export const FLYOVER = {
+  total: 5.8,
+  /** Act 1 (0-0.75): the Field dims; the cells light one by one; an engine glow grows beyond the board's lower left, the tiles tremble (onFlyoverApproach). */
+  dim: [0, 0.5] as const,
+  dimTo: 0.32,
+  cellsAt: 0.1,
+  cellsIn: 0.35,
+  cellStep: 0.08,
+  approach: [0.15, 0.75] as const,
+  /** The ship's way: how far along it is (0 at its start beyond the board's lower left, 0.5 over the sector the unit left, 1 at the Mission bar) moves on evenly from `enter`; it reaches the bar at `bar`. */
+  enter: 0.45,
+  bar: 3.25,
+  /** Act 2 (0.75-2.75): the pass, low over the Field (onFlyoverPass as it crosses the board's edge); the salute: one flare per sector, launched over `salute` (onFlyoverSalute, once per volley); each flies `flareFly`. */
+  pass: 0.75,
+  salute: [1.0, 2.45] as const,
+  flareFly: 0.55,
+  /** Act 3 (2.75-4.4): it pulls up (bank, climb, contrails), a boom off the board (onFlyoverBoom: every tile jolts as the ring passes it), through the Mission bar (onFlyoverBar, the bar turns gold), away; the banner. */
+  pullUp: [2.55, 3.6] as const,
+  boom: 2.75,
+  slam: [3.6, 3.82] as const,
+  sub: [3.9, 4.14] as const,
+  badgesAt: 4.1,
+  badgeStep: 0.08,
+  badgeFall: 0.26,
+  /** Act 4 (4.4-5.8): the ion trail and the dust settle; the flares on the sectors burn down; the cross-fade. */
+  settle: 4.4,
+  out: [5.0, 5.8] as const,
+};
+
 /** The still picture of either piece (reduced motion, Instant), seconds. */
 export const STILL = 1.5;
 
