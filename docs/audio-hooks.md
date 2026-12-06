@@ -180,6 +180,21 @@ A lost or conceded game plays one of two films at random, **Signal Lost** (the t
 | 4 | `sfx-flyover-boom` | Act 3 (2.75 s): it pulls up and a boom runs over the board | Free, about 1.5 s | A sonic boom as a starship climbs away: a sharp double crack and a deep rolling thunder with a rush of wind. |
 | 5 | `sfx-flyover-bar` | Act 3 (3.25 s): it crosses the Mission bar, which turns gold | Fixed, about 0.6 s | A triumphant energy chime as a goal is locked in gold: a bright rising shimmer that lands on a warm metallic ping. |
 
+## Batch 9: two Salvage milestones (designer 2026-12-06)
+
+**Mirror Relay** (about 5.2 s, on the Field when the fifth Power Node is taken in a Salvage mission, one of four at random): the node folds into a floating crystal, four relay mirrors unfold over it, a lance from orbit charges it, and a braided beam bounces mirror to mirror drawing a five-pointed star, then the crystal blooms. **Hardlight Pyramid** (about 5.4 s, when the third sector is Cleared with five Power Nodes taken, one of four at random): a pylon rises from each Cleared sector, beams join their tips into a pyramid of hard light, it locks gold and fires a ray up off the page, then folds flat. Already hooked in (`briefing/soundHooks.ts`): each plays as soon as its file is uploaded. The count going up keeps the shared `sfx-kill-confirmed` place (`playKillConfirmed`). Same rules as the batches before; add the common style to each prompt. Upload two or three versions of `sfx-relay-bounce`, `sfx-relay-mirror` and `sfx-pyramid-pylon` (`-2`, `-3`): they come four or three in a row (the game also raises the volume a little each time). Look at them in the Animations gallery > Salvage milestones.
+
+| # | File name | When it plays | Length | Prompt |
+| --- | --- | --- | --- | --- |
+| 1 | `sfx-relay-mirror` | Mirror Relay, Act 1 (0.75-1.2 s): a relay mirror unfolds out of light over the crystal (four, 0.15 s apart) | Fixed, about 0.4 s | A small crystal panel snapping open out of light: a bright glassy shimmer with a soft mechanical click. |
+| 2 | `sfx-relay-charge` | Mirror Relay, Act 2 (1.55 s): a lance of light from orbit strikes the crystal, which charges for 0.45 s | Fixed, about 0.8 s | A beam of light striking a crystal from above: a sharp bright impact followed by a short rising crystalline hum. |
+| 3 | `sfx-relay-bounce` | Mirror Relay, Act 3 (2.2, 2.4, 2.6, 2.8 s): the beam bounces off a mirror (four in a row) | Fixed, about 0.3 s | A laser beam reflecting off a mirror: a quick bright ricochet zing with a glassy ring. |
+| 4 | `sfx-relay-lock` | Mirror Relay, Act 3-4 (3.0 s): the star closes at the crystal and it blooms, a ring of light runs over the Field | Free, about 1.5 s | A star of light locking into place: a radiant chord-like swell with a deep soft boom and a sparkling tail. |
+| 5 | `sfx-pyramid-pylon` | Hardlight Pyramid, Act 1 (0.5, 0.75, 1.0 s): a pylon rises out of a Cleared sector (three in a row) | Fixed, about 0.5 s | A metal pylon rising fast out of the ground: a heavy hydraulic thrust with a short grinding rumble and a hum switching on. |
+| 6 | `sfx-pyramid-link` | Hardlight Pyramid, Act 2 (1.55, 1.75, 1.95 s): a beam leaves a pylon's tip for the next (three in a row) | Fixed, about 0.35 s | An energy beam firing between two towers: a quick electric zap with a bright humming tail. |
+| 7 | `sfx-pyramid-rise` | Hardlight Pyramid, Act 2-3 (2.25 s): beams climb to the apex, the faces fill with hard light (about 1 s) | Fixed, about 1 s | A structure of solid light forming: a rising shimmering hum with crackling energy, building in pitch. |
+| 8 | `sfx-pyramid-lock` | Hardlight Pyramid, Act 4 (3.3 s): the pyramid locks gold, the apex fires a ray up off the page | Free, about 1.5 s | A pyramid of light locking and firing a beam into the sky: a bright resonant lock clang, a powerful upward energy blast and a shimmering tail. |
+
 ## Already in place for later
 
 The briefing, intro, outro films and mission celebrations already have empty sound places in `src/web/briefing/soundHooks.ts` (about 60 of them: hover, chips, Threat level, engine hum, every celebration act). They are the next batches. The Field sounds above get the same kind of place when the files arrive.

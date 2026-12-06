@@ -207,12 +207,16 @@ test("I19: one piece per mission, picked from the game's seed and the mission, t
     "Salvage kill salvageCascade",
     "Salvage kill salvageClaim",
     "Salvage kill salvageSurvey",
+    "Salvage kill salvageRelay",
+    "Salvage kill salvagePyramid",
     "Salvage both salvageNodes missionComplete",
     "Salvage both salvageFusion missionComplete",
     "Salvage both salvageCascade missionComplete",
     "Salvage both salvageCleared missionComplete",
     "Salvage both salvageClaim missionComplete",
     "Salvage both salvageSurvey missionComplete",
+    "Salvage both salvageRelay missionComplete",
+    "Salvage both salvagePyramid missionComplete",
   ]);
 });
 
@@ -798,7 +802,7 @@ test("Salvage milestones (designer 2026-11-22): Grid Online at the fifth Power N
   // The fifth Power Node, with three sectors already Cleared.
   const n = previewBoards(data(), "V1", "Salvage", "salvageNodes")!;
   const a = salvageMarkOf(data(), n.start, n.kill, PREVIEW_SEED)!;
-  const NODE_IDS = ["salvageCascade", "salvageFusion", "salvageNodes"];
+  const NODE_IDS = ["salvageCascade", "salvageFusion", "salvageNodes", "salvageRelay"];
   expect([a.kind, NODE_IDS.includes(a.piece.id), a.sector]).toEqual(["nodes", true, "0,1"]);
   expect(salvageMarkOf(data(), n.kill, n.won, PREVIEW_SEED)).toBeUndefined();
   // ...and with fewer than three Cleared: still Grid Online.
@@ -813,7 +817,7 @@ test("Salvage milestones (designer 2026-11-22): Grid Online at the fifth Power N
   // The third Cleared sector with five Power Nodes taken.
   const c = previewBoards(data(), "V1", "Salvage", "salvageCleared")!;
   const b = salvageMarkOf(data(), c.start, c.kill, PREVIEW_SEED)!;
-  const CLEARED_IDS = ["salvageClaim", "salvageCleared", "salvageSurvey"];
+  const CLEARED_IDS = ["salvageClaim", "salvageCleared", "salvagePyramid", "salvageSurvey"];
   expect([b.kind, CLEARED_IDS.includes(b.piece.id), b.sector, b.others.length]).toEqual(["cleared", true, "0,1", 2]);
   // Four Power Nodes only: no Sector Lock.
   const four = structuredClone(c.start);
@@ -828,7 +832,7 @@ test("Salvage milestones (designer 2026-11-22): Grid Online at the fifth Power N
   expect(NODE_IDS).toContain(winShowOf(data(), n.start, n.won, PREVIEW_SEED)!.kill);
   expect(KILL_STEPS.salvageNodes).toBeDefined();
   expect(KILL_TIMES.salvageCleared!.total).toBeGreaterThan(4);
-  expect(CELEBRATION_PREVIEWS.filter((w) => w.omega === "Salvage" && w.piece).length).toBe(12);
+  expect(CELEBRATION_PREVIEWS.filter((w) => w.omega === "Salvage" && w.piece).length).toBe(16);
 });
 
 test("two more for the fifth Power Node (designer 2026-11-27): Fusion Ignition and Charge Cascade, in the pool with Grid Online", async () => {
@@ -842,7 +846,7 @@ test("two more for the fifth Power Node (designer 2026-11-27): Fusion Ignition a
     expect(pickPiece(SALVAGE_PIECES, "Power Nodes", seed, "C1_M2X", "kill")!.id).toBe(p.id);
     picked.add(p.id);
   }
-  expect([...picked].sort()).toEqual(["salvageCascade", "salvageFusion", "salvageNodes"]);
+  expect([...picked].sort()).toEqual(["salvageCascade", "salvageFusion", "salvageNodes", "salvageRelay"]);
   expect(SALVAGE_PIECES.filter((p) => p.for.includes("Cleared")).map((p) => p.id)).not.toContain("salvageFusion");
   // Each plays on the preview's board of the fifth Power Node, and the win waits for it.
   for (const id of ["salvageFusion", "salvageCascade"]) {
@@ -1025,7 +1029,7 @@ test("two more for the third Cleared sector (designer 2026-11-27): Claim Markers
   const { CLAIM, SURVEY } = await import("../../src/web/celebrate/timeline.js");
   const picked = new Set<string>();
   for (let seed = 1; seed < 60; seed++) picked.add(pickPiece(SALVAGE_PIECES, "Cleared", seed, "C1_M2X", "kill")!.id);
-  expect([...picked].sort()).toEqual(["salvageClaim", "salvageCleared", "salvageSurvey"]);
+  expect([...picked].sort()).toEqual(["salvageClaim", "salvageCleared", "salvagePyramid", "salvageSurvey"]);
   for (const id of ["salvageClaim", "salvageSurvey"]) {
     expect(SALVAGE_PIECES.find((p) => p.id === id)!.for).toEqual(["Cleared"]);
     const b = previewBoards(data(), "V1", "Salvage", id)!;
@@ -1271,4 +1275,56 @@ test("Tether Rip (designer 2026-11-28): three hooks bite one after another, the 
     expect(pieceOut(i, TETHER.fling[1])).toBeGreaterThan(8);
   }
   expect(TETHER.cracks[1] < TETHER.rip && TETHER.rip < TETHER.wreckIn[0] && TETHER.count < TETHER.back[0]).toBe(true);
+});
+
+test("a fourth for each Salvage milestone (designer 2026-12-06): Mirror Relay (5th Power Node) and Hardlight Pyramid (3rd Cleared sector)", async () => {
+  const { salvageMarkOf } = await import("../../src/web/celebrate/detect.js");
+  const { MIRRORS, STAR_ORDER, hopEnd, mirrorHit, crystalLift } = await import("../../src/web/celebrate/relayFx.js");
+  const { baseOf, apexHeight, linkAt, pylonUp, standAt } = await import("../../src/web/celebrate/pyramidFx.js");
+  const { RELAY, PYRAMID } = await import("../../src/web/celebrate/timeline.js");
+  // Each in its own pool, played on its preview board, the win waiting for it.
+  for (const [id, kind, forWhat] of [["salvageRelay", "nodes", "Power Nodes"], ["salvagePyramid", "cleared", "Cleared"]] as const) {
+    expect(SALVAGE_PIECES.find((p) => p.id === id)!.for).toEqual([forWhat]);
+    const b = previewBoards(data(), "V1", "Salvage", id)!;
+    const m = salvageMarkOf(data(), b.start, b.kill, PREVIEW_SEED, id)!;
+    expect([m.kind, m.piece.id]).toEqual([kind, id]);
+    expect(KILL_STEPS[id]).toBeDefined();
+    expect(KILL_TIMES[id]!.total).toBeGreaterThan(5);
+    expect(winShowOf(data(), b.start, b.won, PREVIEW_SEED, id)!.kill).toBe(id);
+  }
+  // Mirror Relay: four mirrors in a crown above the sector, clear of the label to its right (wide) and below (narrow).
+  for (const [x, y] of MIRRORS) {
+    expect(y).toBeLessThan(-0.6);
+    expect(Math.hypot(x, y)).toBeGreaterThan(1.5);
+  }
+  // The beam visits every mirror once, in a star's order (never two neighbours of the crown in a row), and closes at the lock.
+  expect([...STAR_ORDER].sort()).toEqual([0, 1, 2, 3]);
+  for (let i = 1; i < 4; i++) expect(Math.abs(STAR_ORDER[i]! - STAR_ORDER[i - 1]!)).toBeGreaterThan(1);
+  expect(hopEnd(5)).toBeCloseTo(RELAY.lock);
+  expect(RELAY.count).toBe(RELAY.lock);
+  for (let i = 0; i < 4; i++) {
+    expect(RELAY.mirrorAt[i]! + RELAY.mirrorRise).toBeLessThan(RELAY.relay[0]);
+    expect(mirrorHit(i)).toBeGreaterThan(RELAY.relay[0]);
+    expect(mirrorHit(i)).toBeLessThan(RELAY.lock);
+  }
+  expect(RELAY.lance[1]).toBeLessThan(RELAY.relay[0]);
+  // The crystal floats while it plays and is back down in the sector by the end.
+  expect(crystalLift(0)).toBe(0);
+  expect(crystalLift(RELAY.lock)).toBeGreaterThan(0.5);
+  expect(crystalLift(RELAY.total)).toBe(0);
+  // Hardlight Pyramid: pylons up before the links, links before the apex, faces full by the lock, flat again by the end.
+  for (let i = 0; i < 3; i++) expect(pylonUp(i)).toBeLessThanOrEqual(linkAt(i) + 1e-9);
+  expect(linkAt(2) + PYRAMID.linkTravel).toBeLessThanOrEqual(PYRAMID.apex[0] + 0.15);
+  expect(PYRAMID.faces[1]).toBeLessThan(PYRAMID.lock);
+  expect(PYRAMID.count).toBe(PYRAMID.lock);
+  expect(standAt(PYRAMID.apex[0])).toBe(0);
+  expect(standAt(PYRAMID.lock)).toBe(1);
+  expect(standAt(PYRAMID.total)).toBe(0);
+  // Its base is the three Cleared sectors, the new one first; the apex is never squat nor too tall.
+  const base = baseOf([100, 100], [[300, 100], [200, 260]], 50);
+  expect(base).toEqual([[100, 100], [300, 100], [200, 260]]);
+  const H = apexHeight(base, 50);
+  expect(H).toBeGreaterThanOrEqual(130);
+  expect(H).toBeLessThanOrEqual(210);
+  expect(baseOf([100, 100], [], 50).length).toBe(3);
 });

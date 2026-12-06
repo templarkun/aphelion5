@@ -20,6 +20,8 @@ import { gammaShatterStep } from "./shatterFx.js";
 import { claimStep, surveyStep } from "./clearedFx.js";
 import { cascadeStep, fusionStep } from "./nodesFx.js";
 import { gridOnlineStep, sectorLockStep } from "./salvageFx.js";
+import { relayStep } from "./relayFx.js";
+import { pyramidStep } from "./pyramidFx.js";
 
 export const KILL_STEPS: Record<string, (env: KillEnv, k: KillTarget) => Step> = {
   alphaDown: alphaDownStep,
@@ -40,6 +42,8 @@ export const KILL_STEPS: Record<string, (env: KillEnv, k: KillTarget) => Step> =
   salvageCascade: cascadeStep,
   salvageClaim: claimStep,
   salvageSurvey: surveyStep,
+  salvageRelay: relayStep,
+  salvagePyramid: pyramidStep,
 };
 
 /** The step of a kill piece (Alpha Down if the id is unknown). */

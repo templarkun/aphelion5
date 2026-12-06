@@ -158,3 +158,14 @@ of three at random per mission with Sector Lock (I19); zoomed less, so the other
   with a fading wedge turns twice round the whole Field (`sweepAngle`); each other Cleared sector blips
   each time it is passed (`passTimes`); contour lines bloom over the new sector, then over the others on
   the second pass; at 3.05 s brackets snap round the three sectors.
+- **Mirror Relay** (`salvageRelay`, 5.2 s, fifth Power Node, designer 2026-12-06; `relayFx.ts`): the tile
+  lifts and folds into a floating crystal (a lit octahedron of glass, the three colours swirling inside);
+  four relay mirrors (`MIRRORS`) unfold in a crown over it; a lance from orbit charges it at 1.55 s; a
+  braided beam (three strands round a white core) bounces through the mirrors in a star's order
+  (`STAR_ORDER`, `hopEnd`, `mirrorHit`) and closes a five-pointed star at 3.0 s (the count); the crystal
+  blooms, a ring of the three colours runs over the Field; the mirrors streak home and it sinks.
+- **Hardlight Pyramid** (`salvagePyramid`, 5.4 s, third Cleared sector, designer 2026-12-06;
+  `pyramidFx.ts`): a pylon rises from each Cleared sector (`pylonUp`), beams link the tips (`linkAt`) and
+  climb to an apex over the middle (`baseOf`, `apexHeight`, `standAt`); the faces fill with hard light
+  (cells, scan lines); lock at 3.3 s (gold, a ray up off the page, a ring over the Field); it folds flat
+  into a gold triangle joining the three sectors.

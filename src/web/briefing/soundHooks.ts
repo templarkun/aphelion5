@@ -468,6 +468,38 @@ export function playSurveyBlip(index: number): void {
 }
 /** Terrain Survey: brackets snap round the three Cleared sectors. */
 export function playSurveyLock(): void {}
+/** Mirror Relay (5th Power Node, designer 2026-12-06), Act 1: a relay mirror unfolds over the crystal (index 0-3; audio batch 9 "relay-mirror"). */
+export function playRelayMirror(index: number): void {
+  sfx("relay-mirror", { volume: 0.75 + 0.08 * index });
+}
+/** Mirror Relay, Act 2: the lance of light from orbit strikes the crystal, which charges (audio batch 9 "relay-charge"). */
+export function playRelayCharge(): void {
+  sfx("relay-charge");
+}
+/** Mirror Relay, Act 3: the beam bounces off a mirror (index 0-3, rising; audio batch 9 "relay-bounce"). */
+export function playRelayBounce(index: number): void {
+  sfx("relay-bounce", { volume: 0.7 + 0.1 * index });
+}
+/** Mirror Relay, Act 3-4: the star closes at the crystal and it blooms (audio batch 9 "relay-lock"). */
+export function playRelayLock(): void {
+  sfx("relay-lock");
+}
+/** Hardlight Pyramid (3rd Cleared sector, designer 2026-12-06), Act 1: a pylon rises from a Cleared sector (index 0-2; audio batch 9 "pyramid-pylon"). */
+export function playPyramidPylon(index: number): void {
+  sfx("pyramid-pylon", { volume: 0.8 + 0.1 * index });
+}
+/** Hardlight Pyramid, Act 2: a beam leaves a pylon's tip for the next (index 0-2; audio batch 9 "pyramid-link"). */
+export function playPyramidLink(index: number): void {
+  sfx("pyramid-link", { volume: 0.75 + 0.1 * index });
+}
+/** Hardlight Pyramid, Act 2-3: the beams climb to the apex and the faces fill with hard light (audio batch 9 "pyramid-rise"). */
+export function playPyramidRise(): void {
+  sfx("pyramid-rise");
+}
+/** Hardlight Pyramid, Act 4: the pyramid locks, the apex fires up off the page (audio batch 9 "pyramid-lock"). */
+export function playPyramidLock(): void {
+  sfx("pyramid-lock");
+}
 
 /** Singularity (win), Act 1: a cell of the Mission bar sends its thread of light into the Field (index of count). */
 export function onSingularityFeed(index: number, of: number): void {

@@ -488,6 +488,62 @@ export const SURVEY = {
   back: [3.9, 4.8] as const,
 };
 
+/**
+ * Mirror Relay (designer 2026-12-06: a fourth for the fifth Power Node, "be ambitious"; relayFx.ts). About 5.2 s.
+ */
+export const RELAY = {
+  total: 5.2,
+  zoomIn: [0, 0.8] as const,
+  /** Act 1: the node's tile lifts and folds into a floating faceted crystal (its tile is gone by the end). */
+  form: [0.3, 0.9] as const,
+  wreckIn: [0.9, 1.3] as const,
+  /** The four relay mirrors (the four Power Nodes already taken) unfold in a crown over it, one by one (playRelayMirror). */
+  mirrorAt: [0.75, 0.9, 1.05, 1.2] as const,
+  mirrorRise: 0.35,
+  /** Act 2: a lance of light falls from orbit into the crystal (playRelayCharge at its strike); the crystal charges. */
+  lance: [1.3, 1.55] as const,
+  charge: [1.55, 2.0] as const,
+  /** Act 3: a braided beam leaves the crystal and bounces mirror to mirror (playRelayBounce), drawing a five-pointed star; five hops. */
+  relay: [2.0, 3.0] as const,
+  hop: 0.2,
+  /** The star closes back at the crystal (playRelayLock): the count. */
+  lock: 3.0,
+  label: [2.45, 2.7] as const,
+  count: 3.0,
+  /** Act 4: the crystal blooms, a ring of the three colours runs out over the whole Field. */
+  bloom: [3.0, 3.7] as const,
+  ring: [3.0, 4.1] as const,
+  /** The mirrors streak into the crystal, which sinks into the sector. */
+  fold: [3.75, 4.35] as const,
+  back: [4.3, 5.2] as const,
+};
+
+/** Hardlight Pyramid (designer 2026-12-06: a fourth for the third Cleared sector, "be ambitious"; pyramidFx.ts). About 5.4 s. */
+export const PYRAMID = {
+  total: 5.4,
+  zoomIn: [0, 0.8] as const,
+  wreckIn: [0.25, 0.55] as const,
+  /** Act 1: a pylon rises from each Cleared sector, the new one first (playPyramidPylon). */
+  pylonAt: [0.5, 0.75, 1.0] as const,
+  pylonRise: 0.45,
+  /** Act 2: beams link the three pylon tips into a triangle (playPyramidLink as each leaves), then climb to the apex (playPyramidRise). */
+  links: [1.55, 2.25] as const,
+  linkStep: 0.2,
+  linkTravel: 0.3,
+  apex: [2.25, 2.75] as const,
+  /** Act 3: the faces fill with hard light from the base up. */
+  faces: [2.55, 3.25] as const,
+  /** The pyramid locks (playPyramidLock): the count. */
+  lock: 3.3,
+  label: [2.8, 3.05] as const,
+  count: 3.3,
+  /** Act 4: the apex flares and fires up off the page, a ring runs over the Field; the pyramid folds flat into a gold triangle. */
+  flare: [3.3, 3.95] as const,
+  ring: [3.3, 4.4] as const,
+  fold: [3.95, 4.55] as const,
+  back: [4.5, 5.4] as const,
+};
+
 /** Each kill's length and pull-out (the win waits for the pull-out when both come in one answer). */
 export const KILL_TIMES: Record<string, { total: number; back: readonly [number, number] }> = {
   alphaDown: KILL,
@@ -508,6 +564,8 @@ export const KILL_TIMES: Record<string, { total: number; back: readonly [number,
   salvageCascade: CASCADE,
   salvageClaim: CLAIM,
   salvageSurvey: SURVEY,
+  salvageRelay: RELAY,
+  salvagePyramid: PYRAMID,
 };
 
 /** Mission Complete, the win: about 5 s (after the Trophies that came in with the answer have flown to the Mission bar). */

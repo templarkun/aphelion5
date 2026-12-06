@@ -60,6 +60,9 @@ export const SALVAGE_PIECES: Piece[] = [
   // Designer 2026-11-27: two more for the third Cleared sector.
   { id: "salvageClaim", name: "Claim Markers", for: ["Cleared"] },
   { id: "salvageSurvey", name: "Terrain Survey", for: ["Cleared"] },
+  // Designer 2026-12-06: one more for each ("be ambitious").
+  { id: "salvageRelay", name: "Mirror Relay", for: ["Power Nodes"] },
+  { id: "salvagePyramid", name: "Hardlight Pyramid", for: ["Cleared"] },
 ];
 
 const EVERY_MISSION = ["Alpha", "Beta", "Gamma", "Salvage"] as const;

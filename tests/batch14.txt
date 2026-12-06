@@ -66,6 +66,10 @@
 # (CHANGED note on T14_WIN_04); a twelfth mission win, Flyover (T14_WIN_13), one of twelve at random
 # (CHANGED note on T14_WIN_12). Both in the Animations gallery. Checked by tests/unit/outro.test.ts,
 # tests/unit/celebrate.test.ts, scripts/ui-victory.mjs and scripts/ui-celebrate.mjs.
+# Two more Salvage milestones, 2026-12-06: Mirror Relay for the fifth Power Node (T14_SALV_05) and
+# Hardlight Pyramid for the third Cleared sector (T14_SALV_06), each now one of four at random (CHANGED
+# notes on T14_SALV_01, T14_SALV_03, T14_ANIM_01). Checked by tests/unit/celebrate.test.ts and
+# scripts/ui-celebrate.mjs.
 ################################################################################
 
 === FORMAT SPEC ===
@@ -1048,6 +1052,7 @@ then: about 4.8 seconds on the Field. Act 1 (0-1.85 s): the zoom on the sector t
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s).
       The pick (I19): one of the three fifth Power Node pieces at random per mission (Grid Online,
       Fusion Ignition, Charge Cascade), the same again if the save is reloaded. The win waits for it.
+CHANGED (designer 2026-12-06): one of four now, Mirror Relay joins them (T14_SALV_05).
 
 id: T14_SALV_02
 title: Charge Cascade, when the fifth Power Node is taken
@@ -1083,6 +1088,7 @@ then: about 4.8 seconds on the Field, zoomed less than for a kill so the other t
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s).
       The pick (I19): one of the three third Cleared sector pieces at random per mission (Sector Lock,
       Claim Markers, Terrain Survey), the same again if the save is reloaded. The win waits for it.
+CHANGED (designer 2026-12-06): one of four now, Hardlight Pyramid joins them (T14_SALV_06).
 
 id: T14_SALV_04
 title: Terrain Survey, when the third sector is Cleared
@@ -1097,6 +1103,59 @@ then: about 4.8 seconds on the Field, zoomed as T14_SALV_03. Act 1 (0.6 s): a pi
       2 / 3" turns to "3 / 3". The zoom eases back (3.9-4.8 s).
 note: As T14_SALV_03. System options lists Claim Markers and Terrain Survey, and each then Mission
       Complete (60 buttons).
+
+id: T14_SALV_05
+title: Mirror Relay, when the fifth Power Node is taken
+source: designer 2026-12-06 ("Create one salvage mission milestone animation when 5th power token is
+        taken ... Be ambitious.")
+given: a Salvage mission (8.2), the fifth Power Node reaches the Trophy pile, Mirror Relay picked (or the
+       Animations gallery > Salvage milestones > Mirror Relay), Normal speed
+then: about 5.2 seconds on the Field. Act 1 (0-1.3 s): the zoom on the sector the Power Node left, with
+      room above it; the node's energy (Yellow, Red, Blue particles) is drawn in as the tile lifts and
+      folds into a floating crystal (a turning eight-faced gem of glass, lit from the upper left, the
+      three colours swirling inside it, its shadow on the board); what lies beneath shows. Four relay
+      mirrors (the four Power Nodes already taken), turning hexagonal plates with bright rims, unfold
+      out of light in a crown over the sector, one after another.
+      Act 2 (1.3-2.0 s): a lance of light falls from above the page into the crystal: a jolt, a ring of
+      particles; the crystal charges and glows from within.
+      Act 3 (2.0-3.0 s): the crystal fires a braided beam (three coloured strands twisting round a white
+      core, particles racing along it) at a mirror, which turns to face it, flares, throws sparks and
+      sends it on; mirror to mirror the beam draws a five-pointed star over the sector and comes back
+      into the crystal at 3.0 s: "POWER NODES · 4 / 5" turns to "5 / 5".
+      Act 4 (3.0-5.2 s): the star flashes gold, the crystal blooms (flash, starburst, a long flat streak,
+      particles thrown out), a ring of the three colours runs out over the whole Field and every sector's
+      edge catches it; the mirrors fly back into the crystal as streaks, it sinks into the sector, a gold
+      glint stays on its edge; the zoom eases back (4.3-5.2 s).
+note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s):
+      the crystal, the four mirrors and the star. The pick (I19): one of the four fifth Power Node pieces
+      at random per mission (Grid Online, Fusion Ignition, Charge Cascade, Mirror Relay), the same again
+      if the save is reloaded. The win waits for it. Its sounds are silent until audio batch 9 is
+      uploaded.
+
+id: T14_SALV_06
+title: Hardlight Pyramid, when the third sector is Cleared
+source: designer 2026-12-06 ("... and another animation when 3rd sector is cleared. Be ambitious.")
+given: a Salvage mission (8.2) with five Power Nodes in the Trophy pile, the third sector becomes Cleared,
+       Hardlight Pyramid picked (or the Animations gallery > Salvage milestones > Hardlight Pyramid),
+       Normal speed
+then: about 5.4 seconds on the Field, zoomed less than for a kill so the other two Cleared sectors show.
+      Act 1 (0.5-1.45 s): a pylon (a dark three-sided obelisk lit from the upper left, a lit seam
+      climbing its edge) rises out of each Cleared sector, the new one first, each sector's outline
+      glowing cyan under it, dust thrown off; a light kindles at each tip.
+      Act 2 (1.55-2.75 s): beams of hard light link the three tips into a triangle one by one, then climb
+      from each tip to a point of light rising high over the middle of the three.
+      Act 3 (2.55-3.3 s): the three faces fill with see-through cyan light from the base up (each face a
+      different brightness, as lit from the upper left), a lattice of light cells twinkling on them,
+      scan lines climbing; particles spiral into the apex.
+      Act 4 (3.3 s): the pyramid locks: the faces flash, everything turns gold, "CLEARED · 2 / 3" turns
+      to "3 / 3", the apex flares and fires a ray of light up off the page, a ring of light runs out
+      over the whole Field from the middle and every sector's edge catches it. 3.95-4.55 s: the pyramid
+      folds down flat into a gold triangle joining the three sectors, with particles running round it;
+      the pylons sink; the zoom eases back (4.5-5.4 s).
+note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s).
+      The pick (I19): one of the four third Cleared sector pieces at random per mission (Sector Lock,
+      Claim Markers, Terrain Survey, Hardlight Pyramid), the same again if the save is reloaded. The win
+      waits for it. Its sounds are silent until audio batch 9 is uploaded.
 
 id: T14_ED_01
 title: G_00's dev price
@@ -1272,6 +1331,8 @@ then: six groups, each a panel with its name, count and when it plays in a game:
       Omega kills (Alpha killed 6, Beta killed 3, Gamma killed 3, each under its own small heading);
       Salvage milestones (5th Power Node taken 3, 3rd Cleared sector 3).
       42 cards in all.
+CHANGED (2026-12-05 and 2026-12-06): Void Seal (8 victory outros), Flyover (12 wins), Mirror Relay and
+      Hardlight Pyramid (5th Power Node taken 4, 3rd Cleared sector 4): 46 cards in all.
 then: each card: a small moving preview (three pictures of the real animation fading one into the
       next), its length in seconds, its name and a line on what happens; a play mark on hover.
 given: a phone (390 px)
