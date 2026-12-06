@@ -196,7 +196,7 @@ const KILL_NOTES: Record<string, string> = {
   salvageFusion: "Confinement rings spin up like a gyroscope, ignition into a small sun, and the fifth star flies out to close a pentagon.",
   salvageCascade: "Five charge cells in an arc light one by one, the node becomes a crystal of the three colours, and the cells discharge into the sector.",
   salvageCleared: "A ring of particles scans the sector just cleared, beams leap to the other Cleared sectors, and the three lock with flashing edges.",
-  salvageClaim: "A claim stake strikes the sector and projects a hologram, arches of particles wake the other two Cleared sectors, and the three lock.",
+  salvageClaim: "A claim beacon strikes the sector and projects a hologram, streams of energy raise beacons in the other two Cleared sectors, and the three lock.",
   salvageRelay: "The node folds into a floating crystal, a lance from orbit charges it, and a braided beam bounces through four mirrors to draw a five-pointed star.",
   salvagePyramid: "A pylon rises from each Cleared sector, beams join their tips into a pyramid of hard light that fires up off the page, then folds flat into a gold triangle.",
   salvageSurvey: "A ping, range rings and a radar sweep twice round the Field, blips, contour lines, and brackets snap round the three sectors.",

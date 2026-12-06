@@ -5,13 +5,15 @@
  * sectors show. Screen only: nothing here is a rule.
  *
  * Claim Markers (`salvageClaim`, about 4.8 s):
- * 1. A claim stake falls from above the page on a trail of particles and strikes the sector just cleared
- *    (playClaimStake): a flash, a ring of dust, a jolt; the sector shows. The stake unfolds three legs, its
- *    beacon blinks, a cone of light projects a turning hologram of the claim over it.
- * 2. Arches of particles reach from it to the other Cleared sectors; their markers wake as each arrives
- *    (playClaimLink).
- * 3. The three claims lock together (playClaimLock): the holograms flash, rings go out, streams run along
- *    the arches; "CLEARED · 2 / 3" turns to "3 / 3". The zoom eases back.
+ * 1. A claim beacon (a lit solid in gunmetal, claimBeacon.ts; redrawn 2026-12-06, no paper cut-out) falls
+ *    from above the page in a plasma wake and strikes the sector just cleared (playClaimStake): a flash, a
+ *    shock ring of particles, dust and sparks, molten cracks that cool, a jolt. Its three legs fold out and
+ *    bite, its slot and core light, a cone of light projects a turning hologram of the claim over it.
+ * 2. Streams of energy (envelope, braided filaments, core thread, packets, shed sparks, a comet head) reach
+ *    from its core to the other Cleared sectors; a smaller beacon rises out of the ground in each as its
+ *    stream arrives (playClaimLink) and projects its own hologram.
+ * 3. The three claims lock together (playClaimLock): the cores flare, the streams surge, the sectors' edges
+ *    are traced by particles, rings of particles go out; "CLEARED · 2 / 3" turns to "3 / 3". The zoom eases back.
  *
  * Terrain Survey (`salvageSurvey`, about 4.8 s):
  * 1. A ping from the sector just cleared (playSurveyPing): range rings and a faint grid over the Field.
@@ -28,15 +30,13 @@ import { Graphics } from "pixi.js";
 import type { Step } from "../anim.js";
 import { easeOut } from "../anim.js";
 import { playClaimLink, playClaimLock, playClaimStake, playSurveyBlip, playSurveyLock, playSurveyPing } from "../briefing/soundHooks.js";
-import { type KillEnv, type KillTarget, closeupStep, flat, glowSprite, hexCorners, motes, seq } from "./closeup.js";
+import { BEACON, HOLO, coreOf, drawBeacon, drawStream, mix, particleHex, particleRing } from "./claimBeacon.js";
+import { type KillEnv, type KillTarget, type Motes, closeupStep, flat, glowSprite, hexCorners, motes, seq } from "./closeup.js";
 import { othersOnScreen } from "./salvageFx.js";
 import { CLAIM, SURVEY, span } from "./timeline.js";
 
 const easeIn = (p: number) => p * p * p;
 const WHITE = 0xffffff;
-/** Claim Markers: a pale hologram blue, the beacon's warm orange. */
-const HOLO = 0xa8dcff;
-const BEACON = 0xffa040;
 /** Terrain Survey: a soft phosphor. */
 const PHOS = 0x8ff0c8;
 
@@ -44,38 +44,74 @@ const PHOS = 0x8ff0c8;
 // Claim Markers
 
 /** Where the hologram floats over a marker at (x, y). */
-export const holoAt = (x: number, y: number, Rs: number, small = false): [number, number] => [x, y - Rs * (small ? 0.85 : 1.2)];
+export const holoAt = (x: number, y: number, Rs: number, small = false): [number, number] => [x, y - Rs * (small ? 1.12 : 1.62)];
 /** When the arch to the other Cleared sector i (0, 1) reaches it. */
 export const claimArrive = (i: number) => CLAIM.arcs[0] + 0.4 + i * 0.25;
+/** The size of the other sectors' beacons against the one that falls. */
+const SMALL = 0.62;
 
 const TRAIL = (() => {
   const r = seq(5521);
-  return Array.from({ length: 40 }, () => ({ j: (r() - 0.5) * 0.12, back: r(), size: 0.04 + r() * 0.05 }));
+  return Array.from({ length: 60 }, () => ({ j: (r() - 0.5) * 0.3, back: r(), size: 0.04 + r() * 0.06, wob: r() * 6 }));
 })();
 const DUST = (() => {
   const r = seq(8123);
-  return Array.from({ length: 120 }, () => ({ a: r() * Math.PI * 2, far: 0.6 + r() * 1.8, rise: r() * 0.5, size: 0.04 + r() * 0.07 }));
+  return Array.from({ length: 110 }, () => ({ a: r() * Math.PI * 2, far: 0.6 + r() * 1.8, rise: 0.2 + r() * 0.7, size: 0.04 + r() * 0.08, tone: r() }));
 })();
-const ARCH = (() => {
-  const r = seq(2741);
-  return Array.from({ length: 50 }, () => ({ off: r(), speed: 0.35 + r() * 0.5, side: (r() - 0.5) * 0.1, size: 0.03 + r() * 0.05 }));
+const SPARKS = (() => {
+  const r = seq(4417);
+  return Array.from({ length: 60 }, () => ({ a: -Math.PI / 2 + (r() - 0.5) * 2.6, v: 1.2 + r() * 2.4, size: 0.02 + r() * 0.03, life: 0.4 + r() * 0.5 }));
+})();
+const CRACKS = (() => {
+  const r = seq(9931);
+  return Array.from({ length: 7 }, (_, i) => ({ a: (i / 7) * Math.PI * 2 + r() * 0.5, len: 0.45 + r() * 0.45, bend: (r() - 0.5) * 0.6 }));
+})();
+const RISE = (() => {
+  const r = seq(3389);
+  return Array.from({ length: 40 }, () => ({ off: r(), at: r(), speed: 0.4 + r() * 0.5, size: 0.02 + r() * 0.035 }));
 })();
 
-/** The arch from a to b, high over the board: its point at s (0-1). */
-function archAt(a: [number, number], c: [number, number], top: number, s: number): [number, number] {
-  const mx = (a[0] + c[0]) / 2;
-  const my = Math.min(a[1], c[1]) - top;
-  return [(1 - s) * (1 - s) * a[0] + 2 * (1 - s) * s * mx + s * s * c[0], (1 - s) * (1 - s) * a[1] + 2 * (1 - s) * s * my + s * s * c[1]];
+/** The cone of light from a beacon's core up to its hologram: soft layers, scan rings rising, motes. */
+function cone(pm: Motes, holo: Graphics, from: [number, number], to: [number, number], r: number, Rs: number, t: number, built: number, alpha: number, flash: number): void {
+  if (built <= 0 || alpha <= 0.01) return;
+  const [x0, y0] = from;
+  const [x1, y1] = to;
+  // Layers widening and fading (a soft volume, not one flat shape).
+  for (let l = 0; l < 4; l++) {
+    const w = r * (0.55 + l * 0.22);
+    holo.poly([x0 - Rs * 0.02, y0, x0 + Rs * 0.02, y0, x1 + w, y1, x1 - w, y1]).fill({ color: HOLO, alpha: (0.06 - l * 0.012) * built * alpha + 0.05 * flash });
+  }
+  // Scan rings rising up the cone.
+  for (let k = 0; k < 4; k++) {
+    const u = (k / 4 + t * 0.7) % 1;
+    const yy = y0 + (y1 - y0) * u * built;
+    const rr = r * 0.95 * u;
+    const n = Math.max(6, Math.round(16 * u + 4));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + t;
+      pm.dot(x0 + (x1 - x0) * u + Math.cos(a) * rr, yy + Math.sin(a) * rr * 0.4, Rs * 0.04, Math.sin(a) > 0 ? WHITE : HOLO, alpha * built * 0.5 * Math.sin(Math.PI * u), 2, a + Math.PI / 2);
+    }
+  }
+  // Motes drifting up inside it.
+  for (const p of RISE) {
+    const u = (p.off + t * p.speed) % 1;
+    if (u > built) continue;
+    const sx = (p.at - 0.5) * 1.6 * r * u;
+    pm.dot(x0 + (x1 - x0) * u + sx, y0 + (y1 - y0) * u, Rs * p.size * 2, u > 0.7 ? WHITE : HOLO, alpha * 0.7 * Math.sin(Math.PI * u), 1.5, -Math.PI / 2);
+  }
 }
 
-/** A hologram disc: a turning hexagon of particles, an inner ring and three chevrons, seen at a slant. */
-function hologram(pm: ReturnType<typeof motes>, g: Graphics, x: number, y: number, r: number, t: number, built: number, alpha: number, flash: number): void {
+/** A hologram disc: a turning hexagon of particles, an inner ring, three chevrons and data ticks, seen at a slant. */
+function hologram(pm: Motes, g: Graphics, x: number, y: number, r: number, t: number, built: number, alpha: number, flash: number): void {
   if (alpha <= 0.01 || built <= 0) return;
   const k = 0.42;
   const spin = t * 0.9;
   const col = flash > 0 ? WHITE : HOLO;
+  // A soft disc of light under it.
+  pm.dot(x, y, r * 1.2, 0x2a6cff, alpha * built * 0.3 + 0.2 * flash, 1 / k);
+  pm.dot(x, y, r * 0.6, HOLO, alpha * built * 0.2 + 0.25 * flash, 1 / k);
   const corners = Array.from({ length: 6 }, (_, i) => spin + (i * Math.PI) / 3);
-  // The hexagon's edge drawn on as it builds.
+  // The hexagon's edge drawn on as it builds, a glow behind each dot.
   const n = 48;
   for (let i = 0; i < n * built; i++) {
     const u = (i / n) * 6;
@@ -85,9 +121,13 @@ function hologram(pm: ReturnType<typeof motes>, g: Graphics, x: number, y: numbe
     const a2 = corners[(e + 1) % 6]!;
     const px = (Math.cos(a1) * (1 - f) + Math.cos(a2) * f) * r;
     const py = (Math.sin(a1) * (1 - f) + Math.sin(a2) * f) * r * k;
-    pm.dot(x + px, y + py, r * 0.13, col, alpha * (0.6 + 0.4 * Math.sin(t * 8 + i)));
+    const tw = 0.6 + 0.4 * Math.sin(t * 8 + i);
+    pm.dot(x + px, y + py, r * 0.28, 0x2a6cff, alpha * 0.35 * tw);
+    pm.dot(x + px, y + py, r * 0.13, col, alpha * tw, 1.8, Math.atan2(py, px) + Math.PI / 2);
   }
-  // The inner ring turning the other way, and three chevrons.
+  // Corner nodes, brighter.
+  for (let c = 0; c < 6 * built; c++) pm.dot(x + Math.cos(corners[c]!) * r, y + Math.sin(corners[c]!) * r * k, r * 0.14, WHITE, alpha * 0.9);
+  // The inner ring turning the other way, data ticks round the outside, three chevrons.
   if (built > 0.5) {
     const b2 = (built - 0.5) * 2;
     for (let i = 0; i < 24; i++) {
@@ -95,17 +135,26 @@ function hologram(pm: ReturnType<typeof motes>, g: Graphics, x: number, y: numbe
       if (i % 4 === 0) continue;
       pm.dot(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55 * k, r * 0.07, col, alpha * b2 * 0.8, 2, a + Math.PI / 2);
     }
+    for (let i = 0; i < 36; i++) {
+      const a = spin * 0.5 + (i / 36) * Math.PI * 2;
+      const on = Math.sin(i * 1.7 + t * 3) > 0.2;
+      if (!on) continue;
+      pm.dot(x + Math.cos(a) * r * 1.22, y + Math.sin(a) * r * 1.22 * k, r * 0.05, HOLO, alpha * b2 * 0.55, 2.5, a);
+    }
     for (let c = 0; c < 3; c++) {
       const a = spin + (c * 2 * Math.PI) / 3;
       const cx = x + Math.cos(a) * r * 0.28;
       const cy = y + Math.sin(a) * r * 0.28 * k;
-      g.moveTo(cx + Math.cos(a + 2.3) * r * 0.12, cy + Math.sin(a + 2.3) * r * 0.12 * k)
-        .lineTo(cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.1 * k)
-        .lineTo(cx + Math.cos(a - 2.3) * r * 0.12, cy + Math.sin(a - 2.3) * r * 0.12 * k)
-        .stroke({ width: Math.max(1, r * 0.04), color: col, alpha: alpha * b2 * 0.9 });
+      for (const side of [2.3, -2.3]) {
+        const ex = cx + Math.cos(a + side) * r * 0.12;
+        const ey = cy + Math.sin(a + side) * r * 0.12 * k;
+        const tx = cx + Math.cos(a) * r * 0.1;
+        const ty = cy + Math.sin(a) * r * 0.1 * k;
+        for (let j = 0; j <= 3; j++) pm.dot(ex + (tx - ex) * (j / 3), ey + (ty - ey) * (j / 3), r * 0.06, col, alpha * b2 * 0.9);
+      }
     }
   }
-  g.ellipse(x, y, r * 1.05, r * 1.05 * k).fill({ color: HOLO, alpha: 0.08 * alpha * built + 0.25 * flash });
+  if (flash > 0) g.ellipse(x, y, r * 1.05, r * 1.05 * k).fill({ color: HOLO, alpha: 0.2 * flash });
 }
 
 /** Claim Markers as a Field step (and its still picture). */
@@ -119,7 +168,7 @@ export function claimStep(env: KillEnv, k: KillTarget): Step {
     inkLine: 0x0b2c42,
     size: 0.13,
     hole: 1.6,
-    focus: (wide) => (wide ? [0.42, 0.56] : [0.5, 0.45]),
+    focus: (wide) => (wide ? [0.42, 0.6] : [0.5, 0.5]),
     dark: () => 0.55,
     build: (back, front) => {
       const plain = new Graphics();
@@ -127,19 +176,21 @@ export function claimStep(env: KillEnv, k: KillTarget): Step {
       const light = new Graphics();
       light.blendMode = "add";
       back.addChild(light);
-      const stake = new Graphics();
-      front.addChild(stake);
+      const solid = new Graphics();
+      front.addChild(solid);
+      const hi = new Graphics();
+      hi.blendMode = "add";
+      front.addChild(hi);
       const holo = new Graphics();
       holo.blendMode = "add";
       front.addChild(holo);
-      const pm = motes(front, 900);
+      const pm = motes(front, 2600);
       const flash = glowSprite(front, WHITE);
-      const tip = glowSprite(front, BEACON);
-      return { plain, light, stake, holo, pm, flash, tip };
+      return { plain, light, solid, hi, holo, pm, flash };
     },
     shake: (t, Rs) => {
       const u = span(t, [C.impact, C.impact + 0.3]);
-      const a = u > 0 && u < 1 ? Rs * 0.06 * (1 - u) ** 2 : 0;
+      const a = u > 0 && u < 1 ? Rs * 0.07 * (1 - u) ** 2 : 0;
       return [a * Math.sin(u * 37) * 0.4, a * Math.cos(u * 51)];
     },
     tile: () => ({ scale: 1, alpha: 1 }),
@@ -151,120 +202,145 @@ export function claimStep(env: KillEnv, k: KillTarget): Step {
     draw: (f, b) => {
       const { t, still, Sx, Sy, Rs } = f;
       const light = b.light.clear();
-      const stake = b.stake.clear();
+      const solid = b.solid.clear();
+      const hi = b.hi.clear();
       const holo = b.holo.clear();
-      b.plain.clear();
-      b.pm.begin();
+      const plain = b.plain.clear();
+      const pm = b.pm;
+      pm.begin();
       const landed = still || t >= C.impact;
       const fade = still ? 1 : 1 - span(t, [C.back[0] - 0.2, C.back[0] + 0.4]);
       const others = othersOnScreen(env, k, f);
       const locked = still || t >= C.lock;
       const lf = still ? 1 : span(t, [C.lock, C.lock + 0.45]);
       const lockFlash = locked && lf < 1 ? 1 - lf : 0;
+      const surge = still ? 0.3 : locked ? 0.3 + 0.7 * (1 - span(t, C.glow)) : 0;
+      const moving = !still;
 
-      // The stake: falling, then standing in the sector with its legs out.
-      const L = Rs * 1.3;
+      // The beacon that falls: from above the page on a trail of plasma, then standing with its legs out.
+      const foot: [number, number] = [Sx, Sy + Rs * 0.08];
       const fall = still ? 1 : easeIn(span(t, C.drop));
-      const top = -Rs * 0.5;
-      const yTip = landed ? Sy + Rs * 0.08 : top + (Sy + Rs * 0.08 - top) * fall;
+      const fromY = -Rs * 0.4;
+      const yFoot = landed ? foot[1] : fromY + (foot[1] - fromY) * fall;
       const showStake = still || t >= C.drop[0];
-      if (showStake && fade > 0.01) {
-        const yTop = yTip - L * (landed ? 0.62 : 1);
-        const w = Rs * 0.09;
-        stake.poly([Sx, yTip, Sx + w, yTip - L * 0.18, Sx + w * 0.8, yTop, Sx - w * 0.8, yTop, Sx - w, yTip - L * 0.18]).fill({ color: 0x2a3140, alpha: fade }).stroke({ width: 1.5, color: 0x9fb8d0, alpha: 0.8 * fade });
-        stake.rect(Sx - w * 0.9, yTop + L * 0.08, w * 1.8, L * 0.05).fill({ color: BEACON, alpha: 0.85 * fade });
-        // The legs fold out after it lands.
-        const leg = still ? 1 : easeOut(span(t, C.unfold));
-        if (landed && leg > 0)
-          for (const s of [-1, 0, 1]) {
-            const a = Math.PI / 2 + s * (0.25 + 0.85 * leg);
-            const fx = Sx + Math.cos(a) * Rs * 0.42 * leg * (s === 0 ? 0.3 : 1);
-            const fy = yTip - L * 0.25 + Math.sin(a) * Rs * 0.3 * leg;
-            stake.moveTo(Sx, yTip - L * 0.32).lineTo(fx, fy).stroke({ width: Math.max(1.5, Rs * 0.035), color: 0x5f6f85, alpha: fade });
-            stake.circle(fx, fy, Rs * 0.025).fill({ color: 0x9fb8d0, alpha: fade });
+      const leg = still ? 1 : easeOut(span(t, C.unfold));
+      const power = still ? 1 : span(t, [C.impact + 0.1, C.unfold[1] + 0.1]);
+      // The ground where it lands: a scorch and molten cracks that cool.
+      if (landed && fade > 0.01) {
+        const cool = still ? 1 : span(t, [C.impact, C.impact + 1.6]);
+        plain.ellipse(Sx, foot[1], Rs * 0.62, Rs * 0.26).fill({ color: 0x050506, alpha: 0.35 * fade });
+        plain.ellipse(Sx, foot[1], Rs * 0.4, Rs * 0.16).fill({ color: 0x050506, alpha: 0.3 * fade });
+        for (const c of CRACKS) {
+          const n = 8;
+          for (let i = 1; i <= n; i++) {
+            const u = i / n;
+            const a = c.a + c.bend * u;
+            const d = Rs * 0.28 + Rs * c.len * u * (still ? 1 : easeOut(span(t, [C.impact, C.impact + 0.25])));
+            const heat = (1 - cool) * (1 - u * 0.6);
+            const col = mix(0x802010, mix(BEACON, 0xffe8c0, heat), heat);
+            pm.dot(Sx + Math.cos(a) * d, foot[1] + Math.sin(a) * d * 0.4, Rs * 0.06 * (1 - u * 0.5), col, fade * (0.2 + 0.7 * heat), 2, a);
           }
-        // The beacon at its top (blinking once it has landed).
-        const blink = landed ? (Math.sin(t * 12) > 0.2 ? 1 : 0.35) : 0.8;
-        b.tip.visible = true;
-        b.tip.position.set(Sx, yTop);
-        b.tip.width = b.tip.height = Rs * 0.4 * blink;
-        b.tip.alpha = fade * blink;
-        // Its trail while it falls.
+        }
+      }
+      if (showStake && fade > 0.01) {
+        // Its trail while it falls: a plasma wake, hot at the beacon, cooling behind.
         if (!landed && !still)
           for (const p of TRAIL) {
-            const yy = yTop - p.back * Rs * 2.2 * (0.4 + fall);
-            b.pm.dot(Sx + p.j * Rs, yy, Rs * p.size * 2, p.back < 0.3 ? WHITE : BEACON, 0.9 * (1 - p.back), 4, Math.PI / 2);
+            const yy = yFoot - Rs * 1.0 - p.back * Rs * 2.4 * (0.4 + fall);
+            const w = p.j * Rs * (0.4 + p.back) + Math.sin(t * 20 + p.wob) * Rs * 0.02;
+            pm.dot(Sx + w, yy, Rs * p.size * 2 * (1 + p.back), p.back < 0.25 ? 0xffe8c8 : p.back < 0.6 ? BEACON : 0x5a6a80, 0.85 * (1 - p.back), 3.5, Math.PI / 2);
           }
-      } else b.tip.visible = false;
-
-      // Impact: flash, a ring of dust, a shock ring.
-      const im = still ? 1 : span(t, [C.impact, C.impact + 0.7]);
-      b.flash.visible = landed && im < 0.6;
-      b.flash.position.set(Sx, Sy);
-      b.flash.width = b.flash.height = Rs * (0.8 + 2.4 * easeOut(im));
-      b.flash.alpha = (1 - im / 0.6) ** 1.5;
-      if (landed && !still && im < 1) {
-        for (const p of DUST) {
-          const d = Rs * (0.2 + p.far * easeOut(im));
-          b.pm.dot(Sx + Math.cos(p.a) * d, Sy + Math.sin(p.a) * d * 0.55 - Rs * p.rise * im, Rs * p.size * 2, 0xc8b8a0, 0.6 * (1 - im), 1.5, p.a);
-        }
-        light.ellipse(Sx, Sy + Rs * 0.05, Rs * (0.3 + 2.2 * easeOut(im)), Rs * (0.15 + 1.1 * easeOut(im))).stroke({ width: Math.max(1, Rs * 0.05 * (1 - im)), color: WHITE, alpha: 0.7 * (1 - im) });
+        drawBeacon(solid, hi, pm, Sx, yFoot, Rs, t, { scale: 1, rise: 1, legs: landed ? leg : 0, power: landed ? power : 0.15, flash: lockFlash, heat: landed ? Math.max(0, 1 - span(t, [C.impact, C.impact + 0.5])) * 0.6 : 0.4 + 0.6 * fall, alpha: fade });
       }
 
-      // The hologram over it: a cone of light up from the beacon, the disc building.
+      // Impact: a flash, a shock ring of particles, dust thrown up and falling, sparks.
+      const im = still ? 1 : span(t, [C.impact, C.impact + 0.8]);
+      b.flash.visible = landed && !still && im < 0.6;
+      b.flash.position.set(Sx, foot[1]);
+      b.flash.width = Rs * (1 + 3 * easeOut(im));
+      b.flash.height = Rs * (0.6 + 1.6 * easeOut(im));
+      b.flash.alpha = 0.8 * (1 - im / 0.6) ** 1.5;
+      if (landed && !still && im < 1) {
+        const e = easeOut(im);
+        particleRing(pm, Sx, foot[1], Rs * (0.3 + 2.1 * e), 0.42, 70, Rs * 0.07 * (1 - im * 0.5), HOLO, 0.8 * (1 - im));
+        particleRing(pm, Sx, foot[1], Rs * (0.2 + 1.2 * e), 0.42, 40, Rs * 0.06, BEACON, 0.6 * (1 - im) ** 2);
+        for (const p of DUST) {
+          const d = Rs * (0.25 + p.far * e);
+          const up = Rs * p.rise * (im * 1.4 - im * im * 1.1);
+          pm.dot(Sx + Math.cos(p.a) * d, foot[1] + Math.sin(p.a) * d * 0.42 - up, Rs * p.size * 2 * (1 + im), mix(0x6a5848, 0xc8b8a0, p.tone), 0.55 * (1 - im), 1.4, p.a);
+        }
+        for (const p of SPARKS) {
+          const age = (t - C.impact) / p.life;
+          if (age >= 1) continue;
+          const vx = Math.cos(p.a) * p.v * Rs;
+          const vy = Math.sin(p.a) * p.v * Rs;
+          const tt = t - C.impact;
+          const x = Sx + vx * tt;
+          const y = foot[1] + vy * tt + Rs * 3.2 * tt * tt;
+          pm.dot(x, y, Rs * p.size * 2, age < 0.4 ? 0xfff0d0 : BEACON, 1 - age, 3, Math.atan2(vy + Rs * 6.4 * tt, vx));
+        }
+      }
+
+      // The hologram over it: a cone of light up from the core, the disc building.
+      const [cx, cy] = coreOf(Sx, foot[1], Rs, 1);
       const [hx, hy] = holoAt(Sx, Sy, Rs);
       const hb = still ? 1 : span(t, C.holo);
       if (hb > 0 && fade > 0.01) {
-        const yTop = Sy + Rs * 0.08 - L * 0.62;
-        holo.poly([Sx - Rs * 0.04, yTop, Sx + Rs * 0.04, yTop, hx + Rs * 0.8, hy, hx - Rs * 0.8, hy]).fill({ color: HOLO, alpha: 0.09 * hb * fade + 0.15 * lockFlash });
-        hologram(b.pm, holo, hx, hy, Rs * 0.8, t, hb, fade, lockFlash);
+        cone(pm, holo, [cx, cy], [hx, hy], Rs * 0.8, Rs, t, hb, fade, lockFlash);
+        hologram(pm, holo, hx, hy, Rs * 0.8, t, hb, fade, lockFlash);
       }
 
-      // Arches to the other Cleared sectors; their markers wake as each arrives.
+      // Streams of energy to the other Cleared sectors; their beacons rise out of the ground as each arrives.
       others.forEach(([ox, oy], i) => {
-        const [mx, my] = holoAt(ox, oy, Rs, true);
+        const ofoot: [number, number] = [ox, oy + Rs * 0.05];
         const arrive = claimArrive(i);
+        const rise = still ? 1 : easeOut(span(t, [arrive - 0.15, arrive + 0.3]));
+        const [ocx, ocy] = coreOf(ofoot[0], ofoot[1], Rs, SMALL, rise);
         const reach = still ? 1 : span(t, [C.arcs[0] + i * 0.25, arrive]);
         if (reach > 0 && fade > 0.01) {
-          const lift = Rs * 1.4 + Math.hypot(mx - hx, my - hy) * 0.15;
-          // The arch itself: a faint line drawn on, then particles streaming along it.
-          let prev = archAt([hx, hy], [mx, my], lift, 0);
-          for (let s = 1; s <= 24; s++) {
-            const v = (s / 24) * reach;
-            const p = archAt([hx, hy], [mx, my], lift, v);
-            light.moveTo(prev[0], prev[1]).lineTo(p[0], p[1]).stroke({ width: Math.max(1, Rs * 0.025), color: lockFlash > 0 ? WHITE : HOLO, alpha: (0.3 + 0.5 * lockFlash) * fade });
-            prev = p;
-          }
-          const head = archAt([hx, hy], [mx, my], lift, reach);
-          if (reach < 1 && !still) b.pm.dot(head[0], head[1], Rs * 0.2, WHITE, 1);
-          if (!still)
-            for (const p of ARCH) {
-              const v = ((t * p.speed * (locked ? 1.8 : 1) + p.off) % 1) * reach;
-              const [ax, ay] = archAt([hx, hy], [mx, my], lift, v);
-              b.pm.dot(ax, ay + p.side * Rs, Rs * p.size * 2, v > 0.9 * reach ? WHITE : HOLO, 0.85 * fade, 2.5);
-            }
+          const lift = Rs * 0.55 + Math.hypot(ocx - cx, ocy - cy) * 0.14;
+          const end = coreOf(ofoot[0], ofoot[1], Rs, SMALL, 1);
+          drawStream(pm, [cx, cy], end, lift, reach, t, Rs, fade, surge, i * 1.7, moving);
         }
-        // The other marker: a beacon and a small hologram once the arch reaches it.
-        const woke = still ? 1 : span(t, [arrive, arrive + 0.4]);
-        if (woke > 0 && fade > 0.01) {
-          const blink = Math.sin(t * 12 + i * 2) > 0.2 ? 1 : 0.4;
-          b.pm.dot(ox, oy - Rs * 0.08, Rs * 0.28 * blink, BEACON, fade);
-          b.pm.dot(ox, oy - Rs * 0.08, Rs * 0.1, WHITE, fade);
-          holo.moveTo(ox, oy - Rs * 0.08).lineTo(mx, my).stroke({ width: Math.max(1, Rs * 0.03), color: HOLO, alpha: 0.4 * woke * fade });
-          hologram(b.pm, holo, mx, my, Rs * 0.55, t + i, woke, fade, lockFlash);
-          if (!still && woke < 1) light.circle(ox, oy, Rs * (0.4 + 0.8 * easeOut(woke))).stroke({ width: Math.max(1, Rs * 0.04 * (1 - woke)), color: HOLO, alpha: 0.8 * (1 - woke) });
+        if (rise > 0.01 && fade > 0.01) {
+          // The ground breaks as it rises: a ring of particles, dust.
+          if (!still) {
+            const g = span(t, [arrive - 0.15, arrive + 0.6]);
+            if (g > 0 && g < 1) {
+              particleRing(pm, ox, ofoot[1], Rs * (0.25 + 1.0 * easeOut(g)), 0.42, 44, Rs * 0.06, HOLO, 0.75 * (1 - g));
+              for (let d = 0; d < 24; d++) {
+                const a = (d / 24) * Math.PI * 2 + i;
+                const r = Rs * (0.2 + 0.6 * easeOut(g));
+                pm.dot(ox + Math.cos(a) * r, ofoot[1] + Math.sin(a) * r * 0.42 - Rs * 0.3 * g * (1 - g) * 4 * ((d % 3) / 3), Rs * 0.06, 0xa89880, 0.5 * (1 - g), 1.3, a);
+              }
+            }
+          }
+          plain.ellipse(ox, ofoot[1], Rs * 0.4, Rs * 0.16).fill({ color: 0x050506, alpha: 0.3 * fade * rise });
+          const opower = still ? 1 : span(t, [arrive, arrive + 0.35]);
+          drawBeacon(solid, hi, pm, ofoot[0], ofoot[1], Rs, t + i * 0.7, { scale: SMALL, rise, legs: still ? 1 : easeOut(span(t, [arrive + 0.05, arrive + 0.4])), power: opower, flash: lockFlash + (still ? 0 : Math.max(0, 1 - span(t, [arrive, arrive + 0.3]))), heat: 0, alpha: fade });
+          const woke = still ? 1 : span(t, [arrive + 0.15, arrive + 0.6]);
+          if (woke > 0) {
+            const [mx, my] = holoAt(ox, oy, Rs, true);
+            cone(pm, holo, [ocx, ocy], [mx, my], Rs * 0.55, Rs, t + i, woke, fade, lockFlash);
+            hologram(pm, holo, mx, my, Rs * 0.55, t + i, woke, fade, lockFlash);
+          }
         }
       });
 
-      // Lock: the three sectors' edges flash, rings go out from each.
+      // Lock: the three sectors' edges traced by particles, rings of particles going out from each.
       if (locked && fade > 0.01) {
         const pts: [number, number][] = [[Sx, Sy], ...others];
         for (const [x, y] of pts) {
-          light.poly(flat(hexCorners(x, y, Rs))).stroke({ width: 2.5, color: lockFlash > 0 ? WHITE : HOLO, alpha: (still ? 0.6 : 0.5 + 0.5 * lockFlash) * fade });
-          if (!still && lf < 1) light.circle(x, y, Rs * (1 + 1.4 * easeOut(lf))).stroke({ width: Math.max(1, Rs * 0.05 * (1 - lf)), color: HOLO, alpha: 0.75 * (1 - lf) });
+          const corners = hexCorners(x, y, Rs);
+          light.poly(flat(corners)).stroke({ width: Rs * 0.12, color: HOLO, alpha: (still ? 0.06 : 0.05 + 0.12 * lockFlash) * fade });
+          particleHex(pm, corners, Rs, lockFlash > 0 ? WHITE : HOLO, (still ? 0.6 : 0.55 + 0.45 * lockFlash) * fade, t);
+          if (!still && lf < 1) {
+            particleRing(pm, x, y, Rs * (1 + 1.5 * easeOut(lf)), 0.85, 56, Rs * 0.07 * (1 - lf * 0.5), HOLO, 0.75 * (1 - lf), t * 0.5);
+            particleRing(pm, x, y, Rs * (0.9 + 0.8 * easeOut(lf)), 0.85, 30, Rs * 0.05, WHITE, 0.6 * (1 - lf) ** 2, -t);
+          }
         }
       }
-      b.pm.end();
+      pm.end();
     },
   });
 }

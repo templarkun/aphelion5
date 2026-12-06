@@ -105,6 +105,7 @@ breachFx.ts            Beta Breach (PixiJS)
 barrageFx.ts           Barrage (PixiJS)
 cryoFx.ts              Cryo Shatter (PixiJS)
 clearedFx.ts           Claim Markers and Terrain Survey (Salvage, the third Cleared sector; PixiJS)
+claimBeacon.ts         Claim Markers' beacon and its energy (streams, particle rings and edges)
 nodesFx.ts             Fusion Ignition and Charge Cascade (Salvage, the fifth Power Node; PixiJS)
 tilt.ts                the board seen in 3D: tilt, perspective, lifted sectors (the Gamma kills)
 horizonFx.ts           Event Horizon (PixiJS)
@@ -150,10 +151,12 @@ three at random per mission (I19):
 Two more for the third Cleared sector (designer 2026-11-27, `clearedFx.ts`, times `CLAIM` / `SURVEY`), one
 of three at random per mission with Sector Lock (I19); zoomed less, so the other Cleared sectors show
 (`othersOnScreen` from salvageFx.ts):
-- **Claim Markers** (`salvageClaim`, 4.8 s): a claim stake falls from above the page on a trail and strikes
-  the sector (flash, dust, jolt), unfolds three legs, its beacon blinks and a cone of light projects a
-  turning hologram over it; arches of particles reach the other two Cleared sectors (`claimArrive`), whose
-  markers and holograms wake; at 3.05 s the three lock: flash, rings, streams along the arches.
+- **Claim Markers** (`salvageClaim`, 4.8 s): a claim beacon (`claimBeacon.ts` `drawBeacon`: a lit solid,
+  three shaded tiers, slot, strobes, a core held by fins, jointed legs; redrawn 2026-12-06, no paper
+  cut-out) falls in a plasma wake and strikes the sector (shock ring of particles, dust, sparks, molten
+  cracks, jolt), its legs bite and a cone of light projects a turning hologram over it; streams of energy
+  (`drawStream`) reach the other two Cleared sectors (`claimArrive`), where smaller beacons rise out of the
+  ground and light; at 3.05 s the three lock: edges traced by particles (`particleHex`), rings of particles.
 - **Terrain Survey** (`salvageSurvey`, 4.8 s): a ping with range rings and a grid; a radar sweep of particles
   with a fading wedge turns twice round the whole Field (`sweepAngle`); each other Cleared sector blips
   each time it is passed (`passTimes`); contour lines bloom over the new sector, then over the others on

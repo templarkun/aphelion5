@@ -70,6 +70,8 @@
 # Hardlight Pyramid for the third Cleared sector (T14_SALV_06), each now one of four at random (CHANGED
 # notes on T14_SALV_01, T14_SALV_03, T14_ANIM_01). Checked by tests/unit/celebrate.test.ts and
 # scripts/ui-celebrate.mjs.
+# Claim Markers redrawn, 2026-12-06 (later): lit solid beacons and richer energy (CHANGED note on
+# T14_SALV_03). Checked by the same files.
 ################################################################################
 
 === FORMAT SPEC ===
@@ -1089,6 +1091,20 @@ note: The same for every Company. Two taps skip; reduced motion or Instant: the 
       The pick (I19): one of the three third Cleared sector pieces at random per mission (Sector Lock,
       Claim Markers, Terrain Survey), the same again if the save is reloaded. The win waits for it.
 CHANGED (designer 2026-12-06): one of four now, Hardlight Pyramid joins them (T14_SALV_06).
+CHANGED (designer 2026-12-06, later: "The markers ... look way too simplistic, the paper cutout look I
+      want to avoid. Redo the markers. Also improve the particle visual effects"): the stake and the
+      markers are now claim beacons drawn as lit solids: a hexagonal gunmetal tower in three tiers (housing,
+      tapered shaft, collar), each face shaded from dark at its foot to lighter at its head with a soft rim
+      light, panel seams, small cyan windows, two amber strobes, a glowing slot up the shaft with sparks
+      climbing it, a core of energy on top held by three fins (halo, corona, orbiting motes), three
+      jointed legs with lit feet. The falling beacon glows hot in a plasma wake; its strike throws a shock
+      ring of particles, dust and sparks and leaves molten cracks that cool. The arches are streams of
+      energy from core to core (soft envelope, two braided filaments, a hot core thread, packets with
+      tails, falling sparks, a comet head while reaching). The other two sectors' markers are smaller
+      beacons that rise out of the ground (a ring of particles, dust) as their stream arrives, then light
+      and project their own hologram. The hologram cone is soft layers with rising scan rings and motes;
+      the lock traces the three sectors' edges with particles and sends rings of particles out. Timing
+      unchanged.
 
 id: T14_SALV_04
 title: Terrain Survey, when the third sector is Cleared
