@@ -195,6 +195,20 @@ A lost or conceded game plays one of two films at random, **Signal Lost** (the t
 | 7 | `sfx-pyramid-rise` | Hardlight Pyramid, Act 2-3 (2.25 s): beams climb to the apex, the faces fill with hard light (about 1 s) | Fixed, about 1 s | A structure of solid light forming: a rising shimmering hum with crackling energy, building in pitch. |
 | 8 | `sfx-pyramid-lock` | Hardlight Pyramid, Act 4 (3.3 s): the pyramid locks gold, the apex fires a ray up off the page | Free, about 1.5 s | A pyramid of light locking and firing a beam into the sky: a bright resonant lock clang, a powerful upward energy blast and a shimmering tail. |
 
+## Music (designer 2026-12-19)
+
+Made with ElevenLabs Music (instrumental), looped and checked here; masters and demos in the project files `audio/music-samples-1..5`, plan in `audio/music-plan.md`. Encoded at 80 kbps mono. Played by `src/web/music.ts` on the music bus (the ambient bed on the ambient bus); decoded only when first needed.
+
+| File | Name in the Menu | When |
+| --- | --- | --- |
+| `music-theme` | Main theme | Command Deck, briefing, Mission Preparation (looped) |
+| `music-wave-drift`, `music-wave-vigil` | Drift, Vigil | Command phase: one wave, then 60-120 s quiet; shuffled |
+| `music-overload-a`, `-c`, `-a3`, `-a3-soft`, `-c3`, `-c3-soft` | Overload A ... C3 soft | Overload: 6 s crossfade in, another piece after 150 s; shuffled |
+| `music-sting-omega` | Omega down (sting) | an Omega unit destroyed; the music dips under it |
+| `ambient-field` | (not named) | ambient bed, looped in play and Overload |
+
+The game Menu shows the piece playing ("Now playing") with a Copy name button. Rejected: the first tense Overload loop, A2, C2, F, G. Waiting for the designer: D and E.
+
 ## Already in place for later
 
 The briefing, intro, outro films and mission celebrations already have empty sound places in `src/web/briefing/soundHooks.ts` (about 60 of them: hover, chips, Threat level, engine hum, every celebration act). They are the next batches. The Field sounds above get the same kind of place when the files arrive.

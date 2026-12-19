@@ -47,6 +47,7 @@ import { type SalvageMark, killOf, salvageMarkOf } from "./celebrate/detect.js";
 import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
 import { killStepFor } from "./celebrate/kills.js";
 import { sfx } from "./sound.js";
+import { omegaSting } from "./music.js";
 
 export interface FieldProps {
   data: GameData;
@@ -1766,7 +1767,15 @@ export function FieldView(p: FieldProps) {
 
     /** A unit is destroyed: it cracks and bursts (a Wreck: dimmed and stamped). */
     function destroyStep(e: GameEvent & { kind: "destroyed" }): Step {
-      return withSfx(destroyLook(e), "destroyed", e.wreck ? { volume: 0.6 } : {});
+      const st = withSfx(destroyLook(e), "destroyed", e.wreck ? { volume: 0.6 } : {});
+      if (e.type !== "Omega") return st;
+      // An Omega destroyed: the music's sting on top (designer 2026-12-19, music.ts).
+      const s0 = st.start;
+      st.start = () => {
+        omegaSting();
+        s0?.();
+      };
+      return st;
     }
     function destroyLook(e: GameEvent & { kind: "destroyed" }): Step {
       if (e.wreck) {

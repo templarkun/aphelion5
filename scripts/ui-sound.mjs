@@ -1,6 +1,8 @@
 // Browser check of the sound (designer 2026-11-22): the three sliders in System options and in the game's
 // Menu (kept after a reload, the Menu stays open while dragging), every packed file unpacks in the browser,
 // and the game asks for the right sounds as things happen (End the Overload: its button, the Overload's end).
+// Music (designer 2026-12-19): the Command Deck plays the theme; an Overload plays a piece from the Overload
+// pool; the Menu names it with a Copy button; after the Overload's end the music leaves the Overload pool.
 // Called by ui-smoke.mjs (group "sound"); can also run alone: node scripts/ui-sound.mjs [url] [outDir].
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
@@ -40,12 +42,17 @@ export async function soundCheck(browser, url, out) {
   const files = await pg.evaluate(() => window.__soundFiles());
   await pg.waitForFunction((k) => window.__soundDecoded() >= k, files, { timeout: 15000 }).catch(() => {});
   const decoded = await pg.evaluate(() => window.__soundDecoded());
+  // Music is unpacked only when it plays: the Command Deck's theme.
+  const music = await pg.evaluate(() => window.__sounds().filter((n) => n.startsWith("music-")).length);
+  await pg.waitForFunction(() => window.__music().playing.includes("music-theme"), null, { timeout: 15000 }).catch(() => {});
+  const deck = await pg.evaluate(() => window.__music());
+  if (deck.mode !== "menu" || !deck.playing.includes("music-theme")) fails.push(`deck music: ${JSON.stringify(deck)}`);
   await pg.reload();
   await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 10000 });
   await pg.getByRole("button", { name: "System options" }).click();
   const kept = await pg.locator('[role=dialog] [data-volume="music"]').inputValue();
   if (n !== 3 || kept !== "30") fails.push(`options: sliders ${n}, music kept ${kept}`);
-  if (known < 19 || files < 59 || decoded < files) fails.push(`files: ${known} sounds, ${decoded} of ${files} unpacked`);
+  if (known < 19 || files < 59 || decoded < files - music - 1) fails.push(`files: ${known} sounds, ${decoded} of ${files} unpacked`);
 
   // 2. In the game: the Menu's sliders, the Menu stays open; End the Overload asks for its sounds.
   if (existsSync(`${out}/exposure-save.json`)) {
@@ -59,6 +66,12 @@ export async function soundCheck(browser, url, out) {
     await setRange(pg, '.menu [data-volume="sfx"]', 55);
     await pg.locator('.menu [data-volume="ambient"]').click();
     const stillOpen = await pg.locator(".menu").count();
+    await pg.waitForFunction(() => window.__music().playing.some((f) => f.startsWith("music-overload-")), null, { timeout: 15000 }).catch(() => {});
+    const ov = await pg.evaluate(() => window.__music());
+    const np = await pg.locator(".menu [data-np-name]").textContent().catch(() => "");
+    const copyBtn = await pg.locator('.menu [data-action="copy-track"]').count();
+    if (ov.mode !== "overload" || !ov.playing.some((f) => f.startsWith("music-overload-")) || !ov.ambient) fails.push(`overload music: ${JSON.stringify(ov)}`);
+    if (!np || !/Overload/.test(np) || copyBtn !== 1) fails.push(`now playing: "${np}", copy buttons ${copyBtn}`);
     await pg.locator(".menu").screenshot({ path: `${out}/ui-sound-menu.png` });
     await pg.locator(".menu-wrap > button").click();
     if (inMenu !== 3 || !stillOpen) fails.push(`menu: sliders ${inMenu}, open after a slider tap ${stillOpen}`);
@@ -67,6 +80,8 @@ export async function soundCheck(browser, url, out) {
     await pg.waitForTimeout(4500);
     const log = await pg.evaluate(() => [...window.__soundLog]);
     for (const want of ["tap", "end-button", "overload-end"]) if (!log.includes(want)) fails.push(`End the Overload: no "${want}" (${log.join(", ")})`);
+    const after = await pg.evaluate(() => window.__music());
+    if (after.mode === "overload") fails.push(`music after the Overload: ${JSON.stringify(after)}`);
   } else fails.push("no exposure save");
   await pg.close();
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);

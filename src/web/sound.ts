@@ -7,7 +7,9 @@
  * never the same one twice in a row when there are several. A name with no file plays nothing, so
  * a hook can be placed before its file arrives. Phones only allow sound after a tap: the player is
  * made and the files unpacked on the first tap or key (`unlock`). Nothing plays while the page is
- * hidden. Ambient and music: their volumes are kept; no files uploaded yet.
+ * hidden. Music (designer 2026-12-19) is played by music.ts on the music bus; its files are long, so
+ * they are unpacked only when about to play and let go afterwards (`decode`, `forget`), never all
+ * at the first tap (a phone would hold minutes of unpacked sound).
  */
 
 export type Bus = "sfx" | "ambient" | "music";
@@ -130,15 +132,51 @@ export function unlock(): void {
       g.connect(ctx.destination);
       gains[b.id] = g;
     }
-    // Unpack every file now, a few at a time, so the first play of each is instant.
-    const names = Object.keys(files);
+    // Unpack every effect and ambient file now, a few at a time, so the first play of each is
+    // instant; music is unpacked when it is about to play (music.ts).
+    const names = Object.keys(files).filter((n) => !n.startsWith("music-"));
     const next = () => {
       const n = names.shift();
       if (n) void buffer(n).then(next);
     };
     for (let i = 0; i < 4; i++) next();
+    for (const f of readySubs) f();
   }
   if (ctx.state === "suspended" && !document.hidden) void ctx.resume();
+}
+
+// ---- For music.ts: the player, its buses, and long files unpacked and let go one by one ----
+
+const readySubs = new Set<() => void>();
+/** The player once it exists (after the first tap), else undefined. */
+export function audio(): AudioContext | undefined {
+  return ctx;
+}
+/** Calls `f` once the player exists (now, if it does). */
+export function onAudioReady(f: () => void): () => void {
+  readySubs.add(f);
+  if (ctx) f();
+  return () => readySubs.delete(f);
+}
+/** The bus's volume node (the slider), once the player exists. */
+export function busNode(bus: Bus): GainNode | undefined {
+  return gains[bus];
+}
+/** Whether a packed file of this name exists ("music-theme"). */
+export function hasFile(name: string): boolean {
+  return name in files;
+}
+/** The packed file names that start with `prefix`. */
+export function filesStarting(prefix: string): string[] {
+  return Object.keys(files).filter((n) => n.startsWith(prefix)).sort();
+}
+/** Unpacks one file (kept until `forget`). */
+export function decode(name: string): Promise<AudioBuffer | undefined> {
+  return buffer(name);
+}
+/** Lets an unpacked file go (music after it has played). */
+export function forget(name: string): void {
+  buffers.delete(name);
 }
 
 if (typeof window !== "undefined") {

@@ -59,6 +59,8 @@ import { type BayView, type DragApi, type DropTarget, FlagshipDock, type Layout,
 import { download, loadSave, pickFile, writeSave } from "./idbStore.js";
 import { MotionSettings } from "./MotionSettings.js";
 import { SoundSettings } from "./SoundSettings.js";
+import { NowPlaying } from "./NowPlaying.js";
+import { setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
 import { FeaturesMenu } from "./FeaturesMenu.js";
 import { type WinShow, winOf } from "./celebrate/detect.js";
@@ -150,6 +152,13 @@ export function App() {
       setLoaded(true);
     });
   }, [data]);
+
+  // The Command Deck plays the main theme (music.ts); an outro played from the gallery has its own sound.
+  const onDeck = !playtest && (!game || inMenu);
+  const deckQuiet = !!outroPreview;
+  useEffect(() => {
+    if (onDeck) setMusicMode(deckQuiet ? "off" : "menu");
+  }, [onDeck, deckQuiet]);
 
   function persist(g: Game | undefined, p: Profile): void {
     void writeSave(toSave(g, p, autoAnswer));
@@ -565,6 +574,13 @@ function GameScreen(p: GameProps) {
   // Round 25 (designer 2026-11-21): the sheet opens in the same picture as the win ends; before, the
   // Field showed the upgrade question's bubbles for a moment first.
   const upOpen = upOpenState || (!win && !!realQ?.upgrade);
+  // Music (designer 2026-12-19, music.ts): the theme on the preparation screens, waves on the Field,
+  // the Overload pool during an Overload, none while an outro plays (it has its own sound).
+  const outroOn = !realQ && hasOutro(real.state) && !upOpen && !win;
+  const musicPhase = real.state.phase;
+  useEffect(() => {
+    setMusicMode(outroOn ? "off" : musicPhase === "setup" || musicPhase === "preparation" ? "menu" : musicPhase === "overload" || musicPhase === "overloadEnd" ? "overload" : "play");
+  }, [outroOn, musicPhase]);
   useLayoutEffect(() => {
     // Not while the win celebration plays: the sheet opens after it.
     if (win) return;
@@ -1242,6 +1258,7 @@ function GameScreen(p: GameProps) {
               </p>
               <button onClick={() => setShowLog((x) => !x)}>{showLog ? "Hide the log" : "Log"}</button>
               <SoundSettings />
+              <NowPlaying />
               <MotionSettings />
               <FeaturesMenu />
               {s.settings.developerMode && q?.shortcuts?.some((o) => o.id === "devWin") && (

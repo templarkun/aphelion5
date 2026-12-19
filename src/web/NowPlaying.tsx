@@ -1,0 +1,59 @@
+/**
+ * The piece of music playing now, in the game's Menu (designer 2026-12-19: "Put a name of the
+ * melody that currently playing inside a gameplay menu (with the ability to copy the name)"),
+ * so the designer can say which pieces to keep. In a quiet gap between waves it names the last one.
+ */
+
+import { useEffect, useState } from "react";
+import { nowPlaying, onNowPlaying } from "./music.js";
+
+function copyText(text: string): Promise<boolean> {
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  };
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+  return Promise.resolve(fallback());
+}
+
+export function NowPlaying() {
+  const [np, setNp] = useState(nowPlaying());
+  const [copied, setCopied] = useState(false);
+  useEffect(() => onNowPlaying(() => setNp(nowPlaying())), []);
+  const name = np.now ?? np.last;
+  return (
+    <div className="now-playing" onClick={(e) => e.stopPropagation()} data-now-playing={name ?? ""}>
+      <span className="np-title">Music</span>
+      <span className="np-name" data-np-name>
+        {np.now ? np.now : name ? `Quiet between pieces · last: ${name}` : "Nothing yet"}
+      </span>
+      {name && (
+        <button
+          className="np-copy"
+          data-action="copy-track"
+          onClick={() =>
+            void copyText(name).then((ok) => {
+              setCopied(ok);
+              setTimeout(() => setCopied(false), 1500);
+            })
+          }
+        >
+          {copied ? "Copied" : "Copy name"}
+        </button>
+      )}
+    </div>
+  );
+}

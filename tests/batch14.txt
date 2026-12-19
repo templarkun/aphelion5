@@ -1395,3 +1395,32 @@ then: no "Play <outro>" buttons and no "Mission celebrations" buttons; the drawe
       Developer mode, seed, Import / Paste, Resume, Style, the intro switch, "Replay the full intro"
       and the sound sliders.
 then: every intro, outro, kill, win and Salvage milestone is played from the Animations gallery only.
+
+id: T14_MUS_01
+title: Music on the Command Deck and in play comes in waves
+source: designer 2026-12-19 (music in waves, not tiring; ElevenLabs pieces)
+given: sound on, music volume above 0
+then: the Command Deck, the briefing and the Mission Preparation screens play the Main theme, looped.
+then: in the Command phase a soft ambient bed loops; a wave piece (Drift or Vigil, shuffled, never the
+      same twice in a row) fades in about 4 s after play starts, plays once, then 60-120 s of quiet
+      before the next one.
+then: an outro or a gallery preview stops the music (the film has its own sound).
+note: the music volume slider (Menu, System options) sets all music; 0 = no music.
+
+id: T14_MUS_02
+title: Overload music
+source: designer 2026-12-19 (brighter, no constant beat, smooth in and out; F and G too sad, out)
+given: an Overload starts
+then: the wave or quiet crossfades (6 s) into an Overload piece, shuffled from A, C, A3, A3 soft, C3,
+      C3 soft (never the same twice in a row); after 150 s it crossfades into another one.
+then: ending the Overload crossfades back to the ambient bed; the next wave comes about 10 s later.
+note: D and E are not in the game until the designer decides on them.
+
+id: T14_MUS_03
+title: Omega down sting and the name of the piece playing
+source: designer 2026-12-19 ("Put a name of the melody that currently playing inside a gameplay menu
+        (with the ability to copy the name)")
+then: an Omega unit destroyed plays a short sting; the music dips under it and comes back.
+then: the game Menu shows "Music: <name>" (for example "Overload C3 soft") with a "Copy name" button
+      that copies the name and shows "Copied"; between waves it shows "Quiet between pieces" and the
+      last piece's name.

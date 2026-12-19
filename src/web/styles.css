@@ -1070,4 +1070,8 @@ html.still .module.peek { animation: none; }
 .sound-set .ss-title { font-size: 12px; opacity: 0.75; }
 .sound-set .ss-row { display: grid; grid-template-columns: 7.5em 1fr 2.2em; align-items: center; gap: 8px; font-size: 12px; min-height: 32px; }
 .sound-set input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 28px; }
+.now-playing { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 12px; margin: 2px 0 6px; }
+.now-playing .np-title { opacity: 0.75; }
+.now-playing .np-name { font-weight: 600; overflow-wrap: anywhere; user-select: text; }
+.now-playing .np-copy { font-size: 12px; padding: 4px 10px; min-height: 30px; }
 .sound-set .ss-val { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
