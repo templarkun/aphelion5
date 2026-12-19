@@ -10,10 +10,10 @@ describe("music", () => {
     expect(LIFTS()).toEqual(["music-lift-momentum"]);
     expect(SOUNDS[AMBIENT]).toBeDefined();
     expect(WAVES()).toEqual(["music-wave-drift", "music-wave-halo", "music-wave-meridian", "music-wave-orbit", "music-wave-vigil", "music-wave-waypoint"]);
-    expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
+    expect(OVERLOADS()).toEqual(["music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
   });
   it("names every piece for the Menu", () => {
-    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Halo", "Meridian", "Orbit", "Vigil", "Waypoint", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
+    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Halo", "Meridian", "Orbit", "Vigil", "Waypoint", "Overload A3", "Overload A3 soft", "Overload C"]);
   });
   it("names every Omega sting", () => {
     expect(STINGS().map(trackName).every((n) => n.startsWith("Omega down"))).toBe(true);
@@ -45,7 +45,7 @@ describe("music", () => {
   });
   it("has three ambient beds and the ship sounds; the Overload ones are among them", () => {
     expect(BEDS()).toEqual(["ambient-bridge", "ambient-field", "ambient-hull"]);
-    expect(ONESHOTS()).toEqual(["ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
+    expect(ONESHOTS()).toEqual(["ambient-oneshot-airlock-cycle", "ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-hull-settle", "ambient-oneshot-power-shift", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
     for (const f of OVERLOAD_ONESHOTS.filter((x) => ONESHOTS().includes(x))) expect(ONESHOTS()).toContain(f);
     expect(TIMING.shotQuiet[0]).toBeLessThan(TIMING.shotFull[0]);
   });

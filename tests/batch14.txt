@@ -1527,10 +1527,20 @@ then: each time play starts (each mission) one ambient bed loops under the Field
 then: now and then a short ship sound plays on the Ambient slider (sensor ping, comms, coolant vent, reactor swell),
       panned left or right at random, never the same twice in a row: every 25-60 s while the music is quiet
       (Waves), every 60-120 s and a little quieter while it plays full.
-then: in an Overload only the reactor ones play (reactor swell, coolant vent, power shift once added).
+then: in an Overload only the reactor ones play (reactor swell, coolant vent, power shift).
 then: none in the Command Deck, briefing, Mission Preparation, outros or gallery films; none after 2 minutes with
       no tap, mouse move or key.
 when: an Overload ends
 then: the command music comes back in about 2 s (no slow 12 s crossfade).
 note: hull groan and drone pass are left out until the designer says which one was meant; data chatter and servo
       relays rejected. Replacements (hull settle, airlock cycle, power shift) wait for the designer.
+note: CHANGED 2026-12-19 (later): the three replacements are in the game, see T14_MUS_11.
+
+id: T14_MUS_11
+title: Seven ship sounds; Overload A removed
+source: designer 2026-12-19 ("Add all three ambient. Remove "Overload A" track ... two repeating notes gets tiresome quickly.")
+given: sound on, a game in play
+then: the ship sounds are sensor ping, comms, coolant vent, reactor swell, hull settle, airlock cycle, power shift
+      (as T14_MUS_10); in an Overload only reactor swell, coolant vent, power shift.
+then: the Overload pool is A3, A3 soft, C (Overload A removed).
+note: CHANGED T14_MUS_05 (and T14_MUS_02): Overload A is no longer in the pool.

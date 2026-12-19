@@ -36,7 +36,6 @@ const NAMES: Record<string, string> = {
   "music-wave-drift": "Drift",
   "music-wave-vigil": "Vigil",
   "music-wave-orbit": "Orbit",
-  "music-overload-a": "Overload A",
   "music-overload-c": "Overload C",
   "music-overload-a3": "Overload A3",
   "music-overload-a3-soft": "Overload A3 soft",
