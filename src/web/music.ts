@@ -31,21 +31,11 @@ const NAMES: Record<string, string> = {
   "music-wave-drift": "Drift",
   "music-wave-vigil": "Vigil",
   "music-wave-orbit": "Orbit",
-  "music-wave-horizon": "Horizon",
-  "music-wave-lattice": "Lattice",
-  "music-wave-signal": "Signal",
-  "music-wave-cartographer": "Cartographer",
-  "music-wave-tidewater": "Tidewater",
-  "music-wave-bastion": "Bastion",
   "music-overload-a": "Overload A",
   "music-overload-c": "Overload C",
   "music-overload-a3": "Overload A3",
   "music-overload-a3-soft": "Overload A3 soft",
   "music-sting-omega": "Omega down (sting)",
-  "music-sting-omega-choir": "Omega down: choir (sting)",
-  "music-sting-omega-fanfare": "Omega down: fanfare (sting)",
-  "music-sting-omega-impact": "Omega down: impact (sting)",
-  "music-sting-omega-taiko": "Omega down: taiko (sting)",
 };
 export function trackName(file: string): string {
   return NAMES[file] ?? file.replace(/^music-/, "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -66,17 +56,18 @@ export const TIMING = {
   switchFade: 6,
   omegaBoost: 90,
   overloadSet: 150, // an Overload piece plays about this long before the next
-  quietLevel: 0.1, // the quiet phase: a tenth of the volume, not silence
+  quietLevel: 0.1, // Waves: quiet is the normal state, a tenth of the volume, not silence
   quietFade: 8,
-  quietMin: 40,
-  quietMax: 80,
+  liftHold: 75, // Waves: a trigger brings the music up to full for about this long, then it sinks back
+  longQuietMin: 240, // Waves: after this long quiet with no trigger (random between min and max) ...
+  longQuietMax: 360, // ... one piece plays at full volume, then quiet again
   backFade: 4, // a trigger during a quiet phase brings the music back this fast
   stingDip: 0.35,
   stingSwitchAt: 0.6, // the next piece starts this soon after the sting (designer: no gap) ...
   stingSwitchFade: 2.5, // ... fading in this fast under it, and swells as the sting's tail ends
 };
-/** Loops of one gameplay piece before the next (or before a quiet phase), picked at random. */
-export const LOOPS = { continuous: [1, 2], waves: [1, 3] } as const;
+/** Loops of one gameplay piece before the next, picked at random (Waves: the pieces go on changing under the quiet). */
+export const LOOPS = { continuous: [1, 2], waves: [1, 2] } as const;
 
 const STYLE_KEY = "aphelion5.musicStyle";
 function readStyle(): MusicStyle {
@@ -103,7 +94,8 @@ let voices: Voice[] = [];
 let mix: GainNode | undefined; // the sting's dip
 let level: GainNode | undefined; // the quiet phase
 let setTimer: ReturnType<typeof setTimeout> | undefined;
-let quietTimer: ReturnType<typeof setTimeout> | undefined;
+let quietTimer: ReturnType<typeof setTimeout> | undefined; // Waves: the long quiet's one full piece
+let liftTimer: ReturnType<typeof setTimeout> | undefined; // Waves: back to quiet after a lift
 let boostTimer: ReturnType<typeof setTimeout> | undefined;
 let boostUntil = 0;
 let quiet = false;
@@ -148,6 +140,7 @@ export function setMusicStyle(s: MusicStyle): void {
     /* private mode */
   }
   if (s === "continuous") wake(TIMING.backFade);
+  else if (want === "play") goQuiet();
   changed();
 }
 
@@ -164,10 +157,10 @@ export function setMusicMode(m: MusicMode): void {
 export function musicTrigger(t: MusicTrigger): void {
   if (mode !== "play" && mode !== "overload") return;
   if (t === "sentinel-reveal") {
-    if (style === "waves") wake(TIMING.backFade);
+    if (style === "waves") lift(TIMING.backFade, TIMING.liftHold);
     return;
   }
-  wake(TIMING.backFade);
+  lift(TIMING.backFade, TIMING.liftHold);
   if (t === "omega-reveal") {
     boostUntil = Date.now() + TIMING.omegaBoost * 1000;
     if (boostTimer) clearTimeout(boostTimer);
@@ -209,7 +202,13 @@ function refresh(): void {
     setCurrent(undefined);
     return;
   }
-  if (w === "overload") wake(TIMING.backFade);
+  if (w !== "play") wake(TIMING.backFade); // the theme and Overload music are always full
+  else if (style === "waves") {
+    // Waves: out of an Overload (or an Omega's boost) the music stays up a while, then sinks;
+    // coming into play it starts quiet
+    if (before === "overload") lift(0.05, TIMING.liftHold);
+    else goQuiet(TIMING.menuFade);
+  }
   const fade = w === "overload" ? TIMING.intoOverload : before === "overload" ? TIMING.outOfOverload : TIMING.menuFade;
   next(fade);
 }
@@ -227,11 +226,9 @@ function next(fade: number): void {
 function clearSet(): void {
   if (setTimer) clearTimeout(setTimer);
   setTimer = undefined;
-  if (quietTimer) clearTimeout(quietTimer);
-  quietTimer = undefined;
 }
 
-/** When a piece has played its loops: the next piece, or (waves, gameplay only) a quiet phase. */
+/** When a piece has played its loops: the next piece (in Waves the level stays as it is). */
 function planSet(duration: number, g: number): void {
   if (want === "theme" || duration <= 0) return;
   let secs: number;
@@ -245,40 +242,52 @@ function planSet(duration: number, g: number): void {
   setTimer = setTimeout(() => {
     setTimer = undefined;
     if (g !== gen) return;
-    if (style === "waves" && want === "play") goQuiet(g);
-    else next(TIMING.switchFade);
+    next(TIMING.switchFade);
   }, Math.max(1, secs - lead) * 1000);
 }
 
-function goQuiet(g: number): void {
-  const c = audio();
-  const l = level;
-  if (!c || !l) return;
+function clearQuiet(): void {
+  if (quietTimer) clearTimeout(quietTimer);
+  quietTimer = undefined;
+  if (liftTimer) clearTimeout(liftTimer);
+  liftTimer = undefined;
+}
+
+/** Waves: sinks to the quiet level (the normal state) and waits for a trigger, or a long quiet. */
+function goQuiet(sec: number = TIMING.quietFade): void {
+  clearQuiet();
+  if (style !== "waves" || want !== "play") return;
   quiet = true;
   changed();
-  ramp(l, TIMING.quietLevel, TIMING.quietFade);
-  const secs = TIMING.quietMin + Math.random() * (TIMING.quietMax - TIMING.quietMin);
+  if (level) ramp(level, TIMING.quietLevel, sec);
+  const secs = TIMING.longQuietMin + Math.random() * (TIMING.longQuietMax - TIMING.longQuietMin);
   quietTimer = setTimeout(() => {
     quietTimer = undefined;
-    if (g !== gen || !quiet) return;
-    wake(TIMING.quietFade);
+    if (!quiet || style !== "waves" || want !== "play") return;
+    // one piece at full volume after a long quiet stretch
     next(TIMING.quietFade);
+    const v = voices[voices.length - 1];
+    lift(TIMING.quietFade, Math.max(TIMING.liftHold, v?.src.buffer?.duration ?? 0));
   }, secs * 1000);
 }
 
-/** Ends a quiet phase, the volume coming back over `sec`. */
+/** Waves: full volume over `sec`, back to quiet after `hold` seconds. Continuous: just full. */
+function lift(sec: number, hold: number): void {
+  wake(sec);
+  if (style !== "waves" || want === "theme" || want === "none") return;
+  liftTimer = setTimeout(() => {
+    liftTimer = undefined;
+    if (want === "play") goQuiet();
+  }, hold * 1000);
+}
+
+/** Full volume over `sec` (ends a quiet stretch and any planned sink). */
 function wake(sec: number): void {
-  if (quietTimer) clearTimeout(quietTimer);
-  quietTimer = undefined;
+  clearQuiet();
   const wasQuiet = quiet;
   quiet = false;
   if (level) ramp(level, 1, sec);
-  if (wasQuiet) {
-    changed();
-    // the quiet phase ate the piece's last loops; give it a new set from here
-    const v = voices[voices.length - 1];
-    if (v?.src.buffer && want === "play") planSet(v.src.buffer.duration, gen);
-  }
+  if (wasQuiet) changed();
 }
 
 function ramp(g: GainNode, to: number, sec: number): void {
@@ -387,7 +396,7 @@ export function omegaSting(): void {
   const sting = pick(STINGS(), last.sting);
   if (!c || mode === "off" || !sting) return;
   last.sting = sting;
-  wake(TIMING.backFade);
+  lift(TIMING.backFade, TIMING.liftHold);
   void decode(sting).then((b) => {
     const out = mixNode(c);
     const bus = busNode("music");
@@ -413,5 +422,9 @@ if (typeof window !== "undefined")
   Object.assign(window, {
     __music: () => ({ ...nowPlaying(), want, playing: voices.map((v) => v.file), ambient: !!ambient, level: level?.gain.value ?? 1, boost: boostUntil > Date.now() }),
     __musicTrigger: musicTrigger,
-    __musicQuiet: () => goQuiet(gen),
+    __musicQuiet: () => {
+      endBoost();
+      refresh();
+      goQuiet(1);
+    },
   });

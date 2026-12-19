@@ -6,13 +6,13 @@ import { SOUNDS } from "../../src/web/sound.js";
 describe("music", () => {
   it("has the theme, the waves, the Overload pool, the sting and the ambient bed", () => {
     expect(SOUNDS[THEME]).toBeDefined();
-    expect(STINGS()).toEqual(["music-sting-omega", "music-sting-omega-choir", "music-sting-omega-fanfare", "music-sting-omega-impact", "music-sting-omega-taiko"]);
+    expect(STINGS()).toEqual(["music-sting-omega"]);
     expect(SOUNDS[AMBIENT]).toBeDefined();
-    expect(WAVES()).toEqual(["music-wave-bastion", "music-wave-cartographer", "music-wave-drift", "music-wave-horizon", "music-wave-lattice", "music-wave-orbit", "music-wave-signal", "music-wave-tidewater", "music-wave-vigil"]);
+    expect(WAVES()).toEqual(["music-wave-drift", "music-wave-orbit", "music-wave-vigil"]);
     expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
   });
   it("names every piece for the Menu", () => {
-    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Bastion", "Cartographer", "Drift", "Horizon", "Lattice", "Orbit", "Signal", "Tidewater", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
+    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Orbit", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
   });
   it("names every Omega sting", () => {
     expect(STINGS().map(trackName).every((n) => n.startsWith("Omega down"))).toBe(true);
@@ -28,9 +28,12 @@ describe("music", () => {
     expect(pick(["only"], "only")).toBe("only");
     expect(pick([], "x")).toBeUndefined();
   });
-  it("continuous loops a piece once or twice; waves one to three times, then a quiet phase, not silence", () => {
+  it("pieces loop once or twice; Waves is quiet by default (not silence), lifted by triggers and once after a long quiet", () => {
     expect(LOOPS.continuous).toEqual([1, 2]);
-    expect(LOOPS.waves).toEqual([1, 3]);
+    expect(LOOPS.waves).toEqual([1, 2]);
+    expect(TIMING.liftHold).toBeGreaterThan(30);
+    expect(TIMING.longQuietMin).toBeGreaterThanOrEqual(180);
+    expect(TIMING.longQuietMax).toBeGreaterThan(TIMING.longQuietMin);
     expect(TIMING.quietLevel).toBeGreaterThan(0);
     expect(TIMING.quietLevel).toBeLessThan(0.2);
     expect(TIMING.outOfOverload).toBeGreaterThan(TIMING.intoOverload);

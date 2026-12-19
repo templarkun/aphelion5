@@ -1440,6 +1440,7 @@ then: Waves: the same, but after one to three loops the music sinks over 8 s to 
       of the volume, not silence; the Menu says "(quiet phase)") for 40-80 s, then the next piece comes
       back up.
 note: CHANGED T14_MUS_01 below: waves with silence between them are replaced by these two styles.
+note: CHANGED 2026-12-19 (later): Waves is now quiet by default, see T14_MUS_08.
 
 id: T14_MUS_05
 title: Music triggers
@@ -1454,6 +1455,7 @@ then: the Overload pool is A, C, A3, A3 soft (C3 and C3 soft removed: too sad).
 note: CHANGED T14_MUS_02 below: C3 and C3 soft are no longer in the pool; the end fades out over 12 s.
 note: CHANGED 2026-12-19 (later): the sting is one of five at random, see T14_MUS_06.
 note: CHANGED 2026-12-19 (later): no Sleeper trigger; the next piece follows the sting at once, see T14_MUS_07.
+note: CHANGED 2026-12-19 (later): with Waves the triggers lift the music for about 75 s, see T14_MUS_08.
 
 id: T14_MUS_06
 title: More gameplay pieces and several Omega stings
@@ -1467,6 +1469,7 @@ when: an Omega is destroyed
 then: one of five stings plays (the first one, choir, fanfare, impact, taiko), at random, never the same
       one twice in a row; the music dips under it and another piece follows, as before.
 note: CHANGED T14_MUS_01 above: Drift and Vigil are two of nine. CHANGED T14_MUS_05 above: one of five stings.
+note: CHANGED 2026-12-19 (later): six pieces and four stings taken out again, see T14_MUS_08.
 
 id: T14_MUS_07
 title: The next piece follows an Omega sting at once; no Sleeper trigger
@@ -1478,3 +1481,19 @@ then: the sting plays; about 0.6 s later another piece starts under it, quiet, a
 when: a Sleeper's Alert is resolved
 then: the music does not change.
 note: CHANGED T14_MUS_05 above.
+
+id: T14_MUS_08
+title: Waves is quiet by default; rejected pieces and stings taken out
+source: designer 2026-12-19 ("Waves mode: do as you suggested." Stings taiko, impact, choir "not good";
+        only Orbit of the new pieces fits; Bastion kept for a mission or game win)
+given: sound on, music volume above 0, a game in play, style Waves
+then: the music plays at a tenth of the volume (the Menu says "(quiet)"); pieces still change under it.
+then: an Overload, an Omega revealed or destroyed, or a Sentinel revealed brings it up to full over about
+      4 s; it stays up for about 75 s (or until the piece ends, whichever is longer; an Overload for as
+      long as it lasts), then sinks back over 8 s.
+then: after 4-6 minutes with no trigger, one piece plays at full volume, then it sinks back.
+given: style Continuous
+then: the music is always at full volume, as before.
+then: the gameplay pool is Drift, Vigil, Orbit; an Omega destroyed plays the first sting only (choir,
+      fanfare, impact, taiko removed); Horizon, Lattice, Signal, Cartographer, Tidewater, Bastion removed.
+note: CHANGED T14_MUS_04, T14_MUS_05, T14_MUS_06 above. New samples (batch 7) wait for the designer.

@@ -202,9 +202,9 @@ Made with ElevenLabs Music (instrumental), looped and checked here; masters and 
 | File | Name in the Menu | When |
 | --- | --- | --- |
 | `music-theme` | Main theme | Command Deck, briefing, Mission Preparation (looped) |
-| `music-wave-drift`, `-vigil`, `-orbit`, `-horizon`, `-lattice`, `-signal`, `-cartographer`, `-tidewater`, `-bastion` | Drift, Vigil, Orbit, Horizon, Lattice, Signal, Cartographer, Tidewater, Bastion | Command phase: Continuous (1-2 loops, then the next) or Waves (1-3 loops, then a quiet phase at a tenth of the volume); shuffled; an Omega destroyed switches piece at once under the sting |
+| `music-wave-drift`, `-vigil`, `-orbit` | Drift, Vigil, Orbit | Command phase: Continuous (always full; 1-2 loops, then the next) or Waves (quiet at a tenth of the volume; a trigger lifts it for about 75 s; one full piece after 4-6 min of quiet); shuffled; an Omega destroyed switches piece at once under the sting |
 | `music-overload-a`, `-c`, `-a3`, `-a3-soft` | Overload A ... A3 soft | Overload (and 90 s after an Omega is revealed): 6 s crossfade in, another piece after about 150 s, 12 s out; shuffled |
-| `music-sting-omega`, `-choir`, `-fanfare`, `-impact`, `-taiko` | Omega down (sting) | an Omega unit destroyed, one of five at random (never the same twice in a row); the music dips under it |
+| `music-sting-omega` | Omega down (sting) | an Omega unit destroyed (choir, fanfare, impact, taiko removed: too triumphant; batch 7 samples waiting); the music dips under it |
 | `ambient-field` | (not named) | ambient bed, looped in play and Overload |
 
 The game Menu shows the piece playing ("Now playing") with a Copy name button. Rejected: the first tense Overload loop, A2, C2, C3, C3 soft, F, G. Only two gameplay pieces so far, so Continuous alternates Drift and Vigil; more gameplay pieces would add variety. Waiting for the designer: D and E.

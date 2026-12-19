@@ -2,7 +2,7 @@
  * The piece of music playing now, in the game's Menu (designer 2026-12-19: "Put a name of the
  * melody that currently playing inside a gameplay menu (with the ability to copy the name)"),
  * so the designer can say which pieces to keep. Under it the music style (designer 2026-12-19):
- * Continuous (music all the time) or Waves (quiet phases between pieces).
+ * Continuous (music all the time) or Waves (quiet by default; full only on triggers, and one piece after a long quiet).
  */
 
 import { useEffect, useState } from "react";
@@ -44,7 +44,7 @@ export function NowPlaying() {
     <div className="now-playing" onClick={(e) => e.stopPropagation()} data-now-playing={name ?? ""}>
       <span className="np-title">Music</span>
       <span className="np-name" data-np-name>
-        {np.now ? (np.quiet ? `${np.now} (quiet phase)` : np.now) : name ? `Quiet · last: ${name}` : "Nothing yet"}
+        {np.now ? (np.quiet ? `${np.now} (quiet)` : np.now) : name ? `Quiet · last: ${name}` : "Nothing yet"}
       </span>
       {name && (
         <button
