@@ -1,11 +1,17 @@
 /**
  * The piece of music playing now, in the game's Menu (designer 2026-12-19: "Put a name of the
  * melody that currently playing inside a gameplay menu (with the ability to copy the name)"),
- * so the designer can say which pieces to keep. In a quiet gap between waves it names the last one.
+ * so the designer can say which pieces to keep. Under it the music style (designer 2026-12-19):
+ * Continuous (music all the time) or Waves (quiet phases between pieces).
  */
 
 import { useEffect, useState } from "react";
-import { nowPlaying, onNowPlaying } from "./music.js";
+import { nowPlaying, onNowPlaying, setMusicStyle, type MusicStyle } from "./music.js";
+
+const STYLES: [MusicStyle, string][] = [
+  ["continuous", "Continuous"],
+  ["waves", "Waves"],
+];
 
 function copyText(text: string): Promise<boolean> {
   const fallback = () => {
@@ -38,7 +44,7 @@ export function NowPlaying() {
     <div className="now-playing" onClick={(e) => e.stopPropagation()} data-now-playing={name ?? ""}>
       <span className="np-title">Music</span>
       <span className="np-name" data-np-name>
-        {np.now ? np.now : name ? `Quiet between pieces · last: ${name}` : "Nothing yet"}
+        {np.now ? (np.quiet ? `${np.now} (quiet phase)` : np.now) : name ? `Quiet · last: ${name}` : "Nothing yet"}
       </span>
       {name && (
         <button
@@ -54,6 +60,13 @@ export function NowPlaying() {
           {copied ? "Copied" : "Copy name"}
         </button>
       )}
+      <span className="np-styles" role="group" aria-label="Music style">
+        {STYLES.map(([id, label]) => (
+          <button key={id} className={np.style === id ? "np-style on" : "np-style"} data-music-style={id} aria-pressed={np.style === id} onClick={() => setMusicStyle(id)}>
+            {label}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }

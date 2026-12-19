@@ -1398,6 +1398,7 @@ then: every intro, outro, kill, win and Salvage milestone is played from the Ani
 
 id: T14_MUS_01
 title: Music on the Command Deck and in play comes in waves
+note: CHANGED 2026-12-19 (designer: too silent): see T14_MUS_04; no more 60-120 s silences.
 source: designer 2026-12-19 (music in waves, not tiring; ElevenLabs pieces)
 given: sound on, music volume above 0
 then: the Command Deck, the briefing and the Mission Preparation screens play the Main theme, looped.
@@ -1409,6 +1410,7 @@ note: the music volume slider (Menu, System options) sets all music; 0 = no musi
 
 id: T14_MUS_02
 title: Overload music
+note: CHANGED 2026-12-19: pool A, C, A3, A3 soft; see T14_MUS_05.
 source: designer 2026-12-19 (brighter, no constant beat, smooth in and out; F and G too sad, out)
 given: an Overload starts
 then: the wave or quiet crossfades (6 s) into an Overload piece, shuffled from A, C, A3, A3 soft, C3,
@@ -1424,3 +1426,29 @@ then: an Omega unit destroyed plays a short sting; the music dips under it and c
 then: the game Menu shows "Music: <name>" (for example "Overload C3 soft") with a "Copy name" button
       that copies the name and shows "Copied"; between waves it shows "Quiet between pieces" and the
       last piece's name.
+
+id: T14_MUS_04
+title: Music style switch: Continuous or Waves
+source: designer 2026-12-19 ("The game is way too silent ... How about a switch for different play behavior?")
+given: the game Menu
+then: under the piece playing, two buttons "Continuous" and "Waves"; the one pressed is lit and kept in
+      this browser. Continuous is the first choice.
+then: Continuous: music all the time. A gameplay piece loops once or twice, then crossfades into another
+      (never the same twice in a row).
+then: Waves: the same, but after one to three loops the music sinks over 8 s to a very quiet phase (a tenth
+      of the volume, not silence; the Menu says "(quiet phase)") for 40-80 s, then the next piece comes
+      back up.
+note: CHANGED T14_MUS_01 below: waves with silence between them are replaced by these two styles.
+
+id: T14_MUS_05
+title: Music triggers
+source: designer 2026-12-19
+then: an Overload crossfades into an Overload piece (6 s); its end slowly crossfades back (12 s).
+then: an Omega revealed starts Overload music too, for about 90 s, then slowly back.
+then: an Omega destroyed plays the sting with the music dipped, then another piece.
+then: a Sleeper's Alert resolved switches to another piece.
+then: with Waves, any of these (and a Sentinel revealed) during a quiet phase brings the volume back over
+      about 4 s; with Continuous a Sentinel revealed changes nothing.
+then: the Overload pool is A, C, A3, A3 soft (C3 and C3 soft removed: too sad).
+note: CHANGED T14_MUS_02 below: C3 and C3 soft are no longer in the pool; the end fades out over 12 s.
+

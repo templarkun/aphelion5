@@ -47,7 +47,7 @@ import { type SalvageMark, killOf, salvageMarkOf } from "./celebrate/detect.js";
 import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
 import { killStepFor } from "./celebrate/kills.js";
 import { sfx } from "./sound.js";
-import { omegaSting } from "./music.js";
+import { musicTrigger, omegaSting } from "./music.js";
 
 export interface FieldProps {
   data: GameData;
@@ -1665,6 +1665,14 @@ export function FieldView(p: FieldProps) {
       };
       const burst = revealFxStep(e.type, e.sector, { fx, centre, size, keys: () => [...nodes.current.keys()], host: () => host.current });
       withSfx(flip, e.type === "Omega" ? "reveal-omega" : "reveal");
+      // Music triggers (designer 2026-12-19, music.ts): an Omega revealed, a Sentinel revealed.
+      if (e.type === "Omega" || e.type === "Sentinel") {
+        const f0 = flip.start;
+        flip.start = () => {
+          musicTrigger(e.type === "Omega" ? "omega-reveal" : "sentinel-reveal");
+          f0?.();
+        };
+      }
       return burst ? [flip, burst] : [flip];
     }
 
@@ -2053,6 +2061,7 @@ export function FieldView(p: FieldProps) {
         if (shot) out.push(holding(shot, [e]));
       }
       if (e.kind === "activated") {
+        if (e.type === "Sleeper" && e.how === "alert" && !e.wreck) musicTrigger("sleeper"); // music.ts: another piece
         const step = activatedStep(e);
         if (step) out.push(step);
         continue;

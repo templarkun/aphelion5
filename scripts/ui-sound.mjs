@@ -52,7 +52,7 @@ export async function soundCheck(browser, url, out) {
   await pg.getByRole("button", { name: "System options" }).click();
   const kept = await pg.locator('[role=dialog] [data-volume="music"]').inputValue();
   if (n !== 3 || kept !== "30") fails.push(`options: sliders ${n}, music kept ${kept}`);
-  if (known < 19 || files < 59 || decoded < files - music - 1) fails.push(`files: ${known} sounds, ${decoded} of ${files} unpacked`);
+  if (known < 19 || files < 57 || decoded < files - music - 1) fails.push(`files: ${known} sounds, ${decoded} of ${files} unpacked`);
 
   // 2. In the game: the Menu's sliders, the Menu stays open; End the Overload asks for its sounds.
   if (existsSync(`${out}/exposure-save.json`)) {
@@ -82,6 +82,34 @@ export async function soundCheck(browser, url, out) {
     for (const want of ["tap", "end-button", "overload-end"]) if (!log.includes(want)) fails.push(`End the Overload: no "${want}" (${log.join(", ")})`);
     const after = await pg.evaluate(() => window.__music());
     if (after.mode === "overload") fails.push(`music after the Overload: ${JSON.stringify(after)}`);
+    // Continuous (default): a gameplay piece plays after the Overload, no silence (designer 2026-12-19).
+    await pg.waitForFunction(() => window.__music().playing.some((f) => f.startsWith("music-wave-")), null, { timeout: 20000 }).catch(() => {});
+    const cont = await pg.evaluate(() => window.__music());
+    if (cont.style !== "continuous" || cont.want !== "play" || !cont.playing.some((f) => f.startsWith("music-wave-"))) fails.push(`continuous: ${JSON.stringify(cont)}`);
+    // An Omega revealed brings the Overload music for a while.
+    await pg.evaluate(() => window.__musicTrigger("omega-reveal"));
+    await pg.waitForTimeout(300);
+    const boost = await pg.evaluate(() => window.__music());
+    if (!boost.boost || boost.want !== "overload" || !/^Overload/.test(boost.now ?? "")) fails.push(`omega reveal: ${JSON.stringify(boost)}`);
+    // The switch in the Menu: Waves; a quiet phase is quiet, not silent, and a Sentinel revealed ends it.
+    await pg.screenshot({ path: `${out}/ui-music-before-menu.png` });
+    await pg.locator(".menu-wrap > button").first().click({ timeout: 8000 }).catch((e) => fails.push(`menu after the Overload: ${String(e).slice(0, 80)}`));
+    await pg.locator('.menu [data-music-style="waves"]').click();
+    const pressed = await pg.locator('.menu [data-music-style="waves"][aria-pressed="true"]').count();
+    const stored = await pg.evaluate(() => localStorage.getItem("aphelion5.musicStyle"));
+    if (pressed !== 1 || stored !== "waves") fails.push(`style switch: pressed ${pressed}, stored ${stored}`);
+    await pg.evaluate(() => window.__musicQuiet());
+    await pg.waitForTimeout(9000);
+    const q = await pg.evaluate(() => window.__music());
+    const qText = await pg.locator(".menu [data-np-name]").textContent().catch(() => "");
+    if (!q.quiet || q.level <= 0 || q.level > 0.2 || !q.playing.length || !/quiet/.test(qText ?? "")) fails.push(`quiet phase: ${JSON.stringify(q)} "${qText}"`);
+    await pg.locator(".menu").screenshot({ path: `${out}/ui-music-style.png` });
+    await pg.evaluate(() => window.__musicTrigger("sentinel-reveal"));
+    await pg.waitForTimeout(4600);
+    const back = await pg.evaluate(() => window.__music());
+    if (back.quiet || back.level < 0.95) fails.push(`back after a Sentinel: ${JSON.stringify(back)}`);
+    await pg.locator('.menu [data-music-style="continuous"]').click();
+    await pg.locator(".menu-wrap > button").click();
   } else fails.push("no exposure save");
   await pg.close();
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);

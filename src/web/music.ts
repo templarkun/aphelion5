@@ -1,16 +1,19 @@
 /**
  * Music and the ambient bed (designer 2026-12-19, plan in the project's audio/music-plan.md).
  *
- * - Command Deck and the Mission Preparation screens ("menu"): the main theme loops.
- * - The Field ("play"): music in waves. One gameplay piece plays through once (it fades in and out
- *   by itself), then 60 to 120 s of quiet with only the ambient bed, then another piece, shuffled,
- *   never the same twice in a row.
- * - Overload ("overload"): whatever plays crossfades over 6 s into a piece from the Overload pool,
- *   shuffled the same way; after about 2.5 minutes of one Overload it crossfades to another. When the
- *   Overload ends it fades back out over 6 s and the next wave comes after a short quiet.
- * - An Omega destroyed: the short sting plays on top and the music dips under it.
- * - The ambient bed (ship hum) loops under the Field on the Ambient slider.
- * - The Menu shows the name of the piece playing, with a Copy button (`nowPlaying`).
+ * Two styles, switched in the game Menu (designer 2026-12-19, to hear both in play and choose):
+ * - "continuous" (a): music all the time. A gameplay piece loops once or twice, then crossfades into
+ *   another, shuffled, never the same twice in a row.
+ * - "waves" (b): the same, but after one to three loops the music sinks to a very quiet phase (not
+ *   silence) for a while, then comes back with the next piece. Any trigger below brings it back
+ *   slowly at once; a Sentinel revealed is a trigger only here.
+ *
+ * Triggers (both styles): an Overload crossfades into an Overload piece (6 s) and, when it ends,
+ * slowly back (12 s); an Omega revealed does the same for about 90 s; an Omega destroyed plays the
+ * sting with the music dipped under it, then another piece; a Sleeper's Alert resolved switches to
+ * another piece. The Command Deck and Mission Preparation screens ("menu") loop the main theme.
+ * The ambient bed (ship hum) loops under the Field on the Ambient slider. The Menu shows the name
+ * of the piece playing, with a Copy button (`nowPlaying`).
  *
  * Files come from art/audio (music-*, ambient-*); a missing file plays nothing. Nothing is
  * unpacked before it is about to play, and a piece is let go once it has faded out.
@@ -19,6 +22,8 @@
 import { audio, busNode, decode, filesStarting, forget, hasFile, onAudioReady } from "./sound.js";
 
 export type MusicMode = "off" | "menu" | "play" | "overload";
+export type MusicStyle = "continuous" | "waves";
+export type MusicTrigger = "omega-reveal" | "sentinel-reveal" | "sleeper";
 
 /** The names the player sees (and copies) for each file. */
 const NAMES: Record<string, string> = {
@@ -29,8 +34,6 @@ const NAMES: Record<string, string> = {
   "music-overload-c": "Overload C",
   "music-overload-a3": "Overload A3",
   "music-overload-a3-soft": "Overload A3 soft",
-  "music-overload-c3": "Overload C3",
-  "music-overload-c3-soft": "Overload C3 soft",
   "music-sting-omega": "Omega down (sting)",
 };
 export function trackName(file: string): string {
@@ -44,30 +47,61 @@ export const WAVES = () => filesStarting("music-wave-");
 export const OVERLOADS = () => filesStarting("music-overload-");
 
 /** Seconds (exported for the tests). */
-export const TIMING = { crossfade: 6, menuFade: 3, gapMin: 60, gapMax: 120, afterOverload: 10, firstWave: 4, overloadSwitch: 150, stingDip: 0.35 };
+export const TIMING = {
+  menuFade: 3,
+  intoOverload: 6,
+  outOfOverload: 12,
+  switchFade: 6,
+  omegaBoost: 90,
+  overloadSet: 150, // an Overload piece plays about this long before the next
+  quietLevel: 0.1, // the quiet phase: a tenth of the volume, not silence
+  quietFade: 8,
+  quietMin: 40,
+  quietMax: 80,
+  backFade: 4, // a trigger during a quiet phase brings the music back this fast
+  stingDip: 0.35,
+};
+/** Loops of one gameplay piece before the next (or before a quiet phase), picked at random. */
+export const LOOPS = { continuous: [1, 2], waves: [1, 3] } as const;
+
+const STYLE_KEY = "aphelion5.musicStyle";
+function readStyle(): MusicStyle {
+  try {
+    return localStorage.getItem(STYLE_KEY) === "waves" ? "waves" : "continuous";
+  } catch {
+    return "continuous";
+  }
+}
 
 interface Voice {
   file: string;
   src: AudioBufferSourceNode;
   gain: GainNode;
-  loop: boolean;
 }
 
+type Want = "none" | "theme" | "play" | "overload";
+
 let mode: MusicMode = "off";
-let gen = 0; // bumps on every change, so a late unpack never starts a piece that is no longer wanted
+let style: MusicStyle = readStyle();
+let want: Want = "none";
+let gen = 0; // bumps whenever a new piece is chosen, so a late unpack or timer does nothing
 let voices: Voice[] = [];
-let mix: GainNode | undefined; // all music goes through it, so a sting can dip everything at once
-let timers: ReturnType<typeof setTimeout>[] = [];
-let lastWave = "";
-let lastOverload = "";
+let mix: GainNode | undefined; // the sting's dip
+let level: GainNode | undefined; // the quiet phase
+let setTimer: ReturnType<typeof setTimeout> | undefined;
+let quietTimer: ReturnType<typeof setTimeout> | undefined;
+let boostTimer: ReturnType<typeof setTimeout> | undefined;
+let boostUntil = 0;
+let quiet = false;
+const last: Record<string, string> = {};
 let current: string | undefined;
 let lastPlayed: string | undefined;
 let ambient: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
 const subs = new Set<() => void>();
 
-/** What plays now (undefined in a quiet gap), and the piece before it. */
-export function nowPlaying(): { now: string | undefined; last: string | undefined; mode: MusicMode } {
-  return { now: current && trackName(current), last: lastPlayed && trackName(lastPlayed), mode };
+/** What plays now, the piece before it, and whether the music is in a quiet phase. */
+export function nowPlaying(): { now: string | undefined; last: string | undefined; mode: MusicMode; style: MusicStyle; quiet: boolean } {
+  return { now: current && trackName(current), last: lastPlayed && trackName(lastPlayed), mode, style, quiet };
 }
 export function onNowPlaying(f: () => void): () => void {
   subs.add(f);
@@ -83,116 +117,205 @@ function setCurrent(file: string | undefined): void {
 }
 
 /** Picks from `pool`, never `last` when there is another. */
-export function pick(pool: string[], last: string, rnd: () => number = Math.random): string | undefined {
+export function pick(pool: string[], last: string | undefined, rnd: () => number = Math.random): string | undefined {
   const from = pool.length > 1 ? pool.filter((f) => f !== last) : pool;
   return from[Math.floor(rnd() * from.length)];
+}
+
+export function musicStyle(): MusicStyle {
+  return style;
+}
+export function setMusicStyle(s: MusicStyle): void {
+  if (s === style) return;
+  style = s;
+  try {
+    localStorage.setItem(STYLE_KEY, s);
+  } catch {
+    /* private mode */
+  }
+  if (s === "continuous") wake(TIMING.backFade);
+  changed();
 }
 
 /** Tells the player where the game is; it does the rest. */
 export function setMusicMode(m: MusicMode): void {
   if (m === mode) return;
-  const before = mode;
   mode = m;
+  if (m !== "play" && m !== "overload") endBoost();
   changed();
-  apply(before);
+  refresh();
 }
 
-function later(sec: number, f: () => void): void {
-  timers.push(setTimeout(f, sec * 1000));
-}
-function clearTimers(): void {
-  for (const t of timers) clearTimeout(t);
-  timers = [];
-}
-
-function apply(before: MusicMode): void {
-  const c = audio();
-  if (!c) return; // the first tap makes the player; onAudioReady calls apply again
-  gen++;
-  clearTimers();
-  setAmbient(mode === "play" || mode === "overload");
-  if (mode === "off") {
-    fadeAll(2);
-    setCurrent(undefined);
-  } else if (mode === "menu") {
-    if (voices.some((v) => v.file === THEME)) return;
-    start(THEME, { loop: true, fadeIn: TIMING.menuFade, fadeOthers: TIMING.menuFade });
-  } else if (mode === "overload") {
-    startOverload();
-  } else if (mode === "play") {
-    // Leaving the theme or an Overload: fade it out, then a wave after a short quiet.
-    const fade = before === "overload" ? TIMING.crossfade : TIMING.menuFade;
-    if (voices.some((v) => v.loop)) {
-      fadeAll(fade);
-      setCurrent(undefined);
-    }
-    if (!voices.some((v) => !v.loop)) later(before === "overload" ? fade + TIMING.afterOverload : TIMING.firstWave, nextWave);
+/** Something happened on the Field (the Field's animation of it has started). */
+export function musicTrigger(t: MusicTrigger): void {
+  if (mode !== "play" && mode !== "overload") return;
+  if (t === "sentinel-reveal") {
+    if (style === "waves") wake(TIMING.backFade);
+    return;
+  }
+  wake(TIMING.backFade);
+  if (t === "omega-reveal") {
+    boostUntil = Date.now() + TIMING.omegaBoost * 1000;
+    if (boostTimer) clearTimeout(boostTimer);
+    boostTimer = setTimeout(() => {
+      boostTimer = undefined;
+      boostUntil = 0;
+      refresh();
+    }, TIMING.omegaBoost * 1000);
+    refresh();
+  } else if (t === "sleeper") {
+    next(TIMING.switchFade);
   }
 }
 
-function startOverload(): void {
-  const f = pick(OVERLOADS(), lastOverload);
-  if (!f) return;
-  lastOverload = f;
-  start(f, { loop: true, fadeIn: TIMING.crossfade, fadeOthers: TIMING.crossfade });
-  const g = gen;
-  later(TIMING.overloadSwitch, () => {
-    if (g === gen && mode === "overload") startOverload();
-  });
+function endBoost(): void {
+  boostUntil = 0;
+  if (boostTimer) clearTimeout(boostTimer);
+  boostTimer = undefined;
 }
 
-function nextWave(): void {
-  if (mode !== "play") return;
-  const f = pick(WAVES(), lastWave);
+function wanted(): Want {
+  if (mode === "menu") return "theme";
+  if (mode === "overload" || (mode === "play" && boostUntil > Date.now())) return "overload";
+  if (mode === "play") return "play";
+  return "none";
+}
+
+/** Works out what should play now and crossfades to it if that changed. */
+function refresh(): void {
+  const c = audio();
+  if (!c) return; // the first tap makes the player; onAudioReady calls refresh again
+  setAmbient(mode === "play" || mode === "overload");
+  const w = wanted();
+  if (w === want) return;
+  const before = want;
+  want = w;
+  if (w === "none") {
+    gen++;
+    clearSet();
+    fadeAll(2);
+    setCurrent(undefined);
+    return;
+  }
+  if (w === "overload") wake(TIMING.backFade);
+  const fade = w === "overload" ? TIMING.intoOverload : before === "overload" ? TIMING.outOfOverload : TIMING.menuFade;
+  next(fade);
+}
+
+/** Crossfades into the next piece of the wanted pool. */
+function next(fade: number): void {
+  const pool = want === "theme" ? [THEME] : want === "overload" ? OVERLOADS() : want === "play" ? WAVES() : [];
+  const f = want === "theme" ? THEME : pick(pool, last[want]);
   if (!f) return;
-  lastWave = f;
-  start(f, {
-    loop: false,
-    fadeIn: 0.05,
-    fadeOthers: 1,
-    onEnd: () => {
-      if (mode !== "play") return;
-      setCurrent(undefined);
-      later(TIMING.gapMin + Math.random() * (TIMING.gapMax - TIMING.gapMin), nextWave);
-    },
-  });
+  if (want === "theme" && voices.some((v) => v.file === THEME)) return;
+  last[want] = f;
+  start(f, fade);
+}
+
+function clearSet(): void {
+  if (setTimer) clearTimeout(setTimer);
+  setTimer = undefined;
+  if (quietTimer) clearTimeout(quietTimer);
+  quietTimer = undefined;
+}
+
+/** When a piece has played its loops: the next piece, or (waves, gameplay only) a quiet phase. */
+function planSet(duration: number, g: number): void {
+  if (want === "theme" || duration <= 0) return;
+  let secs: number;
+  if (want === "overload") secs = Math.max(1, Math.round(TIMING.overloadSet / duration)) * duration;
+  else {
+    const [lo, hi] = LOOPS[style];
+    secs = (lo + Math.floor(Math.random() * (hi - lo + 1))) * duration;
+  }
+  const lead = want === "overload" ? TIMING.switchFade : TIMING.switchFade;
+  if (setTimer) clearTimeout(setTimer);
+  setTimer = setTimeout(() => {
+    setTimer = undefined;
+    if (g !== gen) return;
+    if (style === "waves" && want === "play") goQuiet(g);
+    else next(TIMING.switchFade);
+  }, Math.max(1, secs - lead) * 1000);
+}
+
+function goQuiet(g: number): void {
+  const c = audio();
+  const l = level;
+  if (!c || !l) return;
+  quiet = true;
+  changed();
+  ramp(l, TIMING.quietLevel, TIMING.quietFade);
+  const secs = TIMING.quietMin + Math.random() * (TIMING.quietMax - TIMING.quietMin);
+  quietTimer = setTimeout(() => {
+    quietTimer = undefined;
+    if (g !== gen || !quiet) return;
+    wake(TIMING.quietFade);
+    next(TIMING.quietFade);
+  }, secs * 1000);
+}
+
+/** Ends a quiet phase, the volume coming back over `sec`. */
+function wake(sec: number): void {
+  if (quietTimer) clearTimeout(quietTimer);
+  quietTimer = undefined;
+  const wasQuiet = quiet;
+  quiet = false;
+  if (level) ramp(level, 1, sec);
+  if (wasQuiet) {
+    changed();
+    // the quiet phase ate the piece's last loops; give it a new set from here
+    const v = voices[voices.length - 1];
+    if (v?.src.buffer && want === "play") planSet(v.src.buffer.duration, gen);
+  }
+}
+
+function ramp(g: GainNode, to: number, sec: number): void {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  g.gain.cancelScheduledValues(t);
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.linearRampToValueAtTime(to, t + Math.max(0.05, sec));
 }
 
 function mixNode(c: AudioContext): GainNode | undefined {
   const bus = busNode("music");
   if (!bus) return undefined;
-  if (!mix) {
+  if (!mix || !level) {
+    level = c.createGain();
+    level.connect(bus);
     mix = c.createGain();
-    mix.connect(bus);
+    mix.connect(level);
   }
   return mix;
 }
 
-function start(file: string, o: { loop: boolean; fadeIn: number; fadeOthers: number; onEnd?: () => void }): void {
+function start(file: string, fade: number): void {
   const c = audio();
   if (!c || !hasFile(file)) return;
-  const g = gen;
-  fadeAll(o.fadeOthers);
+  const g = ++gen;
+  clearSet();
+  fadeAll(fade);
   setCurrent(file);
   void decode(file).then((b) => {
     const out = mixNode(c);
     if (!b || !out || g !== gen) return;
     const src = c.createBufferSource();
     src.buffer = b;
-    src.loop = o.loop;
+    src.loop = true;
     const gain = c.createGain();
     const t = c.currentTime;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1, t + Math.max(0.05, o.fadeIn));
+    gain.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fade));
     src.connect(gain).connect(out);
-    const v: Voice = { file, src, gain, loop: o.loop };
+    const v: Voice = { file, src, gain };
     voices.push(v);
     src.onended = () => {
       voices = voices.filter((x) => x !== v);
       if (!voices.some((x) => x.file === file)) forget(file);
-      if (!o.loop && g === gen) o.onEnd?.();
     };
     src.start(t);
+    planSet(b.duration, g);
   });
 }
 
@@ -218,7 +341,6 @@ function setAmbient(on: boolean): void {
   const bus = busNode("ambient");
   if (!c || !bus) return;
   if (on && !ambient && hasFile(AMBIENT)) {
-    const g = gen;
     const gain = c.createGain();
     gain.gain.value = 0;
     gain.connect(bus);
@@ -231,7 +353,6 @@ function setAmbient(on: boolean): void {
       a.src.connect(gain);
       a.src.start();
       gain.gain.linearRampToValueAtTime(1, c.currentTime + 3);
-      void g;
     });
   } else if (!on && ambient) {
     const a = ambient;
@@ -248,10 +369,11 @@ function setAmbient(on: boolean): void {
   }
 }
 
-/** An Omega destroyed (designer 2026-12-19): the sting on top, the music dipping under it. */
+/** An Omega destroyed: the sting on top with the music dipped under it, then another piece. */
 export function omegaSting(): void {
   const c = audio();
   if (!c || mode === "off" || !hasFile(STING)) return;
+  wake(TIMING.backFade);
   void decode(STING).then((b) => {
     const out = mixNode(c);
     const bus = busNode("music");
@@ -266,9 +388,16 @@ export function omegaSting(): void {
     src.buffer = b;
     src.connect(bus); // not through the dip
     src.start(t);
+    // the next piece comes in under the sting's tail
+    if (want === "play" || want === "overload") setTimeout(() => next(TIMING.switchFade), Math.max(0, b.duration - 3) * 1000);
   });
 }
 
-onAudioReady(() => apply("off"));
+onAudioReady(() => refresh());
 
-if (typeof window !== "undefined") Object.assign(window, { __music: () => ({ ...nowPlaying(), playing: voices.map((v) => v.file), ambient: !!ambient }) });
+if (typeof window !== "undefined")
+  Object.assign(window, {
+    __music: () => ({ ...nowPlaying(), want, playing: voices.map((v) => v.file), ambient: !!ambient, level: level?.gain.value ?? 1, boost: boostUntil > Date.now() }),
+    __musicTrigger: musicTrigger,
+    __musicQuiet: () => goQuiet(gen),
+  });

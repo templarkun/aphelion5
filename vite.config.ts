@@ -5,6 +5,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react()],
   base: "./",
-  // Pictures stay inside the page (the published Artifact is one file).
-  build: { outDir: "dist", chunkSizeWarningLimit: 2000, assetsInlineLimit: 1_000_000 },
+  // Pictures and sounds stay inside the page (the published Artifact is one file); the music pieces are up to 1.5 MB.
+  build: { outDir: "dist", chunkSizeWarningLimit: 2000, assetsInlineLimit: 4_000_000 },
 });

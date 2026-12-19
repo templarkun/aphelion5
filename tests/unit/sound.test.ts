@@ -1,5 +1,5 @@
 // Sound (designer 2026-11-22, docs/audio-hooks.md): the uploaded files reach the game.
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SOUNDS, setVolume, volumes } from "../../src/web/sound.js";
 
@@ -15,6 +15,13 @@ describe("sound", () => {
     expect(SOUNDS["sfx-hit"]).toEqual(["sfx-hit", "sfx-hit-2", "sfx-hit-3", "sfx-hit-4"]);
     const missing = FIRST_20.filter((n) => !SOUNDS[`sfx-${n}`]);
     expect(missing).toEqual(["energy"]); // not uploaded yet: asked again in batch 2
+  });
+  it("every file is small enough to be packed into the page (vite assetsInlineLimit), never a separate file", () => {
+    // 2026-12-19: Drift and Vigil (1.5 MB) were over the old 1 MB limit, came out as separate files the
+    // one-file page does not have, and crashed the screen when they started.
+    const limit = Number(/assetsInlineLimit:\s*([\d_]+)/.exec(readFileSync("vite.config.ts", "utf8"))![1]!.replace(/_/g, ""));
+    const big = readdirSync("art/audio").filter((f) => statSync(`art/audio/${f}`).size >= limit);
+    expect(big).toEqual([]);
   });
   it("keeps volumes between 0 and 1", () => {
     setVolume("music", 2);

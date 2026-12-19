@@ -104,9 +104,11 @@ function buffer(name: string): Promise<AudioBuffer | undefined> {
   let p = buffers.get(name);
   if (!p) {
     const url = files[name];
-    p = ctx && url
-      ? ctx
-          .decodeAudioData(bytesOf(url))
+    const c = ctx;
+    // A file that cannot be read plays nothing; it never stops the game.
+    p = c && url
+      ? Promise.resolve()
+          .then(() => c.decodeAudioData(bytesOf(url)))
           .then((b) => (decoded++, b))
           .catch(() => undefined)
       : Promise.resolve(undefined);

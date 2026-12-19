@@ -1,6 +1,6 @@
 // Music (designer 2026-12-19, src/web/music.ts): the files reach the game and the shuffle never repeats.
 import { describe, expect, it } from "vitest";
-import { AMBIENT, OVERLOADS, STING, THEME, WAVES, pick, trackName } from "../../src/web/music.js";
+import { AMBIENT, LOOPS, OVERLOADS, STING, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
 
 describe("music", () => {
@@ -9,10 +9,10 @@ describe("music", () => {
     expect(SOUNDS[STING]).toBeDefined();
     expect(SOUNDS[AMBIENT]).toBeDefined();
     expect(WAVES()).toEqual(["music-wave-drift", "music-wave-vigil"]);
-    expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c", "music-overload-c3", "music-overload-c3-soft"]);
+    expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
   });
   it("names every piece for the Menu", () => {
-    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C", "Overload C3", "Overload C3 soft"]);
+    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
   });
   it("never picks the same piece twice in a row when there is another", () => {
     let last = "";
@@ -24,5 +24,12 @@ describe("music", () => {
     }
     expect(pick(["only"], "only")).toBe("only");
     expect(pick([], "x")).toBeUndefined();
+  });
+  it("continuous loops a piece once or twice; waves one to three times, then a quiet phase, not silence", () => {
+    expect(LOOPS.continuous).toEqual([1, 2]);
+    expect(LOOPS.waves).toEqual([1, 3]);
+    expect(TIMING.quietLevel).toBeGreaterThan(0);
+    expect(TIMING.quietLevel).toBeLessThan(0.2);
+    expect(TIMING.outOfOverload).toBeGreaterThan(TIMING.intoOverload);
   });
 });

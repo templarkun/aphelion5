@@ -1074,4 +1074,7 @@ html.still .module.peek { animation: none; }
 .now-playing .np-title { opacity: 0.75; }
 .now-playing .np-name { font-weight: 600; overflow-wrap: anywhere; user-select: text; }
 .now-playing .np-copy { font-size: 12px; padding: 4px 10px; min-height: 30px; }
+.now-playing .np-styles { grid-column: 1 / -1; display: flex; gap: 6px; }
+.now-playing .np-style { flex: 1; font-size: 12px; padding: 4px 10px; min-height: 30px; opacity: 0.7; }
+.now-playing .np-style.on { opacity: 1; outline: 1px solid rgba(255, 200, 120, 0.8); font-weight: 600; }
 .sound-set .ss-val { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
