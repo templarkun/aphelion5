@@ -2061,7 +2061,6 @@ export function FieldView(p: FieldProps) {
         if (shot) out.push(holding(shot, [e]));
       }
       if (e.kind === "activated") {
-        if (e.type === "Sleeper" && e.how === "alert" && !e.wreck) musicTrigger("sleeper"); // music.ts: another piece
         const step = activatedStep(e);
         if (step) out.push(step);
         continue;

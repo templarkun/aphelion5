@@ -23,7 +23,7 @@ import { audio, busNode, decode, filesStarting, forget, hasFile, onAudioReady } 
 
 export type MusicMode = "off" | "menu" | "play" | "overload";
 export type MusicStyle = "continuous" | "waves";
-export type MusicTrigger = "omega-reveal" | "sentinel-reveal" | "sleeper";
+export type MusicTrigger = "omega-reveal" | "sentinel-reveal";
 
 /** The names the player sees (and copies) for each file. */
 const NAMES: Record<string, string> = {
@@ -72,6 +72,8 @@ export const TIMING = {
   quietMax: 80,
   backFade: 4, // a trigger during a quiet phase brings the music back this fast
   stingDip: 0.35,
+  stingSwitchAt: 0.6, // the next piece starts this soon after the sting (designer: no gap) ...
+  stingSwitchFade: 2.5, // ... fading in this fast under it, and swells as the sting's tail ends
 };
 /** Loops of one gameplay piece before the next (or before a quiet phase), picked at random. */
 export const LOOPS = { continuous: [1, 2], waves: [1, 3] } as const;
@@ -175,8 +177,6 @@ export function musicTrigger(t: MusicTrigger): void {
       refresh();
     }, TIMING.omegaBoost * 1000);
     refresh();
-  } else if (t === "sleeper") {
-    next(TIMING.switchFade);
   }
 }
 
@@ -396,14 +396,14 @@ export function omegaSting(): void {
     out.gain.cancelScheduledValues(t);
     out.gain.setValueAtTime(out.gain.value, t);
     out.gain.linearRampToValueAtTime(TIMING.stingDip, t + 0.4);
-    out.gain.setValueAtTime(TIMING.stingDip, t + Math.max(0.5, b.duration - 2));
-    out.gain.linearRampToValueAtTime(1, t + b.duration + 0.5);
+    out.gain.setValueAtTime(TIMING.stingDip, t + Math.max(0.5, b.duration * 0.45));
+    out.gain.linearRampToValueAtTime(1, t + Math.max(1, b.duration * 0.85));
     const src = c.createBufferSource();
     src.buffer = b;
     src.connect(bus); // not through the dip
     src.start(t);
-    // the next piece comes in under the sting's tail
-    if (want === "play" || want === "overload") setTimeout(() => next(TIMING.switchFade), Math.max(0, b.duration - 3) * 1000);
+    // the next piece starts at once under the sting (dipped) and swells as the sting's tail fades
+    if (want === "play" || want === "overload") setTimeout(() => next(TIMING.stingSwitchFade), TIMING.stingSwitchAt * 1000);
   });
 }
 

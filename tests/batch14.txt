@@ -1453,6 +1453,7 @@ then: with Waves, any of these (and a Sentinel revealed) during a quiet phase br
 then: the Overload pool is A, C, A3, A3 soft (C3 and C3 soft removed: too sad).
 note: CHANGED T14_MUS_02 below: C3 and C3 soft are no longer in the pool; the end fades out over 12 s.
 note: CHANGED 2026-12-19 (later): the sting is one of five at random, see T14_MUS_06.
+note: CHANGED 2026-12-19 (later): no Sleeper trigger; the next piece follows the sting at once, see T14_MUS_07.
 
 id: T14_MUS_06
 title: More gameplay pieces and several Omega stings
@@ -1466,3 +1467,14 @@ when: an Omega is destroyed
 then: one of five stings plays (the first one, choir, fanfare, impact, taiko), at random, never the same
       one twice in a row; the music dips under it and another piece follows, as before.
 note: CHANGED T14_MUS_01 above: Drift and Vigil are two of nine. CHANGED T14_MUS_05 above: one of five stings.
+
+id: T14_MUS_07
+title: The next piece follows an Omega sting at once; no Sleeper trigger
+source: designer 2026-12-19 ("Remove the long delay between omega string and the new track. Try to make it seamless. Remove "Sleeper trigger can also switch tracks".")
+given: sound on, music volume above 0, a game in play
+when: an Omega is destroyed
+then: the sting plays; about 0.6 s later another piece starts under it, quiet, and swells to full as the
+      sting rings out; there is no gap between the sting and the new piece.
+when: a Sleeper's Alert is resolved
+then: the music does not change.
+note: CHANGED T14_MUS_05 above.

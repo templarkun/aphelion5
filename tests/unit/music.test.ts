@@ -34,5 +34,7 @@ describe("music", () => {
     expect(TIMING.quietLevel).toBeGreaterThan(0);
     expect(TIMING.quietLevel).toBeLessThan(0.2);
     expect(TIMING.outOfOverload).toBeGreaterThan(TIMING.intoOverload);
+    // after an Omega sting the next piece starts at once, under it (designer: no gap)
+    expect(TIMING.stingSwitchAt).toBeLessThan(1);
   });
 });
