@@ -30,18 +30,30 @@ const NAMES: Record<string, string> = {
   "music-theme": "Main theme",
   "music-wave-drift": "Drift",
   "music-wave-vigil": "Vigil",
+  "music-wave-orbit": "Orbit",
+  "music-wave-horizon": "Horizon",
+  "music-wave-lattice": "Lattice",
+  "music-wave-signal": "Signal",
+  "music-wave-cartographer": "Cartographer",
+  "music-wave-tidewater": "Tidewater",
+  "music-wave-bastion": "Bastion",
   "music-overload-a": "Overload A",
   "music-overload-c": "Overload C",
   "music-overload-a3": "Overload A3",
   "music-overload-a3-soft": "Overload A3 soft",
   "music-sting-omega": "Omega down (sting)",
+  "music-sting-omega-choir": "Omega down: choir (sting)",
+  "music-sting-omega-fanfare": "Omega down: fanfare (sting)",
+  "music-sting-omega-impact": "Omega down: impact (sting)",
+  "music-sting-omega-taiko": "Omega down: taiko (sting)",
 };
 export function trackName(file: string): string {
   return NAMES[file] ?? file.replace(/^music-/, "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
 
 export const THEME = "music-theme";
-export const STING = "music-sting-omega";
+/** The Omega stings: one at random, never the one before. */
+export const STINGS = () => filesStarting("music-sting-omega");
 export const AMBIENT = "ambient-field";
 export const WAVES = () => filesStarting("music-wave-");
 export const OVERLOADS = () => filesStarting("music-overload-");
@@ -372,9 +384,11 @@ function setAmbient(on: boolean): void {
 /** An Omega destroyed: the sting on top with the music dipped under it, then another piece. */
 export function omegaSting(): void {
   const c = audio();
-  if (!c || mode === "off" || !hasFile(STING)) return;
+  const sting = pick(STINGS(), last.sting);
+  if (!c || mode === "off" || !sting) return;
+  last.sting = sting;
   wake(TIMING.backFade);
-  void decode(STING).then((b) => {
+  void decode(sting).then((b) => {
     const out = mixNode(c);
     const bus = busNode("music");
     if (!b || !out || !bus) return;

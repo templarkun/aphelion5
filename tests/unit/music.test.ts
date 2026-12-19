@@ -1,18 +1,21 @@
 // Music (designer 2026-12-19, src/web/music.ts): the files reach the game and the shuffle never repeats.
 import { describe, expect, it } from "vitest";
-import { AMBIENT, LOOPS, OVERLOADS, STING, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
+import { AMBIENT, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
 
 describe("music", () => {
   it("has the theme, the waves, the Overload pool, the sting and the ambient bed", () => {
     expect(SOUNDS[THEME]).toBeDefined();
-    expect(SOUNDS[STING]).toBeDefined();
+    expect(STINGS()).toEqual(["music-sting-omega", "music-sting-omega-choir", "music-sting-omega-fanfare", "music-sting-omega-impact", "music-sting-omega-taiko"]);
     expect(SOUNDS[AMBIENT]).toBeDefined();
-    expect(WAVES()).toEqual(["music-wave-drift", "music-wave-vigil"]);
+    expect(WAVES()).toEqual(["music-wave-bastion", "music-wave-cartographer", "music-wave-drift", "music-wave-horizon", "music-wave-lattice", "music-wave-orbit", "music-wave-signal", "music-wave-tidewater", "music-wave-vigil"]);
     expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
   });
   it("names every piece for the Menu", () => {
-    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
+    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Bastion", "Cartographer", "Drift", "Horizon", "Lattice", "Orbit", "Signal", "Tidewater", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
+  });
+  it("names every Omega sting", () => {
+    expect(STINGS().map(trackName).every((n) => n.startsWith("Omega down"))).toBe(true);
   });
   it("never picks the same piece twice in a row when there is another", () => {
     let last = "";

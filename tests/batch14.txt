@@ -1399,6 +1399,7 @@ then: every intro, outro, kill, win and Salvage milestone is played from the Ani
 id: T14_MUS_01
 title: Music on the Command Deck and in play comes in waves
 note: CHANGED 2026-12-19 (designer: too silent): see T14_MUS_04; no more 60-120 s silences.
+note: CHANGED 2026-12-19 (later): the gameplay pool is nine pieces, see T14_MUS_06.
 source: designer 2026-12-19 (music in waves, not tiring; ElevenLabs pieces)
 given: sound on, music volume above 0
 then: the Command Deck, the briefing and the Mission Preparation screens play the Main theme, looped.
@@ -1451,4 +1452,17 @@ then: with Waves, any of these (and a Sentinel revealed) during a quiet phase br
       about 4 s; with Continuous a Sentinel revealed changes nothing.
 then: the Overload pool is A, C, A3, A3 soft (C3 and C3 soft removed: too sad).
 note: CHANGED T14_MUS_02 below: C3 and C3 soft are no longer in the pool; the end fades out over 12 s.
+note: CHANGED 2026-12-19 (later): the sting is one of five at random, see T14_MUS_06.
 
+id: T14_MUS_06
+title: More gameplay pieces and several Omega stings
+source: designer 2026-12-19 ("generate more. At least 6 new ones. Also create several Omega destruction music tracks.")
+given: sound on, music volume above 0, a game in the Command phase
+then: the gameplay pool is nine pieces, shuffled, never the same twice in a row: Drift, Vigil, Orbit,
+      Horizon, Lattice, Signal, Cartographer, Tidewater, Bastion (the new seven are seamless loops of
+      60-80 s, a little louder than Drift and Vigil were).
+then: the game Menu names each new piece ("Music: Horizon") and Copy name copies it.
+when: an Omega is destroyed
+then: one of five stings plays (the first one, choir, fanfare, impact, taiko), at random, never the same
+      one twice in a row; the music dips under it and another piece follows, as before.
+note: CHANGED T14_MUS_01 above: Drift and Vigil are two of nine. CHANGED T14_MUS_05 above: one of five stings.
