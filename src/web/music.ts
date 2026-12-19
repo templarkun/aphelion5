@@ -9,11 +9,16 @@
  *   piece plays full; a Sentinel revealed is a trigger only here.
  *
  * Triggers (both styles): an Overload crossfades into an Overload piece (6 s) and, when it ends,
- * slowly back (12 s); an Omega revealed does the same for about 90 s; an Omega destroyed plays the
+ * quickly back (2 s, designer 2026-12-19); an Omega revealed does the same for about 90 s; an Omega destroyed plays the
  * sting with the music dipped a little under it (or a lift instead of the piece playing). The
  * Command Deck and Mission Preparation screens ("menu") loop the main theme.
  * The ambient bed (ship hum) loops under the Field on the Ambient slider. The Menu shows the name
  * of the piece playing, with a Copy button (`nowPlaying`).
+ * Ambience (designer 2026-12-19): one of the beds (field, bridge, hull) at random each time play
+ * starts, the same bed through its Overloads; now and then a short ship sound (sensor ping, comms,
+ * coolant vent, reactor swell ...) on the Ambient slider: every 25-60 s while the music is quiet,
+ * every 60-120 s (a little quieter) while it plays full; in an Overload only the reactor ones;
+ * never the same twice in a row, panned at random; none in menus or after 2 minutes untouched.
  *
  * Files come from art/audio (music-*, ambient-*); a missing file plays nothing. Nothing is
  * unpacked before it is about to play, and a piece is let go once it has faded out.
@@ -53,6 +58,12 @@ export const STINGS = () => filesStarting("music-sting-omega");
 /** Longer lifts that play instead of the current piece, once, a little more upbeat (designer 2026-12-19). */
 export const LIFTS = () => filesStarting("music-lift-");
 export const AMBIENT = "ambient-field";
+/** The ambient beds: one picked at random each time play starts (each mission), never the one before. */
+export const BEDS = () => filesStarting("ambient-").filter((f) => !f.startsWith("ambient-oneshot-"));
+/** Short sounds of the ship played now and then in play (designer 2026-12-19). */
+export const ONESHOTS = () => filesStarting("ambient-oneshot-");
+/** The ones that also fit an Overload (the reactor under strain). */
+export const OVERLOAD_ONESHOTS = ["ambient-oneshot-reactor-swell", "ambient-oneshot-coolant-vent", "ambient-oneshot-power-shift"];
 export const WAVES = () => filesStarting("music-wave-");
 export const OVERLOADS = () => filesStarting("music-overload-");
 
@@ -60,7 +71,7 @@ export const OVERLOADS = () => filesStarting("music-overload-");
 export const TIMING = {
   menuFade: 3,
   intoOverload: 6,
-  outOfOverload: 12,
+  outOfOverload: 2, // designer 2026-12-19: back to command music fast (was 12 s)
   switchFade: 6,
   omegaBoost: 90,
   overloadSet: 150, // an Overload piece plays about this long before the next
@@ -72,6 +83,10 @@ export const TIMING = {
   backFade: 4, // a trigger during a quiet phase brings the music back this fast
   stingDip: 0.55, // a short sting plays together with the piece, which dips a little under it
   liftFade: 2, // a lift crossfades in this fast instead of the piece playing
+  bedFade: 8, // a new ambient bed crossfades in this slowly
+  shotQuiet: [25, 60] as [number, number], // seconds between ship sounds while the music is quiet (Waves)
+  shotFull: [60, 120] as [number, number], // ... and while it plays at full volume (a little quieter then)
+  shotIdle: 120, // no ship sounds after this long with nobody touching the game
 };
 /** Loops of one gameplay piece before the next, picked at random (Waves: the pieces go on changing under the quiet). */
 export const LOOPS = { continuous: [1, 2], waves: [1, 2] } as const;
@@ -109,7 +124,10 @@ let quiet = false;
 const last: Record<string, string> = {};
 let current: string | undefined;
 let lastPlayed: string | undefined;
-let ambient: { src: AudioBufferSourceNode; gain: GainNode } | undefined;
+let ambient: { src: AudioBufferSourceNode; gain: GainNode; file: string } | undefined;
+let shotTimer: ReturnType<typeof setTimeout> | undefined;
+let touchedAt = Date.now();
+const shotLog: string[] = [];
 const subs = new Set<() => void>();
 
 /** What plays now, the piece before it, and whether the music is in a quiet phase. */
@@ -377,23 +395,30 @@ function setAmbient(on: boolean): void {
   const c = audio();
   const bus = busNode("ambient");
   if (!c || !bus) return;
-  if (on && !ambient && hasFile(AMBIENT)) {
+  if (on && !ambient) {
+    const f = pick(BEDS().filter(hasFile), last.bed);
+    if (!f) return;
+    last.bed = f;
     const gain = c.createGain();
     gain.gain.value = 0;
     gain.connect(bus);
-    ambient = { src: c.createBufferSource(), gain };
+    ambient = { src: c.createBufferSource(), gain, file: f };
     const a = ambient;
-    void decode(AMBIENT).then((b) => {
+    void decode(f).then((b) => {
       if (!b || ambient !== a) return;
       a.src.buffer = b;
       a.src.loop = true;
       a.src.connect(gain);
       a.src.start();
-      gain.gain.linearRampToValueAtTime(1, c.currentTime + 3);
+      gain.gain.setValueAtTime(0, c.currentTime);
+      gain.gain.linearRampToValueAtTime(1, c.currentTime + TIMING.bedFade);
     });
+    planShot();
   } else if (!on && ambient) {
     const a = ambient;
     ambient = undefined;
+    if (shotTimer) clearTimeout(shotTimer);
+    shotTimer = undefined;
     const t = c.currentTime;
     a.gain.gain.cancelScheduledValues(t);
     a.gain.gain.setValueAtTime(a.gain.gain.value, t);
@@ -403,8 +428,52 @@ function setAmbient(on: boolean): void {
     } catch {
       /* never started */
     }
+    const file = a.file;
+    setTimeout(() => {
+      if (ambient?.file !== file) forget(file);
+    }, 2500);
   }
 }
+
+/** The next ship sound, after a wait that depends on how loud the music is now. */
+function planShot(): void {
+  if (shotTimer) clearTimeout(shotTimer);
+  const [lo, hi] = quiet ? TIMING.shotQuiet : TIMING.shotFull;
+  shotTimer = setTimeout(playShot, (lo + Math.random() * (hi - lo)) * 1000);
+}
+
+/** Plays one ship sound now (the browser check calls it through `__ambientShot`). */
+function playShot(): string | undefined {
+  shotTimer = undefined;
+  if (!ambient) return undefined;
+  planShot();
+  if (Date.now() - touchedAt > TIMING.shotIdle * 1000 || (typeof document !== "undefined" && document.hidden)) return undefined;
+  const c = audio();
+  const bus = busNode("ambient");
+  const pool = (mode === "overload" || want === "overload" ? OVERLOAD_ONESHOTS : ONESHOTS()).filter(hasFile);
+  const f = pick(pool, last.shot);
+  if (!c || !bus || !f) return undefined;
+  last.shot = f;
+  shotLog.push(f);
+  if (shotLog.length > 20) shotLog.shift();
+  void decode(f).then((b) => {
+    if (!b) return;
+    const src = c.createBufferSource();
+    src.buffer = b;
+    const g = c.createGain();
+    g.gain.value = (quiet ? 1 : 0.7) * (0.8 + Math.random() * 0.2);
+    const pan = c.createStereoPanner();
+    pan.pan.value = (Math.random() * 2 - 1) * 0.7;
+    src.connect(g).connect(pan).connect(bus);
+    src.onended = () => forget(f);
+    src.start();
+  });
+  return f;
+}
+
+if (typeof window !== "undefined")
+  for (const ev of ["pointerdown", "keydown", "wheel", "pointermove"])
+    window.addEventListener(ev, () => (touchedAt = Date.now()), { capture: true, passive: true });
 
 /**
  * An Omega destroyed (designer 2026-12-19): one of the stings or lifts at random, never the one before.
@@ -445,8 +514,9 @@ onAudioReady(() => refresh());
 
 if (typeof window !== "undefined")
   Object.assign(window, {
-    __music: () => ({ ...nowPlaying(), want, playing: voices.map((v) => v.file), ambient: !!ambient, level: level?.gain.value ?? 1, boost: boostUntil > Date.now() }),
+    __music: () => ({ ...nowPlaying(), want, playing: voices.map((v) => v.file), ambient: !!ambient, bed: ambient?.file, shots: [...shotLog], level: level?.gain.value ?? 1, boost: boostUntil > Date.now() }),
     __musicTrigger: musicTrigger,
+    __ambientShot: () => playShot(),
     __musicQuiet: () => {
       endBoost();
       refresh();

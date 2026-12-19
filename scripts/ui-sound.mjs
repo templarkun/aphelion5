@@ -72,6 +72,9 @@ export async function soundCheck(browser, url, out) {
     const copyBtn = await pg.locator('.menu [data-action="copy-track"]').count();
     if (ov.mode !== "overload" || !ov.playing.some((f) => f.startsWith("music-overload-")) || !ov.ambient) fails.push(`overload music: ${JSON.stringify(ov)}`);
     if (!np || !/Overload/.test(np) || copyBtn !== 1) fails.push(`now playing: "${np}", copy buttons ${copyBtn}`);
+    // Ambience (designer 2026-12-19): one of the three beds; a ship sound on demand, in an Overload only a reactor one.
+    const shot = await pg.evaluate(() => window.__ambientShot());
+    if (!/^ambient-(field|bridge|hull)$/.test(ov.bed ?? "") || !/^ambient-oneshot-(reactor-swell|coolant-vent|power-shift)$/.test(shot ?? "")) fails.push(`ambience: bed ${ov.bed}, Overload shot ${shot}`);
     await pg.locator(".menu").screenshot({ path: `${out}/ui-sound-menu.png` });
     await pg.locator(".menu-wrap > button").click();
     if (inMenu !== 3 || !stillOpen) fails.push(`menu: sliders ${inMenu}, open after a slider tap ${stillOpen}`);
@@ -82,6 +85,7 @@ export async function soundCheck(browser, url, out) {
     for (const want of ["tap", "end-button", "overload-end"]) if (!log.includes(want)) fails.push(`End the Overload: no "${want}" (${log.join(", ")})`);
     const after = await pg.evaluate(() => window.__music());
     if (after.mode === "overload") fails.push(`music after the Overload: ${JSON.stringify(after)}`);
+    if (after.bed !== ov.bed) fails.push(`the bed changed after the Overload: ${ov.bed} -> ${after.bed}`);
     // Continuous (default): a gameplay piece plays after the Overload, no silence (designer 2026-12-19).
     await pg.waitForFunction(() => window.__music().playing.some((f) => f.startsWith("music-wave-")), null, { timeout: 20000 }).catch(() => {});
     const cont = await pg.evaluate(() => window.__music());

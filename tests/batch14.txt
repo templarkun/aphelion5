@@ -1456,6 +1456,7 @@ note: CHANGED T14_MUS_02 below: C3 and C3 soft are no longer in the pool; the en
 note: CHANGED 2026-12-19 (later): the sting is one of five at random, see T14_MUS_06.
 note: CHANGED 2026-12-19 (later): no Sleeper trigger; the next piece follows the sting at once, see T14_MUS_07.
 note: CHANGED 2026-12-19 (later): with Waves the triggers lift the music for about 75 s, see T14_MUS_08.
+note: CHANGED 2026-12-19 (later): the end of an Overload crossfades back fast (2 s, was 12 s), see T14_MUS_10.
 
 id: T14_MUS_06
 title: More gameplay pieces and several Omega stings
@@ -1514,3 +1515,22 @@ then: Momentum (only outside an Overload) crossfades in over about 2 s instead o
       (about 39 s; the Menu says "Music: Momentum"), then the next piece crossfades in. With Waves it plays
       at full volume for its whole length.
 note: CHANGED T14_MUS_07 above: a short sting no longer starts another piece.
+note: CHANGED 2026-12-19 (later): the end of an Overload goes back to command music in 2 s, see T14_MUS_10.
+
+id: T14_MUS_10
+title: Ambience: three beds, ship sounds now and then; fast back from an Overload
+source: designer 2026-12-19 ("add all, except for: ... hull-groan ... data-chatter ... servo-relays ... Replace those
+        with something else. ... I want fast transition to command tracks.")
+given: sound on, ambient volume above 0, a game in play
+then: each time play starts (each mission) one ambient bed loops under the Field, one of field, bridge, hull at
+      random, never the one before; it fades in over about 8 s and stays the same through that mission's Overloads.
+then: now and then a short ship sound plays on the Ambient slider (sensor ping, comms, coolant vent, reactor swell),
+      panned left or right at random, never the same twice in a row: every 25-60 s while the music is quiet
+      (Waves), every 60-120 s and a little quieter while it plays full.
+then: in an Overload only the reactor ones play (reactor swell, coolant vent, power shift once added).
+then: none in the Command Deck, briefing, Mission Preparation, outros or gallery films; none after 2 minutes with
+      no tap, mouse move or key.
+when: an Overload ends
+then: the command music comes back in about 2 s (no slow 12 s crossfade).
+note: hull groan and drone pass are left out until the designer says which one was meant; data chatter and servo
+      relays rejected. Replacements (hull settle, airlock cycle, power shift) wait for the designer.

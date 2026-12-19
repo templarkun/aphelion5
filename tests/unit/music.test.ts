@@ -1,6 +1,6 @@
 // Music (designer 2026-12-19, src/web/music.ts): the files reach the game and the shuffle never repeats.
 import { describe, expect, it } from "vitest";
-import { AMBIENT, LIFTS, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
+import { AMBIENT, BEDS, LIFTS, ONESHOTS, OVERLOAD_ONESHOTS, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
 
 describe("music", () => {
@@ -38,9 +38,15 @@ describe("music", () => {
     expect(TIMING.longQuietMax).toBeGreaterThan(TIMING.longQuietMin);
     expect(TIMING.quietLevel).toBeGreaterThan(0);
     expect(TIMING.quietLevel).toBeLessThan(0.2);
-    expect(TIMING.outOfOverload).toBeGreaterThan(TIMING.intoOverload);
+    expect(TIMING.outOfOverload).toBeLessThanOrEqual(3); // designer 2026-12-19: fast back to command music
     // a short sting plays together with the piece (a light dip); a lift crossfades in quickly
     expect(TIMING.stingDip).toBeGreaterThan(0.4);
     expect(TIMING.liftFade).toBeLessThanOrEqual(3);
+  });
+  it("has three ambient beds and the ship sounds; the Overload ones are among them", () => {
+    expect(BEDS()).toEqual(["ambient-bridge", "ambient-field", "ambient-hull"]);
+    expect(ONESHOTS()).toEqual(["ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
+    for (const f of OVERLOAD_ONESHOTS.filter((x) => ONESHOTS().includes(x))) expect(ONESHOTS()).toContain(f);
+    expect(TIMING.shotQuiet[0]).toBeLessThan(TIMING.shotFull[0]);
   });
 });
