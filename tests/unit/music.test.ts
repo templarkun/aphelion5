@@ -1,21 +1,23 @@
 // Music (designer 2026-12-19, src/web/music.ts): the files reach the game and the shuffle never repeats.
 import { describe, expect, it } from "vitest";
-import { AMBIENT, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
+import { AMBIENT, LIFTS, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
 
 describe("music", () => {
   it("has the theme, the waves, the Overload pool, the sting and the ambient bed", () => {
     expect(SOUNDS[THEME]).toBeDefined();
-    expect(STINGS()).toEqual(["music-sting-omega"]);
+    expect(STINGS()).toEqual(["music-sting-omega", "music-sting-omega-echo", "music-sting-omega-pulse"]);
+    expect(LIFTS()).toEqual(["music-lift-momentum"]);
     expect(SOUNDS[AMBIENT]).toBeDefined();
-    expect(WAVES()).toEqual(["music-wave-drift", "music-wave-orbit", "music-wave-vigil"]);
+    expect(WAVES()).toEqual(["music-wave-drift", "music-wave-halo", "music-wave-meridian", "music-wave-orbit", "music-wave-vigil", "music-wave-waypoint"]);
     expect(OVERLOADS()).toEqual(["music-overload-a", "music-overload-a3", "music-overload-a3-soft", "music-overload-c"]);
   });
   it("names every piece for the Menu", () => {
-    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Orbit", "Vigil", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
+    expect([THEME, ...WAVES(), ...OVERLOADS()].map(trackName)).toEqual(["Main theme", "Drift", "Halo", "Meridian", "Orbit", "Vigil", "Waypoint", "Overload A", "Overload A3", "Overload A3 soft", "Overload C"]);
   });
   it("names every Omega sting", () => {
     expect(STINGS().map(trackName).every((n) => n.startsWith("Omega down"))).toBe(true);
+    expect(LIFTS().map(trackName)).toEqual(["Momentum"]);
   });
   it("never picks the same piece twice in a row when there is another", () => {
     let last = "";
@@ -37,7 +39,8 @@ describe("music", () => {
     expect(TIMING.quietLevel).toBeGreaterThan(0);
     expect(TIMING.quietLevel).toBeLessThan(0.2);
     expect(TIMING.outOfOverload).toBeGreaterThan(TIMING.intoOverload);
-    // after an Omega sting the next piece starts at once, under it (designer: no gap)
-    expect(TIMING.stingSwitchAt).toBeLessThan(1);
+    // a short sting plays together with the piece (a light dip); a lift crossfades in quickly
+    expect(TIMING.stingDip).toBeGreaterThan(0.4);
+    expect(TIMING.liftFade).toBeLessThanOrEqual(3);
   });
 });

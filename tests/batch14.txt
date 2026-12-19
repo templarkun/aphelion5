@@ -1481,6 +1481,7 @@ then: the sting plays; about 0.6 s later another piece starts under it, quiet, a
 when: a Sleeper's Alert is resolved
 then: the music does not change.
 note: CHANGED T14_MUS_05 above.
+note: CHANGED 2026-12-19 (later): a short sting no longer switches the piece, see T14_MUS_09.
 
 id: T14_MUS_08
 title: Waves is quiet by default; rejected pieces and stings taken out
@@ -1497,3 +1498,19 @@ then: the music is always at full volume, as before.
 then: the gameplay pool is Drift, Vigil, Orbit; an Omega destroyed plays the first sting only (choir,
       fanfare, impact, taiko removed); Horizon, Lattice, Signal, Cartographer, Tidewater, Bastion removed.
 note: CHANGED T14_MUS_04, T14_MUS_05, T14_MUS_06 above. New samples (batch 7) wait for the designer.
+note: CHANGED 2026-12-19 (later): batch 7 added, see T14_MUS_09.
+
+id: T14_MUS_09
+title: Batch 7 in the game: three pieces, two short stings, one lift
+source: designer 2026-12-19 ("Meridian great. Waypoint maybe. Halo ... add it anyway to test. Pulse and Echo are great.
+        Momentum sounds perfect so far ... Add them all to the game.")
+given: sound on, music volume above 0, a game in play
+then: the gameplay pool is Drift, Vigil, Orbit, Meridian, Halo, Waypoint, shuffled, never the same twice in a row;
+      the Menu names them ("Music: Meridian").
+when: an Omega is destroyed
+then: one of four plays at random, never the same one twice in a row: the first sting, Pulse or Echo (short,
+      on top of the piece playing, which dips a little under it and goes on), or Momentum.
+then: Momentum (only outside an Overload) crossfades in over about 2 s instead of the piece playing, plays once
+      (about 39 s; the Menu says "Music: Momentum"), then the next piece crossfades in. With Waves it plays
+      at full volume for its whole length.
+note: CHANGED T14_MUS_07 above: a short sting no longer starts another piece.

@@ -4,14 +4,14 @@
  * Two styles, switched in the game Menu (designer 2026-12-19, to hear both in play and choose):
  * - "continuous" (a): music all the time. A gameplay piece loops once or twice, then crossfades into
  *   another, shuffled, never the same twice in a row.
- * - "waves" (b): the same, but after one to three loops the music sinks to a very quiet phase (not
- *   silence) for a while, then comes back with the next piece. Any trigger below brings it back
- *   slowly at once; a Sentinel revealed is a trigger only here.
+ * - "waves" (b): quiet is the normal state (a tenth of the volume, pieces still change under it);
+ *   a trigger below lifts it to full for about 75 s, and after 4-6 minutes with no trigger one
+ *   piece plays full; a Sentinel revealed is a trigger only here.
  *
  * Triggers (both styles): an Overload crossfades into an Overload piece (6 s) and, when it ends,
  * slowly back (12 s); an Omega revealed does the same for about 90 s; an Omega destroyed plays the
- * sting with the music dipped under it, then another piece; a Sleeper's Alert resolved switches to
- * another piece. The Command Deck and Mission Preparation screens ("menu") loop the main theme.
+ * sting with the music dipped a little under it (or a lift instead of the piece playing). The
+ * Command Deck and Mission Preparation screens ("menu") loop the main theme.
  * The ambient bed (ship hum) loops under the Field on the Ambient slider. The Menu shows the name
  * of the piece playing, with a Copy button (`nowPlaying`).
  *
@@ -35,7 +35,13 @@ const NAMES: Record<string, string> = {
   "music-overload-c": "Overload C",
   "music-overload-a3": "Overload A3",
   "music-overload-a3-soft": "Overload A3 soft",
+  "music-wave-meridian": "Meridian",
+  "music-wave-halo": "Halo",
+  "music-wave-waypoint": "Waypoint",
   "music-sting-omega": "Omega down (sting)",
+  "music-sting-omega-pulse": "Omega down: Pulse",
+  "music-sting-omega-echo": "Omega down: Echo",
+  "music-lift-momentum": "Momentum",
 };
 export function trackName(file: string): string {
   return NAMES[file] ?? file.replace(/^music-/, "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -44,6 +50,8 @@ export function trackName(file: string): string {
 export const THEME = "music-theme";
 /** The Omega stings: one at random, never the one before. */
 export const STINGS = () => filesStarting("music-sting-omega");
+/** Longer lifts that play instead of the current piece, once, a little more upbeat (designer 2026-12-19). */
+export const LIFTS = () => filesStarting("music-lift-");
 export const AMBIENT = "ambient-field";
 export const WAVES = () => filesStarting("music-wave-");
 export const OVERLOADS = () => filesStarting("music-overload-");
@@ -62,9 +70,8 @@ export const TIMING = {
   longQuietMin: 240, // Waves: after this long quiet with no trigger (random between min and max) ...
   longQuietMax: 360, // ... one piece plays at full volume, then quiet again
   backFade: 4, // a trigger during a quiet phase brings the music back this fast
-  stingDip: 0.35,
-  stingSwitchAt: 0.6, // the next piece starts this soon after the sting (designer: no gap) ...
-  stingSwitchFade: 2.5, // ... fading in this fast under it, and swells as the sting's tail ends
+  stingDip: 0.55, // a short sting plays together with the piece, which dips a little under it
+  liftFade: 2, // a lift crossfades in this fast instead of the piece playing
 };
 /** Loops of one gameplay piece before the next, picked at random (Waves: the pieces go on changing under the quiet). */
 export const LOOPS = { continuous: [1, 2], waves: [1, 2] } as const;
@@ -311,7 +318,7 @@ function mixNode(c: AudioContext): GainNode | undefined {
   return mix;
 }
 
-function start(file: string, fade: number): void {
+function start(file: string, fade: number, once = false): void {
   const c = audio();
   if (!c || !hasFile(file)) return;
   const g = ++gen;
@@ -323,7 +330,7 @@ function start(file: string, fade: number): void {
     if (!b || !out || g !== gen) return;
     const src = c.createBufferSource();
     src.buffer = b;
-    src.loop = true;
+    src.loop = !once;
     const gain = c.createGain();
     const t = c.currentTime;
     gain.gain.setValueAtTime(0, t);
@@ -336,7 +343,16 @@ function start(file: string, fade: number): void {
       if (!voices.some((x) => x.file === file)) forget(file);
     };
     src.start(t);
-    planSet(b.duration, g);
+    if (!once) planSet(b.duration, g);
+    else {
+      // a lift plays once, then crossfades into the next piece of the pool before it ends
+      if (setTimer) clearTimeout(setTimer);
+      setTimer = setTimeout(() => {
+        setTimer = undefined;
+        if (g === gen) next(TIMING.switchFade);
+      }, Math.max(1, b.duration - TIMING.switchFade) * 1000);
+      if (style === "waves") lift(fade, b.duration);
+    }
   });
 }
 
@@ -390,14 +406,25 @@ function setAmbient(on: boolean): void {
   }
 }
 
-/** An Omega destroyed: the sting on top with the music dipped under it, then another piece. */
+/**
+ * An Omega destroyed (designer 2026-12-19): one of the stings or lifts at random, never the one before.
+ * A short sting plays on top of the piece playing, which dips a little under it and goes on.
+ * A lift (in play only, not in an Overload) crossfades in instead of the piece playing, plays once,
+ * then the next piece follows.
+ */
 export function omegaSting(): void {
   const c = audio();
-  const sting = pick(STINGS(), last.sting);
-  if (!c || mode === "off" || !sting) return;
-  last.sting = sting;
+  if (!c || mode === "off") return;
+  const pool = want === "play" ? [...STINGS(), ...LIFTS()] : STINGS();
+  const f = pick(pool, last.sting);
+  if (!f) return;
+  last.sting = f;
   lift(TIMING.backFade, TIMING.liftHold);
-  void decode(sting).then((b) => {
+  if (f.startsWith("music-lift-")) {
+    start(f, TIMING.liftFade, true);
+    return;
+  }
+  void decode(f).then((b) => {
     const out = mixNode(c);
     const bus = busNode("music");
     if (!b || !out || !bus) return;
@@ -411,8 +438,6 @@ export function omegaSting(): void {
     src.buffer = b;
     src.connect(bus); // not through the dip
     src.start(t);
-    // the next piece starts at once under the sting (dipped) and swells as the sting's tail fades
-    if (want === "play" || want === "overload") setTimeout(() => next(TIMING.stingSwitchFade), TIMING.stingSwitchAt * 1000);
   });
 }
 
