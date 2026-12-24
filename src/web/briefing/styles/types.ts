@@ -10,6 +10,13 @@ import type { ReactElement } from "react";
 /** The intro film, drawn on one 2D canvas. t in seconds from its start. */
 export interface IntroScene {
   draw(g: CanvasRenderingContext2D, w: number, h: number, t: number, mode: "full" | "short"): void;
+  /**
+   * Gets ready a piece at a time, called once a frame before the film starts; true when it can
+   * start (the clock begins then). A film without it starts at once.
+   */
+  warm?(w: number, h: number, mode: "full" | "short"): boolean;
+  /** Gives back what it holds (the graphics card's memory) once the film is over. */
+  dispose?(): void;
 }
 
 export interface IntroFilm {
@@ -52,6 +59,8 @@ export interface BriefStyle {
   /** The accent colour of the menu screens, "r g b". */
   acc: string;
   intro: IntroFilm;
+  /** An earlier version of the film, kept to compare with (Animations gallery only). */
+  firstIntro?: IntroFilm;
   /** A new background painter for one menu screen (it keeps its own stars, dust ...). */
   ambient(): AmbientPainter;
   /** The style's own confirm animation. Not shown since 2026-11-16: every style uses the shared logo gate (Gate.tsx). */

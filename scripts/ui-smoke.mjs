@@ -1081,6 +1081,25 @@ if (runs("intro")) for (const style of ["intro2", "intro1"]) {
   if (look !== `${style},${style}` && styleCheck === "ok") styleCheck = `failed (${style}: the page is marked ${look})`;
 }
 if (runs("intro")) {
+  // The high-detail film of intro2 (designer 2026-12-24): drawn here without a graphics card
+  // ("aphelion5.softgl"), so slowly; it must not fall back to the first version, and must end.
+  for (const [name, width, height, mode] of [["", 1000, 640, "full"], ["-phone", 390, 800, "full"], ["-short", 1000, 640, "short"]]) {
+    const pg = await plainPage({ viewport: { width, height } });
+    const fell = [];
+    pg.on("pageerror", (e) => errors.push(e.message));
+    pg.on("console", (m) => /high-detail intro|intro film/.test(m.text()) && fell.push(m.text()));
+    await pg.addInitScript((short) => {
+      localStorage.setItem("aphelion5.softgl", "1");
+      if (short) localStorage.setItem("aphelion5.intro.intro2", "seen");
+    }, mode === "short");
+    await pg.goto(url);
+    await pg.waitForSelector(`.bf-intro[data-intro=${mode}][data-intro-style=intro2]`);
+    const ended = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 60000 }).then(() => true, () => false);
+    await pg.close();
+    if ((!ended || fell.length) && introCheck === "ok") introCheck = `failed (high-detail intro${name}: ended ${ended}; ${fell.join(" | ").slice(0, 300)})`;
+  }
+}
+if (runs("intro")) {
   // The switch (System options > Style): the menu changes look at once and keeps its layout; the
   // choice is remembered; "Replay the full intro" plays the chosen style's film.
   const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });

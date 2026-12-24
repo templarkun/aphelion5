@@ -19,7 +19,7 @@ import { STYLES } from "./styles/index.js";
 
 /** What pressing a card plays. */
 export type GalleryPlay =
-  | { kind: "intro"; style: string }
+  | { kind: "intro"; style: string; /** The earlier version of its film. */ first?: true }
   | { kind: "missionIntro" }
   | { kind: "gate" }
   | { kind: "outro"; outro: string }
@@ -58,7 +58,7 @@ const round1 = (s: number) => Math.round(s * 10) / 10;
 
 const INTRO_NOTES: Record<string, { title: string; note: string; seconds: number }> = {
   intro1: { title: "Ringed planet", note: "The first style: a ringed planet turning in deep space, the ship on ion trails, brackets lock on and the camera dives into the Command Deck.", seconds: 10 },
-  intro2: { title: "Capital ship", note: "Close on the capital ship's drives as they light, pull back over the planet at sunrise, lock on, and the ship burns away into the Command Deck.", seconds: 10 },
+  intro2: { title: "Capital ship", note: "Low under the capital ship's stern as her drives light, then up and back over the planet at sunrise, an escort passing, lock on, and the ship burns away into the Command Deck.", seconds: 10 },
 };
 
 const intros: GalleryItem[] = [
@@ -69,6 +69,14 @@ const intros: GalleryItem[] = [
     seconds: round1(s.intro.fullSeconds ?? INTRO_NOTES[s.id]?.seconds ?? 10),
     play: { kind: "intro", style: s.id } as const,
     tag: `Style ${s.name}`,
+  })),
+  ...STYLES.filter((s) => s.firstIntro).map((s) => ({
+    id: `intro-${s.id}-first`,
+    name: `${INTRO_NOTES[s.id]?.title ?? s.name}, first version`,
+    note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.",
+    seconds: round1(s.firstIntro!.fullSeconds),
+    play: { kind: "intro", style: s.id, first: true } as const,
+    tag: "Comparison only",
   })),
   {
     id: "mission-intro",

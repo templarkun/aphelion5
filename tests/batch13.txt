@@ -884,6 +884,9 @@ then: about 10 seconds. It opens from black close on the stern: an angular armou
       Two taps within 1 second skip it, as in intro1. On later visits about 1.5 seconds: the
       ship, then the burn away. With reduced motion one still picture. No sound.
       On a phone held upright the ship is seen more from behind, running up the screen.
+note: CHANGED 2026-12-24 (designer): the film is redrawn in high detail, see T14_ANIM_06. What is
+      described here is the first version, kept in the Animations gallery; it also plays where the
+      computer cannot draw the new one. Length and moments are the same in both.
 
 id: T13_STY_03
 title: intro2: the menu in the same style, the layout unchanged

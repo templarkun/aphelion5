@@ -1544,3 +1544,21 @@ then: the ship sounds are sensor ping, comms, coolant vent, reactor swell, hull 
       (as T14_MUS_10); in an Overload only reactor swell, coolant vent, power shift.
 then: the Overload pool is A3, A3 soft, C (Overload A removed).
 note: CHANGED T14_MUS_05 (and T14_MUS_02): Overload A is no longer in the pool.
+
+id: T14_ANIM_06
+title: The capital ship intro in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("Look at the Intro: capital ship. Improve it's visuals. Save old
+        version for comparison."; screen only, no rule change)
+given: the Animations gallery > Intros, on a computer or phone with a graphics card
+when: press "Capital ship"
+then: the same story and length (10.4 s) as before, redrawn. From black, low under the stern: the
+      drives glow orange; at 1.25 s they light with a flash and the picture shakes. The camera rises
+      and draws back to the ship's quarter while the sun comes out from behind her and three escort
+      craft pass to take station ahead. The hull has plating, small fittings, single lit windows,
+      real shadows, and the blue light of the drives on the stern; the planet has sharp clouds,
+      storms, and lava on its night side. "ORBIT LOCK" from 6.5 s, the name at 7.5 s, the burn away
+      at 9.3 s. Two taps skip it.
+when: press "Capital ship, first version" (tag "Comparison only")
+then: the film exactly as it was before 2026-12-24.
+given: a computer without a graphics card, or one far too slow
+then: when the game opens, the first version plays by itself instead of the new one.

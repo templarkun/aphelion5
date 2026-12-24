@@ -85,6 +85,16 @@ export async function galleryCheck(browser, url, out) {
     await pg.waitForTimeout(150);
     await pg.mouse.click(w / 2, h / 2);
     await back("the intro", 6000);
+    if (!phone) {
+      // The capital ship intro as first made, kept for comparison (designer 2026-12-24).
+      await play("intro-intro2-first");
+      if (!(await pg.waitForSelector(".bf-intro[data-intro-style=intro2]", { timeout: 4000 }).then(() => true, () => false))) fails.push(`${w}: no first version of the intro`);
+      await pg.waitForTimeout(1200);
+      await pg.mouse.click(w / 2, h / 2);
+      await pg.waitForTimeout(150);
+      await pg.mouse.click(w / 2, h / 2);
+      await back("the first version of the intro", 6000);
+    }
     // An outro: skipped to its Debrief, whose button says Gallery and goes back there through the gate.
     await play(phone ? "outro-withdrawal" : "outro-starchart");
     await pg.waitForSelector(".ou", { timeout: 5000 }).catch(() => {});

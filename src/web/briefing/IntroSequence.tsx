@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isStill } from "../motion.js";
-import { markIntroSeen } from "./prefs.js";
+import { markIntroSeen, readPref } from "./prefs.js";
 import { playEngineHum, playFlyBy, playOrbitLock, stopEngineHum } from "./soundHooks.js";
 import { briefStyle, STYLES } from "./styles/index.js";
 
@@ -31,12 +31,14 @@ export function Logo({ size = 120, draw = false }: { size?: number; draw?: boole
   );
 }
 
-export function IntroSequence({ mode, onDone, styleId, preview }: { mode: "full" | "short"; onDone: () => void; styleId?: string; preview?: boolean }) {
+export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode: "full" | "short"; onDone: () => void; styleId?: string; /** The style's earlier film (gallery). */ first?: boolean | undefined; preview?: boolean }) {
   const still = isStill();
   // The style chosen when this intro started: a switch in the middle does not change the film.
   // The Animations gallery names the style to show (designer 2026-12-01), whatever style is chosen.
   const style = useRef(STYLES.find((s) => s.id === styleId) ?? briefStyle()).current;
-  const film = style.intro;
+  const film = (first && style.firstIntro) || style.intro;
+  // For taking pictures (scripts/build-gallery.mjs): the gallery's film stands at this moment, in seconds.
+  const hold = preview ? Number(readPref("aphelion5.introAt")) || 0 : 0;
   const long = mode === "full" && !still;
   const cv = useRef<HTMLCanvasElement>(null);
   const [title, setTitle] = useState(false);
@@ -63,13 +65,22 @@ export function IntroSequence({ mode, onDone, styleId, preview }: { mode: "full"
     let raf = 0;
     let start = 0;
     let locked = false;
-    if (long) playEngineHum();
-    else playFlyBy();
+    let stillEnd: ReturnType<typeof setTimeout> | undefined;
     const frame = (now: number) => {
-      start ||= now;
-      // Reduced motion: one moment of the long film, still.
-      const t = still ? film.stillAt : (now - start) / 1000;
       const r = canvas.getBoundingClientRect();
+      if (!start) {
+        // The film gets ready first (a moment of black); its clock and its sound begin after that.
+        if (r.width >= 2 && scene.warm && !scene.warm(r.width, r.height, still || long ? "full" : "short")) {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        start = now;
+        if (long) playEngineHum();
+        else playFlyBy();
+        if (still) stillEnd = setTimeout(finish, 700);
+      }
+      // Reduced motion: one moment of the long film, still.
+      const t = hold || (still ? film.stillAt : (now - start) / 1000);
       const k = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(r.width * k));
       const h = Math.max(1, Math.round(r.height * k));
@@ -91,16 +102,16 @@ export function IntroSequence({ mode, onDone, styleId, preview }: { mode: "full"
         playOrbitLock();
       }
       if (long && t >= film.titleAt) setTitle(true);
-      if (still) return;
+      if (still || hold) return void (canvas.dataset.held = "1");
       if (t >= total - LEAVE_MS / 1000) finish();
       if (t < total + 0.5) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    const stillEnd = still ? setTimeout(finish, 700) : undefined;
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(stillEnd);
       stopEngineHum();
+      scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

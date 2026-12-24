@@ -13,6 +13,7 @@ const plays = GALLERY_ITEMS.map((i) => i.play);
 describe("Animations gallery", () => {
   it("lists every intro style, outro and celebration piece", () => {
     for (const s of STYLES) expect(plays, `intro style ${s.id}`).toContainEqual({ kind: "intro", style: s.id });
+    for (const s of STYLES.filter((x) => x.firstIntro)) expect(plays, `first film of ${s.id}`).toContainEqual({ kind: "intro", style: s.id, first: true });
     for (const o of [...OUTROS, ...LOSS_OUTROS]) expect(plays, `outro ${o.id}`).toContainEqual({ kind: "outro", outro: o.id });
     for (const p of [...KILL_PIECES, ...SALVAGE_PIECES]) expect(plays.some((x) => x.kind === "kill" && x.piece === p.id), `kill / Salvage piece ${p.id}`).toBe(true);
     for (const p of WIN_PIECES) expect(plays, `win ${p.id}`).toContainEqual({ kind: "win", win: p.id });

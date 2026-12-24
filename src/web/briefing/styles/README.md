@@ -19,6 +19,12 @@ styles/<id>/ambient.ts  the background behind the menu panels
 styles/<id>/Lock.tsx    the animation over the screen when a choice is confirmed
 ```
 
+`intro2` has two films. `scene.ts` picks: the high-detail one (`hd/`, designer 2026-12-24, WebGL2:
+`scene.ts` the film and its camera, `hull.ts` the ship's triangles made from `ship.ts`, `shaders.ts`,
+`gl.ts`), or `first.ts`, the first version, kept unchanged, where the graphics card cannot draw the
+new one. Both have the same length and moments. An earlier film is listed as `firstIntro` in the
+style's `index.ts`; the gallery then shows it as "first version".
+
 `intro2` also has `planet.ts` (the planet), `mesh.ts` (how a ship of blocks is built and drawn),
 `ship.ts` (the ship itself) and `math3.ts`.
 

@@ -9,25 +9,30 @@
  * Its colours and shapes are in style.css beside this file.
  */
 
-import type { BriefStyle } from "../types.js";
+import type { BriefStyle, IntroFilm } from "../types.js";
 import { createAmbient } from "./ambient.js";
 import { Lock } from "./Lock.js";
-import { createScene, FULL_SECONDS, LOCK_AT, SHORT_SECONDS, TITLE_AT } from "./scene.js";
+import { createScene as createFirst, FULL_SECONDS, LOCK_AT, SHORT_SECONDS, TITLE_AT } from "./first.js";
+import { createScene } from "./scene.js";
+
+const film: IntroFilm = {
+  fullSeconds: FULL_SECONDS,
+  shortSeconds: SHORT_SECONDS,
+  lockAt: LOCK_AT,
+  titleAt: TITLE_AT,
+  stillAt: 8.8,
+  create: createScene,
+  lines: { full: "ORBIT REACHED · COMMAND DECK OPENING", short: "WELCOME BACK, COMMANDER" },
+};
 
 export const intro2: BriefStyle = {
   id: "intro2",
   name: "intro2",
   note: "Capital ship: the sunrise horizon, dark glass plates, cut corners.",
   acc: "110 231 255",
-  intro: {
-    fullSeconds: FULL_SECONDS,
-    shortSeconds: SHORT_SECONDS,
-    lockAt: LOCK_AT,
-    titleAt: TITLE_AT,
-    stillAt: 8.8,
-    create: createScene,
-    lines: { full: "ORBIT REACHED · COMMAND DECK OPENING", short: "WELCOME BACK, COMMANDER" },
-  },
+  intro: film,
+  // The film as first made (2026-11-15), kept unchanged for comparison (designer 2026-12-24).
+  firstIntro: { ...film, create: createFirst },
   ambient: createAmbient,
   Lock,
   // Squares become slivers of light, soft motes become plasma that swells as it cools.

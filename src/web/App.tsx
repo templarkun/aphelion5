@@ -122,7 +122,7 @@ export function App() {
   const [page, setPage] = useState<"stats" | "features" | "animations" | "editor" | undefined>();
   const [outroPreview, setOutroPreview] = useState<{ campaign: string; company: string; outro: string; gallery?: boolean } | undefined>();
   // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
-  const [introPreview, setIntroPreview] = useState<{ style: string } | undefined>();
+  const [introPreview, setIntroPreview] = useState<{ style: string; first?: true | undefined } | undefined>();
   const [missionIntroPreview, setMissionIntroPreview] = useState<GameState | undefined>();
   // A mission celebration played from the Animations gallery (a made-up Field; no game is touched).
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
@@ -206,7 +206,7 @@ export function App() {
         />
       )}
       {outroPreview && <OutroPreview data={data} campaign={outroPreview.campaign} company={outroPreview.company} outro={outroPreview.outro} returnTo={outroPreview.gallery ? "Gallery" : undefined} onClose={() => setOutroPreview(undefined)} />}
-      {introPreview && <IntroSequence key={`preview-${introPreview.style}`} mode="full" styleId={introPreview.style} preview onDone={() => setIntroPreview(undefined)} />}
+      {introPreview && <IntroSequence key={`preview-${introPreview.style}`} mode="full" styleId={introPreview.style} first={introPreview.first} preview onDone={() => setIntroPreview(undefined)} />}
       {missionIntroPreview && <MissionIntro data={data} state={missionIntroPreview} onDone={() => setMissionIntroPreview(undefined)} />}
       {celebPreview && <CelebrationPreview key={`${celebPreview.what.kind}:${celebPreview.what.omega}:${celebPreview.what.piece}:${celebPreview.company}`} data={data} company={celebPreview.company} what={celebPreview.what} onClose={() => setCelebPreview(undefined)} />}
       <GateHost />
@@ -216,7 +216,7 @@ export function App() {
   /** The Animations gallery's cards: each plays over the gallery and gives it back when it ends. */
   function playFromGallery(it: GalleryItem, ch: GalleryChoice): void {
     const pl = it.play;
-    if (pl.kind === "intro") setIntroPreview({ style: pl.style });
+    if (pl.kind === "intro") setIntroPreview({ style: pl.style, first: pl.first });
     else if (pl.kind === "outro") setOutroPreview({ campaign: data.campaigns[0]!.prefix, company: ch.company, outro: pl.outro, gallery: true });
     else if (pl.kind === "kill") setCelebPreview({ company: ch.company, what: { kind: "kill", omega: pl.omega, piece: pl.piece, label: it.name } });
     else if (pl.kind === "win") setCelebPreview({ company: ch.company, what: { kind: "win", omega: ch.winOn, win: pl.win, label: it.name } });

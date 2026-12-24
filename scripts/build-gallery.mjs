@@ -29,7 +29,7 @@ await new Promise((r) => setTimeout(r, 2500));
 const url = `http://localhost:${PORT}`;
 
 /** Time after the press before the animation itself starts: the celebrations' made-up Field takes 0.9 s, and a win waits for the Trophies' flight. */
-const LEAD = { kill: 1.1, win: 2.1, outro: 0.2, intro: 0.1, missionIntro: 0.1, gate: 0 };
+const LEAD = { kill: 1.1, win: 2.1, outro: 0.2, missionIntro: 0.1, gate: 0 };
 
 const browser = await chromium.launch();
 let made = 0;
@@ -38,6 +38,7 @@ try {
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem("aphelion5.intro", "off");
+      localStorage.setItem("aphelion5.softgl", "1"); // no graphics card here: draw the high-detail intro anyway
     } catch {}
   });
   const pg = await ctx.newPage();
@@ -54,19 +55,32 @@ try {
   for (const c of todo) {
     await open();
     const card = pg.locator(`[data-anim-play="${c.id}"]`);
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
-    const t0 = Date.now();
+    const press = async () => {
+      await card.scrollIntoViewIfNeeded();
+      await card.click();
+      return Date.now();
+    };
+    const intro = c.kind === "intro";
+    const t0 = intro ? 0 : await press();
     const lead = LEAD[c.kind] ?? 0;
     for (let i = 0; i < c.shots.length; i++) {
+      if (intro) {
+        // An intro can be drawn slowly here: it is held still at the moment wanted, one play a picture.
+        await pg.evaluate((s) => localStorage.setItem("aphelion5.introAt", String(s)), c.shots[i]);
+        await open();
+        await press();
+        await pg.waitForSelector(".bf-intro canvas[data-held]", { timeout: 60000 });
+        await pg.waitForTimeout(1200); // the name and its mark have come up
+      }
       const at = (lead + c.shots[i]) * 1000;
       const wait = at - (Date.now() - t0);
-      if (wait > 0) await pg.waitForTimeout(wait);
+      if (!intro && wait > 0) await pg.waitForTimeout(wait);
       const png = join(tmp, `${c.id}-${i + 1}.png`);
       writeFileSync(png, await pg.screenshot({ type: "png" }));
       const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=320:200:flags=lanczos", "-quality", "62", join(OUT, `${c.id}-${i + 1}.webp`)]);
       if (r.status !== 0) throw new Error(`ffmpeg failed for ${c.id}: ${r.stderr}`);
     }
+    if (intro) await pg.evaluate(() => localStorage.removeItem("aphelion5.introAt"));
     made++;
     console.log(`  ${c.id}: ${c.shots.join(", ")} s`);
   }
