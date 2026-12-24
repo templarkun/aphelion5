@@ -12,7 +12,7 @@ import * as ORBITAL from "../../src/web/outro/orbital/timeline.js";
 import { buildWorks, placeWorks } from "../../src/web/outro/orbital/towers.js";
 import { buildShell } from "../../src/web/outro/victory/forgeShell.js";
 import { buildPanels, buildSphere, lockTime } from "../../src/web/outro/victory/sunforge/panels.js";
-import { FORGE, FORGE_TILES } from "../../src/web/outro/victory/timeline.js";
+import { CHART, FORGE, FORGE_TILES, starTimes } from "../../src/web/outro/victory/timeline.js";
 import { DAWN, dawnAct, firstDawnTime, lifePercent, lifeReach, sunUp } from "../../src/web/outro/terraformer2/dawn.js";
 import * as TERRA from "../../src/web/outro/terraformer2/timeline.js";
 import { buildBay, buildPylon, buildWing } from "../../src/web/outro/terraformer2/pylon.js";
@@ -22,6 +22,8 @@ import { buildSpire } from "../../src/web/outro/surface/spire.js";
 import { FAR_AT_SEA, heightAt, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "../../src/web/outro/surface/valley.js";
 import { buildBridge, buildCells as buildSectors, CENTRES, FALLS } from "../../src/web/outro/loss/signal/room.js";
 import { SIGNAL } from "../../src/web/outro/loss/timeline.js";
+import { firstLeapTime, LEAD, LEAP } from "../../src/web/outro/victory/starchart/leap.js";
+import { BRIDGES, buildBridge as buildRiverBridge, buildCargo, buildCrawler, buildLifter, buildWorks as buildSettlement, PADS, WORKS } from "../../src/web/outro/surface/works.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -40,6 +42,7 @@ it("keeps each first version for comparison only", () => {
     // Homecoming, Orbital Claim, Terraformer 2.0 and Surface Terraform were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
     if (f.of === "homecoming") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([HOME.DEBRIEF_AT, HOMEWARD.DEBRIEF_AT]);
     else if (f.of === "terraformer2") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([TERRA.DEBRIEF_AT, DAWN.DEBRIEF_AT]);
+    else if (f.of === "starchart") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([CHART.DEBRIEF_AT, LEAP.DEBRIEF_AT]);
     else if (f.of === "surface") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([SURFACE.DEBRIEF_AT, RIVER.DEBRIEF_AT]);
     else if (f.of === "orbital") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([ORBITAL.DEBRIEF_AT, CLAIM.DEBRIEF_AT]);
     else expect(card(f.id).seconds).toBe(card(f.of).seconds);
@@ -287,5 +290,36 @@ it("leaves one length of Homecoming's wheel missing for each mission won, and ev
     const f = buildFrame(n);
     expect(f.length % 45).toBe(0);
     expect(f.every(Number.isFinite)).toBe(true);
+  }
+});
+
+it("lets the ship jump before Star Chart's road begins, and brings her back before the constellation is drawn", () => {
+  expect(LEAP.FILM_SECONDS).toBeLessThanOrEqual(25);
+  expect(LEAP.ACT_AT.length).toBe(LEAP.ACT_NAMES.length);
+  expect(LEAP.CHARGE_AT).toBeLessThan(LEAP.JUMP_AT);
+  expect(LEAP.JUMP_AT).toBeLessThan(starTimes(7)[0]! + LEAD - 0.5);
+  expect(LEAP.BACK_AT).toBeGreaterThan(CHART.IGNITE_END + CHART.COMET_OUT + LEAD);
+  expect(LEAP.BACK_AT).toBeLessThan(CHART.CHART_AT + LEAD);
+  // The first film, where it takes over: every star on its moment.
+  for (const t of starTimes(7)) expect(firstLeapTime(t + LEAD)).toBeCloseTo(t);
+  for (let t = 0; t < 30; t += 0.05) expect(firstLeapTime(t + 0.05)).toBeGreaterThan(firstLeapTime(t));
+});
+
+it("builds Surface Terraform's settlement on dry, fairly level ground, clear of the river and the spires", () => {
+  expect(WORKS.length).toBeGreaterThan(24);
+  expect(PADS.length).toBeGreaterThan(1);
+  for (const w of WORKS) {
+    // Everything is up before the camera is past it.
+    expect(w.at).toBeGreaterThanOrEqual(7);
+    expect(w.at).toBeLessThan(RIVER.SEA_AT);
+    if (w.kind === "rig") continue;
+    expect(Math.abs(w.x - riverX(w.z))).toBeGreaterThan(12);
+    expect(w.y).toBeGreaterThan(WATER_LEVEL);
+    for (const s of SPIRES_AT) expect(Math.hypot(w.x - s.p[0], w.z - s.p[2])).toBeGreaterThan(13 * s.k);
+  }
+  for (const b of BRIDGES) expect(b.y).toBeGreaterThan(WATER_LEVEL + 6);
+  for (const d of [buildSettlement(), buildRiverBridge(), buildLifter(), buildCargo(), buildCrawler()]) {
+    expect(d.length % 45).toBe(0);
+    expect(d.every(Number.isFinite)).toBe(true);
   }
 });

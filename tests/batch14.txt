@@ -1713,6 +1713,11 @@ then: five acts, 21.5 s, the Debrief at 19.2 s. "Jump return": as before. "Honou
       the world and its cities burn in the Company's colours, with aurora along the edge.
 when: System options > "Intro and outro films" > Light, then a won Campaign that plays Homecoming
 then: the first version plays, with its own length (Debrief at 9.6 s), captions and sounds.
+note: CHANGED 2026-12-24 (designer: "I just not sure why there are crystals in the final scene? ... replace them with something
+      more meaningful"; option A): no crystals. The station's wheel starts with one length missing for each mission won, only
+      an open frame with work lights. Each stream of light brings that length: six pieces fly in and close with a flash
+      and the mission's tag beside it (8.7-11.3 s). When the last is in, a light runs round the whole wheel (about 12 s). In
+      "Homelight" the missions' lights leave the wheel, race round the station and weave the shell. Moments unchanged.
 
 id: T14_ANIM_12
 title: Orbital Claim, longer: the Company builds, the world is claimed
@@ -1822,6 +1827,11 @@ when: press "Star Chart, first version" (tag "Comparison only")
 then: the film as it was. It is never played after a won Campaign.
 when: the device has no fast graphics, or is far too slow for the new film
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
+note: CHANGED 2026-12-24 (designer: "a real ship is flying one star to another, and with this pace and with these maneuvers,
+      it looks silly"; option A): five acts, 23.4 s, the Debrief at 20.4 s. "Final jump": the ship close by, light gathers at
+      her bow, she jumps at 2.3 s. Only a streak of light runs from star to star (3.4-6.8 s). At 7.75 s she drops out of
+      the jump beside the constellation and stays there, calm, while the links and the star chart are drawn; she is left
+      behind as the camera flies back. Every later moment is 2.4 s later than before. The first version is unchanged.
 
 id: T14_ANIM_15
 title: Terraformer 2.0 in high detail and longer; the first version kept for comparison
@@ -1858,6 +1868,11 @@ then: five acts, 20.5 s, the Debrief at 18.0 s. Until the river is full (10 s) t
 then: no trees, plants, birds or bright greens anywhere. The recon feed (telemetry, horizon mark) runs as before.
 when: press "Surface Terraform, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
 then: the film as it was, with its own four acts and length (Debrief at 10.6 s).
+note: CHANGED 2026-12-24 (designer: from 9 s the towers "just stand there doing very little"; on the river "there is nothing to
+      see. As the world is empty"): from 6.5 s two spires throw arches of water into the river; from 7 s lifters bring
+      cargo, buildings rise white-hot out of their footings round the spires, crawlers drive along the bank. On the river
+      three lifters fly past and ahead of the camera, two bridges slide out and close over it (12.3 and 13.7 s), buildings rise on
+      both banks. The sea has working rigs. Length and all other moments unchanged.
 
 id: T14_ANIM_17
 title: Signal Lost in high detail, as short as before; the first version kept for comparison

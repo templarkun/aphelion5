@@ -49,7 +49,7 @@ export const OUTROS: OutroDef[] = [
   {
     id: "starchart",
     name: "Star Chart",
-    note: "The Campaign written into the sky: the Flagship runs its road at full burn and a star lights where each mission was won, with a companion per Threat column; streams of light draw the constellation, a star chart unfolds round it, a new star is born; the camera flies far back until a whole galaxy turns in view, and a wave of the Company's light crosses it.",
+    note: "The Campaign written into the sky: the Flagship charges her drive and jumps; the light she has become runs the Campaign's road and a star lights where each mission was won, with a companion per Threat column. She drops out of the jump beside them; streams of light draw the constellation, a star chart unfolds round it, a new star is born; the camera flies far back until a whole galaxy turns in view, and a wave of the Company's light crosses it.",
     Component: StarChartOutro,
   },
   {

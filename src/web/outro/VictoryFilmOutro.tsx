@@ -28,6 +28,9 @@ import { FILM_SOUND, playFilm, type FilmPlayer, type FilmSoundId } from "../film
 import { isStill, speedFactor } from "../motion.js";
 import {
   playConfirm,
+  playChartCharge,
+  playChartJump,
+  playChartReturn,
   playConstellationLink,
   playDockingClamp,
   playEscortFlyby,
@@ -76,6 +79,7 @@ import { createHomecomingScene } from "./victory/homecoming/index.js";
 import { createHomecomingScene as createHomecomingFirst } from "./victory/homecoming/first.js";
 import { crystalsBy, crystalTimes, guardFormed, HOMEWARD, shellClosed, waveRun, wheelLit } from "./victory/homecoming/times.js";
 import { createStarChartScene } from "./victory/starchart/index.js";
+import { LEAD, LEAP } from "./victory/starchart/leap.js";
 import { createStarChartScene as createStarChartFirst } from "./victory/starchart/first.js";
 import { createSunforgeScene } from "./victory/sunforge/index.js";
 import { createSunforgeScene as createSunforgeFirst } from "./victory/sunforge/first.js";
@@ -153,6 +157,58 @@ interface VictoryFilm {
 
 const won = (s: CampaignStats) => Math.max(1, s.missions.length);
 
+/** Star Chart as first made (2026-11-27): a comet runs the Campaign's road. */
+const STAR_CHART_FIRST: VictoryFilm = {
+  id: "starchart",
+  ...CHART,
+  cues: (s) => [
+    ...starTimes(won(s)).map((at, i, all) => ({ at, play: () => playStarIgnite(i, all.length) })),
+    ...(linkTimes(won(s)).length ? [{ at: CHART.LINK_AT, play: playConstellationLink }] : []),
+    { at: CHART.CHART_AT, play: playStarChartUnfold },
+    { at: CHART.NOVA_AT, play: playStarChartNova },
+    { at: CHART.PULL_AT, play: playStarChartAscend },
+    { at: CHART.WAVE_AT, play: playStarChartWave },
+    { at: CHART.RESOLVE_AT, keep: true, play: playVictoryResolve },
+  ],
+  scene: (theme, stats) => createStarChartFirst({ theme, stats }),
+  caption: (t, act, s) => {
+    if (act === 1) return t < CHART.IGNITE_AT ? "Tracing the Campaign's road" : `Campaign record · ${starsLit(t, won(s))} of ${won(s)} missions`;
+    if (act === 2) {
+      if (linksBy(t, won(s)) < linkTimes(won(s)).length) return "Charting the constellation";
+      return t < CHART.CHART_AT + 0.6 ? `${s.threatLevelsConquered} Threat Levels conquered` : `${s.campaignName} · entered in the star chart`;
+    }
+    if (act === 3) {
+      if (t < CHART.NOVA_AT) return "Every victory gathers its light";
+      if (t < CHART.PULL_AT + 1.2) return "A new star is born";
+      return "The Campaign joins the galaxy";
+    }
+    if (t < coreFlareAt()) return "Its light crosses the galaxy";
+    return waveRadius(t) < CHART.WAVE_REACH ? "The core answers" : `${s.campaignName} · charted`;
+  },
+  marks: (t, s) => ({
+    stars: starsLit(t, won(s)),
+    links: linksBy(t, won(s)),
+    chart: t >= CHART.CHART_FULL ? 1 : 0,
+    nova: t >= CHART.NOVA_AT ? 1 : 0,
+    ascended: t >= CHART.PULL_AT ? 1 : 0,
+    wave: t >= CHART.WAVE_END ? 1 : 0,
+  }),
+};
+/** The ship jumps first (starchart/leap.ts); then everything is the first film's, LEAD later. */
+const STAR_CHART: VictoryFilm = {
+  id: "starchart",
+  ...LEAP,
+  cues: (s) => [
+    { at: LEAP.CHARGE_AT, play: playChartCharge },
+    { at: LEAP.JUMP_AT, play: playChartJump },
+    { at: LEAP.BACK_AT, play: playChartReturn },
+    ...STAR_CHART_FIRST.cues(s).map((c) => ({ ...c, at: c.at + LEAD })),
+  ],
+  scene: (theme, stats) => createStarChartScene({ theme, stats }),
+  caption: (t, act, s) => (act === 1 ? (t < LEAP.JUMP_AT ? "Jump drive charging" : "Jump") : STAR_CHART_FIRST.caption(t - LEAD, act - 1, s)),
+  marks: (t, s) => STAR_CHART_FIRST.marks(t - LEAD, s),
+};
+
 const FILMS: Record<VictoryId, VictoryFilm> = {
   homecoming: {
     id: "homecoming",
@@ -187,42 +243,7 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
       wave: waveRun(t) >= 1 ? 1 : 0,
     }),
   },
-  starchart: {
-    id: "starchart",
-    ...CHART,
-    cues: (s) => [
-      ...starTimes(won(s)).map((at, i, all) => ({ at, play: () => playStarIgnite(i, all.length) })),
-      ...(linkTimes(won(s)).length ? [{ at: CHART.LINK_AT, play: playConstellationLink }] : []),
-      { at: CHART.CHART_AT, play: playStarChartUnfold },
-      { at: CHART.NOVA_AT, play: playStarChartNova },
-      { at: CHART.PULL_AT, play: playStarChartAscend },
-      { at: CHART.WAVE_AT, play: playStarChartWave },
-      { at: CHART.RESOLVE_AT, keep: true, play: playVictoryResolve },
-    ],
-    scene: (theme, stats) => createStarChartScene({ theme, stats }),
-    caption: (t, act, s) => {
-      if (act === 1) return t < CHART.IGNITE_AT ? "Tracing the Campaign's road" : `Campaign record · ${starsLit(t, won(s))} of ${won(s)} missions`;
-      if (act === 2) {
-        if (linksBy(t, won(s)) < linkTimes(won(s)).length) return "Charting the constellation";
-        return t < CHART.CHART_AT + 0.6 ? `${s.threatLevelsConquered} Threat Levels conquered` : `${s.campaignName} · entered in the star chart`;
-      }
-      if (act === 3) {
-        if (t < CHART.NOVA_AT) return "Every victory gathers its light";
-        if (t < CHART.PULL_AT + 1.2) return "A new star is born";
-        return "The Campaign joins the galaxy";
-      }
-      if (t < coreFlareAt()) return "Its light crosses the galaxy";
-      return waveRadius(t) < CHART.WAVE_REACH ? "The core answers" : `${s.campaignName} · charted`;
-    },
-    marks: (t, s) => ({
-      stars: starsLit(t, won(s)),
-      links: linksBy(t, won(s)),
-      chart: t >= CHART.CHART_FULL ? 1 : 0,
-      nova: t >= CHART.NOVA_AT ? 1 : 0,
-      ascended: t >= CHART.PULL_AT ? 1 : 0,
-      wave: t >= CHART.WAVE_END ? 1 : 0,
-    }),
-  },
+  starchart: STAR_CHART,
   sunforge: {
     id: "sunforge",
     ...FORGE,
@@ -329,7 +350,6 @@ const HOMECOMING_FIRST: VictoryFilm = {
   },
   marks: (t, s) => ({ escorts: escortsFormed(t), bursts: burstsBy(t, won(s)), ring: ringLit(t), docked: t >= HOME.DOCK_AT ? 1 : 0 }),
 };
-const STAR_CHART_FIRST: VictoryFilm = { ...FILMS.starchart, scene: (theme, stats) => createStarChartFirst({ theme, stats }) };
 const SUNFORGE_FIRST: VictoryFilm = { ...FILMS.sunforge, scene: (theme, stats) => createSunforgeFirst({ theme, stats }) };
 const VOID_SEAL_FIRST: VictoryFilm = { ...FILMS.voidseal, scene: (theme, stats) => createVoidSealFirst({ theme, stats }) };
 
@@ -539,7 +559,9 @@ export function HomecomingFirstOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={HOMECOMING_FIRST} />;
 }
 export function StarChartOutro(p: OutroProps): ReactElement {
-  return <VictoryFilmOutro {...p} film={FILMS.starchart} />;
+  // As Homecoming: a device set to the lighter films gets the first one, at its own length.
+  const [film] = useState(() => (wantsHighDetail() ? FILMS.starchart : STAR_CHART_FIRST));
+  return <VictoryFilmOutro {...p} film={film} />;
 }
 export function SunforgeOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.sunforge} />;

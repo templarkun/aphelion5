@@ -1,8 +1,9 @@
 /**
  * Star Chart in high detail (designer 2026-12-24: "In the same way, start improving visuals for other
- * outros"; the sixth). The same story, length and moments as the first film (first.ts; CHART in
- * ../timeline.ts), so its captions and sound fit. What was a comet is now the capital ship herself: she runs
- * the Campaign's road at full burn, the camera beside her, and a star is lit where each mission was won.
+ * outros"; the sixth). The capital ship charges and jumps (leap.ts); the light she has become runs the Campaign's
+ * road, and a star is lit where each mission was won; she drops out of the jump beside the finished
+ * constellation. From the jump on the moments are the first film's (first.ts; CHART in ../timeline.ts), LEAD
+ * seconds later: `t` in this file is the first film's time, so the ship's opening has times below 0.
  *
  * Drawn by the graphics card (outro/hd/kit.ts) in one real space: the constellation round 0, U to its unit
  * and with depth; the galaxy's plane is z = 0, its middle at G, its radius RG; the camera first flies with
@@ -21,6 +22,7 @@ import type { HdFilm } from "../../hd/choose.js";
 import { camPath, createStage, light, type Body, type CamKey, type Rows, type ShipLight, type Stage } from "../../hd/kit.js";
 import { FINAL_FS } from "../../hd/shaders.js";
 import { CHART, chartOpen, coreFlareAt, hash01, linkTimes, pullBack, starPlaces, starTimes, waveRadius } from "../timeline.js";
+import { LEAD, LEAP } from "./leap.js";
 import { CHART_SKY_FS, CHART_SOFT_FS } from "./shaders.js";
 
 const T = CHART;
@@ -35,6 +37,9 @@ const WIND = 4.8;
 /** How far off the camera stands: over the constellation, and at the end. */
 const D_NEAR = 400;
 const D_FAR = 2.35 * RG;
+/** She jumps, and is back (in the first film's time). */
+const JUMP = LEAP.JUMP_AT - LEAD;
+const BACK = LEAP.BACK_AT - LEAD;
 
 const bodyOf = (Q: Rows, pos: V3, k: number): Body => ({ R: Q, pos, k, M: place(Q, pos, k) });
 const apply = (b: Body, v: V3): V3 => add(b.pos, mul([0, 1, 2].map((i) => dot(b.R[i]!, v)) as V3, b.k));
@@ -90,18 +95,17 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
     const i = Math.floor(x);
     return mix3(road[i]!, road[i + 1]!, x - i);
   };
-  function shipAt(t: number): Body {
-    const p = roadAt(t);
-    const [a, b] = [roadAt(t - 0.08), roadAt(t + 0.08)];
-    const v = unit(add(sub(b, a), [1e-3, 0, 0]));
-    const bend = add(add(a, b), mul(p, -2));
-    const z0 = unit(cross(v, [0, 1, 0]));
-    const y0 = cross(z0, v);
-    const bank = clamp((dot(bend, z0) + 0.5 * dot(bend, y0)) * 1.6, -0.9, 0.9);
-    const y = add(mul(y0, Math.cos(bank)), mul(z0, Math.sin(bank)));
-    const z = cross(v, y);
-    return bodyOf([0, 1, 2].map((i) => [v[i]!, y[i]!, z[i]!]) as Rows, p, 1);
-  }
+  /** Where she waits for the jump, her course, and its two sides. */
+  const S0 = add(first, [-190, 38, 60]);
+  const COURSE = unit(sub(roadAt(0.5), S0));
+  const ABEAM = unit(cross(COURSE, [0, 1, 0]));
+  const ABOVE = cross(ABEAM, COURSE);
+  const waitAt = (t: number): V3 => add(S0, mul(COURSE, 1.7 * (Math.min(t, JUMP) - JUMP)));
+  const rows = (x: V3, y0: V3): Rows => {
+    const z = unit(cross(x, y0));
+    const y = cross(z, x);
+    return [0, 1, 2].map((i) => [x[i]!, y[i]!, z[i]!]) as Rows;
+  };
 
   /* The galaxy's single stars: along the arms, and round the middle. */
   const STARS = 4600;
@@ -136,7 +140,8 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
   return {
     warm: (wait) => stage.warm(wait),
     dispose: () => stage.dispose(),
-    draw(g, w, h, t, free) {
+    draw(g, w, h, film, free) {
+      const t = film - LEAD;
       stage.warm(true);
       const { quality, full, pw, ph } = stage.frame(g, w, h, t);
       const kD = smooth(T.DEBRIEF_AT - 0.2, T.DEBRIEF_AT + 1.0, t);
@@ -179,16 +184,29 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         const aim = mul(G, 0.74 * smooth(0.15, 1, u));
         return { pos: add(aim, mul(dir, dist)), aim };
       };
+      // The opening: from ahead of her bow round to her quarter, close; there she jumps away from the camera.
+      const beside = (tt: number): { pos: V3; aim: V3 } => {
+        const u = smooth(-LEAD - 0.6, -0.75, tt);
+        const o = waitAt(tt);
+        const a = lerp(28, 146, u) * DEG;
+        const d = lerp(13, 19.5, u) * (1 + 0.55 * smooth(1.1, 0.6, w / h));
+        return { pos: add(o, add(mul(COURSE, Math.cos(a) * d), add(mul(ABEAM, Math.sin(a) * d), mul(ABOVE, lerp(1.0, 5.6, u))))), aim: add(o, add(mul(COURSE, lerp(1.5, 7, u)), mul(ABOVE, lerp(1.0, 0.6, u)))) };
+      };
       const view = (tt: number): { pos: V3; aim: V3 } => {
         const k = smooth(4.35, 6.3, tt);
         if (k >= 1) return over(tt);
-        const a = chase(tt);
+        const k0 = smooth(JUMP + 0.04, 0.72, tt);
+        if (k0 <= 0) return beside(tt);
+        const c = chase(tt);
+        const o = k0 < 1 ? beside(tt) : c;
+        const a = k0 < 1 ? { pos: mix3(o.pos, c.pos, k0), aim: mix3(o.aim, c.aim, k0) } : c;
         if (k <= 0) return a;
         const b = over(tt);
         return { pos: mix3(a.pos, b.pos, k), aim: mix3(a.aim, b.aim, k) };
       };
       const c0 = view(t);
       let sk = 0.55 * nova;
+      if (t >= JUMP) sk += 0.12 * Math.exp(-(t - JUMP) * 5);
       lit.forEach((at) => (sk += t >= at ? 0.2 * Math.exp(-(t - at) * 6) : 0));
       const jig = (f: number, p: number) => Math.sin(t * f + p) + 0.6 * Math.sin(t * f * 1.61 + p * 2.3);
       const reach = Math.hypot(...sub(c0.pos, c0.aim));
@@ -217,8 +235,36 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
       const least = (p: V3, size: number, k: number) => Math.max(size, away(p) * k);
 
       /* ---- The light on the ship. ---- */
-      const ship = shipAt(t);
-      const here = t < T.PULL_AT + 1;
+      /** Where she is after the jump: near the camera, low on one side, the chart before her; when the camera flies back she stays. */
+      const restAt = (tt: number): Body => {
+        const v = view(Math.min(tt, T.PULL_AT - 0.2));
+        const f1 = unit(sub(v.aim, v.pos));
+        const r1 = unit(cross(f1, [0, 1, 0]));
+        const u1 = cross(r1, f1);
+        const age = tt - BACK;
+        const p = add(v.pos, add(mul(f1, 40 + 0.5 * Math.min(6, age)), add(mul(r1, lerp(-3.6, -10.5, smooth(0.6, 1.2, w / h))), mul(u1, -7.4 + 0.12 * Math.sin(tt * 0.8)))));
+        const a = lerp(30, 58, smooth(0, 6.5, age)) * DEG;
+        const x = unit(add(add(mul(f1, Math.cos(a)), mul(r1, Math.sin(a))), mul(u1, 0.10)));
+        return bodyOf(rows(x, add(u1, mul(r1, 0.05 * Math.sin(tt * 0.6)))), p, 1);
+      };
+      const waiting = t < JUMP;
+      const back = t >= BACK;
+      const here = waiting || (back && t < T.PULL_AT + 1.6);
+      const ship = back ? restAt(t) : bodyOf(rows(COURSE, add(ABOVE, mul(ABEAM, 0.03 * Math.sin(t * 1.3)))), waitAt(t), 1);
+      // Into the jump, and out of it, she is drawn out along her way.
+      const long = waiting ? 1 + 5 * Math.pow(smooth(JUMP - 0.14, JUMP, t), 3) : back ? 1 + 4 * Math.pow(1 - smooth(0, 0.36, t - BACK), 2) : 1;
+      if (long > 1.001) for (const i of [0, 1, 2]) ship.M[i]! *= long;
+      const charge = smooth(LEAP.CHARGE_AT - LEAD, JUMP, t) * (waiting ? 1 : 0);
+      const thrown = t >= JUMP ? Math.exp(-(t - JUMP) * 4) : 0;
+      const landed = back ? Math.exp(-(t - BACK) * 2.6) : 0;
+      /** The light she has become: along the road, then to the place where she comes out. */
+      const goal = restAt(BACK).pos;
+      const cometAt = (tt: number): V3 => {
+        const u = clamp((tt - outAt) / (BACK - outAt));
+        if (u <= 0) return roadAt(tt);
+        // It leaves the road without a corner.
+        return mix3(roadAt(tt), goal, u * u * (3 - 2 * u));
+      };
       const near = lit
         .map((at, i) => ({ i, on: t >= at ? 1 + 5 * Math.exp(-(t - at) * 3) : 0, d: Math.hypot(...sub(stars[i]!, ship.pos)) }))
         .filter((x) => x.on > 0)
@@ -226,14 +272,14 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
       const shipLight: ShipLight = {
         key: unit([-0.35, 0.55, 0.75]),
         keyCol: add([0.95, 1.05, 1.35], mul(pale, 9 * nova)),
-        kick: near[0] ? unit(sub(stars[near[0].i]!, ship.pos)) : [0, 1, 0],
-        kickCol: near[0] ? mul(near[0].i % 2 ? own2 : own, Math.min(6, (near[0].on * 260) / (60 + near[0].d ** 2))) : [0, 0, 0],
-        glowCol: mul(own, 0.12 + 0.5 * nova),
+        kick: asc > -0.7 ? unit(mul(ship.pos, -1)) : near[0] ? unit(sub(stars[near[0].i]!, ship.pos)) : [0, 1, 0],
+        kickCol: asc > -0.7 ? mul(pale, 1.2 * gather + 6 * nova + 1.6 * smooth(0, 0.6, asc)) : waiting ? mul(own, 1.1 * charge) : back ? add(mul(pale, 9 * landed), mul(own, 0.9)) : near[0] ? mul(near[0].i % 2 ? own2 : own, Math.min(6, (near[0].on * 260) / (60 + near[0].d ** 2))) : [0, 0, 0],
+        glowCol: mul(own, 0.12 + 0.5 * nova + 0.5 * charge + landed),
         sky: [0.03, 0.035, 0.06],
         fillCol: [0.22, 0.26, 0.38],
         haze: mul(own, 0.02),
-        lamps: near.slice(0, 3).map((x) => ({ p: stars[x.i]!, r: 1.6, col: mul(mix3(x.i % 2 ? own2 : own, white, 0.45), 26 * x.on) })),
-        power: t < outAt + 0.3 ? 2.1 : lerp(1.3, 0.35, smooth(outAt + 0.3, outAt + 2, t)),
+        lamps: waiting ? [{ p: add(ship.pos, mul(COURSE, 10.5)), r: 1.4, col: mul(pale, 30 * charge * charge) }] : near.slice(0, 3).map((x) => ({ p: stars[x.i]!, r: 1.6, col: mul(mix3(x.i % 2 ? own2 : own, white, 0.45), 26 * x.on) })),
+        power: waiting ? 0.55 + 1.9 * charge : lerp(1.4, 0.4, smooth(BACK, BACK + 2.2, t)),
       };
       stage.shadows(ship, shipLight.key);
       const u1 = (p: typeof sky, nm: string, v: number) => gl.uniform1f(p.u(nm), v);
@@ -293,20 +339,74 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
           smoke.add(p.p, p.r, c, 1, p.k + 0.20 * closeA * smooth(18, 60, p.z));
         }
       }
-      // Her wake: the comet's tail.
-      if (t < outAt + 1.6 && t > T.COMET_AT - 0.3) {
-        const k = 1 - smooth(outAt + 0.2, outAt + 1.6, t);
+      // The drive charges: light is drawn in to her bow and along her sides.
+      if (charge > 0) {
+        const nose = add(ship.pos, mul(COURSE, 10.2));
+        dots.add(nose, 1.2 + 5.5 * charge, own, 1.5 * charge * charge, 0.25);
+        dots.add(nose, 0.4 + 1.1 * charge * charge, white, 9 * charge * charge);
+        for (const e of span(260)) {
+          if (!q(hash01(e * 3 + 1))) continue;
+          const u = (hash01(e * 7) + t * (0.55 + 0.7 * hash01(e * 11))) % 1;
+          const a = hash01(e * 13) * TAU + u * 2.6;
+          const far = 3 + 15 * hash01(e * 17);
+          const go = (x: number): V3 => {
+            const v = clamp(x);
+            const R0 = far * Math.pow(1 - v, 1.35) + 0.12;
+            const an = a - (u - v) * 2.6;
+            return add(nose, add(mul(COURSE, 7 * (hash01(e * 19) - 0.25) * (1 - v)), add(mul(ABEAM, Math.cos(an) * R0), mul(ABOVE, Math.sin(an) * R0))));
+          };
+          ribbons.strip([go(u - 0.07), go(u - 0.035), go(u)], (x) => 0.02 + 0.045 * x, (x) => mul(e % 4 ? own : e % 8 ? own2 : white, 3.4 * x * u * charge), 0, hash01(e));
+        }
+        for (const e of span(60)) {
+          const u = (hash01(e * 23) + t * (0.8 + 0.6 * hash01(e * 29))) % 1;
+          const a = hash01(e * 31) * TAU;
+          const p = (x: number): V3 => add(ship.pos, add(mul(COURSE, lerp(-8.5, 9.5, x)), add(mul(ABEAM, Math.cos(a) * 2.1 * (1 - 0.7 * x * x)), mul(ABOVE, 0.7 + Math.sin(a) * 1.7 * (1 - 0.7 * x * x)))));
+          ribbons.strip([p(u - 0.09), p(u - 0.045), p(u)], (x) => 0.02 + 0.03 * x, (x) => mul(pale, 2.6 * x * charge * charge * Math.sin(Math.PI * u)), 0, hash01(e));
+        }
+      }
+      // The jump, and her coming out of it: a white flash, a ring thrown out, a torn streak along her way.
+      for (const [at, P, dir, k] of [[t - JUMP, S0, COURSE, thrown], [t - BACK, ship.pos, [0, 1, 2].map((i) => ship.R[i]![0]) as V3, landed]] as const) {
+        if (at < 0 || at > 1.6 || (k === landed && !back)) continue;
+        dots.add(P, 15 * (0.4 + 0.6 * k), pale, 1.7 * k, 0.3);
+        dots.add(P, 4.5 * k + 0.4, white, 10 * k);
+        const s1 = unit(cross(dir, [0.1, 1, 0.05]));
+        const up1 = cross(s1, dir);
+        // A ring of grains that turns as it widens round her course; no rays.
+        for (const e of span(560)) {
+          if (!q(hash01(e * 37))) continue;
+          const v = 17 * (0.86 + 0.20 * Math.pow(hash01(e * 43), 2));
+          const go = (x: number): V3 => {
+            const y = 1 - Math.exp(-Math.max(0, x) * 2.7);
+            const R0 = v * y + 0.8;
+            const a = hash01(e * 41) * TAU + 1.5 * y;
+            return add(P, add(mul(dir, (hash01(e * 47) - 0.5) * 2.4 * y - 5 * y), add(mul(s1, Math.cos(a) * R0), mul(up1, Math.sin(a) * R0))));
+          };
+          for (const x of [0, 1, 2]) dots.add(go(at - 0.022 * x), (0.09 + 0.10 * hash01(e * 53)) * (1 - 0.2 * x), e % 4 ? own : white, (2.8 / (1 + x)) * smooth(0, 0.1, at) * Math.pow(1 - at / 1.6, 1.6));
+        }
+      }
+      // The light she has become: its head, and its tail.
+      if (t >= JUMP && t < BACK) {
+        const p = cometAt(t);
+        const k = smooth(BACK, BACK - 0.05, t);
+        dots.add(p, least(p, 6.5, 0.020), own, 1.5 * k, 0.2);
+        dots.add(p, least(p, 2.2, 0.008), pale, 4.5 * k, 0.5);
+        dots.add(p, least(p, 0.8, 0.0034), white, 18 * k);
+      }
+      if (t < BACK + 1.0 && t >= JUMP) {
+        const k = 1 - smooth(BACK, BACK + 0.9, t);
         const N = 40;
-        const pts = span(N + 1).map((e) => add(roadAt(t - 0.95 * (1 - e / N) - 0.03), [0, 0.3, 0]));
-        ribbons.strip(pts, (x) => 0.3 + 2.4 * x, (x) => mul(own, 0.85 * k * x * x), 0, 0.3, 14);
-        ribbons.strip(pts, (x) => 0.2 + 1.5 * x, (x) => mul(pale, 1.5 * k * x * x * x), 1, 0.6, 16);
+        // It begins softly where she jumped.
+        const born0 = (x: number) => smooth(JUMP + 0.02, JUMP + 0.16, t - 0.95 * (1 - x));
+        const pts = span(N + 1).map((e) => cometAt(Math.min(BACK, Math.max(JUMP, t - 0.95 * (1 - e / N)))));
+        ribbons.strip(pts, (x) => 0.3 + 2.4 * x, (x) => mul(own, 0.85 * k * x * x * born0(x)), 0, 0.3, 14);
+        ribbons.strip(pts, (x) => 0.2 + 1.5 * x, (x) => mul(pale, 1.5 * k * x * x * x * born0(x)), 1, 0.6, 16);
         for (const e of span(420)) {
           if (!q(hash01(e * 3))) continue;
           const cell = 1.3;
           const age = ((t * 1 + hash01(e * 7) * cell) % cell);
           const born = t - age;
-          if (born < T.COMET_AT - 0.3) continue;
-          const o = roadAt(born - 0.06);
+          if (born < JUMP || born > BACK) continue;
+          const o = cometAt(born);
           const dir = unit([hash01(e * 11) - 0.5, hash01(e * 13) - 0.5, hash01(e * 17) - 0.5]);
           const p = add(o, mul(dir, (0.8 + 5.5 * hash01(e * 19)) * (1 - Math.exp(-age * 2)) + 0.6));
           dots.add(p, 0.10 + 0.16 * hash01(e * 23), e % 5 === 0 ? own2 : e % 3 ? own : white, 3 * k * Math.pow(1 - age / cell, 1.5));
@@ -561,7 +661,7 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         }
       }
       // Dust past the camera while it flies with the ship.
-      if (t < 7) {
+      if (t < 7 && t > JUMP - 0.4) {
         const box = 50;
         for (const e of span(260)) {
           if (!q(hash01(e * 199 + 4))) continue;
@@ -602,9 +702,9 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         u3(X, "flashCol", mul(mix3(own, white, 0.45), 2.8));
         u1(X, "T", t);
         u1(X, "rays", seen * (asc >= 0 ? 0.35 + 2 * Math.exp(-asc * 1.3) : asc > -0.6 ? 0.8 * gather : 0.7 * pop));
-        u1(X, "flash", asc >= 0 ? 0.62 * Math.exp(-asc * 6) : 0.07 * pop * seen);
+        u1(X, "flash", asc >= 0 ? 0.62 * Math.exp(-asc * 6) : 0.07 * pop * seen + 0.30 * Math.pow(thrown, 2) + 0.10 * landed * landed);
         u1(X, "shake", Math.min(1, sk + 0.5 * Math.sin(Math.PI * pb)));
-        u1(X, "open", smooth(0, 0.9, t));
+        u1(X, "open", smooth(-LEAD, -LEAD + 0.8, t));
         u1(X, "ripple", asc > 0 ? 0.02 + asc * 1.3 : 0);
         u1(X, "rippleK", asc > 0 && asc < 1 ? seen * (1 - asc) : 0);
         u1(X, "vig", 1);
