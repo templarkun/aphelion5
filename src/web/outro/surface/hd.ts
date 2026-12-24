@@ -24,7 +24,7 @@ import { RIVER, waterRun, wetRun } from "./river.js";
 import { DECK_FS, GROUND_FS, GROUND_VS, SHEET_FS, SHEET_VS, SPIRE_FS, SPIRE_VS, SURFACE_SKY_FS, CRAFT_VS, WORKS_FS, WORKS_VS } from "./shaders.js";
 import { buildSpire, EMITTER, STROBES } from "./spire.js";
 import { CLIMB, farCount, farTimes, FIRE_DELAY, FLARE, FLARE_AT, RAIN, SUN_AT, VORTEX_AT, WATER_AT, WATER_FULL } from "./timeline.js";
-import { BRIDGES, buildBridge, buildCargo, buildCrawler, buildLifter, buildWorks, DRIVES, PADS, RISE, WORKS } from "./works.js";
+import { BRIDGE_RUN, BRIDGES, buildBridge, buildCargo, buildCrawler, buildLifter, buildWorks, DRIVES, PADS, RISE, WORKS } from "./works.js";
 import { FAR_AT_SEA, heightAt, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "./valley.js";
 
 const DEG = Math.PI / 180;
@@ -128,7 +128,7 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
   /** The capital ship comes down through the open eye, slowly, and stands over the sea at the end. */
   const shipAt = (t: number): Body => {
     const u = smooth(6.5, 19, t);
-    return bodyOf(turn((2 + 1.2 * Math.sin(t * 0.4)) * DEG, (-3 * (1 - u) + 0.4 * Math.sin(t * 0.3)) * DEG, lerp(38, 62, u) * DEG), [lerp(-70, 78, u), lerp(300, 96, u), lerp(-300, -520, u)], 4.6);
+    return bodyOf(turn((2 + 1.2 * Math.sin(t * 0.4)) * DEG, (-3 * (1 - u) + 0.4 * Math.sin(t * 0.3)) * DEG, lerp(38, 62, u) * DEG), [lerp(-70, 62, u), lerp(300, 83, u), lerp(-300, -446, u)], 4.6);
   };
 
   /** A frame from its bow and (nearly) its up. */
@@ -355,7 +355,7 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
         };
         BRIDGES.forEach((b) => {
           if (t < b.at - 1.6) return;
-          stand([riverX(b.z), b.y, b.z], 1, Math.atan2(riverX(b.z + 3) - riverX(b.z - 3), 6) * -1, smooth(b.at, b.at + 1.35, t), 1, made2!.bridge);
+          stand([riverX(b.z), b.y, b.z], 1, Math.atan2(riverX(b.z + 3) - riverX(b.z - 3), 6) * -1, smooth(b.at, b.at + BRIDGE_RUN, t), 1, made2!.bridge);
         });
         lit(worksP);
         gl.bindVertexArray(made2!.works.vao);

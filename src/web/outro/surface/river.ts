@@ -14,8 +14,12 @@ export const RIVER = {
   ACT_NAMES: ["Spire ignition", "Atmospheric cleansing", "Hydrological shift", "First river", "Living world"] as const,
   /** The camera sets off down the river (sound hook). */
   FLIGHT_AT: 10.2,
+  /** The cargo lifters pass over the camera (sound hook, a little before). */
+  LIFTERS_AT: 10.9,
   /** The canyon opens on the sea (sound hook). */
   SEA_AT: 14.8,
+  /** The capital ship is heard coming down (sound hook). */
+  SHIP_AT: 15.6,
   /** The last chord (sound hook), then the Debrief card. */
   RESOLVE_AT: 16.6,
   DEBRIEF_AT: 18.0,

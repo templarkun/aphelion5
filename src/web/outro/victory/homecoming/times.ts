@@ -25,6 +25,8 @@ export const HOMEWARD = {
   RISE: 1.5,
   CRYSTAL_AT: 8.7,
   CRYSTAL_END: 11.3,
+  /** The pieces of its length touch the ring this long after (sound hook). */
+  LOCK: 0.4,
   /** The station's ring lights segment by segment between these. */
   RING_AT: 7.4,
   RING_FULL: 11.4,

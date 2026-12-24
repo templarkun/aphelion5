@@ -179,6 +179,8 @@ export const BRIDGES = [
   { z: -92, at: 11.0, y: 8.2 },
   { z: -158, at: 12.4, y: 9.4 },
 ] as const;
+/** How long a bridge's halves take to meet, s. */
+export const BRIDGE_RUN = 1.35;
 /** One bridge, across x: two piers on the banks and two halves that slide out and meet (own = the way each runs). */
 export function buildBridge(): Float32Array {
   const s = new Shapes();

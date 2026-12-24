@@ -90,11 +90,17 @@ export function playRetroThrust(_index: number, _of: number): void {
  * as the living world settles in Act 4.)
  */
 /** Act 1: a spire's radiator wings have opened and it fires its beam into the storm. Called once for each of the three spires. */
-export function playSpireIgnition(): void {}
+export function playSpireIgnition(): void {
+  fx("spire-ignition");
+}
 /** Act 2: the clear-sky vortex starts to turn and open the storm clouds. */
-export function playAtmosphereClear(): void {}
+export function playAtmosphereClear(): void {
+  fx("atmosphere-clear");
+}
 /** Act 3: water starts to run down the dry canyon beds from the spires' feet. */
-export function playWaterFlow(): void {}
+export function playWaterFlow(): void {
+  fx("water-flow");
+}
 /**
  * Orbital Claim (designer 2026-11-19), the Company claims the sector from orbit. (It also calls
  * playVictoryResolve as the camera settles into its vigil, Act 4.)
@@ -125,20 +131,31 @@ export function playGridSweep(): void {
 }
 /** Star Chart, the ship's jump (outro/victory/starchart/leap.ts): her drive charges (1.8 s); she jumps; she drops out of it. */
 export function playChartCharge(): void {
-  sfx("chart-charge");
+  fx("chart-charge");
 }
 export function playChartJump(): void {
-  sfx("chart-jump");
+  fx("chart-jump");
 }
 export function playChartReturn(): void {
-  sfx("chart-return");
+  fx("chart-return");
 }
 /** Surface Terraform, the longer film (outro/surface/river.ts): the camera sets off down the river (4.6 s); the canyon opens on the sea. */
 export function playRiverFlight(): void {
-  sfx("river-flight");
+  fx("river-flight");
 }
 export function playRiverSea(): void {
-  sfx("river-sea");
+  fx("river-sea");
+}
+/** The cargo lifters pass low over the camera (1.4 s after the sound starts); a bridge's two halves meet over the river. */
+export function playLifterPass(): void {
+  fx("lifter-pass");
+}
+export function playBridgeLock(): void {
+  fx("bridge-lock");
+}
+/** The capital ship comes down over the new sea. */
+export function playShipDescend(): void {
+  fx("ship-descend");
 }
 /** Terraformer 2.0, the longer film (outro/terraformer2/dawn.ts): the sun breaks over the edge; the wave of living land runs round the world (5.4 s). */
 export function playWorldDawn(): void {
@@ -164,19 +181,23 @@ export function playClaimDawn(): void {
  */
 /** Signal Lost, Act 1: the hostile swarms start to pour in over the tactical display. */
 export function playHostileSurge(): void {
-  sfx("hostile-surge");
+  fx("hostile-surge");
+}
+/** Signal Lost, Acts 1-2: a ring of sectors starts to fall, the outer one first. */
+export function playSectorFall(): void {
+  fx("sector-fall");
 }
 /** Signal Lost, Act 2: the command link starts to fail; the display tears and crackles with static. */
 export function playSignalGlitch(): void {
-  sfx("signal-glitch");
+  fx("signal-glitch");
 }
 /** Signal Lost, Act 3: the last beacon in the middle of the display flares and goes dark. */
 export function playBeaconLost(): void {
-  sfx("beacon-lost");
+  fx("beacon-lost");
 }
 /** Signal Lost, Act 3: the display collapses to a line, then a point, like an old screen switched off. */
 export function playScreenCollapse(): void {
-  sfx("screen-off");
+  fx("screen-off");
 }
 /** Withdrawal, Act 1: the enemy's veins start to spread over the planet's night side (a low rumble). */
 export function playSectorOverrun(): void {
@@ -238,7 +259,7 @@ export function playSaluteBurst(_index: number, _of: number): void {
 export function playEscortSpiral(): void {
   fx("escort-spiral");
 }
-/** A stream of light leaves the home world for mission index of of, and 1.5 s later its crystal hardens. */
+/** A stream of light leaves the home world for mission index of of, and 1.5 s later it builds a length of the ring (playHomeCrystal: its pieces touch). */
 export function playHomeStream(_index: number, _of: number): void {
   fx("home-stream");
 }
@@ -257,26 +278,26 @@ export function playDockingClamp(): void {
 }
 /** One star per mission won ignites (index of of). */
 export function playStarIgnite(_index: number, _of: number): void {
-  sfx("star-ignite");
+  fx("star-ignite");
 }
 export function playConstellationLink(): void {
-  sfx("constellation-link");
+  fx("constellation-link");
 }
 /** Star Chart, Act 3: the camera flies far back through the stars to the galaxy. */
 export function playStarChartAscend(): void {
-  sfx("chart-ascend");
+  fx("chart-ascend");
 }
 /** Star Chart, Act 2: the star chart's rings unfold round the constellation (designer 2026-11-27, the longer Star Chart). */
 export function playStarChartUnfold(): void {
-  sfx("chart-unfold");
+  fx("chart-unfold");
 }
 /** Star Chart, Act 3: the new star is born in the constellation's middle (flash, rays, shock ring). */
 export function playStarChartNova(): void {
-  sfx("star-nova");
+  fx("star-nova");
 }
 /** Star Chart, Act 4: the wave of the Company's light crosses the galaxy; the core answers with a flare. */
 export function playStarChartWave(): void {
-  sfx("galaxy-wave");
+  fx("galaxy-wave");
 }
 /** Sunforge, Act 1 (designer 2026-11-28): the Flagship's bay opens and the construction swarm streams out to the star. */
 export function playSunforgeSwarm(): void {

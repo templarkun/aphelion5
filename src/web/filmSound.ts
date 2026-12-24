@@ -1,6 +1,6 @@
 /**
  * The sound of the films (designer 2026-12-24: the intro, Void Seal and Withdrawal first, then
- * Homecoming, Orbital Claim, Terraformer 2.0 and Sunforge; the others follow as the designer approves them): each film's score and its background sounds. The
+ * Homecoming, Orbital Claim, Terraformer 2.0, Sunforge, Surface Terraform, Signal Lost and Star Chart): each film's score and its background sounds. The
  * single effects stay sound hooks called by the films (briefing/soundHooks.ts), so they always fall
  * on their moment; `LEVELS` says how loud each one is under its film.
  *
@@ -8,8 +8,8 @@
  * the Slow and Fast settings (the music itself is never sped up), when the first tap comes in the
  * middle of the film (browsers play nothing before a tap), and after the page was hidden for a while.
  * It goes on under the Debrief. Skipping the film moves the score to its calm end (`skipTo`); so does
- * the Debrief of a film shorter than its score (the lighter films of Homecoming, Orbital Claim and
- * Terraformer 2.0).
+ * the Debrief of a film shorter than its score (the lighter films of Homecoming, Orbital Claim,
+ * Terraformer 2.0 and Surface Terraform).
  *
  * To give a film its sound: put its files in art/ (music-film-<id>.mp3, more versions -2, -3 are picked
  * at random; ambient-film-<name>.mp3), run `npm run build:audio`, and add it to FILM_SOUND.
@@ -17,7 +17,7 @@
 
 import { audio, busNode, decode, forget, onAudioReady, SOUNDS, type Bus } from "./sound.js";
 
-export type FilmSoundId = "intro" | "voidseal" | "withdrawal" | "homecoming" | "orbital" | "terraformer2" | "sunforge";
+export type FilmSoundId = "intro" | "voidseal" | "withdrawal" | "homecoming" | "orbital" | "terraformer2" | "sunforge" | "surface" | "signal" | "starchart";
 
 /** A background sound, looped from film second `from` to `to`; `db` against the effects. */
 interface Bed {
@@ -96,6 +96,30 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
       { file: "ambient-film-star", from: 17, to: EVER, db: -2, fadeIn: 2, fadeOut: 3 },
     ],
   },
+  surface: {
+    score: "music-film-surface",
+    db: -3,
+    hit: 14.8,
+    skipTo: 18,
+    beds: [
+      { file: "ambient-film-dust-storm", from: 0, to: 7, db: 0, fadeIn: 0.5, fadeOut: 3.5 }, // the storm, until the sky is clear
+      { file: "ambient-film-sea", from: 5.5, to: EVER, db: 0, fadeIn: 3, fadeOut: 3 },
+    ],
+  },
+  starchart: {
+    score: "music-film-starchart",
+    db: -3,
+    hit: 12.8,
+    skipTo: 20.4,
+    beds: [{ file: "ambient-film-galaxy", from: 0, to: EVER, db: 0, fadeIn: 1, fadeOut: 3 }],
+  },
+  signal: {
+    score: "music-film-signal",
+    db: -3,
+    hit: 6.8,
+    skipTo: 8,
+    beds: [{ file: "ambient-film-signal-room", from: 0, to: 7.5, db: 0, fadeIn: 0.6, fadeOut: 0.7 }], // gone with the display
+  },
 };
 
 /** How loud each effect is under its film, dB (0 = as the file is). */
@@ -121,7 +145,7 @@ export const LEVELS: Record<string, number> = {
   "escort-flyby": -7,
   "escort-spiral": -6,
   "home-stream": -14,
-  "home-crystal": -10,
+  "home-crystal": -9,
   "dock-clamp": -3,
   "home-shell": -5,
   "home-wave": -1,
@@ -149,6 +173,28 @@ export const LEVELS: Record<string, number> = {
   "forge-jets": 2,
   "forge-relay": -9,
   "forge-lattice": -6,
+  "spire-ignition": -8,
+  "atmosphere-clear": -5,
+  "water-flow": -5,
+  "river-flight": -3,
+  "river-sea": 1,
+  "ship-descend": -9,
+  "lifter-pass": -9,
+  "bridge-lock": -9,
+  "chart-charge": -5,
+  "chart-jump": -1,
+  "star-ignite": -6,
+  "constellation-link": -8,
+  "chart-return": -4,
+  "chart-unfold": -3,
+  "star-nova": 1,
+  "chart-ascend": -6,
+  "galaxy-wave": 1,
+  "hostile-surge": -5,
+  "sector-fall": -5,
+  "signal-glitch": -7,
+  "beacon-lost": -2,
+  "screen-off": -1,
 };
 const amp = (db: number) => 10 ** (db / 20);
 /** The volume to give `sfx` for one of the films' effects. */

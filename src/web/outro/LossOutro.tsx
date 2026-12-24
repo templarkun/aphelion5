@@ -30,6 +30,7 @@ import {
   playJumpCharge,
   playJumpFlash,
   playScreenCollapse,
+  playSectorFall,
   playSectorOverrun,
   playSiegeLance,
   playSignalGlitch,
@@ -85,7 +86,9 @@ const FILMS: Record<LossId, LossFilm> = {
     ...SIGNAL,
     cues: [
       { at: SIGNAL.BREACH_AT, play: playHostileSurge },
+      ...SIGNAL.FALLS_AT.map((at) => ({ at, play: playSectorFall })),
       { at: SIGNAL.GLITCH_AT, play: playSignalGlitch },
+      { at: SIGNAL.GLITCH_WORSE, play: playSignalGlitch },
       { at: SIGNAL.LAST_AT, play: playBeaconLost },
       { at: SIGNAL.COLLAPSE_AT, play: playScreenCollapse },
       { at: SIGNAL.RESOLVE_AT, keep: true, play: playDefeatResolve },

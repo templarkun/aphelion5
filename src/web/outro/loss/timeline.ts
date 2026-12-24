@@ -22,10 +22,14 @@ export const SIGNAL = {
   BREACH_AT: 0.4,
   /** The first sector falls; the last (the beacon in the middle) at LAST_AT. */
   FIRST_FALL: 0.9,
+  /** When each ring of sectors is heard falling, and the last of the inner ring (sound hook). */
+  FALLS_AT: [0.95, 2.05, 3.2, 4.3, 5.4] as const,
   LAST_AT: 6.3,
   /** The display starts to tear (sound hook); it is at its worst by GLITCH_FULL. */
   GLITCH_AT: 2.9,
   GLITCH_FULL: 6.2,
+  /** It tears again, worse (sound hook). */
+  GLITCH_WORSE: 4.7,
   /** The display collapses to a line, then to a point (sound hook), gone by COLLAPSE_END. */
   COLLAPSE_AT: 6.8,
   COLLAPSE_END: 7.7,
