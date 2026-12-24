@@ -109,3 +109,67 @@ Prompt:
 > It must be the opposite of a classic warship: no long grey hull, no bridge tower, no wings, no gun turrets, no rows of rocket nozzles, no flying saucer, no plain ring station, no insect or dragon shape.
 > Everything looks really built and really heavy: believable joints, thickness, wear, fine surface detail, tiny lit windows and one tiny shuttle near it to show the size. Serious and beautiful, never a toy, never cartoon, never glossy plastic.
 > Framing: the whole ship in view, seen from the front quarter and slightly above, large in the frame, with some empty space all round. Dark, almost empty space behind it with a few faint stars, so its outline reads clearly. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. The outline must be readable even as a black shape. No text, no labels, no logo, no border.
+
+# Second round (24 December 2026)
+
+The designer: "I think you overdid it a bit with creativity. Most of the renders don't even look like ship ... I still want it to be ship, and want it to be futuristic." and "Shoal looks very cool. I like it; use it as a concept, reduce crazy creativity just a bit". All six were painted the same day (`sheet2.jpg`); The Broad Carrier came out with six cores and The Jump Ship with six coils instead of five. Nothing is chosen yet. So: three ships based on The Shoal (its picture went along with the prompt) and three new ones. Every ship has a bow, a stern, one solid hull, a bridge and engines, and shows her five Bays.
+
+## Shoal A: The Scaled Cruiser
+
+The calmest version: a long cruiser that wears the Shoal as armour.
+
+Picture: `v2s1_scaleship`
+
+> A long, slim, streamlined cruiser with a pointed armoured bow. Its solid hull is completely clad in overlapping hexagonal slabs, large on the bow and smaller towards the stern, lying close together like armour. Along the visible flank a long, narrow opening in the armour shows five glowing violet cores in a row, each in a bronze cradle. A low, sleek command bridge rises from the rear third of the deck. Three big engines sit in a bronze stern section.
+
+## Shoal B: The Raised Armour
+
+The armour stands up towards the stern, as if she were about to strike.
+
+Picture: `v2s2_openwing`
+
+> A predatory, arrow-shaped warship. The front half is a solid, sharp, tightly armoured hull of hexagonal slabs. From the middle to the stern the slabs lift off the hull in ordered rows on strong bronze arms, like raised armour plates, forming two swept-back shoulders. Beneath the raised plates you see the dark inner hull with machinery and five bright violet reactor cores, three on this side and two along the spine. A slim bridge sits between the shoulders. Four engines glow at the stern. Every slab is visibly attached to the ship.
+
+## Shoal C: The Broad Carrier
+
+The big, heavy one: two armoured hulls with the cores between them.
+
+Picture: `v2s3_carrier`
+
+> A broad, heavy carrier flagship: two long parallel hulls joined at the bow and at the stern, both armoured with overlapping hexagonal slabs. In the deep open channel between them five violet cores stand one behind the other in massive bronze frames, connected by gantries and lit hangar decks. The bow is a wide, blunt, armoured wedge with a hangar mouth. A tall but slim bridge stands on the left hull at the rear. Six engines in two groups at the stern.
+
+## The Split Lance
+
+A long blade with a forked bow; the five Bays lie in the fork.
+
+Picture: `v2n4_lance`
+
+> An extremely long, slender blade of a ship whose bow is split lengthwise into two prongs, one above the other, like a tuning fork. In the gap between the prongs five round weapon and tractor emitters sit in a line, glowing violet, growing smaller towards the tip. The hull is smooth dark violet ceramic armour with fine bronze seams and sharp edges, with matt slate machinery showing in long recesses. The body thickens towards the stern into a powerful engine block with two large and four small engines and four short, swept radiator fins that glow dull amber at the edges. A low bridge like a cockpit sits where the prongs meet the body.
+
+## The Five-Drum Cruiser
+
+Her five Bays as five great drums, each smaller than the last.
+
+Picture: `v2n5_drums`
+
+> A strong, industrial battle cruiser built around a heavy bronze spine. Five huge armoured drums sit on the spine one behind the other, each clearly smaller than the one before, the biggest just behind the bow and the smallest near the stern, each with a glowing violet band round it and slightly turned against its neighbour. A thick armoured prow like a shield protects the front. Dark slate armour shells wrap the drums from above and below and leave their sides open. The bridge is a sleek, stepped tower on top between the second and third drum. A wide stern with three large engines and long horizontal radiator wings.
+
+## The Jump Ship
+
+Sharp folded armour and a drive that tears space open; fits M_05, the jumper.
+
+Picture: `v2n6_jumpship`
+
+> A fast, angular jump ship like a faceted arrowhead, its hull made of large, sharply creased armour plates in heat-coloured titanium that flows from deep violet to bronze and steel blue. The centre line is open from the bow to amidships, a long slot holding the jump drive: five violet crystal coils in a row, with light spilling along the inner walls. Two broad, short wings angled slightly downwards carry the outer engines; two bigger engines sit at the stern. The bridge is a slim wedge with a band of lit windows behind the slot. Compact, balanced, aggressive, elegant.
+
+## Text shared by the second round's prompts
+
+> The picture: concept art of one large military flagship for a serious science fiction strategy game, about 600 metres long. At first glance everyone must say: that is a spaceship. It has a clear front (bow) and back (stern), one strong solid hull, a direction of flight, a command bridge with lit windows, and powerful main engines at the stern with a clean blue-violet glow. Futuristic, advanced and elegant, a design of its own, but believable.
+> Not wanted: an animal, fish, eye, insect, seed or shell; a building, station or sculpture; loose parts floating without a hull; a plain grey brick ship; a flying saucer; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, wear, scorch marks, fine surface detail, tiny lit windows, one tiny shuttle near it to show the size.
+> Colours: dark slate, warm bronze and deep violet lead, with small accents of mint green and amber. Rich, never plain grey.
+> Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, engines visible at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+For the three Shoal ships also:
+
+> The attached picture is the starting design. Keep what makes it good: the armour of dark slate and worn bronze hexagonal slabs that overlap like scales, the streamlined leaning body, the thin mint and violet light between the slabs, the glowing violet cores inside, its materials and its mood. Make it less strange and much more a ship, as described below. Same painting style, new ship.
