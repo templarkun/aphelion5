@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactElement } from "react";
 import type { CompanyDef } from "../../../data/company.js";
+import { filmOver, onUncovered } from "../../film/cover.js";
 import { filmNow } from "../../film/FilmFps.js";
 import { wantsHighDetail } from "../../film/films.js";
 import { isStill } from "../../motion.js";
@@ -119,7 +120,7 @@ export function ShipView({ company, bay, onBay }: { company: CompanyDef; bay: nu
         }
         // Standing still: nothing to draw until she is touched.
         if (still && !v.drag && Math.abs(v.vy) + Math.abs(v.vp) < 0.02 && now - v.touched > 600) return void (sleeping = true);
-        if (seen) raf = requestAnimationFrame(tick);
+        if (seen && !filmOver()) raf = requestAnimationFrame(tick);
       } catch (e) {
         stop(e);
       }
@@ -137,12 +138,15 @@ export function ShipView({ company, bay, onBay }: { company: CompanyDef; bay: nu
       if (seen) wake();
     });
     eye.observe(el);
+    // Nor under a film; she goes on when it is over.
+    const back = onUncovered(() => seen && !(still && sleeping) && wake());
     const size = new ResizeObserver(() => sleeping && wake());
     size.observe(el);
     wake();
     return () => {
       cancelAnimationFrame(raf);
       eye.disconnect();
+      back();
       size.disconnect();
       v.wake = () => {};
       scene?.dispose();

@@ -572,3 +572,7 @@ html.still .fp-svg *, .fp-choice:disabled .fp-svg * { animation: none !important
   .ag-name { font-size: 14px; padding: 5px 8px 0; }
   .ag-card { padding-bottom: 8px; }
 }
+
+/* A film covers the menu (film/cover.ts): nothing of it is drawn or moves until the film leaves. */
+html.film-over .brief > .bf-ambient, html.film-over .bf-fx { display: none; }
+html.film-over .brief *, html.film-over .brief *::before, html.film-over .brief *::after { animation-play-state: paused !important; }

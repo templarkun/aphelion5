@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { useFilmCover } from "../film/cover.js";
 import { filmFrame } from "../film/FilmFps.js";
 import { isStill } from "../motion.js";
 import { audio, unpackAll, volumes } from "../sound.js";
@@ -57,6 +58,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
   const soundReady = useRef(!gate);
   const [title, setTitle] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  useFilmCover(!leaving);
   const [armed, setArmed] = useState(0); // counts first taps: each one restarts the 1-second bar
   const armedAt = useRef(0);
   const done = useRef(false);

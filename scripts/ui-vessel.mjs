@@ -24,6 +24,16 @@ async function open(browser, url, w, h, { soft = false, reduced = false, scale =
 }
 const yaw = async (pg) => Number(await pg.locator("[data-shipview]").getAttribute("data-yaw"));
 const apart = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+/** Wait until her heading passes the test; a slow machine draws her in few pictures, so it may take a while. */
+async function until(pg, ok, ms) {
+  const end = Date.now() + ms;
+  let y = await yaw(pg);
+  while (!ok(y) && Date.now() < end) {
+    await pg.waitForTimeout(250);
+    y = await yaw(pg);
+  }
+  return y;
+}
 
 export async function vesselCheck(browser, url, out, soft = true) {
   const fails = [];
@@ -43,25 +53,34 @@ export async function vesselCheck(browser, url, out, soft = true) {
     await pg.waitForTimeout(3200);
     const a = await yaw(pg);
     await pg.waitForTimeout(3000);
-    const b = await yaw(pg);
+    const b = opt.reduced ? await yaw(pg) : await until(pg, (y) => apart(a, y) >= 2, soft ? 30000 : 0);
     await pg.screenshot({ path: `${out}/ui-ship-${name}-2.png` });
     const turns = opt.reduced ? a === b : apart(a, b) >= 2;
     await pg.locator("[data-shipview]").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await pg.waitForTimeout(300);
     const box = await pg.locator("[data-shipview]").boundingBox();
-    const [cx, cy] = [box.x + box.width * 0.5, box.y + box.height * 0.86];
+    // A place on the picture clear of the Bays' marks (they move with her as she turns, and are buttons).
+    const [cx, cy] = await pg.evaluate((b) => {
+      for (const fy of [0.86, 0.94, 0.08, 0.7, 0.2])
+        for (const fx of [0.5, 0.3, 0.12]) {
+          const [x, y] = [b.x + b.width * fx, b.y + b.height * fy];
+          const e = document.elementFromPoint(x, y);
+          if (e?.closest("[data-shipview]") && !e.closest("button")) return [x, y];
+        }
+      return [b.x + b.width * 0.5, b.y + b.height * 0.86];
+    }, box);
     await pg.mouse.move(cx, cy);
     await pg.mouse.down();
     await pg.mouse.move(cx + box.width * 0.15, cy, { steps: 4 });
     await pg.mouse.move(cx + box.width * 0.3, cy, { steps: 4 });
     await pg.waitForTimeout(400);
-    const c = await yaw(pg);
+    const c = await until(pg, (y) => apart(b, y) > 30, soft ? 15000 : 0);
     await pg.mouse.up();
     const dragged = apart(b, c) > 30;
     // A Bay on her hull: she turns to it, and its line in the list lights up.
     await pg.locator("[data-shipbay='2']").click({ force: true });
     await pg.waitForTimeout(soft ? 4000 : 1800);
-    const d = await yaw(pg);
+    const d = await until(pg, (y) => apart(y, 78) < 12, soft ? 30000 : 0);
     const pressed = await pg.locator("[data-shipbay='2']").getAttribute("aria-pressed");
     await pg.screenshot({ path: `${out}/ui-ship-${name}-3.png` });
     const toBay = apart(d, 78) < 12 && pressed === "true";

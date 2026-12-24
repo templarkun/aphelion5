@@ -1876,3 +1876,12 @@ given: System options open
 then: no "Style" choice. The button under the films' choice reads "Replay the Intro" and plays the capital ship intro.
 given: a browser where intro1 was chosen before
 then: the capital ship intro and its menu look. The ringed planet film stays in the Animations gallery.
+
+id: T14_FILM_05
+title: The menu rests while a film covers it
+source: Claude 2026-12-24, for the iPad's 15 pictures a second (screen only, no rule change)
+given: the Command Deck or the Animations gallery is open
+when: an intro, a Mission intro, an outro, a kill, a win or a Salvage milestone plays over it
+then: the film looks and sounds as before; the menu's background, sparks and turning Flagship stop, unseen.
+when: the film ends, or is skipped
+then: the menu is there as it was and moves again at once; its music comes back as before.
