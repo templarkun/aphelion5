@@ -78,3 +78,9 @@ void main(){ vec3 V=eye-P; float L=length(V); V/=L; vec3 n=normalize(N); if(dot(
     if(abs(n.y)<.5){ vec2 wc=vec2(w.x/.62,w.y/.78); vec2 wi=floor(wc),wf=fract(wc)-.5; float bay=step(.80,h1(vec2(floor(wc.x/2.),floor(wc.y/9.))+sd)); float li=step(.5,fract(wc.x*.5))*bay; float vy=fract(wc.y/9.); float sh=smoothstep(.10,.07,abs(wf.x))*smoothstep(.06,.09,vy)*smoothstep(.94,.91,vy)*step(.10,abs(fract(wc.y*.5)-.5)); c+=mix(vec3(1.5,.86,.36),vec3(.85,1.1,1.5),step(.75,h1(wi*1.3+sd)))*on*mix(li*sh,bay*.035,clamp((pw-.10)*6.,0.,1.))*1.3; }
     c+=vec3(.70,.92,1.35)*on*alb*3.2*exp(-pow((P.y-at.y-46.*k)/(9.*k),2.)); }
   o=vec4(inAir(c,eye,P),1.); }`;
+
+/** The settlement: each building rises out of its footing to the height reached (`zz`: when it begins, its ground), its edge white-hot. */
+export const WORKS_VS = (rise: number): string => `in vec3 pos,nor; in vec2 st,zz; in vec3 col; in vec2 kk; uniform mat4 VP; uniform float T; out vec3 P,N,C; out vec2 S; out float G; flat out vec2 K; void main(){ float cut=zz.y-3.+max(T-zz.x,0.)*${rise.toFixed(1)}; vec3 p=pos; p.y=min(p.y,cut); if(T<zz.x) p.y=zz.y-6.; P=p; N=nor; S=st; C=col; K=kk; G=cut-p.y; gl_Position=VP*vec4(p,1.); }`;
+/** Anything that flies or drives. */
+export const CRAFT_VS = `in vec3 pos,nor; in vec2 st,zz; in vec3 col; in vec2 kk; uniform mat4 VP,M; out vec3 P,N,C; out vec2 S; out float G; flat out vec2 K; void main(){ vec4 p=M*vec4(pos+vec3(zz,0.)*0.,1.); P=p.xyz; N=normalize(mat3(M)*nor); S=st; C=col; K=kk; G=99.; gl_Position=VP*p; }`;
+export const WORKS_FS = SPIRE_FS.replace("in vec2 S;", "in vec2 S; in float G;").replace("  o=vec4(inAir(c,eye,P),1.);", "  float hot=exp(-G*1.5); c=mix(c,vec3(3.4,1.75,.62),hot*.85)+vec3(1.2,.42,.10)*exp(-G*.45)*.35; o=vec4(inAir(c,eye,P),1.);");

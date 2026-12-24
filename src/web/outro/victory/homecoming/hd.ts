@@ -5,7 +5,7 @@
  * Drawn by the graphics card (outro/hd/kit.ts) in one real space: the ship's berth at 0, the station's wheel
  * 40 lengths ahead of it, the home world below. The ship drops out of its jump and runs past the camera; the
  * escorts pull in and spiral round her; the world answers: from its night side a stream of light climbs for
- * each mission won and hardens into a crystal that circles the station; the clamps lock; the crystals race and
+ * each mission won and builds the length of the wheel that was still missing; the clamps lock; the lights race and
  * a shell of energy cells closes round the station, beats, and a wave of light runs over the world.
  *
  * Every moving thing is worked out from the film time alone.
@@ -20,9 +20,9 @@ import { add, clamp, cross, dot, lerp, mix3, mul, sub, TAU, unit, type V3 } from
 import { camPath, createStage, light, type Body, type CamKey, type Rows, type ShipLight, type Stage } from "../../hd/kit.js";
 import { FINAL_FS } from "../../hd/shaders.js";
 import { hash01 } from "../timeline.js";
-import { buildCells, buildCrystal } from "./hardlight.js";
-import { CRYSTAL_FS, CRYSTAL_VS, HOME_SKY_FS, SHELL_FS, SHELL_VS } from "./shaders.js";
-import { buildJaw, buildStation, WHEEL } from "./station.js";
+import { buildCells } from "./hardlight.js";
+import { HOME_SKY_FS, SHELL_FS, SHELL_VS } from "./shaders.js";
+import { buildFrame, buildJaw, buildStation, sectionAt, sectionHalf, sectionOf, splitWheel, WHEEL } from "./station.js";
 import { crystalTimes, crystalTurn, guardIn as escortIn, guardSet as escortSet, HOMEWARD, shellClosed, spiral, waveRun, wheelLit as ringLit } from "./times.js";
 
 const T = HOMEWARD;
@@ -88,20 +88,26 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
     return groundAt([Math.cos(az) * Math.cos(dep), -Math.sin(dep), Math.sin(az) * Math.cos(dep)]);
   });
   const waveFrom = groundAt(unit([0.80, -0.42, -0.42])).n;
-  /** Where crystal i circles the station. */
+  const wheelTurn = (t: number) => 0.055 * t;
+  /** The angle of mission i's light: on the wheel where its length is, then racing round the station while the shell is woven. */
+  const angleOf = (i: number, t: number): number => sectionAt(i, n) + wheelTurn(Math.min(t, T.WEAVE_AT)) + (t > T.WEAVE_AT ? crystalTurn(t) - crystalTurn(T.WEAVE_AT) : 0);
   const orbit = (i: number, t: number, r = 39): V3 => {
-    const a = (i / n) * TAU + 0.5 + crystalTurn(t);
-    return add(HUB, [-5, Math.cos(a) * r, Math.sin(a) * r]);
+    const a = angleOf(i, t);
+    const out = smooth(T.WEAVE_AT, T.WEAVE_AT + 0.7, t);
+    const R = lerp(30, r, out);
+    return add(HUB, [-5 * out, Math.cos(a) * R, Math.sin(a) * R]);
   };
+  /** The last length is in: a light runs once round the whole wheel. */
+  const whole = hardens[n - 1]! + 0.75;
   const sky = stage.prog("sky", QUAD_VS, HOME_SKY_FS);
   const final = stage.prog("final", QUAD_VS, FINAL_FS);
-  const crystalP = stage.prog("crystal", CRYSTAL_VS, CRYSTAL_FS, ["pos", "nor", "st"]);
   const shellP = stage.prog("shell", SHELL_VS, SHELL_FS, ["pos", "nor", "st", "zz"]);
   type Mesh = { vao: WebGLVertexArrayObject; count: number };
   let wheel: Mesh | undefined;
   let hub!: Mesh;
   let jaw!: Mesh;
-  let crystal!: Mesh;
+  let frame0!: Mesh;
+  let sections!: { m: Mesh; at: V3; from: V3 }[][];
   let cells!: Mesh;
 
   function warm(wait: boolean): boolean {
@@ -111,9 +117,11 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       const s = buildStation(light(rgbOf(theme.livery), 0.9));
       hub = up(s.hub);
       jaw = up(buildJaw());
-      crystal = up(buildCrystal());
+      const parts = splitWheel(s.wheel, n);
+      frame0 = up(buildFrame(n));
+      sections = parts.sections.map((six) => six.map((p) => ({ m: up(p.data), at: p.at, from: p.from })));
       cells = up(buildCells());
-      wheel = up(s.wheel);
+      wheel = up(parts.rest);
       if (!wait) return false;
     }
     return true;
@@ -173,11 +181,16 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
     const z = cross(v, y);
     return bodyOf([0, 1, 2].map((i) => [v[i]!, y[i]!, z[i]!]) as Rows, b, 3);
   }
-  const wheelTurn = (t: number) => 0.055 * t;
   /** A place on the wheel: its angle (as the wheel turns), how far out, how far along its axis (the station's own size). */
   const onWheel = (a: number, r: number, x: number, t: number): V3 => {
     const an = a + wheelTurn(t);
     return add(HUB, [x * BIG, Math.cos(an) * r * BIG, Math.sin(an) * r * BIG]);
+  };
+
+  /** How far piece j of length i is still from its place, 1 (not there yet) .. 0. */
+  const pieceAway = (i: number, j: number, t: number): number => {
+    const u = clamp((t - hardens[i]! + 0.16 - 0.05 * j) / 0.62);
+    return u <= 0 ? 1 : 0.999 * Math.pow(1 - u, 2.6);
   };
 
   return {
@@ -293,7 +306,16 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       const wing = span(T.ESCORTS).filter((i) => t > escortIn(i) - 0.02 && t < T.PEEL_AT + i * T.PEEL_STEP + 2.6);
       const wingB = wing.map((i) => escortBody(i, t));
       for (const b of wingB) stage.solid(stage.escort.vao, stage.escort.count, b);
-      stage.solid(wheel!.vao, wheel!.count, bodyOf(turn(wheelTurn(t), 0, 0), HUB, BIG), 0.1);
+      const spin = bodyOf(turn(wheelTurn(t), 0, 0), HUB, BIG);
+      stage.solid(wheel!.vao, wheel!.count, spin, 0.1);
+      // Each mission's length of the wheel: an open frame until its light arrives; then its pieces come in and close it.
+      if (t < whole) stage.solid(frame0.vao, frame0.count, spin, 0.2);
+      sections.forEach((six, i) =>
+        six.forEach((p, j) => {
+          const away = pieceAway(i, j, t);
+          if (away < 1 && p.m.count) stage.solid(p.m.vao, p.m.count, bodyOf(spin.R, apply(spin, mul(p.from, away)), BIG), 0.1);
+        }),
+      );
       stage.solid(hub.vao, hub.count, bodyOf(turn(0, 0, 0), HUB, BIG), 0.12);
       const shut = smooth(T.DOCK_AT - 0.45, T.DOCK_AT, t);
       for (const i of span(4)) {
@@ -362,9 +384,15 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       for (const j of span(N)) {
         const a = -(j / N) * TAU - 1.2;
         const half = (TAU / N) * 0.40;
-        const on = j < litN;
-        const age = t - (T.RING_AT + (j / N) * (T.RING_FULL - T.RING_AT));
-        const flare = on ? Math.exp(-age * 3.6) : 0;
+        // A length that is still missing has no light yet.
+        const part = sectionOf(a, n);
+        const from = Math.max(T.RING_AT + (j / N) * (T.RING_FULL - T.RING_AT), part < 0 ? 0 : hardens[part]! + 0.5);
+        const on = j < litN && t >= from;
+        const age = t - from;
+        // Once all is built, a light runs both ways round it.
+        const lap = (t - whole) / 1.1;
+        const pass = lap > 0 && lap < 1.3 ? Math.exp(-Math.pow((lap - Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / Math.PI) * 5, 2)) : 0;
+        const flare = on ? Math.max(Math.exp(-age * 3.6), pass) : 0;
         const col = j % 2 ? own : own2;
         if (on)
           for (const [r, x, wd] of [[15.0, -1.42, 0.55], [16.0, 0, 0.7], [15.0, 1.42, 0.4]] as const) {
@@ -451,7 +479,37 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
             dots.add(hp, wide(hp) * 0.0045, white, 6);
           }
         }
-        // ... winds in round its place and hardens into a crystal.
+        // Until then: work lights blinking on the open frame.
+        if (age < 0.2)
+          for (const e of [-0.8, 0, 0.8]) dots.add(onWheel(sectionAt(i, n) + e * sectionHalf(n), 16.1, 0, t), 0.9, amber, (0.5 + 1.8 * Math.pow(0.5 + 0.5 * Math.sin(t * 5 + i * 1.9 + e), 6)) * smooth(1.5, 3, t) * smooth(0.2, 0, age), 0.4);
+        // The pieces come in white-hot; the joints flash as they close, and sparks run off them.
+        if (age > -0.2 && age < 1.6) {
+          sections[i]!.forEach((p, j) => {
+            const far = pieceAway(i, j, t);
+            if (far >= 1) return;
+            const spin = bodyOf(turn(wheelTurn(t), 0, 0), HUB, BIG);
+            const at = apply(spin, add(p.at, mul(p.from, far)));
+            const hot = Math.exp(-Math.max(0, age - 0.1) * 2.6);
+            dots.add(at, 5.5, col, 0.8 * hot, 0.25);
+            const back = apply(spin, add(p.at, mul(p.from, Math.min(1.25, far * 1.5 + 0.05))));
+            if (far > 0.02) ribbons.strip([back, mix3(back, at, 0.5), at], (x) => 0.4 + 1.6 * x, (x) => mul(mix3(col, white, 0.3), 1.6 * x * Math.min(1, far * 4)), 0, hash01(i * 7 + j), 5);
+          });
+          const shutAt = age - 0.42;
+          if (shutAt > 0) {
+            const fl = Math.exp(-shutAt * 4);
+            const H0 = sectionHalf(n);
+            for (const e of [-1, -0.34, 0.34, 1]) {
+              const a = sectionAt(i, n) + e * H0;
+              ribbons.strip(span(9).map((x) => { const an = (x / 8) * TAU; return onWheel(a, 15 + Math.cos(an) * 1.02, Math.sin(an) * 1.42, t); }), () => 0.28 + 0.5 * fl, () => mul(mix3(col, white, 0.5), 5.5 * fl), 0, hash01(e + 3));
+              for (const x of span(16)) {
+                const o = onWheel(a, 15 + 1.1 * Math.cos(x), 1.5 * Math.sin(x), t);
+                const d = add(mul(unit(sub(o, HUB)), 3 + 6 * hash01(x * 7 + i)), [(hash01(x * 11 + i) - 0.5) * 14, (hash01(x * 13) - 0.5) * 6, (hash01(x * 17) - 0.5) * 6]);
+                const go = (y: number) => add(o, mul(d, 1 - Math.exp(-Math.max(0, y) * 2.6)));
+                ribbons.strip([go(shutAt - 0.08), go(shutAt)], () => 0.09, (y) => mul(x % 3 ? [1.6, 0.95, 0.42] : pale, 4 * y * Math.pow(clamp(1 - shutAt / 1.1), 1.5)), 0, 0.5);
+              }
+            }
+          }
+        }
         if (age > -0.35 && age < 1.5) {
           const P = orbit(i, t);
           for (const e of span(110)) {
@@ -468,13 +526,14 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
           }
           if (age > 0) dots.add(P, 11, col, 0.8 * Math.exp(-age * 3), 0.25);
         }
-        // Once hard: a glint at its heart, a wake behind it as it races.
-        if (age > 0) {
+        // While the shell is woven its light leaves the wheel and races round the station.
+        const comet = smooth(T.WEAVE_AT - 0.1, T.WEAVE_AT + 0.25, t) * (1 - smooth(T.WEAVE_FULL - 0.1, T.WEAVE_FULL + 0.5, t));
+        if (comet > 0.01) {
           const P = orbit(i, t);
-          const calm = 1 - 0.55 * smooth(T.WAVE_AT + 1, T.DEBRIEF_AT + 1, t);
-          dots.add(P, 4.2, col, (0.22 + 0.10 * Math.sin(t * 2.3 + i * 2)) * smooth(0, 0.6, age) * calm + 0.9 * beat, 0.2);
+          dots.add(P, 3.4, col, 1.5 * comet, 0.3);
+          dots.add(P, 0.7, white, 5 * comet);
           const pace = (crystalTurn(t) - crystalTurn(t - 0.1)) / 0.1;
-          const len = clamp((pace - 0.2) * 0.3) * 0.26;
+          const len = clamp((pace - 0.2) * 0.3) * 0.26 * comet;
           if (len > 0.02)
             for (const s of span(3)) ribbons.strip(span(19).map((e) => add(orbit(i, t - len * (1 - e / 18), 39 + (s - 1) * (0.4 + 1.6 * (1 - e / 18))), [Math.sin(e * 0.5 + s * 2.1 + t * 6) * 1.2 * (1 - e / 18), 0, 0])), (x) => (s === 1 ? 1.5 : 0.75) * (0.25 + 0.75 * x), (x) => mul(mix3(col, white, 0.3 * x), (s === 1 ? 1.1 : 0.7) * x * x * clamp(len * 6)), 0, hash01(i + s * 7), 5);
           if (len > 0.05)
@@ -489,7 +548,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
           if (closed > 0 && closed < 0.72)
             for (const s of span(5)) {
               const fa = Math.min(Math.PI, closed * 1.32 * Math.PI) - 0.12 * hash01(s + i * 5);
-              const an = (i / n) * TAU + 0.5 + crystalTurn(t) - 0.35 + (s - 2) * 0.24;
+              const an = angleOf(i, t) - 0.35 + (s - 2) * 0.24;
               const Q = add(HUB, mul([-Math.cos(fa), Math.sin(fa) * Math.cos(an), Math.sin(fa) * Math.sin(an)], SHELL_R));
               const bow = add(mix3(P, Q, 0.5), mul(unit(sub(mix3(P, Q, 0.5), HUB)), 6));
               const pts = span(13).map((e) => { const u = e / 12; const v = 1 - u; return [0, 1, 2].map((x) => v * v * P[x]! + 2 * v * u * bow[x]! + u * u * Q[x]!) as V3; });
@@ -504,39 +563,13 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
             }
         }
       });
-      const hard = (p: typeof crystalP) => {
+      const hard = (p: typeof shellP) => {
         gl.useProgram(p.p);
         gl.uniformMatrix4fv(p.u("VP"), false, VP);
         bindTex(gl, p, "tN", 2, stage.noise);
         u3(p, "eye", cam.pos);
         u1(p, "T", t);
       };
-      if (t > hardens[0]! - 0.1) {
-        hard(crystalP);
-        u3(crystalP, "sunD", KEY);
-        gl.bindVertexArray(crystal.vao);
-        hardens.forEach((b, i) => {
-          const age = t - b;
-          if (age < -0.1) return;
-          const P = orbit(i, t);
-          const up = unit(sub(P, add(HUB, [-5, 0, 0])));
-          const side = cross(up, [1, 0, 0]);
-          const own1 = t * 0.7 + i;
-          const y = unit(add(up, add(mul(side, 0.22 * Math.sin(t * 0.6 + i)), [0.16 * Math.cos(t * 0.5 + i * 2), 0, 0])));
-          const x0 = unit(cross(y, side));
-          const z0 = cross(x0, y);
-          u3(crystalP, "at", P);
-          u3(crystalP, "ax", add(mul(x0, Math.cos(own1)), mul(z0, Math.sin(own1))));
-          u3(crystalP, "ay", y);
-          u3(crystalP, "az", add(mul(z0, Math.cos(own1)), mul(x0, -Math.sin(own1))));
-          u1(crystalP, "size", 2.7);
-          u1(crystalP, "grow", smooth(-0.1, 0.55, age));
-          u1(crystalP, "heat", Math.exp(-Math.max(0, age - 0.2) * 2.4) + 0.5 * woven * (1 - wave) + 1.5 * beat);
-          u1(crystalP, "seed", hash01(i * 61));
-          u3(crystalP, "col", i % 2 ? own2 : own);
-          gl.drawArrays(gl.TRIANGLES, 0, crystal.count);
-        });
-      }
       if (closed > 0) {
         hard(shellP);
         u3(shellP, "at", HUB);
@@ -618,7 +651,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       });
       stage.show(g, w, h);
 
-      /* ---- Words: the mission each crystal is for; the berth. ---- */
+      /* ---- Words: the mission each length of the wheel is for; the berth. ---- */
       g.save();
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -633,7 +666,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       g.shadowColor = "rgba(0,8,20,0.9)";
       g.shadowBlur = 8;
       const named = 1 - smooth(T.WEAVE_AT - 0.4, T.WEAVE_AT + 0.2, t);
-      hardens.forEach((b, i) => say(missions[i]?.tag || `M${i + 1}`, project(orbit(i, t, 45.5)), smooth(0.2, 0.6, t - b) * named, 0.022, i % 2 ? c2 : c1));
+      hardens.forEach((b, i) => say(missions[i]?.tag || `M${i + 1}`, project(onWheel(sectionAt(i, n), 18.4, 0, t)), smooth(0.2, 0.6, t - b) * named, 0.022, i % 2 ? c2 : c1));
       if (docked >= 0) say("BERTH 01 · CLAMPS LOCKED", project([7.4, -4.6, 3]), smooth(0, 0.5, docked) * named * 0.9, 0.018, c1);
       g.restore();
     },

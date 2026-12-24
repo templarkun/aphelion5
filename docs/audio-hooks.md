@@ -288,3 +288,20 @@ Prompts that worked:
 ### Deeper gameplay bass and Sunforge's plates (2026-12-24)
 
 Made here from the sounds already in the game (no credits): a sub drop under each hit of `reveal-omega`, `flagship-hit`, `overload-start`, `ally-drop`, `mecha-land` and `destroyed` (every version); `reveal-omega` also has a soft tail (its file was cut off at 1.5 s, which clicked). `sfx-forge-keystone` (1-3) are cut from the deep drops in `sfx-forge-shell`, each starting with its hit. The script is in the project files, `audio/film-batch-20/mk.py`.
+
+### Star Chart with the ship's jump (2026-12-24)
+
+23.4 s, Debrief at 20.4 s (`src/web/outro/victory/starchart/leap.ts`). The first film's moments all come 2.4 s later:
+
+| When | What happens | Sound |
+| --- | --- | --- |
+| 0.5 s, 1.8 s long, rising | The ship close by; light is drawn in to her bow | `sfx-chart-charge` (new) |
+| 2.3 s | She jumps: white flash, she becomes a streak of light | `sfx-chart-jump` (new) |
+| 3.4 to 6.8 s | A star lights for each mission won | `sfx-star-ignite` |
+| 7.5 s | The links are drawn | `sfx-constellation-link` |
+| 7.75 s | The ship drops out of the jump, large and calm | `sfx-chart-return` (new) |
+| 9.9 s, 1.4 s long | The star chart unfolds | `sfx-chart-unfold` |
+| 11.9 s, then 12.8 s | The stars give their light; a new star is born (the biggest moment) | `sfx-star-nova` at 12.8 s |
+| 13.3 to 16.6 s | The camera flies back to the whole galaxy | `sfx-chart-ascend` |
+| 17.0 to 20.0 s | A wave of light crosses the galaxy; its core answers at about 17.6 s | `sfx-galaxy-wave` |
+| 19.8 s | Last chord | |

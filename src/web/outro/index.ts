@@ -43,13 +43,13 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-27: two more, generic for any Company. In System options only until the designer says.
     id: "homecoming",
     name: "Homecoming",
-    note: "The Flagship drops out of its jump and runs past the camera towards the home station, a great wheel over a night world full of city lights; an honour guard of escorts pulls in and spirals round her. The world answers: a stream of light climbs from its cities for each mission won and hardens into a crystal circling the station. Once the clamps lock, the crystals weave a shell of energy cells round the station, and a wave of light wakes the whole world.",
+    note: "The Flagship drops out of its jump and runs past the camera towards the home station, a great wheel over a night world full of city lights; an honour guard of escorts pulls in and spirals round her. The world answers: a stream of light climbs from its cities for each mission won and builds a length of the station that was still missing. Once the clamps lock, those lights race round her and weave a shell of energy cells, and a wave of light wakes the whole world.",
     Component: HomecomingOutro,
   },
   {
     id: "starchart",
     name: "Star Chart",
-    note: "The Campaign written into the sky: the Flagship runs its road at full burn and a star lights where each mission was won, with a companion per Threat column; streams of light draw the constellation, a star chart unfolds round it, a new star is born; the camera flies far back until a whole galaxy turns in view, and a wave of the Company's light crosses it.",
+    note: "The Campaign written into the sky: the Flagship charges her drive and jumps; the light she has become runs the Campaign's road and a star lights where each mission was won, with a companion per Threat column. She drops out of the jump beside them; streams of light draw the constellation, a star chart unfolds round it, a new star is born; the camera flies far back until a whole galaxy turns in view, and a wave of the Company's light crosses it.",
     Component: StarChartOutro,
   },
   {

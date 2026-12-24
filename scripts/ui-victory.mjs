@@ -32,11 +32,11 @@ const DONE = {
   voidseal: { "data-anchors": "7", "data-threads": "41", "data-sealed": "1", "data-fired": "1", "data-released": "1", "data-starlight": "1800", "data-beacons": "7" },
 };
 /** The acts each film shows, in order. */
-const ACTS = { homecoming: "12345", starchart: "1234", sunforge: "12345", voidseal: "12345" };
+const ACTS = { homecoming: "12345", starchart: "12345", sunforge: "12345", voidseal: "12345" };
 /** How long after the Debrief comes in the film still has something to finish (ms). */
 const AFTER = { homecoming: 2200, starchart: 1300, sunforge: 3200, voidseal: 1300 };
 /** Pictures on the way at 1400 px (seconds of film). */
-const SHOTS = { homecoming: [1.0, 5.2, 6.6, 9.6, 12.5, 14.2, 16.3, 17.7], starchart: [2.6, 6.4, 8.9, 10.6, 12.6, 15.4, 16.8], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5], voidseal: [2.5, 6.8, 9.6, 12.4, 14.8, 15.4, 16.1, 16.6, 19.0] };
+const SHOTS = { homecoming: [1.0, 5.2, 6.6, 9.6, 12.5, 14.2, 16.3, 17.7], starchart: [2.0, 5.0, 8.8, 11.3, 13.0, 15.0, 17.8, 19.2], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5], voidseal: [2.5, 6.8, 9.6, 12.4, 14.8, 15.4, 16.1, 16.6, 19.0] };
 
 export async function victoryCheck(browser, url, out) {
   const fails = [];
@@ -98,7 +98,7 @@ export async function victoryCheck(browser, url, out) {
   }
   // The high-detail films (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"), so
   // slowly: each must draw, not fall back to its first version, at its big moments and as the still picture.
-  const HD = { signal: [1.6, 4.4, 6.4, 7.0, 8.2, 10], surface: [2.4, 6.2, 8.6, 11.6, 13.4, 17.6], terraformer2: [1.6, 3.8, 9.5, 11.8, 14.6, 18.4], starchart: [2.4, 6.4, 9.1, 10.6, 12.8, 16], sunforge: [2.9, 9.6, 12.7, 16.7, 25], voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 5.8, 8.2, 12.8, 18.4] };
+  const HD = { signal: [1.6, 4.4, 6.4, 7.0, 8.2, 10], surface: [2.4, 6.2, 8.6, 11.6, 13.4, 17.6], terraformer2: [1.6, 3.8, 9.5, 11.8, 14.6, 18.4], starchart: [1.9, 4.8, 8.4, 11.5, 13, 18.4], sunforge: [2.9, 9.6, 12.7, 16.7, 25], voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 5.8, 8.2, 12.8, 18.4] };
   for (const id of Object.keys(HD))
     for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
       const pg = await open(browser, url, w, h, reduced);

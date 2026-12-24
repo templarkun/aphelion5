@@ -44,15 +44,6 @@ void main(){
     float ed=pow(1.-mu,3.6); float lit=smoothstep(-.14,.10,day); float veil=.05+.90*ed; land=land*(1.-.80*veil*(.35+.65*lit)*ed)+airCol(day)*lit*veil*.62+mix(glowC,vec3(.15,.45,.60),.35)*pow(1.-mu,5.)*.42; }
   o=vec4(max(mix(land,sky,edge),0.),1.); }`;
 
-/** The crystals: hexagonal prisms of hard light. `grow` 0..1: how far this one has hardened, `heat`: how hot it still is. */
-export const CRYSTAL_VS = `in vec3 pos,nor; in vec2 st; uniform mat4 VP; uniform vec3 at,ax,ay,az; uniform float size; out vec3 P,N; out vec2 S; out float Y;
-void main(){ P=at+size*(ax*pos.x+ay*pos.y+az*pos.z); N=ax*nor.x+ay*nor.y+az*nor.z; S=st; Y=pos.y; gl_Position=VP*vec4(P,1.); }`;
-export const CRYSTAL_FS = `in vec3 P,N; in vec2 S; in float Y; out vec4 o; uniform vec3 eye,col,sunD; uniform float grow,heat,T,seed; uniform sampler2D tN;
-void main(){ float top=mix(-1.7,1.7,grow); if(Y>top) discard; vec3 v=normalize(eye-P),n=normalize(N); float nv=abs(dot(n,v)); float fr=pow(1.-nv,2.2);
-  float w=fwidth(S.x)*1.2+.012; float line=smoothstep(w*2.2,0.,S.x);
-  float in1=texture(tN,vec2(Y*.09-T*.10+seed,S.y*.35+dot(v,n)*.12)).x, in2=texture(tN,vec2(Y*.31+T*.07,S.y*.9+seed)).y; float vein=pow(in1*1.25,5.)+.5*pow(in2*1.2,7.);
-  float cut=exp(-(top-Y)*9.)*step(grow,.999); float gl=pow(max(dot(reflect(-v,n),sunD),0.),24.);
-  float face=.25+.75*pow(max(0.,dot(n,normalize(vec3(-.35,.55,.5)))),1.5); vec3 c=col*(.05+.30*fr+.8*vein+.10*line)*face*1.5+mix(col,vec3(1.),.35)*(line*.34*(.4+.8*in1)+gl*1.1+heat*(.10+.9*fr))+mix(col,vec3(1.),.7)*cut*4.; o=vec4(c,1.); }`;
 /** The shell round the station: cells of energy, their edges made of running grains. `shut` 0..1: closing from the berth outwards. */
 export const SHELL_VS = `in vec3 pos,nor; in vec2 st,zz; uniform mat4 VP; uniform vec3 at; uniform float size; out vec3 P,N; out float E; flat out vec2 K; out float A;
 void main(){ N=nor; E=st.x; A=st.y; K=zz; P=at+pos*size; gl_Position=VP*vec4(P,1.); }`;

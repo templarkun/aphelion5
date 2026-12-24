@@ -190,3 +190,68 @@ export function buildJaw(): Float32Array {
   for (const s of [1, -1]) M.quad([[-0.85, 0.04, 0.165 * s], [0.0, 0.04, 0.165 * s], [0.0, 0.1, 0.165 * s], [-0.85, 0.1, 0.165 * s]], [0, 0, s], [2.4, 1.3, 0.4], MAT.light, 9);
   return new Float32Array(M.out);
 }
+
+/** Where mission i's length of the wheel lies (its middle, as an angle on the wheel) and how far it reaches to each side. */
+export const sectionAt = (i: number, n: number): number => ((i + 0.35) / n) * TAU + 0.4;
+export const sectionHalf = (n: number): number => Math.min(0.27, (TAU / n) * 0.36);
+/** Which mission's length an angle on the wheel belongs to, or -1. */
+export function sectionOf(a: number, n: number): number {
+  for (let i = 0; i < n; i++) if (Math.abs(Math.atan2(Math.sin(a - sectionAt(i, n)), Math.cos(a - sectionAt(i, n)))) < sectionHalf(n)) return i;
+  return -1;
+}
+export interface Piece {
+  /** Its middle on the wheel, and which way it comes from. */
+  at: V3;
+  from: V3;
+  data: Float32Array;
+}
+/**
+ * The wheel before the Campaign was won (designer 2026-12-24, Homecoming's option A: the missions build the
+ * station): `rest` stands, and for each mission won one length of the tyre is still missing, in six pieces.
+ */
+export function splitWheel(wheel: Float32Array, n: number): { rest: Float32Array; sections: Piece[][] } {
+  const rest: number[] = [];
+  const parts: number[][][] = Array.from({ length: n }, () => Array.from({ length: 6 }, () => []));
+  const half = sectionHalf(n);
+  for (let i = 0; i < wheel.length; i += 45) {
+    const m = [0, 1, 2].map((c) => (wheel[i + c]! + wheel[i + 15 + c]! + wheel[i + 30 + c]!) / 3) as V3;
+    const a = Math.atan2(m[2], m[1]);
+    const k = Math.hypot(m[1], m[2]) > 13.7 ? sectionOf(a, n) : -1;
+    const into =
+      k < 0
+        ? rest
+        : parts[k]![Math.min(2, Math.floor(((Math.atan2(Math.sin(a - sectionAt(k, n)), Math.cos(a - sectionAt(k, n))) + half) / (2 * half)) * 3)) * 2 + (m[0] < 0 ? 0 : 1)]!;
+    for (let e = i; e < i + 45; e++) into.push(wheel[e]!);
+  }
+  return {
+    rest: new Float32Array(rest),
+    sections: parts.map((six, i) =>
+      six.map((d, j) => {
+        const a = sectionAt(i, n) + ((Math.floor(j / 2) - 1) * 2 * half) / 3;
+        const o: V3 = [0, Math.cos(a), Math.sin(a)];
+        const along: V3 = [0, -Math.sin(a), Math.cos(a)];
+        const x = j % 2 ? 0.7 : -0.7;
+        return { at: add([x, 0, 0], mul(o, WHEEL)), from: add([x * 6, 0, 0], add(mul(o, 3.4), mul(along, (Math.floor(j / 2) - 1) * 3.2))), data: new Float32Array(d) };
+      }),
+    ),
+  };
+}
+/** What stands in the gaps from the start: an open frame of girders. */
+export function buildFrame(n: number): Float32Array {
+  const M = new Mesh();
+  M.seed = 0.4;
+  const P = (x: number, r: number, a: number): V3 => [x, Math.cos(a) * r, Math.sin(a) * r];
+  const h = sectionHalf(n) + 0.05;
+  for (let i = 0; i < n; i++) {
+    const N = 9;
+    for (let e = 0; e < N; e++) {
+      const [a, b] = [sectionAt(i, n) - h + (2 * h * e) / N, sectionAt(i, n) - h + (2 * h * (e + 1)) / N];
+      for (const [x, r] of [[-0.8, 14.7], [0.8, 14.7], [-0.8, 15.4], [0.8, 15.4]] as const) M.rod(P(x, r, a), P(x, r, b), 0.05, STEEL);
+      M.rod(P(-0.8, 14.7, a), P(0.8, 14.7, a), 0.035, PALE);
+      M.rod(P(-0.8, 15.4, a), P(0.8, 15.4, a), 0.035, PALE);
+      M.rod(P(-0.8, e % 2 ? 14.7 : 15.4, a), P(-0.8, e % 2 ? 15.4 : 14.7, b), 0.03, STEEL);
+      M.rod(P(0.8, e % 2 ? 14.7 : 15.4, a), P(0.8, e % 2 ? 15.4 : 14.7, b), 0.03, STEEL);
+    }
+  }
+  return new Float32Array(M.out);
+}

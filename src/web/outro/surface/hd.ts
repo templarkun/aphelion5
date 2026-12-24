@@ -21,10 +21,11 @@ import type { HdFilm } from "../hd/choose.js";
 import { camPath, createStage, light, type Body, type CamKey, type Rows, type ShipLight, type Stage } from "../hd/kit.js";
 import { FINAL_FS } from "../hd/shaders.js";
 import { RIVER, waterRun, wetRun } from "./river.js";
-import { DECK_FS, GROUND_FS, GROUND_VS, SHEET_FS, SHEET_VS, SPIRE_FS, SPIRE_VS, SURFACE_SKY_FS } from "./shaders.js";
+import { DECK_FS, GROUND_FS, GROUND_VS, SHEET_FS, SHEET_VS, SPIRE_FS, SPIRE_VS, SURFACE_SKY_FS, CRAFT_VS, WORKS_FS, WORKS_VS } from "./shaders.js";
 import { buildSpire, EMITTER, STROBES } from "./spire.js";
 import { CLIMB, farCount, farTimes, FIRE_DELAY, FLARE, FLARE_AT, RAIN, SUN_AT, VORTEX_AT, WATER_AT, WATER_FULL } from "./timeline.js";
-import { FAR_AT_SEA, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "./valley.js";
+import { BRIDGES, buildBridge, buildCargo, buildCrawler, buildLifter, buildWorks, DRIVES, PADS, RISE, WORKS } from "./works.js";
+import { FAR_AT_SEA, heightAt, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "./valley.js";
 
 const DEG = Math.PI / 180;
 const span = (n: number) => Array.from({ length: n }, (_, k) => k);
@@ -73,12 +74,17 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
   const groundP = stage.prog("ground", GROUND_VS, GROUND_FS, ["pos", "nor", "li"]);
   const sheetP = stage.prog("sheet", SHEET_VS, SHEET_FS, ["pos"]);
   const spireP = stage.prog("spire", SPIRE_VS, SPIRE_FS, ["pos", "nor", "st", "zz", "col", "kk"]);
+  const PARTS = ["pos", "nor", "st", "zz", "col", "kk"];
+  const worksP = stage.prog("works", WORKS_VS(RISE), WORKS_FS, PARTS);
+  const craftP = stage.prog("craft", CRAFT_VS, WORKS_FS, PARTS);
   const final = stage.prog("final", QUAD_VS, FINAL_FS);
   const land = layGround(SUN);
   let laid = false;
   let ground: { vao: WebGLVertexArrayObject; count: number } | undefined;
   let sheet!: { vao: WebGLVertexArrayObject; count: number };
   let spire!: { vao: WebGLVertexArrayObject; count: number };
+  type Solid = { vao: WebGLVertexArrayObject; count: number };
+  let made2: Record<"works" | "bridge" | "lifter" | "cargo" | "crawler", Solid> | undefined;
   let small: Target | undefined;
 
   function warm(wait: boolean): boolean {
@@ -110,6 +116,11 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
       const sp = buildSpire();
       spire = { vao: stage.mesh(sp), count: sp.length / 15 };
       ground = { vao, count: index.length };
+      if (!wait) return false;
+    }
+    if (!made2) {
+      const up = (d: Float32Array): Solid => ({ vao: stage.mesh(d), count: d.length / 15 });
+      made2 = { works: up(buildWorks()), bridge: up(buildBridge()), lifter: up(buildLifter()), cargo: up(buildCargo()), crawler: up(buildCrawler()) };
     }
     return true;
   }
@@ -118,6 +129,65 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
   const shipAt = (t: number): Body => {
     const u = smooth(6.5, 19, t);
     return bodyOf(turn((2 + 1.2 * Math.sin(t * 0.4)) * DEG, (-3 * (1 - u) + 0.4 * Math.sin(t * 0.3)) * DEG, lerp(38, 62, u) * DEG), [lerp(-70, 78, u), lerp(300, 96, u), lerp(-300, -520, u)], 4.6);
+  };
+
+  /** A frame from its bow and (nearly) its up. */
+  const facing = (x0: V3, y0: V3): Rows => {
+    const x = unit(x0);
+    const z = unit(cross(x, y0));
+    const y = cross(z, x);
+    return [0, 1, 2].map((i) => [x[i]!, y[i]!, z[i]!]) as Rows;
+  };
+  const LEVEL = WATER_LEVEL;
+  /** Three lifters fly the river with the camera: from behind over its head, then ahead of it, and out over the sea. */
+  const WING = [{ side: 0.4, up: 2.2, lead: 1.05 }, { side: 5.4, up: 4.0, lead: 0.78 }, { side: -5.2, up: 3.4, lead: 0.66 }] as const;
+  function wingAt(i: number, t: number): V3 {
+    const m = WING[i]!;
+    const far = smooth(10.3 + i * 0.25, 12.0 + i * 0.25, t);
+    const lead = lerp(-0.55, m.lead, far);
+    const c = camPath(WAY, Math.min(t + lead, 14.9 + 0.25 * Math.max(0, t - 13.9)));
+    const out = Math.max(0, t - 13.9);
+    const z = c.pos[2] - 9 * far - 46 * out - 5 * out * out;
+    const x = lerp(z > -190 ? riverX(z) : c.pos[0], c.pos[0], 0.35) + m.side * (1 + 0.55 * out);
+    return [x + 0.5 * Math.sin(t * 1.3 + i * 2), Math.max(LEVEL + 1.8, c.pos[1]) + m.up * (1 - 0.35 * far) + 2.2 * (1 - far) + 2.4 * out * out + 0.25 * Math.sin(t * 1.9 + i), z];
+  }
+  /** The lifters that bring the settlement: down to a pad, a while on it, up and away. */
+  const RUNS = PADS.map((p, i) => ({ p, at: p.at + 0.7 + 0.5 * hash01(i * 5), a: hash01(i * 7) * TAU }));
+  function runAt(i: number, t: number): V3 {
+    const { p, at, a } = RUNS[i]!;
+    const down = 1 - smooth(at - 1.9, at + 0.5, t);
+    const off = smooth(at + 1.9, at + 5.5, t);
+    const k = down + off * off;
+    const dir = down > 0 ? a : a + 2.2;
+    return [p.x + Math.cos(dir) * 60 * k, p.y + 3.7 + 42 * k + 1.2 * Math.sin(Math.PI * Math.min(1, k * 4)), p.z - 34 * k + Math.sin(dir) * 26 * k];
+  }
+  /** Two work the great spires: slowly round them, a light on the wall. */
+  function roundAt(i: number, t: number): V3 {
+    const s = SPIRES_AT[i % 3]!;
+    const a = t * (0.42 + 0.08 * i) * (i % 2 ? -1 : 1) + i * 2.4;
+    return [s.p[0] + Math.cos(a) * 15 * s.k, s.p[1] + (17 + 9 * (i % 3) + 2 * Math.sin(t * 0.7 + i)) * s.k, s.p[2] + Math.sin(a) * 15 * s.k];
+  }
+  const flying = (path: (t: number) => V3, t: number, k: number): Body => {
+    const [a, b, c] = [path(t - 0.08), path(t), path(t + 0.08)];
+    const v = mul(sub(c, a), 1 / 0.16);
+    const turnIn = mul(add(sub(c, b), sub(a, b)), 1 / 0.0064);
+    const flat = Math.hypot(v[0], v[2]);
+    // Slow, it hovers level; fast, it leans into its way.
+    const bow: V3 = flat < 0.6 ? [1, 0, 0.3] : [v[0], v[1] * 0.35, v[2]];
+    return bodyOf(facing(bow, add([0, 34, 0], mul(turnIn, 0.35 / (1 + Math.hypot(...turnIn) * 0.012)))), b, k);
+  };
+  /** One of the three arches of water a spire throws into the river: from its sluice (u 0) to the river (1). */
+  const archAt = (S: (typeof SPIRES_AT)[number], j: number, u: number): V3 => {
+    const e = Math.sign(riverX(S.p[2]) - S.p[0]);
+    const from: V3 = [S.p[0] + e * 8.2 * S.k, S.p[1] + (10.5 - Math.abs(j)) * S.k, S.p[2] + j * 5.2 * S.k];
+    const to: V3 = [riverX(from[2] + j * 3) - e * 1.5, LEVEL, from[2] + j * 3];
+    return [lerp(from[0], to[0], u), lerp(from[1], to[1], u * u * 0.85 + u * 0.15) + 3.4 * Math.sin(Math.PI * u) * (1 - 0.4 * u), lerp(from[2], to[2], u)];
+  };
+  /** The crawlers' road along the right bank: how far down the canyon, and the ground there. */
+  const crawlAt = (i: number, t: number): V3 => {
+    const z = 22 - ((i * 19 + 3.4 * (t - 6)) % 210);
+    const x = riverX(z) + 12.4;
+    return [x, heightAt(x, z), z];
   };
 
   return {
@@ -248,22 +318,64 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
       bindTex(gl, sky, "tS", 1, small.tex);
       stage.quad();
 
+      /* ---- Who is about. ---- */
+      const crews: { b: Body; load: boolean; burn: number }[] = [];
+      if (t > 6.2) {
+        if (t > 10.2 && t < 19) WING.forEach((_, i) => crews.push({ b: flying((x) => wingAt(i, x), t, 0.62), load: i > 0, burn: 1 }));
+        RUNS.forEach((x, i) => {
+          if (t > x.at - 1.9 && t < x.at + 5.4) crews.push({ b: flying((e) => runAt(i, e), t, 1.05), load: t < x.at + 1.1, burn: 0.35 + 0.65 * Math.min(1, Math.abs(t - x.at - 1.2) / 0.9) });
+        });
+        if (t < 13.5) span(5).forEach((i) => crews.push({ b: flying((x) => roundAt(i, x), t, 0.7), load: i % 2 === 0, burn: 0.8 * smooth(6.2, 7.2, t) }));
+      }
+
       /* ---- Solid things. ---- */
       stage.ship(seen > 0 ? ship : bodyOf(turn(0, 0, 0), [0, -3000, 0], 1), shipLight);
       gl.disable(gl.CULL_FACE);
       air(spireP);
       gl.bindVertexArray(spire.vao);
-      const stand = (at: V3, k: number, a: number, open: number, lit: number) => {
+      const stand = (at: V3, k: number, a: number, open: number, lit: number, m: Solid = spire) => {
+        gl.bindVertexArray(m.vao);
         u3(spireP, "at", at);
         u1(spireP, "k", k);
         u1(spireP, "turn", a);
         u1(spireP, "open", open);
         u1(spireP, "on", lit);
         u1(spireP, "wetK", smooth(6.8, 9, t));
-        gl.drawArrays(gl.TRIANGLES, 0, spire.count);
+        gl.drawArrays(gl.TRIANGLES, 0, m.count);
       };
       SPIRES_AT.forEach((x, i) => stand(x.p, x.k, [0.25, -0.35, 0.6][i]!, smooth(FLARE_AT[i]!, FLARE_AT[i]! + FLARE, t), on[i]!));
       FAR_AT_SEA.slice(0, far).forEach((p, i) => stand([p[0], -8, p[2]], 1.9, i * 1.3, 1, smooth(farAt[i]! - 0.5, farAt[i]!, t)));
+      if (t > 6.6) {
+        const lit = (p: Prog) => {
+          air(p);
+          u3(p, "at", [0, -2000, 0]);
+          u1(p, "k", 1);
+          u1(p, "on", 1);
+          u1(p, "wetK", 0.75 * smooth(6.8, 9, t));
+        };
+        BRIDGES.forEach((b) => {
+          if (t < b.at - 1.6) return;
+          stand([riverX(b.z), b.y, b.z], 1, Math.atan2(riverX(b.z + 3) - riverX(b.z - 3), 6) * -1, smooth(b.at, b.at + 1.35, t), 1, made2!.bridge);
+        });
+        lit(worksP);
+        gl.bindVertexArray(made2!.works.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, made2!.works.count);
+        lit(craftP);
+        const craft = (m: Solid, b: Body) => {
+          gl.uniformMatrix4fv(craftP.u("M"), false, b.M);
+          gl.bindVertexArray(m.vao);
+          gl.drawArrays(gl.TRIANGLES, 0, m.count);
+        };
+        for (const b of crews) {
+          craft(made2!.lifter, b.b);
+          if (b.load) craft(made2!.cargo, b.b);
+        }
+        span(11).forEach((i) => {
+          const p = crawlAt(i, t);
+          const d = sub(crawlAt(i, t + 0.4), p);
+          if (Math.abs(d[2]) < 9 && p[1] < 9) craft(made2!.crawler, bodyOf(facing(d, [0, 1, 0]), p, 0.95));
+        });
+      }
       air(groundP);
       u1(groundP, "wet", wet > 0.1 ? wet : 0);
       u1(groundP, "level", level);
@@ -330,10 +442,62 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
         dots.add(p, 1.5, [1, 0.5, 0.14], 1.6 * b, 0.25);
         dots.add(p, 0.3, white, 6 * b);
       }));
+      // The lifters' drives, their wash on the water; the crawlers' lamps; sparks where a building is rising.
+      for (const { b, burn } of crews) {
+        for (const d of DRIVES) {
+          const from = add(b.pos, mul([0, 1, 2].map((i) => dot(b.R[i]!, [d[0], d[1] - 0.66, d[2]])) as V3, b.k));
+          const down = [0, 1, 2].map((i) => dot(b.R[i]!, [-0.35, -1, 0])) as V3;
+          const L = (1.5 + 0.35 * Math.sin(t * 31 + d[0] * 5)) * b.k * (0.5 + burn);
+          ribbons.strip(span(5).map((e) => add(from, mul(down, (L * e) / 4))), (u) => 0.36 * b.k * (1 - 0.55 * u), (u) => mul(mix3(ION, white, 0.25), 2.1 * burn * (1 - u)), 0, hash01(d[2] * 9), 2);
+          dots.add(from, 1.0 * b.k, ION, 0.55 * burn, 0.25);
+        }
+        const blink = Math.pow(Math.max(0, Math.sin(t * 5 + b.pos[0])), 20);
+        dots.add(add(b.pos, [0, 1.35 * b.k, 0]), 0.5, [1, 0.25, 0.1], 2.2 * blink, 0.3);
+      }
+      if (t > 6.6) {
+        span(11).forEach((i) => {
+          const p = crawlAt(i, t);
+          if (p[1] > 9) return;
+          const d = unit(sub(crawlAt(i, t + 0.4), p));
+          for (const e of [-0.55, 0.55]) {
+            const o = add(p, add(mul(d, 2.7), [d[2] * -e, 1.35, d[0] * e]));
+            dots.add(o, 0.7, [1, 0.86, 0.62], 0.8, 0.3);
+            ribbons.strip(span(4).map((x) => add(o, add(mul(d, x * 2.6), [0, -0.28 * x, 0]))), (u) => 0.12 + 0.9 * u, (u) => mul([1, 0.86, 0.62], 0.20 * (1 - u)), 0, 0.5);
+          }
+        });
+        WORKS.forEach((w, i) => {
+          const d = t - w.at;
+          if (d < 0.1 || d > 1.9 || !q(hash01(i * 3))) return;
+          const y = w.y - 3 + d * RISE;
+          for (const e of span(9)) {
+            const u = (hash01(i * 13 + e) + t * 2.3) % 1;
+            const a = hash01(i * 17 + e + Math.floor(t * 2.3 + hash01(i * 13 + e)) * 7) * TAU;
+            const at = (x: number): V3 => [w.x + Math.cos(a) * w.k * (2.4 + 2.2 * x), y + 1.6 * x - 5 * x * x, w.z + Math.sin(a) * w.k * (2.0 + 2.2 * x)];
+            ribbons.strip([at(Math.max(0, u - 0.12)), at(u)], () => 0.05, (x) => mul([1, 0.62, 0.26], 3.4 * x * (1 - u)), 0, 0.5);
+          }
+        });
+        // The river's source: the two spires beside it open their sluices, and the water arches over into its bed.
+        const flow = smooth(6.5, 7.1, t) * (1 - 0.35 * smooth(14, 17, t));
+        for (const S of [SPIRES_AT[0]!, SPIRES_AT[2]!]) {
+          for (const j of [-1, 0, 1]) {
+            const run2 = clamp((t - 6.5 - 0.1 * Math.abs(j)) / 0.75);
+            const at = (u: number): V3 => archAt(S, j, u);
+            for (const n of [0, 1, 2]) ribbons.strip(span(15).map((x) => at((x / 14) * run2)), (u) => (0.55 + 0.9 * u) * (n ? 0.55 : 1.25), (u) => mul([0.62, 0.74, 0.84], (n ? 0.13 : 0.12) * flow * (0.6 + 0.4 * (1 - u))), n ? 1 : 0, hash01(j + n * 3 + S.k * 7), 3.5, -t * 5.5);
+            for (const x of span(34)) {
+              if (!q(hash01(x * 5 + j))) continue;
+              const u = (hash01(x * 7 + j * 3) + t * 1.15) % 1;
+              if (u > run2) continue;
+              const o: V3 = [(hash01(x * 11) - 0.5) * (0.6 + 1.8 * u), (hash01(x * 13) - 0.5) * (0.6 + 1.2 * u), (hash01(x * 17) - 0.5) * (0.6 + 1.8 * u)];
+              ribbons.strip([add(at(Math.max(0, u - 0.035)), o), add(at(u), o)], () => 0.05, (y) => mul([0.85, 0.95, 1.0], 0.34 * flow * (0.3 + y)), 0, 0.5);
+            }
+          }
+        }
+      }
       const puffs: { p: V3; r: number; c: V3; k: number; z: number }[] = [];
       const put = (p: V3, r: number, c: V3, k: number, id: number) => {
         const z = dot(sub(p, cam.pos), cam.f);
-        if (z > 1.5 && k > 0.004) puffs.push({ p, r, c, k: (id % 991) + Math.min(0.95, k), z });
+        const near = k * smooth(2, 11, z);
+        if (z > 1.5 && near > 0.004) puffs.push({ p, r, c, k: (id % 991) + Math.min(0.95, near), z });
       };
       // Dust torn sideways through the canyon while the storm stands.
       if (storm > 0.02)
@@ -361,6 +525,32 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
           const p: V3 = [riverX(z) + 16 * (hash01(e * 59) - 0.5) + 2 * Math.sin(t * 0.3 + e), WATER_LEVEL + 0.7 + 1.2 * hash01(e * 61), z];
           put(p, 3 + 4 * hash01(e * 67), [0.30, 0.36, 0.42], 0.11 * breath * smooth(4, 22, away(p)) * (0.6 + 0.4 * Math.sin(t * 0.5 + e)), e * 13);
         }
+      }
+      // Spray where the sluices strike the river, and behind the lifters that skim it.
+      if (t > 7) {
+        for (const S of [SPIRES_AT[0]!, SPIRES_AT[2]!])
+          for (const n of span(66)) {
+            // The arches themselves: heavy white water, breaking up as it falls.
+            const j = (n % 3) - 1;
+            const u = (hash01(n * 61 + S.k) + t * 1.0) % 1;
+            if (u > clamp((t - 6.5 - 0.1 * Math.abs(j)) / 0.75)) continue;
+            const p = add(archAt(S, j, u), mul([hash01(n * 67) - 0.5, hash01(n * 71) - 0.5, hash01(n * 73) - 0.5], 0.5 + 1.3 * u));
+            put(p, 0.55 + 1.35 * u, [0.50, 0.57, 0.63], (0.62 - 0.30 * u) * smooth(6.5, 7.0, t) * (1 - 0.35 * smooth(14, 17, t)), n * 37 + 5);
+          }
+        for (const S of [SPIRES_AT[0]!, SPIRES_AT[2]!])
+          for (const e of span(16)) {
+            const u = (hash01(e * 83 + S.k) + t * 0.55) % 1;
+            const z = S.p[2] + (hash01(e * 89) - 0.5) * 15;
+            put([riverX(z) + (hash01(e * 97) - 0.5) * 9, LEVEL + 0.6 + 4.2 * u, z], 1.6 + 3.6 * u, [0.46, 0.53, 0.60], 0.30 * smooth(7, 7.8, t) * Math.sin(Math.PI * u), e * 17 + 3);
+          }
+        if (t > 11 && t < 16)
+          WING.forEach((_, i) => {
+            for (const e of span(12)) {
+              const p = wingAt(i, t - 0.04 - e * 0.07);
+              const low = smooth(7.5, 3.5, p[1]);
+              put([p[0], LEVEL + 0.4 + 0.07 * e, p[2]], 0.8 + 0.28 * e, [0.44, 0.52, 0.60], 0.26 * low * (1 - e / 12), e * 29 + i);
+            }
+          });
       }
       puffs.sort((a, b) => b.z - a.z);
       for (const p of puffs) smoke.add(p.p, p.r, p.c, 1, p.k);

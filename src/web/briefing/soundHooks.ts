@@ -123,6 +123,16 @@ export function playOrbitalLock(): void {
 export function playGridSweep(): void {
   fx("grid-sweep");
 }
+/** Star Chart, the ship's jump (outro/victory/starchart/leap.ts): her drive charges (1.8 s); she jumps; she drops out of it. */
+export function playChartCharge(): void {
+  sfx("chart-charge");
+}
+export function playChartJump(): void {
+  sfx("chart-jump");
+}
+export function playChartReturn(): void {
+  sfx("chart-return");
+}
 /** Surface Terraform, the longer film (outro/surface/river.ts): the camera sets off down the river (4.6 s); the canyon opens on the sea. */
 export function playRiverFlight(): void {
   sfx("river-flight");
