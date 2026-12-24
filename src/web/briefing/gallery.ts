@@ -102,7 +102,8 @@ const intros: GalleryItem[] = [
 const OUTRO_SECONDS: Record<string, number> = {
   terraformer2: 18.8,
   "terraformer2-first": 13.2,
-  surface: 10.6,
+  surface: 18.0,
+  "surface-first": 10.6,
   orbital: 18.8,
   "orbital-first": 10.1,
   homecoming: 19.2,
@@ -119,6 +120,8 @@ const OUTRO_SECONDS: Record<string, number> = {
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
   terraformer2: [3.7, 11.8, 18.4],
   "terraformer2-first": [3.4, 10.6, 12.9],
+  surface: [6.3, 11.6, 17.4],
+  "surface-first": [2.4, 5.9, 9.8],
   orbital: [5.9, 12.8, 18.4],
   "orbital-first": [3.0, 5.6, 8.1],
   homecoming: [6.6, 11.3, 17.7],

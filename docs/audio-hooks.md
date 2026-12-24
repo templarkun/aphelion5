@@ -275,3 +275,12 @@ Prompts that worked:
 | --- | --- | --- |
 | `sfx-world-dawn` | 12.4 s, about 3 s | The sun breaks over the edge of the world, warm light floods in |
 | `sfx-world-wave` | 13.0 s, 5.4 s long, deep and rolling away | A wave of living land and sea runs from the sector to the horizon |
+
+### Surface Terraform, the longer film (2026-12-24)
+
+20.5 s, Debrief at 18.0 s (`src/web/outro/surface/river.ts`). Everything up to 10 s is as before (plumes 1.4 / 1.75 / 2.05 s, the eye opens 3.15 s, sun 5.0 s, water 6.6 s); the last chord is now at 16.6 s. New names, no files yet:
+
+| Name | When | What happens |
+| --- | --- | --- |
+| `sfx-river-flight` | 10.2 s, 4.6 s long | The camera flies low and fast down the river, past a spire on the right (about 11.6 s) and one on the left (about 12.5 s) |
+| `sfx-river-sea` | 14.8 s, about 3 s, deep and wide | The canyon walls fall away and the new sea opens |

@@ -16,6 +16,10 @@ import { FORGE, FORGE_TILES } from "../../src/web/outro/victory/timeline.js";
 import { DAWN, dawnAct, firstDawnTime, lifePercent, lifeReach, sunUp } from "../../src/web/outro/terraformer2/dawn.js";
 import * as TERRA from "../../src/web/outro/terraformer2/timeline.js";
 import { buildBay, buildPylon, buildWing } from "../../src/web/outro/terraformer2/pylon.js";
+import { firstRiverTime, RIVER, riverAct, waterRun, wetRun } from "../../src/web/outro/surface/river.js";
+import * as SURFACE from "../../src/web/outro/surface/timeline.js";
+import { buildSpire } from "../../src/web/outro/surface/spire.js";
+import { FAR_AT_SEA, heightAt, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "../../src/web/outro/surface/valley.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -31,9 +35,10 @@ it("keeps each first version for comparison only", () => {
     for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);
     const card = (id: string) => GALLERY_ITEMS.find((i) => i.id === `outro-${id}`)!;
     expect(card(f.id).tag).toBe("Comparison only");
-    // Homecoming, Orbital Claim and Terraformer 2.0 were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
+    // Homecoming, Orbital Claim, Terraformer 2.0 and Surface Terraform were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
     if (f.of === "homecoming") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([HOME.DEBRIEF_AT, HOMEWARD.DEBRIEF_AT]);
     else if (f.of === "terraformer2") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([TERRA.DEBRIEF_AT, DAWN.DEBRIEF_AT]);
+    else if (f.of === "surface") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([SURFACE.DEBRIEF_AT, RIVER.DEBRIEF_AT]);
     else if (f.of === "orbital") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([ORBITAL.DEBRIEF_AT, CLAIM.DEBRIEF_AT]);
     else expect(card(f.id).seconds).toBe(card(f.of).seconds);
   }
@@ -218,4 +223,34 @@ it("builds Terraformer 2.0's pylon, wing and bay: whole triangles, sound numbers
     expect(d.length % 45).toBe(0);
     expect(d.every(Number.isFinite)).toBe(true);
   }
+});
+
+it("goes on with Surface Terraform down the river and out to sea, 16 to 25 seconds", () => {
+  expect(RIVER.FILM_SECONDS).toBeGreaterThanOrEqual(16);
+  expect(RIVER.FILM_SECONDS).toBeLessThanOrEqual(25);
+  expect([...RIVER.ACT_AT].slice(0, 4)).toEqual([...SURFACE.ACT_AT]);
+  expect([...RIVER.ACT_NAMES].slice(0, 3)).toEqual([...SURFACE.ACT_NAMES].slice(0, 3));
+  expect([0, 3, 6.5, 10, 14.8, 40].map(riverAct)).toEqual([1, 2, 3, 4, 5, 5]);
+  expect([waterRun(6.6), wetRun(6.75)]).toEqual([0, 0]);
+  for (let t = 6.8; t < 20; t += 0.1) for (const run of [waterRun, wetRun]) expect(run(t + 0.1)).toBeGreaterThan(run(t));
+  // The first film, where it takes over: the same moments until the river is full, its card with this one's.
+  for (const t of [0, 3.15, 6.6, 9.9]) expect(firstRiverTime(t)).toBe(t);
+  expect(firstRiverTime(RIVER.DEBRIEF_AT)).toBeCloseTo(SURFACE.DEBRIEF_AT);
+  for (let t = 0; t < 30; t += 0.05) expect(firstRiverTime(t + 0.05)).toBeGreaterThan(firstRiverTime(t));
+});
+
+it("lays Surface Terraform's canyon: the river bed under water to the sea, the spires on dry level ground", () => {
+  for (let z = 60; z > -400; z -= 4) expect(heightAt(riverX(z), z)).toBeLessThan(WATER_LEVEL - 0.5);
+  for (const s of SPIRES_AT) {
+    for (const [dx, dz] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]] as const) expect(Math.abs(heightAt(s.p[0] + dx * s.k, s.p[2] + dz * s.k) - s.p[1])).toBeLessThan(0.05);
+    expect(s.p[1]).toBeGreaterThan(WATER_LEVEL + 1);
+  }
+  expect(FAR_AT_SEA.length).toBeGreaterThanOrEqual(SURFACE.farCount(12));
+  const { ground, step } = layGround([-0.4, 0.2, -0.9]);
+  while (!step());
+  expect(ground.points.every(Number.isFinite)).toBe(true);
+  expect(ground.index.reduce((m, i) => Math.max(m, i), 0)).toBe(ground.cols * ground.rows - 1);
+  const spire = buildSpire();
+  expect(spire.length % 45).toBe(0);
+  expect(spire.every(Number.isFinite)).toBe(true);
 });

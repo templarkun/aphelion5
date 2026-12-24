@@ -1376,6 +1376,9 @@ note: CHANGED 2026-11-21 (designer: "completely overhaul its visual direction ..
       basalt turns wet and mineral-rich", "<Campaign> · a frontier made habitable".
 note: CHANGED 2026-11-21 (designer, I29): Act 3 is called "HYDROLOGICAL SHIFT" (was "BIOSPHERE
       BLOOM"); Act 4 keeps "LIVING WORLD".
+note: CHANGED 2026-12-24 (designer: better visuals, longer victory outros): redrawn in high detail with a flight down
+      the river and out to sea, Debrief at 18.0 s; see batch 14 T14_ANIM_16. The film described here is kept as
+      "Surface Terraform, first version".
 
 id: T13_OUT_14
 title: Surface Terraform: the spires

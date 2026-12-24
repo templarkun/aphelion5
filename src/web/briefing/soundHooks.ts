@@ -97,6 +97,13 @@ export function playSkyBeamFire(): void {}
 export function playOrbitalLock(): void {}
 /** Act 3: the hexagonal territory grid sweeps out over the region. */
 export function playGridSweep(): void {}
+/** Surface Terraform, the longer film (outro/surface/river.ts): the camera sets off down the river (4.6 s); the canyon opens on the sea. */
+export function playRiverFlight(): void {
+  sfx("river-flight");
+}
+export function playRiverSea(): void {
+  sfx("river-sea");
+}
 /** Terraformer 2.0, the longer film (outro/terraformer2/dawn.ts): the sun breaks over the edge; the wave of living land runs round the world (5.4 s). */
 export function playWorldDawn(): void {
   sfx("world-dawn");

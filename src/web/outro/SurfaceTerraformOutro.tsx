@@ -15,14 +15,22 @@
  * worked out from the time alone, the speed setting, one still picture with reduced motion or the
  * Instant speed, and a softer picture on a slow machine. Silent: the sound hooks
  * (briefing/soundHooks.ts) are called at the right moments.
+ *
+ * Since 2026-12-24 (designer: better visuals for all outros, longer victory outros with new scenes) the film is
+ * the high-detail one (surface/hd.ts), which goes on once the river is full: a flight down it, then out over a
+ * new sea (surface/river.ts). The film as first made keeps its own length.
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
+import { wantsHighDetail } from "../film/films.js";
+import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { clamp } from "../briefing/styles/intro2/math3.js";
-import { playAtmosphereClear, playConfirm, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
-import { createSurfaceScene, type FreeArea } from "./surface/scene.js";
+import { playAtmosphereClear, playConfirm, playRiverFlight, playRiverSea, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
+import type { FreeArea } from "./loss/kit.js";
+import { createSurfaceFilm, createSurfaceFirst } from "./surface/index.js";
+import { RIVER, riverAct } from "./surface/river.js";
 import { readoutAt, type Readout } from "./surface/telemetry.js";
 import { ACT_NAMES, actAt, DEBRIEF_AT, farCount, farTimes, FILM_SECONDS, fireTimes, firedBy, RESOLVE_AT, SPIRES, STILL_AT, VORTEX_AT, WATER_AT } from "./surface/timeline.js";
 import { pylonCount } from "./terraformer2/timeline.js";
@@ -36,10 +44,12 @@ export type SurfaceTerraformOutroProps = OutroProps;
 const MAX_PIXELS = 3.2e6;
 /** On a slow machine the picture is drawn with fewer points, down to this share of its width and height. */
 const MIN_QUALITY = 0.45;
-/** Time a frame may spend painting the valley's living pictures during the first acts, ms. */
-const PREPARE_BUDGET = 3;
 /** How long the white veil of a skip lasts, ms. */
 const SKIP_VEIL = 420;
+
+/** The film as first made ends its story in the valley; the longer one goes on (surface/river.ts). */
+const FIRST = { FILM_SECONDS, ACT_NAMES: ACT_NAMES as readonly string[], RESOLVE_AT, DEBRIEF_AT, STILL_AT, act: actAt as (t: number) => number };
+const LONGER = { ...RIVER, ACT_NAMES: RIVER.ACT_NAMES as readonly string[], act: riverAct };
 
 interface Cue {
   at: number;
@@ -48,13 +58,18 @@ interface Cue {
   play: () => void;
 }
 
-export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, onComplete }: SurfaceTerraformOutroProps): ReactElement {
+/** `first`: the film as first made (Animations gallery only, to compare with). */
+function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: SurfaceTerraformOutroProps & { first?: boolean }): ReactElement {
   const stats = campaignStats;
+  // The longer film is only the high-detail one: a device set to the lighter films gets the first one, at its own length.
+  const [film] = useState(() => (first || !wantsHighDetail() ? FIRST : LONGER));
+  const longer = film === LONGER;
+  const lastAct = film.ACT_NAMES.length;
   // The speed and motion settings as they were when the outro began.
   const still = useRef(isStill() || speedFactor() === 0).current;
   const speed = useRef(speedFactor() || 1).current;
   const [phase, setPhase] = useState<"film" | "debrief">(still ? "debrief" : "film");
-  const [act, setAct] = useState<1 | 2 | 3 | 4>(still ? 4 : 1);
+  const [act, setAct] = useState<number>(still ? lastAct : 1);
   const [fired, setFired] = useState(still ? SPIRES : 0);
   // The other pylons 2.0 dropped (one per mission won), far off beyond the horizon (designer 2026-11-19, I17).
   const pylons = pylonCount(stats.missions.length);
@@ -71,7 +86,14 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
   const mark = useRef<HTMLDivElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
-  const scene = useMemo(() => createSurfaceScene({ theme: companyTheme, vesselId, pylons }), [companyTheme, vesselId, pylons]);
+  // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
+  const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
+  /** Where the horizon is in the picture last drawn (the recon feed's mark). */
+  const horizon = useRef(0);
+  const scene = useMemo(
+    () => (first ? createSurfaceFirst : createSurfaceFilm)({ theme: companyTheme, vesselId, pylons, still, onHorizon: (y) => void (horizon.current = y) }),
+    [companyTheme, vesselId, pylons, first, still],
+  );
 
   useEffect(() => {
     const cv = canvas.current;
@@ -82,7 +104,13 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
       ...fireTimes().map((at): Cue => ({ at, play: playSpireIgnition })),
       { at: VORTEX_AT, play: playAtmosphereClear },
       { at: WATER_AT, play: playWaterFlow },
-      { at: RESOLVE_AT, keep: true, play: playVictoryResolve },
+      ...(longer
+        ? [
+            { at: RIVER.FLIGHT_AT, play: playRiverFlight },
+            { at: RIVER.SEA_AT, play: playRiverSea },
+          ]
+        : []),
+      { at: film.RESOLVE_AT, keep: true, play: playVictoryResolve },
     ].sort((a, b) => a.at - b.at);
     let next = 0;
     let raf = 0;
@@ -108,7 +136,7 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
           el.dataset.v = r[k];
         }
       }
-      const hy = Math.round(clamp(scene.horizon(), h * 0.12, h * 0.88));
+      const hy = Math.round(clamp(horizon.current, h * 0.12, h * 0.88));
       if (hy !== shownHy && mark.current) mark.current.style.transform = `translateY(${(shownHy = hy)}px)`;
     };
     // The picture is drawn smaller (and stretched) on a machine that cannot keep up: smooth before sharp.
@@ -125,8 +153,10 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
     };
 
     const draw = (now: number): void => {
+      // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
+      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = still ? STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
+      const t = hold || still ? hold || film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -136,12 +166,14 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
           counted++;
           if (now - lastNow > 25) slow++;
           if (counted >= 30) {
-            if (slow > 20 && quality > MIN_QUALITY) quality = Math.max(MIN_QUALITY, quality * 0.78);
+            if (slow > 20 && quality > MIN_QUALITY && !scene.sharp?.()) quality = Math.max(MIN_QUALITY, quality * 0.78);
             counted = slow = 0;
           }
         }
         lastNow = now;
-        const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
+        // A high-detail film keeps its own pace: it gets the screen's own resolution.
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const k = scene.sharp?.() ? dpr : Math.min(dpr, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
         const pw = Math.max(1, Math.round(w * k));
         const ph = Math.max(1, Math.round(h * k));
         const key = `${pw}x${ph}`;
@@ -156,8 +188,8 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
           lastKey = key;
           g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
           try {
-            scene.prepare(still ? Infinity : PREPARE_BUDGET);
             scene.draw(g, w, h, t, free, quality);
+            if (hold) cv.dataset.held = "1";
             feed(t, h);
           } catch (e) {
             // A film that cannot be drawn must never keep the player from the Debrief.
@@ -172,7 +204,7 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
         const c = cues[next++]!;
         if (!still && (!clock.current.skipped || c.keep)) c.play();
       }
-      const a = actAt(t);
+      const a = film.act(t);
       if (a !== shownAct) {
         setAct((shownAct = a));
         setActs((seen) => seen + a);
@@ -181,7 +213,7 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
       if (f !== shownFired) setFired((shownFired = f));
       const ff = farAt.filter((x) => t >= x).length;
       if (ff !== shownFar) setFarOn((shownFar = ff));
-      if (!debrief && t >= DEBRIEF_AT) {
+      if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
       }
@@ -189,7 +221,10 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
     };
     raf = requestAnimationFrame(draw);
     if (still) playVictoryResolve();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      scene.dispose?.();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Jump to the end of the film (the valley alive, the sky clear) behind a short white veil. */
@@ -198,7 +233,7 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
-    clock.current.jump += Math.max(0, FILM_SECONDS - t);
+    clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);
     setPhase("debrief");
@@ -222,7 +257,11 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
         ? "The plumes carve an eye in the storm · sunlight breaks through"
         : act === 3
           ? "Water returns · the basalt turns wet and mineral-rich"
-          : `${stats.campaignName} · a frontier made habitable`;
+          : longer && act === 4
+            ? "The first river runs through the canyon"
+            : longer
+              ? `${stats.campaignName} · a sea where the desert was`
+              : `${stats.campaignName} · a frontier made habitable`;
 
   return (
     <div
@@ -277,13 +316,13 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
       <div className="ou-hud" aria-live="polite">
         <div className="ou-kicker">{stats.vesselName}</div>
         <div className="ou-act" key={act}>
-          {ACT_NAMES[act - 1]}
+          {film.ACT_NAMES[act - 1]}
         </div>
         <div className="ou-sub" key={sub}>
           {sub}
         </div>
-        <div className="ou-ticks" role="img" aria-label={`Act ${act} of 4`}>
-          {[1, 2, 3, 4].map((i) => (
+        <div className="ou-ticks" role="img" aria-label={`Act ${act} of ${lastAct}`}>
+          {film.ACT_NAMES.map((_, k) => k + 1).map((i) => (
             <i key={i} className={i < act ? "done" : i === act ? "on" : ""} />
           ))}
         </div>
@@ -299,4 +338,12 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
       }} />
     </div>
   );
+}
+
+export function SurfaceTerraformOutro(p: SurfaceTerraformOutroProps): ReactElement {
+  return <Surface {...p} />;
+}
+/** Surface Terraform as first made (2026-11-19, look of 2026-11-21), kept unchanged for comparison (designer 2026-12-24). */
+export function SurfaceTerraformFirstOutro(p: SurfaceTerraformOutroProps): ReactElement {
+  return <Surface {...p} first />;
 }

@@ -1794,3 +1794,19 @@ then: five acts, 21 s, the Debrief at 18.8 s. Until the last pylon has fired (12
       rises until the whole blue and green world with white clouds lies below, the ship above it.
 when: press "Terraformer 2.0, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
 then: the film as it was, with its own four acts and length (Debrief at 13.2 s).
+
+id: T14_ANIM_16
+title: Surface Terraform in high detail and longer; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; 16 to 25 seconds where new
+        scenes fill them; the eighth; screen only, no rule change; look of 2026-11-21 kept: hard, gritty, geological)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Surface Terraform"
+then: five acts, 20.5 s, the Debrief at 18.0 s. Until the river is full (10 s) the moments of the first film, redrawn: a
+      canyon of layered rock in an ochre dust storm, three dark spires slide out their radiator fins and fire wide pale
+      plumes; the plumes open an eye in the storm, rain, a cold blue sky, a white sun and a pale moon; water runs from
+      the spires' feet along the dry bed and the rock turns dark and wet. "First river" (10.0 s): the camera flies low
+      down the river between the spires, which stand mirrored in it. "Living world" (14.8 s): the canyon opens on a new
+      sea with rock islands and the other four pylons in it; the camera climbs, the ship comes down.
+then: no trees, plants, birds or bright greens anywhere. The recon feed (telemetry, horizon mark) runs as before.
+when: press "Surface Terraform, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
+then: the film as it was, with its own four acts and length (Debrief at 10.6 s).

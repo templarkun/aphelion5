@@ -9,7 +9,7 @@
 
 import { TerraformerVictoryOutro } from "./TerraformerVictoryOutro.js";
 import { TerraformerVictoryOutro2, TerraformerVictoryOutro2First } from "./TerraformerVictoryOutro2.0.js";
-import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
+import { SurfaceTerraformFirstOutro, SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimFirstOutro, OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
 import { HomecomingFirstOutro, HomecomingOutro, StarChartFirstOutro, StarChartOutro, SunforgeFirstOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
@@ -29,7 +29,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-19: the third, on the surface, going on from 2.0. In System options only until the designer says.
     id: "surface",
     name: "Surface Terraform",
-    note: "On the planet's surface after 2.0, seen as a recon feed: three brutalist spires fire ion plumes into an ochre dust storm, carve an eye in it, cold sunlight breaks through; water fills the dark canyons and the basalt turns wet and mineral-rich.",
+    note: "On the planet's surface after 2.0, seen as a recon feed: three brutalist spires fire ion plumes into an ochre dust storm, carve an eye in it, cold sunlight breaks through; water fills the dark canyon and the basalt turns wet and mineral-rich. The camera flies low down the first river, between the spires, and out of the canyon over a new sea with the other pylons standing in it.",
     Component: SurfaceTerraformOutro,
   },
   {
@@ -82,6 +82,7 @@ export const OUTROS: OutroDef[] = [
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
   { id: "orbital-first", of: "orbital", name: "Orbital Claim, first version", note: "The film as it was before 24 December 2026, with each Company's own ship, kept unchanged to compare with the new one.", Component: OrbitalClaimFirstOutro },
   { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
+  { id: "surface-first", of: "surface", name: "Surface Terraform, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SurfaceTerraformFirstOutro },
   { id: "terraformer2-first", of: "terraformer2", name: "Terraformer 2.0, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: TerraformerVictoryOutro2First },
   { id: "starchart-first", of: "starchart", name: "Star Chart, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: StarChartFirstOutro },
   { id: "sunforge-first", of: "sunforge", name: "Sunforge, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SunforgeFirstOutro },
