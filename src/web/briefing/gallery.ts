@@ -11,7 +11,7 @@
  * Screen only: nothing here is a rule of the game.
  */
 
-import { LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
+import { FIRST_OUTROS, LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
 import { KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
 import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
@@ -115,17 +115,18 @@ const OUTRO_SECONDS: Record<string, number> = {
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
   homecoming: [4.2, 7.4, 8.9],
-  voidseal: [6.8, 12.4, 19.0],
+  voidseal: [3.4, 12.2, 20.0],
+  "voidseal-first": [6.8, 12.4, 19.0],
   terraformer: [3.0, 6.0, 8.2],
   signal: [2.5, 4.6, 6.0],
   withdrawal: [1.38, 3.35, 6.45],
 };
 
-const victory: GalleryItem[] = OUTROS.map((o) => ({
+const victory: GalleryItem[] = [...OUTROS, ...FIRST_OUTROS].map((o) => ({
   id: `outro-${o.id}`,
   name: o.name,
   note: o.note,
-  seconds: OUTRO_SECONDS[o.id] ?? 12,
+  seconds: OUTRO_SECONDS[o.id.replace(/-first$/, "")] ?? 12,
   play: { kind: "outro", outro: o.id } as const,
   tag: (VICTORY_POOL as readonly string[]).includes(o.id) ? "Random pool" : "Comparison only",
   ...(OUTRO_SHOTS[o.id] ? { shots: OUTRO_SHOTS[o.id] } : {}),

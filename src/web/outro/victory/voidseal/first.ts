@@ -29,13 +29,13 @@
  * Screen only.
  */
 
-import { createRenderer, type Lights, type Pose } from "../../briefing/styles/intro2/mesh.js";
-import { buildShip } from "../../briefing/styles/intro2/ship.js";
-import { add, cross, mul, sub, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
-import { noise3 } from "../../noise.js";
-import type { CampaignStats, CompanyTheme } from "../types.js";
-import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type LossScene } from "../loss/kit.js";
-import { anchorCount, anchorTimes, beaconTimes, hash01, hiddenStar, netOf, netPoints, rimPins, sealWave, starReturns, VOID, voidPull, voidShake, voidSize, voidTurn } from "./timeline.js";
+import { createRenderer, type Lights, type Pose } from "../../../briefing/styles/intro2/mesh.js";
+import { buildShip } from "../../../briefing/styles/intro2/ship.js";
+import { add, cross, mul, sub, unit, type V3 } from "../../../briefing/styles/intro2/math3.js";
+import { noise3 } from "../../../noise.js";
+import type { CampaignStats, CompanyTheme } from "../../types.js";
+import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type LossScene } from "../../loss/kit.js";
+import { anchorCount, anchorTimes, beaconTimes, hash01, hiddenStar, netOf, netPoints, rimPins, sealWave, starReturns, VOID, voidPull, voidShake, voidSize, voidTurn } from "../timeline.js";
 
 const T = VOID;
 const TAU = Math.PI * 2;

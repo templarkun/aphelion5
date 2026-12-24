@@ -12,7 +12,7 @@ import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalOutro } from "./LossOutro.js";
-import { HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
+import { HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
 
@@ -63,7 +63,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-12-05: "Create another spectacular end-of-campaign victory outro animation ... be ambitious." Five acts.
     id: "voidseal",
     name: "Void Seal",
-    note: "The darkness that swallowed the Field is a ragged dark cloud, starlight bent round it: one anchor per mission won strikes its smouldering edge, threads of light weave a web over it that draws it closed, the Flagship's lance fires; it collapses, and every swallowed star comes back as a ring of light passes.",
+    note: "The Flagship slides in overhead towards a void that has swallowed the starlight: one anchor per mission won strikes its smouldering edge, threads of light weave a web over it that draws it closed, the lance fires; it collapses, and a wave of light brings back every star and the nebula it had hidden.",
     Component: VoidSealOutro,
   },
   {
@@ -73,6 +73,14 @@ export const OUTROS: OutroDef[] = [
     note: "The Company claims the planet: pylons fall from the ship, their shock waves turn the dark ground into a lit sector, the sun rises.",
     Component: TerraformerVictoryOutro,
   },
+];
+
+/**
+ * Earlier versions of outros drawn anew (designer 2026-12-24), unchanged, to compare with in the Animations
+ * gallery only: a won Campaign never plays one.
+ */
+export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
+  { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
 ];
 
 /** The first in the list, used only when nothing else fits (an empty pool). */
@@ -118,7 +126,7 @@ export function pickVictoryOutro(r: number = Math.random()): string {
 /** A won Campaign: the outro named (System options), else the Company's own (none yet), else one of VICTORY_POOL at random. */
 export function outroFor(companyId: string, outroId?: string, r?: number): OutroDef {
   const byId = (id: string | undefined) => OUTROS.find((o) => o.id === id);
-  const any = LOSS_OUTROS.find((o) => o.id === outroId);
+  const any = [...LOSS_OUTROS, ...FIRST_OUTROS].find((o) => o.id === outroId);
   return byId(outroId) ?? any ?? byId(OUTRO_OF_COMPANY[companyId]) ?? byId(pickVictoryOutro(r)) ?? byId(DEFAULT_OUTRO) ?? OUTROS[0]!;
 }
 

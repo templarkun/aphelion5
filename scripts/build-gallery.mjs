@@ -31,6 +31,9 @@ const url = `http://localhost:${PORT}`;
 /** Time after the press before the animation itself starts: the celebrations' made-up Field takes 0.9 s, and a win waits for the Trophies' flight. */
 const LEAD = { kill: 1.1, win: 2.1, outro: 0.2, missionIntro: 0.1, gate: 0 };
 
+/** The high-detail outros (outro/hd). */
+const HELD = ["outro-voidseal"];
+
 const browser = await chromium.launch();
 let made = 0;
 try {
@@ -38,7 +41,7 @@ try {
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem("aphelion5.intro", "off");
-      localStorage.setItem("aphelion5.softgl", "1"); // no graphics card here: draw the high-detail intro anyway
+      localStorage.setItem("aphelion5.softgl", "1"); // no graphics card here: draw the high-detail films anyway
     } catch {}
   });
   const pg = await ctx.newPage();
@@ -60,8 +63,10 @@ try {
       await card.click();
       return Date.now();
     };
+    // The films drawn by the graphics card can be slow here: they are held still at each moment wanted.
     const intro = c.kind === "intro";
-    const t0 = intro ? 0 : await press();
+    const held = intro || HELD.includes(c.id);
+    const t0 = held ? 0 : await press();
     const lead = LEAD[c.kind] ?? 0;
     for (let i = 0; i < c.shots.length; i++) {
       if (intro) {
@@ -74,13 +79,20 @@ try {
       }
       const at = (lead + c.shots[i]) * 1000;
       const wait = at - (Date.now() - t0);
-      if (!intro && wait > 0) await pg.waitForTimeout(wait);
+      if (held && !intro) {
+        await pg.evaluate((s) => localStorage.setItem("aphelion5.outroAt", String(s)), c.shots[i]);
+        await open();
+        await press();
+        await pg.waitForSelector(".ou canvas[data-held]", { timeout: 60000 });
+        await pg.waitForTimeout(1200);
+      }
+      if (!held && wait > 0) await pg.waitForTimeout(wait);
       const png = join(tmp, `${c.id}-${i + 1}.png`);
       writeFileSync(png, await pg.screenshot({ type: "png" }));
       const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=320:200:flags=lanczos", "-quality", "62", join(OUT, `${c.id}-${i + 1}.webp`)]);
       if (r.status !== 0) throw new Error(`ffmpeg failed for ${c.id}: ${r.stderr}`);
     }
-    if (intro) await pg.evaluate(() => localStorage.removeItem("aphelion5.introAt"));
+    if (held) await pg.evaluate(() => ["aphelion5.introAt", "aphelion5.outroAt"].forEach((k) => localStorage.removeItem(k)));
     made++;
     console.log(`  ${c.id}: ${c.shots.join(", ")} s`);
   }

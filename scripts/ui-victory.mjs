@@ -96,6 +96,28 @@ export async function victoryCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-${id}-still.png` });
     await pg.close();
   }
+  // Void Seal's high-detail film (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"),
+  // so slowly: it must draw, not fall back to the first version, at its big moments and as the still picture.
+  for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
+    const pg = await open(browser, url, w, h, reduced);
+    const fell = [];
+    pg.on("pageerror", (e) => errors.push(`voidseal hd${name}: ${e.message}`));
+    pg.on("console", (m) => /high-detail outro|outro film/.test(m.text()) && fell.push(m.text()));
+    for (const at of reduced ? [0] : [3.4, 12.2, 15.3, 16.6, 24]) {
+      await pg.evaluate((s) => {
+        localStorage.setItem("aphelion5.softgl", "1");
+        if (s) localStorage.setItem("aphelion5.outroAt", String(s));
+      }, at);
+      await pg.reload();
+      await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 15000 });
+      await playOutro(pg, "voidseal");
+      if (at) await pg.waitForSelector(".ou canvas[data-held]", { timeout: 60000 }).catch(() => fails.push(`voidseal hd${name}: nothing drawn at ${at} s`));
+      else await pg.waitForTimeout(2500);
+      await pg.screenshot({ path: `${out}/ui-voidseal-hd${name}-${at}.png` });
+    }
+    if (fell.length) fails.push(`voidseal hd${name}: fell back (${fell.join(" | ").slice(0, 300)})`);
+    await pg.close();
+  }
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);
   return fails.length ? `failed (${fails.join(" | ")})` : "ok";
 }

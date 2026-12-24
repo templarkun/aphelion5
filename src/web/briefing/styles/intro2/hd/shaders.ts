@@ -150,8 +150,17 @@ void main(){ vec3 p=pos,n=nrm;
 export const SHADOW_VS = `in vec3 pos; uniform mat4 SM; void main(){ gl_Position=SM*vec4(pos,1.); }`;
 export const SHADOW_FS = `void main(){}`;
 
-/** The hull: everything is worked out in the ship's own frame (P, N; the sun and the eye brought into it). */
-export const HULL_FS = `
+/** What a plate mirrors in the intro: space and the planet. */
+const SPACE_PLANET = `vec3 space(vec3 d,float rough){ // what a plate mirrors: dark space, the lit edge of the planet, the dark ground
+  float up=-dot(d,down); float band=exp(-pow((up+.10)/(.10+.35*rough),2.)); float s=max(0.,dot(d,horizon)*.5+.5);
+  return mix(vec3(.004,.008,.018),vec3(.05,.028,.022),smoothstep(.1,-.5,up))+band*mix(vec3(.03,.10,.22),vec3(1.25,.62,.32),pow(s,3.))*(1.-.55*rough); }
+`;
+/**
+ * The hull: everything is worked out in the ship's own frame (P, N; the sun and the eye brought into it).
+ * `space` says what lies round the ship (a function `vec3 space(vec3 d,float rough)`), `more` adds light
+ * of its own: the outros put her in other places (outro/hd/kit.ts).
+ */
+export const hullFs = (space: string, more = "") => `
 in vec3 P,N,W,C; in vec2 S; flat in vec2 Z; flat in vec2 K; in vec4 L; in float far; out vec4 o;
 uniform vec3 eye,sun,sunCol,horizon,down,fill,fillCol; uniform vec4 noz[6]; uniform float power,T,ao1,fade; uniform vec3 haze;
 uniform highp sampler3D vox; uniform highp sampler2DShadow shad; uniform sampler2D tN,tM; uniform vec3 vmin,vsize;
@@ -163,10 +172,7 @@ vec4 plates(vec2 p,vec2 c,float seed){ float row=floor(p.y/c.y); float r=h1(vec2
   float id=h1(vec2(i*1.7+row*3.1,row+seed*57.)); return dx<dy?vec4(dx,id,sx,0.):vec4(dy,id,0.,sy); }
 float occ(vec3 p,float l){ vec3 q=(p-vmin)/vsize; if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.)))) return 0.; return textureLod(vox,q,l).r; }
 float open(vec3 p,vec3 d){ float a=1.; a*=1.-.75*occ(p+d*.17,.6); a*=1.-.75*occ(p+d*.36,1.4); a*=1.-.8*occ(p+d*.75,2.3); a*=1.-.85*occ(p+d*1.5,3.2); return a; }
-vec3 space(vec3 d,float rough){ // what a plate mirrors: dark space, the lit edge of the planet, the dark ground
-  float up=-dot(d,down); float band=exp(-pow((up+.10)/(.10+.35*rough),2.)); float s=max(0.,dot(d,horizon)*.5+.5);
-  return mix(vec3(.004,.008,.018),vec3(.05,.028,.022),smoothstep(.1,-.5,up))+band*mix(vec3(.03,.10,.22),vec3(1.25,.62,.32),pow(s,3.))*(1.-.55*rough); }
-void main(){
+${space}void main(){
   int mat=int(K.x+.5); vec3 n=normalize(N); vec3 V=normalize(eye-P);
   if(mat==1){ float mu=1.; if(max(Z.x,Z.y)>.45){ float al=Z.x>Z.y?S.x:S.y,ac=Z.x>Z.y?S.y/Z.y:S.x/Z.x; float f=abs(fract(al/.135)-.5); mu=mix(1.,smoothstep(.47,.42,f)*(.55+.6*h1(vec2(floor(al/.135),K.y*50.)))*(.45+.9*ac),clamp(.06/max(fwidth(al),1e-5)*.2,0.,1.)); } o=vec4(C*mu*fade,1.); return; }
   if(mat==5){ float m=texture(tM,S).a; float worn=texture(tN,P.xy*.9).x; if(m*smoothstep(.25,.5,worn+.12)<.5) discard; }
@@ -211,9 +217,10 @@ void main(){
   // The drives light the stern, the fins and everything that looks their way.
   for(int i=0;i<6;i++){ vec3 q=noz[i].xyz-vec3(noz[i].w*2.2,0.,0.)-P; float d2=dot(q,q); vec3 l=q/sqrt(d2); float r=noz[i].w; float nd=max(0.,dot(n,l)*.85+.15); vec3 h2=normalize(l+V); float sp=pow(max(dot(n,h2),0.),mix(90.,14.,rough));
     c+=vec3(.10,.46,1.)*power*r*r*(nd*(dif*22.+.10)+sp*F0*20.)*ao/(d2+.35*r); }
-  c*=cav; c=mix(c,haze,clamp((far-14.)/70.,0.,.16));
+${more}  c*=cav; c=mix(c,haze,clamp((far-14.)/70.,0.,.16));
   o=vec4(c*fade,1.);
 }`;
+export const HULL_FS = hullFs(SPACE_PLANET);
 
 /** One drive's flame: a card along its axis, looked through step by step. */
 export const FLAME_VS = `

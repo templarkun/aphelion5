@@ -1,0 +1,47 @@
+// Outros drawn anew in high detail (designer 2026-12-24), Void Seal first: the earlier film stays in the
+// gallery to compare with, is never played after a won Campaign, and a page without fast graphics gets it.
+import { expect, it } from "vitest";
+import { FIRST_OUTROS, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
+import { camPath, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
+import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
+
+it("keeps each first version for comparison only", () => {
+  for (const f of FIRST_OUTROS) {
+    expect(OUTROS.map((o) => o.id)).toContain(f.of);
+    expect(OUTROS.map((o) => o.id)).not.toContain(f.id);
+    expect(outroFor("V1", f.id)).toBe(f);
+    expect(f.Component).not.toBe(outroFor("V1", f.of).Component);
+    for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);
+    const card = (id: string) => GALLERY_ITEMS.find((i) => i.id === `outro-${id}`)!;
+    expect(card(f.id).tag).toBe("Comparison only");
+    expect(card(f.id).seconds).toBe(card(f.of).seconds);
+  }
+});
+
+it("leads the camera through its moments without a jump", () => {
+  const keys: CamKey[] = [
+    { t: 0, pos: [0, 0, 0], aim: [10, 0, 0], f: 1, roll: 0 },
+    { t: 1, pos: [5, 1, 0], aim: [10, 2, 0], f: 2, roll: 3 },
+    { t: 4, pos: [2, 8, 1], aim: [10, 2, 5], f: 1.5, roll: 3 },
+  ];
+  for (const k of keys) expect(camPath(keys, k.t).pos).toEqual(k.pos);
+  expect(camPath(keys, 9).aim).toEqual([10, 2, 5]);
+  let last = camPath(keys, 0);
+  for (let t = 0.01; t < 4; t += 0.01) {
+    const c = camPath(keys, t);
+    expect(Math.hypot(...c.pos.map((v, i) => v - last.pos[i]!))).toBeLessThan(0.15);
+    expect(c.f).toBeLessThanOrEqual(2.0001);
+    last = c;
+  }
+});
+
+it("makes sound ribbons and noise", () => {
+  const r = new Ribbons();
+  r.eye = [0, 0, 10];
+  r.strip([[0, 0, 0], [1, 0, 0], [2, 1, 0]], () => 0.1, () => [1, 1, 1], 1);
+  expect(r.n).toBe(12);
+  expect(r.data.slice(0, r.n * 10).every(Number.isFinite)).toBe(true);
+  const b = noiseBlock(16);
+  expect(b.length).toBe(16 ** 3 * 4);
+  expect(Math.max(...b) - Math.min(...b)).toBeGreaterThan(120);
+});

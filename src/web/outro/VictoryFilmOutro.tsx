@@ -21,6 +21,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playConfirm,
@@ -62,7 +63,8 @@ import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createHomecomingScene } from "./victory/homecoming.js";
 import { createStarChartScene } from "./victory/starchart.js";
 import { createSunforgeScene } from "./victory/sunforge.js";
-import { createVoidSealScene } from "./victory/voidseal.js";
+import { createVoidSealScene } from "./victory/voidseal/index.js";
+import { createVoidSealScene as createVoidSealFirst } from "./victory/voidseal/first.js";
 import {
   actAt,
   burstsBy,
@@ -269,6 +271,9 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
   },
 };
 
+/** Void Seal as first made (2026-12-05), kept unchanged for comparison (designer 2026-12-24). */
+const VOID_SEAL_FIRST: VictoryFilm = { ...FILMS.voidseal, scene: (theme, stats) => createVoidSealFirst({ theme, stats }) };
+
 function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps & { film: VictoryFilm }): ReactElement {
   const stats = campaignStats;
   const still = useRef(isStill() || speedFactor() === 0).current;
@@ -285,6 +290,8 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
+  const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   const scene = useMemo(() => film.scene(companyTheme, stats), [film, companyTheme, stats]);
   const cues = useMemo(() => film.cues(stats).sort((a, b) => a.at - b.at), [film, stats]);
 
@@ -311,8 +318,10 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
       free = el.offsetWidth < w * 0.7 ? { x: 0, y: 0, w: Math.max(1, el.offsetLeft), h } : { x: 0, y: 0, w, h: Math.max(1, el.offsetTop) };
     };
     const draw = (now: number): void => {
+      // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
+      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
+      const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -340,6 +349,7 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
           g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
           try {
             scene.draw(g, w, h, t, free, quality);
+            if (hold) cv.dataset.held = "1";
           } catch (e) {
             // A film that cannot be drawn must never keep the player from the Debrief.
             console.error(e);
@@ -374,7 +384,10 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
     };
     raf = requestAnimationFrame(draw);
     if (still) playVictoryResolve();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      scene.dispose?.();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Jump to the end of the film behind a short white veil. */
@@ -458,4 +471,7 @@ export function SunforgeOutro(p: OutroProps): ReactElement {
 }
 export function VoidSealOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.voidseal} />;
+}
+export function VoidSealFirstOutro(p: OutroProps): ReactElement {
+  return <VictoryFilmOutro {...p} film={VOID_SEAL_FIRST} />;
 }

@@ -34,7 +34,7 @@ export interface Hull {
   spin: { x: number; z: number; speed: number };
 }
 
-class Mesh {
+export class Mesh {
   out: number[] = [];
   seed = 0;
   v(p: V3, n: V3, u: number, v: number, su: number, sv: number, c: V3, mat: number): void {

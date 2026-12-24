@@ -29,19 +29,18 @@ const DEG = Math.PI / 180;
 const ANGLE = 62 * DEG;
 const DRIFT = 0.5;
 const NEAR = 0.15;
-const FAR = 160;
 
 /* ---- Small matrices, column by column as the graphics card wants them. ---- */
-type M4 = Float32Array;
-const mulM = (a: M4, b: M4): M4 => {
+export type M4 = Float32Array;
+export const mulM = (a: M4, b: M4): M4 => {
   const o = new Float32Array(16);
   for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r]! += a[k * 4 + r]! * b[c * 4 + k]!;
   return o;
 };
 /** Rows of the turn that takes the ship's frame into the world, and its place. */
-const place = (rows: [V3, V3, V3], p: V3, k = 1): M4 =>
+export const place = (rows: [V3, V3, V3], p: V3, k = 1): M4 =>
   new Float32Array([rows[0][0] * k, rows[1][0] * k, rows[2][0] * k, 0, rows[0][1] * k, rows[1][1] * k, rows[2][1] * k, 0, rows[0][2] * k, rows[1][2] * k, rows[2][2] * k, 0, p[0], p[1], p[2], 1]);
-const turn = (roll: number, pitch: number, yaw: number): [V3, V3, V3] => {
+export const turn = (roll: number, pitch: number, yaw: number): [V3, V3, V3] => {
   const cr = Math.cos(roll);
   const sr = Math.sin(roll);
   const cp = Math.cos(pitch);
@@ -55,9 +54,9 @@ const turn = (roll: number, pitch: number, yaw: number): [V3, V3, V3] => {
   ];
 };
 /** World direction into the ship's frame. */
-const inv = (R: [V3, V3, V3], v: V3): V3 => [0, 1, 2].map((k) => v[0] * R[0][k]! + v[1] * R[1][k]! + v[2] * R[2][k]!) as V3;
+export const inv = (R: [V3, V3, V3], v: V3): V3 => [0, 1, 2].map((k) => v[0] * R[0][k]! + v[1] * R[1][k]! + v[2] * R[2][k]!) as V3;
 
-interface Cam {
+export interface Cam {
   pos: V3;
   r: V3;
   d: V3;
@@ -66,7 +65,7 @@ interface Cam {
   cx: number;
   cy: number;
 }
-function viewProj(c: Cam, w: number, h: number): M4 {
+export function viewProj(c: Cam, w: number, h: number, FAR = 160): M4 {
   const u = mul(c.d, -1);
   const V = new Float32Array([c.r[0], u[0], c.f[0], 0, c.r[1], u[1], c.f[1], 0, c.r[2], u[2], c.f[2], 0, -dot(c.r, c.pos), -dot(u, c.pos), -dot(c.f, c.pos), 1]);
   const P = new Float32Array([(2 * c.focal) / w, 0, 0, 0, 0, (2 * c.focal) / h, 0, 0, (2 * c.cx) / w - 1, 1 - (2 * c.cy) / h, (FAR + NEAR) / (FAR - NEAR), 1, 0, 0, (-2 * FAR * NEAR) / (FAR - NEAR), 0]);
@@ -180,7 +179,7 @@ function escort(i: number, t: number, go: number): { p: V3; bank: number; on: nu
 }
 
 /** Soft repeating noise, four different ones in one picture. */
-function noisePicture(n: number): Uint8Array {
+export function noisePicture(n: number): Uint8Array {
   const out = new Uint8Array(n * n * 4);
   const R = rng(4242);
   for (let ch = 0; ch < 4; ch++) {

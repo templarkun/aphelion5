@@ -95,6 +95,20 @@ export async function galleryCheck(browser, url, out) {
       await pg.mouse.click(w / 2, h / 2);
       await back("the first version of the intro", 6000);
     }
+    if (!phone) {
+      // Void Seal as first made, kept for comparison (designer 2026-12-24).
+      await play("outro-voidseal-first");
+      if (!(await pg.waitForSelector(".ou[data-outro=voidseal]", { timeout: 5000 }).then(() => true, () => false))) fails.push(`${w}: no first version of Void Seal`);
+      await pg.waitForTimeout(1500);
+      await pg.mouse.click(w / 2, h / 3);
+      await pg.waitForTimeout(150);
+      await pg.mouse.click(w / 2, h / 3);
+      const r1 = pg.locator("[data-action=outro-return]");
+      await r1.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      await pg.waitForTimeout(1200);
+      await r1.click().catch(() => {});
+      await back("the first version of Void Seal", 10000);
+    }
     // An outro: skipped to its Debrief, whose button says Gallery and goes back there through the gate.
     await play(phone ? "outro-withdrawal" : "outro-starchart");
     await pg.waitForSelector(".ou", { timeout: 5000 }).catch(() => {});
