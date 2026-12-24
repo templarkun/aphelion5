@@ -61,6 +61,9 @@ async function filmSounds(browser, url, errors) {
     ["orbital", /^music-film-orbital$/, ["sky-beam", "flagship-arrive", "orbital-lock", "sat-snap", "grid-sweep", "asset-secured", "claim-build", "claim-beacon", "claim-dawn"]],
     ["terraformer2", /^music-film-terraformer2(-2)?$/, ["bay-doors", "retro-thrust", "reentry-streak", "terraform-shockwave", "world-dawn", "world-wave"]],
     ["sunforge", /^music-film-sunforge(-2)?$/, ["forge-swarm", "forge-shell", "forge-keystone", "forge-eclipse", "forge-thrum", "forge-ignite", "forge-jets", "forge-relay", "forge-lattice"]],
+    ["surface", /^music-film-surface(-2)?$/, ["spire-ignition", "atmosphere-clear", "water-flow", "lifter-pass", "river-flight", "bridge-lock", "river-sea", "ship-descend"]],
+    ["starchart", /^music-film-starchart$/, ["chart-charge", "chart-jump", "star-ignite", "constellation-link", "chart-return", "chart-unfold", "star-nova", "chart-ascend", "galaxy-wave"]],
+    ["signal", /^music-film-signal$/, ["hostile-surge", "sector-fall", "signal-glitch", "beacon-lost", "screen-off"]],
   ]) {
     await clear();
     await playOutro(pg, id);

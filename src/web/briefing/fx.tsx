@@ -49,7 +49,8 @@ function useFrames(ref: React.RefObject<HTMLCanvasElement | null>, draw: (g: Can
       if (inFilm || !filmOver()) {
         t += dt;
         const [w, h] = fit(cv, g);
-        draw(g, w, h, dt, t);
+        // A canvas with no size yet, or hidden, has nothing to show (some gradients cannot be made that small).
+        if (w >= 2 && h >= 2) draw(g, w, h, dt, t);
       }
       // Reduced motion: a still picture, redrawn slowly (it follows resizes).
       raf = isStill() ? window.setTimeout(() => frame(performance.now()), 500) : requestAnimationFrame(frame);

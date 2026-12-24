@@ -125,7 +125,7 @@ Modules held, and the game's statistics, counted by the engine as the game is pl
 (`GameStats` in `src/engine/events.ts`): Overloads, Module runs, units destroyed, Flares and
 Sleepers triggered, Gyros drained. A statistics and achievements page will use them later.
 
-Sound: the films are silent. `../briefing/soundHooks.ts` holds empty functions already called
+Sound: most films have a score, background and effects (`../filmSound.ts`; Star Chart not yet). `../briefing/soundHooks.ts` holds empty functions already called
 at the right moments (`playBayDoorsOpen`, `playReentryStreak`, `playTerraformShockwave`,
 `playVictoryResolve`, for 2.0 `playRetroThrust`, for Surface Terraform `playSpireIgnition` (once
 per spire; the far beams are silent), `playAtmosphereClear`, `playWaterFlow` and `playVictoryResolve`,

@@ -253,7 +253,7 @@ Not wanted: orchestral / choir / taiko / brass fanfares, anything "won a maratho
 
 ### Film sound in the game, deep bass, and noise to avoid (2026-12-24)
 
-In the game since 2026-12-24: the Capital ship intro (its score also under the 1.5 s intro and the mission intro), Void Seal, Withdrawal, Homecoming, Orbital Claim, Terraformer 2.0, Sunforge (`src/web/filmSound.ts`: score, background sounds, loudness of each effect; files `music-film-<id>.mp3` stereo 96 kbps, `ambient-film-<name>.mp3`; loaded only when the film plays). A film's score is lined up on its biggest moment (the burn at 9.3 s, the release at 16.3 s, the jump at 7.3 s).
+In the game since 2026-12-24: the Capital ship intro (its score also under the 1.5 s intro and the mission intro), Void Seal, Withdrawal, Homecoming, Orbital Claim, Terraformer 2.0, Sunforge, Surface Terraform, Signal Lost, Star Chart (`src/web/filmSound.ts`: score, background sounds, loudness of each effect; files `music-film-<id>.mp3` stereo 96 kbps, `ambient-film-<name>.mp3`; loaded only when the film plays). A film's score is lined up on its biggest moment (the burn at 9.3 s, the release at 16.3 s, the jump at 7.3 s).
 
 **What gives the deep bass** (measured in the intro, which the designer liked: "My home PC sound system was shaking ... movie-like"): (1) a long layer at 45-80 Hz, about 10 dB louder than the middle tones; (2) under each big hit a sub drop, a pure tone sliding down from about 90 to 40 Hz in half a second, and a low rumble below it; (3) a quieter moment just before the hit. Generated effects alone are often thin down there, so the drop and the rumble are added when the file is mastered. In a prompt: "massive sub bass boom, movie theatre low end, clean tone". Small phone and tablet speakers cannot play these tones; the hits keep enough middle tones to be heard there.
 
@@ -278,7 +278,7 @@ Prompts that worked:
 
 ### Surface Terraform, the longer film (2026-12-24)
 
-20.5 s, Debrief at 18.0 s (`src/web/outro/surface/river.ts`). Everything up to 10 s is as before (plumes 1.4 / 1.75 / 2.05 s, the eye opens 3.15 s, sun 5.0 s, water 6.6 s); the last chord is now at 16.6 s. New names, no files yet:
+20.5 s, Debrief at 18.0 s (`src/web/outro/surface/river.ts`). Everything up to 10 s is as before (plumes 1.4 / 1.75 / 2.05 s, the eye opens 3.15 s, sun 5.0 s, water 6.6 s); the last chord is now at 16.6 s. New names (in the game since 2026-12-24, with `sfx-ship-descend` at 15.6 s, the ship coming down over the sea; two scores, one at random):
 
 | Name | When | What happens |
 | --- | --- | --- |
@@ -289,19 +289,29 @@ Prompts that worked:
 
 Made here from the sounds already in the game (no credits): a sub drop under each hit of `reveal-omega`, `flagship-hit`, `overload-start`, `ally-drop`, `mecha-land` and `destroyed` (every version); `reveal-omega` also has a soft tail (its file was cut off at 1.5 s, which clicked). `sfx-forge-keystone` (1-3) are cut from the deep drops in `sfx-forge-shell`, each starting with its hit. The script is in the project files, `audio/film-batch-20/mk.py`.
 
+### Signal Lost (2026-12-24)
+
+In the game: score `music-film-signal`, room `ambient-film-signal-room` (gone with the display at 7.5 s), effects hostile-surge 0.4 s, `sfx-sector-fall` (two versions) as each ring falls (0.95 / 2.05 / 3.2 / 4.3 / 5.4 s), signal-glitch 2.9 and 4.7 s, beacon-lost 6.3 s, screen-off 6.8 s. Their tops are cut (the first ones rustled).
+
 ### Star Chart with the ship's jump (2026-12-24)
 
 23.4 s, Debrief at 20.4 s (`src/web/outro/victory/starchart/leap.ts`). The first film's moments all come 2.4 s later:
 
 | When | What happens | Sound |
 | --- | --- | --- |
-| 0.5 s, 1.8 s long, rising | The ship close by; light is drawn in to her bow | `sfx-chart-charge` (new) |
-| 2.3 s | She jumps: white flash, she becomes a streak of light | `sfx-chart-jump` (new) |
+| 0.5 s, 1.8 s long, rising | The ship close by; light is drawn in to her bow | `sfx-chart-charge` (made 2026-12-24) |
+| 2.3 s | She jumps: white flash, she becomes a streak of light | `sfx-chart-jump` (made 2026-12-24) |
 | 3.4 to 6.8 s | A star lights for each mission won | `sfx-star-ignite` |
 | 7.5 s | The links are drawn | `sfx-constellation-link` |
-| 7.75 s | The ship drops out of the jump, large and calm | `sfx-chart-return` (new) |
+| 7.75 s | The ship drops out of the jump, large and calm | `sfx-chart-return` (made 2026-12-24) |
 | 9.9 s, 1.4 s long | The star chart unfolds | `sfx-chart-unfold` |
 | 11.9 s, then 12.8 s | The stars give their light; a new star is born (the biggest moment) | `sfx-star-nova` at 12.8 s |
 | 13.3 to 16.6 s | The camera flies back to the whole galaxy | `sfx-chart-ascend` |
 | 17.0 to 20.0 s | A wave of light crosses the galaxy; its core answers at about 17.6 s | `sfx-galaxy-wave` |
 | 19.8 s | Last chord | |
+
+In the game since 2026-12-24: the approved score and effects, the same cut begun 2.4 s earlier with a short breath before the jump (`music-film-starchart`, background `ambient-film-galaxy`). The first film (lighter films) plays the same score from 2.4 s in (`soundLead`).
+
+### Pieces heard as they touch (2026-12-24)
+
+Homecoming: `sfx-home-crystal` (1-3) now starts with its hit, 0.4 s after the light arrives, as the pieces touch the ring (`HOMEWARD.LOCK`); before, it swelled first. Surface Terraform: `sfx-lifter-pass` 9.5 s (overhead at 10.9 s), `sfx-bridge-lock` 12.25 and 13.65 s as the bridges' halves meet. Script: project files `audio/film-batch-21/mk.py`.

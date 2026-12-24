@@ -148,6 +148,8 @@ interface VictoryFilm {
   STILL_AT: number;
   /** Shorter than its score (the first Homecoming, 11.6 s). */
   short?: boolean;
+  /** How far into its score's film this one starts, s (the first Star Chart has no jump). */
+  soundLead?: number;
   cues: (stats: CampaignStats) => Cue[];
   scene: (theme: CompanyTheme, stats: CampaignStats) => LossScene;
   caption: (t: number, act: number, stats: CampaignStats) => string;
@@ -160,6 +162,7 @@ const won = (s: CampaignStats) => Math.max(1, s.missions.length);
 /** Star Chart as first made (2026-11-27): a comet runs the Campaign's road. */
 const STAR_CHART_FIRST: VictoryFilm = {
   id: "starchart",
+  soundLead: LEAD,
   ...CHART,
   cues: (s) => [
     ...starTimes(won(s)).map((at, i, all) => ({ at, play: () => playStarIgnite(i, all.length) })),
@@ -220,7 +223,7 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
       { at: HOMEWARD.ESCORT_AT + 0.8, play: playEscortFlyby },
       { at: HOMEWARD.SPIRAL_AT, play: playEscortSpiral },
       ...crystalTimes(won(s)).map((at, i, all) => ({ at: at - HOMEWARD.RISE, play: () => playHomeStream(i, all.length) })),
-      ...crystalTimes(won(s)).map((at, i, all) => ({ at, play: () => playHomeCrystal(i, all.length) })),
+      ...crystalTimes(won(s)).map((at, i, all) => ({ at: at + HOMEWARD.LOCK, play: () => playHomeCrystal(i, all.length) })),
       { at: HOMEWARD.DOCK_AT, play: playDockingClamp },
       { at: HOMEWARD.WEAVE_AT, play: playHomeShell },
       { at: HOMEWARD.WAVE_AT, play: playHomeWave },
@@ -402,7 +405,7 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       if (!clock.current.start) {
         clock.current.start = now;
-        if (!still && !hold && film.id in FILM_SOUND) sound.current = playFilm(film.id as FilmSoundId, () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);
+        if (!still && !hold && film.id in FILM_SOUND) sound.current = playFilm(film.id as FilmSoundId, () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump + (film.soundLead ?? 0), speed);
       }
       const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();

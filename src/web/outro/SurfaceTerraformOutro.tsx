@@ -13,8 +13,8 @@
  * live telemetry from surface/telemetry.ts). Built the same way as 2.0: the same props,
  * the shared Debrief card (Debrief.tsx) and "Tap twice to skip" (SkipHint.tsx), every moving thing
  * worked out from the time alone, the speed setting, one still picture with reduced motion or the
- * Instant speed, and a softer picture on a slow machine. Silent: the sound hooks
- * (briefing/soundHooks.ts) are called at the right moments.
+ * Instant speed, and a softer picture on a slow machine. Its sound: filmSound.ts (one of two
+ * scores at random) and the sound hooks (briefing/soundHooks.ts).
  *
  * Since 2026-12-24 (designer: better visuals for all outros, longer victory outros with new scenes) the film is
  * the high-detail one (surface/hd.ts), which goes on once the river is full: a flight down it, then out over a
@@ -27,9 +27,11 @@ import { wantsHighDetail } from "../film/films.js";
 import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { clamp } from "../briefing/styles/intro2/math3.js";
-import { playAtmosphereClear, playConfirm, playRiverFlight, playRiverSea, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
+import { playFilm, type FilmPlayer } from "../filmSound.js";
+import { playAtmosphereClear, playBridgeLock, playConfirm, playLifterPass, playRiverFlight, playRiverSea, playShipDescend, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
 import type { FreeArea } from "./loss/kit.js";
 import { createSurfaceFilm, createSurfaceFirst } from "./surface/index.js";
+import { BRIDGE_RUN, BRIDGES } from "./surface/works.js";
 import { RIVER, riverAct } from "./surface/river.js";
 import { readoutAt, type Readout } from "./surface/telemetry.js";
 import { ACT_NAMES, actAt, DEBRIEF_AT, farCount, farTimes, FILM_SECONDS, fireTimes, firedBy, RESOLVE_AT, SPIRES, STILL_AT, VORTEX_AT, WATER_AT } from "./surface/timeline.js";
@@ -86,6 +88,7 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
   const mark = useRef<HTMLDivElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
   // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
   const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   /** Where the horizon is in the picture last drawn (the recon feed's mark). */
@@ -100,14 +103,19 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
     const g = cv?.getContext("2d");
     if (!cv || !g) return void setPhase("debrief");
     const cues: Cue[] = [
-      // One for each spire as it fires its beam.
-      ...fireTimes().map((at): Cue => ({ at, play: playSpireIgnition })),
+      // One for each spire as it fires its beam (the sound's hit is a moment after its start).
+      ...fireTimes().map((at): Cue => ({ at: at - 0.1, play: playSpireIgnition })),
       { at: VORTEX_AT, play: playAtmosphereClear },
       { at: WATER_AT, play: playWaterFlow },
       ...(longer
         ? [
             { at: RIVER.FLIGHT_AT, play: playRiverFlight },
+            // The sound swells for 1.4 s before they are overhead.
+            { at: RIVER.LIFTERS_AT - 1.4, play: playLifterPass },
+            // The halves slow down as they meet: they touch a moment before they stand still.
+            ...BRIDGES.map((b): Cue => ({ at: b.at + BRIDGE_RUN - 0.1, play: playBridgeLock })),
             { at: RIVER.SEA_AT, play: playRiverSea },
+            { at: RIVER.SHIP_AT, play: playShipDescend },
           ]
         : []),
       { at: film.RESOLVE_AT, keep: true, play: playVictoryResolve },
@@ -155,7 +163,10 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
-      clock.current.start ||= now;
+      if (!clock.current.start) {
+        clock.current.start = now;
+        if (!still && !hold) sound.current = playFilm("surface", () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);
+      }
       const t = hold || still ? hold || film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
       const r = cv.getBoundingClientRect();
       const w = r.width;
@@ -216,6 +227,8 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
       if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
+        // The first film is shorter than the score: its calm end comes with the Debrief.
+        if (!longer) sound.current?.skip();
       }
       raf = requestAnimationFrame(draw);
     };
@@ -223,6 +236,7 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
     if (still) playVictoryResolve();
     return () => {
       cancelAnimationFrame(raf);
+      sound.current?.stop();
       scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -233,6 +247,7 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
+    sound.current?.skip();
     clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);
