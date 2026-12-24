@@ -108,19 +108,20 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
       const c = Math.max(0, t - 12);
       return bodyOf(turn((1.2 * Math.sin(t * 0.5) - 1) * DEG, 0.5 * Math.sin(t * 0.37) * DEG, -24 * DEG), [-1 + 0.10 * t + 1.2 * c * c, HIGH + 0.15 * Math.sin(t * 0.6) + 6.5 * c * c, 0], 1);
     }
-    // The last scene (designer 2026-12-24: "a way to show a ship closer/bigger in the final scene"): she comes from
-    // behind, close over the camera, and sails on in front of it, over the living world.
+    // The last scene (designer 2026-12-24: "a way to show a ship closer/bigger in the final scene", then "now he is
+    // blocking the terraform finished job ... something in between"): she comes from behind, close over the camera,
+    // and flies on to the edge of the picture, over the horizon: large, with the whole finished world in view under her.
     const c = camPath(WAY, t);
     const f = unit(sub(c.aim, c.pos));
     const r = unit(cross(f, [0, 1, 0]));
+    const over = cross(r, f);
     const u = 1 - Math.pow(1 - clamp((t - SHE_COMES) / 5.2), 2.4);
-    // Over the camera and to its left until her drives are well past it; then she sinks into the middle of the picture.
-    const sink = smooth(0.62, 1, u);
+    const away = smooth(0.62, 1, u);
     const late = Math.max(0, t - 19);
-    const at = add(c.pos, add(mul(f, lerp(-17, 21.5, u) + 0.12 * late), add(mul(r, lerp(-6.5, 1.6, sink)), [0, lerp(7.2, 0.6, sink) + 0.12 * Math.sin(t * 0.6), 0])));
+    const at = add(c.pos, add(mul(f, lerp(-17, 34, u) + 0.15 * late), add(mul(r, lerp(6.5, 9.4, away)), mul(over, lerp(7.2, 10.6, away) + 0.12 * Math.sin(t * 0.6)))));
     // Her course: ahead with the camera, easing round until her side shows.
     const way = Math.atan2(-f[2], f[0]) / DEG;
-    return bodyOf(turn((2.5 - 3.5 * smooth(16, 20, t)) * DEG, (6 * Math.sin(Math.PI * u) - 2) * DEG, (way - lerp(4, 52, smooth(16.0, 21.5, t)) - 0.5 * late / (1 + late * 0.05)) * DEG), at, 1);
+    return bodyOf(turn((2.5 - 3.5 * smooth(16, 20, t)) * DEG, (6 * Math.sin(Math.PI * u) - 2) * DEG, (way - lerp(4, 56, smooth(15.9, 19.6, t)) - 0.5 * late / (1 + late * 0.05)) * DEG), at, 1);
   };
   /** Pylon i: where it is, how upright (0 lying, 1 standing), how far its wings are open, how hard it brakes. */
   function pylonAt(i: number, t: number): { b: Body; open: number; burn: number } {
