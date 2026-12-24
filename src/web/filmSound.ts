@@ -142,7 +142,7 @@ export const LEVELS: Record<string, number> = {
   "world-wave": 1,
   "forge-swarm": -7,
   "forge-shell": -3,
-  "forge-keystone": -6,
+  "forge-keystone": -3,
   "forge-eclipse": -6,
   "forge-thrum": -3,
   "forge-ignite": -4,

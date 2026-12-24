@@ -644,6 +644,8 @@ test("Sunforge: the longest victory film, in five acts; the swarm in act 1, the 
     const keys = VT.keystoneTimes(n);
     expect(keys.length).toBe(Math.min(12, n));
     for (const k of keys) expect(act(k)).toBe(3);
+    // Each is heard as it touches the shell, a moment before its flash, after the last ordinary panel (designer 2026-12-24).
+    expect(keys[0]! - F.KEY_LAND).toBeGreaterThan(F.PANEL_END);
     expect(VT.panelsBy(F.PANEL_AT - 0.01, n)).toBe(0);
     expect(VT.panelsBy(F.PANEL_END, n)).toBe(VT.panelCount(n));
     expect(VT.panelCount(n) + VT.keystoneCount(n)).toBe(VT.FORGE_TILES);

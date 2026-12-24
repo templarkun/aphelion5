@@ -270,6 +270,8 @@ export const FORGE = {
   /** One keystone per mission won closes the last gaps (sound hook, once each), from KEY_AT to KEY_END. */
   KEY_AT: 11.5,
   KEY_END: 12.9,
+  /** A keystone slows down as it lands: it touches the shell this long before it flashes, and that is when it is heard (designer 2026-12-24). */
+  KEY_LAND: 0.1,
   /** Total eclipse (sound hook); the shell thrums in the dark (sound hook, twice). */
   DARK_AT: 13.2,
   THRUM: [13.8, 14.45] as const,

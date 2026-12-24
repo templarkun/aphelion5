@@ -229,7 +229,7 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
     cues: (s) => [
       { at: FORGE.SWARM_AT, play: playSunforgeSwarm },
       { at: FORGE.PANEL_AT, play: playSunforgeShell },
-      ...keystoneTimes(won(s)).map((at, i, all) => ({ at, play: () => playSunforgeKeystone(i, all.length) })),
+      ...keystoneTimes(won(s)).map((at, i, all) => ({ at: at - FORGE.KEY_LAND, play: () => playSunforgeKeystone(i, all.length) })),
       { at: FORGE.DARK_AT, play: playSunforgeEclipse },
       ...FORGE.THRUM.map((at, i) => ({ at, play: () => playSunforgeThrum(i) })),
       { at: FORGE.IGNITE_AT, play: playSunforgeIgnite },

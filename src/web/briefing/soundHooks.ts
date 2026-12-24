@@ -276,7 +276,7 @@ export function playSunforgeSwarm(): void {
 export function playSunforgeShell(): void {
   fx("forge-shell");
 }
-/** Sunforge, Act 3: one keystone per mission won locks into the last gaps (index of of). */
+/** Sunforge, Act 3: one keystone per mission won lands in the last gaps (index of of): a deep drop at the moment it touches the shell. */
 export function playSunforgeKeystone(_index: number, _of: number): void {
   fx("forge-keystone");
 }

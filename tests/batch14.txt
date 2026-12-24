@@ -1793,6 +1793,21 @@ then: the mission intro before the Field (about 5 s): the second half of the mai
       about 2 s after it. A tap skips: the last chord rings out.
 then: a saved game opens under the short intro: its music, too, waits for the intro to end.
 
+id: T14_FSND_05
+title: Sunforge's last plates are heard the moment they land
+source: designer 2026-12-24 ("The sound should be triggered as soon as it is dropped into place. For "visual clicks" you can use any of the distance-sounding low freq drops")
+given: the Animations gallery > Sunforge, sound on, either score
+then: from 11.4 s each keystone (one per mission won) is heard as one of three deep drops, the same as those at 5 and 6 s,
+      starting at once as it touches the shell; nothing sounds after its flash.
+
+id: T14_FSND_06
+title: Deeper bass in six gameplay sounds
+source: designer 2026-12-24 ("All of them. Pay attention to the first sound; it has a click artifact at the end")
+given: sound on, a game
+then: an Omega revealed, a hit on the Flagship, an Overload starting, an Allied Drop, a Mecha landing after a move and a
+      unit destroyed have a deep bass under them, in every version of each sound.
+then: the Omega's sound rings out to silence in about 3 s (it was cut off at 1.5 s, with a click).
+
 id: T14_ANIM_14
 title: Star Chart in high detail; the first version kept for comparison
 source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the sixth; screen only, no rule change)

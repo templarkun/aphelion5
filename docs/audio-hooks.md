@@ -284,3 +284,7 @@ Prompts that worked:
 | --- | --- | --- |
 | `sfx-river-flight` | 10.2 s, 4.6 s long | The camera flies low and fast down the river, past a spire on the right (about 11.6 s) and one on the left (about 12.5 s) |
 | `sfx-river-sea` | 14.8 s, about 3 s, deep and wide | The canyon walls fall away and the new sea opens |
+
+### Deeper gameplay bass and Sunforge's plates (2026-12-24)
+
+Made here from the sounds already in the game (no credits): a sub drop under each hit of `reveal-omega`, `flagship-hit`, `overload-start`, `ally-drop`, `mecha-land` and `destroyed` (every version); `reveal-omega` also has a soft tail (its file was cut off at 1.5 s, which clicked). `sfx-forge-keystone` (1-3) are cut from the deep drops in `sfx-forge-shell`, each starting with its hit. The script is in the project files, `audio/film-batch-20/mk.py`.
