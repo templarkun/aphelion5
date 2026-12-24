@@ -117,6 +117,24 @@ function buffer(name: string): Promise<AudioBuffer | undefined> {
   return p;
 }
 
+/**
+ * The last step before the speakers (designer 2026-12-24, deep bass): only the very loudest moments are
+ * held down, so a bass drop under the music never crackles. Below -3 dB nothing changes (the gain
+ * after it takes back the lift browsers add by themselves).
+ */
+export function limiter(c: BaseAudioContext): AudioNode {
+  const l = c.createDynamicsCompressor();
+  l.threshold.value = -3;
+  l.knee.value = 0;
+  l.ratio.value = 20;
+  l.attack.value = 0.002;
+  l.release.value = 0.15;
+  const back = c.createGain();
+  back.gain.value = 10 ** ((-0.6 * 2.85) / 20);
+  l.connect(back).connect(c.destination);
+  return l;
+}
+
 /** Makes the player on the first tap or key (phones allow sound only then) and unpacks the files. */
 export function unlock(): void {
   if (typeof window === "undefined") return;
@@ -128,15 +146,16 @@ export function unlock(): void {
     } catch {
       return;
     }
+    const master = limiter(ctx);
     for (const b of BUSES) {
       const g = ctx.createGain();
       g.gain.value = level(vol[b.id]);
-      g.connect(ctx.destination);
+      g.connect(master);
       gains[b.id] = g;
     }
     // Unpack every effect and ambient file now, a few at a time, so the first play of each is
-    // instant; music is unpacked when it is about to play (music.ts).
-    const names = Object.keys(files).filter((n) => !n.startsWith("music-"));
+    // instant; music and the films' backgrounds are unpacked when about to play (music.ts, filmSound.ts).
+    const names = Object.keys(files).filter((n) => !n.startsWith("music-") && !n.startsWith("ambient-film-"));
     const next = () => {
       const n = names.shift();
       if (n) void buffer(n).then(next);
@@ -234,4 +253,4 @@ function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } 
 }
 
 /** Test hooks: the sounds the page knows, and the last ones asked for (the browser check reads them). */
-if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(files).length });
+if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(files).length, __soundNames: () => Object.keys(files) });

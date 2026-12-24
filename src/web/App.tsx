@@ -31,7 +31,7 @@ import { filmsByName } from "./film/films.js";
 import { IntroSequence } from "./briefing/IntroSequence.js";
 import { applyLoadout } from "./briefing/launch.js";
 import { type IntroMode, introMode } from "./briefing/prefs.js";
-import { briefStyle } from "./briefing/styles/index.js";
+import { briefStyle, STYLES } from "./briefing/styles/index.js";
 import { GateHost, runGate } from "./briefing/Gate.js";
 import { MissionIntro } from "./briefing/MissionIntro.js";
 import { hasOutro, OutroPreview, VictoryOutro } from "./outro/VictoryOutro.js";
@@ -158,7 +158,9 @@ export function App() {
 
   // The Command Deck plays the main theme (music.ts); an outro played from the gallery has its own sound.
   const onDeck = !playtest && (!game || inMenu);
-  const deckQuiet = !!outroPreview;
+  // So does an intro that has a score: the theme comes in as its last chord fades.
+  const introScore = (intro === "full" && !!briefStyle().intro.sound) || (!!introPreview && !!STYLES.find((s) => s.id === introPreview.style)?.intro.sound);
+  const deckQuiet = !!outroPreview || introScore;
   useEffect(() => {
     if (onDeck) setMusicMode(deckQuiet ? "off" : "menu");
   }, [onDeck, deckQuiet]);

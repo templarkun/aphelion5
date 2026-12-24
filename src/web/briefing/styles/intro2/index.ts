@@ -10,9 +10,10 @@
  */
 
 import type { BriefStyle, IntroFilm } from "../types.js";
+import { playEnginesIgnite, playIntroBurn } from "../../soundHooks.js";
 import { createAmbient } from "./ambient.js";
 import { Lock } from "./Lock.js";
-import { createScene as createFirst, FULL_SECONDS, LOCK_AT, SHORT_SECONDS, TITLE_AT } from "./first.js";
+import { BURN_AT, createScene as createFirst, FULL_SECONDS, IGNITE_AT, LOCK_AT, SHORT_SECONDS, TITLE_AT } from "./first.js";
 import { createScene } from "./scene.js";
 
 const film: IntroFilm = {
@@ -22,6 +23,11 @@ const film: IntroFilm = {
   titleAt: TITLE_AT,
   stillAt: 8.8,
   create: createScene,
+  sound: "intro",
+  cues: [
+    { at: IGNITE_AT, play: playEnginesIgnite },
+    { at: BURN_AT, play: playIntroBurn },
+  ],
   lines: { full: "ORBIT REACHED · COMMAND DECK OPENING", short: "WELCOME BACK, COMMANDER" },
 };
 

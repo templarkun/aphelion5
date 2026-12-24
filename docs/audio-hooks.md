@@ -250,3 +250,19 @@ Not wanted: orchestral / choir / taiko / brass fanfares, anything "won a maratho
 | `sfx-claim-build` | 10.0 s, 3.8 s long, deep and rolling outwards | Spires of metal and light push up out of the ground in a wave, white-hot at the foot |
 | `sfx-claim-beacon` | 15.7-17.6 s, one per mission won | A far-off beacon beam lights on the horizon, a ring of light over the ground |
 | `sfx-claim-dawn` | 16.8 s, swelling to 20.2 s | The sun comes up over the claimed world |
+
+### Film sound in the game, deep bass, and noise to avoid (2026-12-24)
+
+In the game since 2026-12-24: the Capital ship intro, Void Seal, Withdrawal (`src/web/filmSound.ts`: score, background sounds, loudness of each effect; files `music-film-<id>.mp3` stereo 112 kbps, `ambient-film-<name>.mp3`; loaded only when the film plays). A film's score is lined up on its biggest moment (the burn at 9.3 s, the release at 16.3 s, the jump at 7.3 s).
+
+**What gives the deep bass** (measured in the intro, which the designer liked: "My home PC sound system was shaking ... movie-like"): (1) a long layer at 45-80 Hz, about 10 dB louder than the middle tones; (2) under each big hit a sub drop, a pure tone sliding down from about 90 to 40 Hz in half a second, and a low rumble below it; (3) a quieter moment just before the hit. Generated effects alone are often thin down there, so the drop and the rumble are added when the file is mastered. In a prompt: "massive sub bass boom, movie theatre low end, clean tone". Small phone and tablet speakers cannot play these tones; the hits keep enough middle tones to be heard there.
+
+**Never: the "old plastic bag" noise** (designer 2026-12-24): dry, uneven crackling above about 1,500 Hz that goes on after a sound's start. It comes from prompts with crackle, sizzle, electric, sparks, debris. Say "clean and smooth, no crackle, no rustle, no hiss, no sparks" instead and cut thumps above about 750-1,000 Hz. A confirming tone must rise, not fall (the first orbit lock fell and sounded like a failure).
+
+Prompts that worked:
+
+- Anchor launch: "A heavy magnetic cannon launching a large metal anchor from a warship: one deep solid thump with a clean smooth low electromagnetic pulse sliding down in pitch, massive sub bass, movie trailer weight, clean tone, no crackle, no rustle, no noise, no hiss, no whoosh"
+- Anchor strike: "A gigantic metal anchor slamming home and locking: one single deep solid impact, like a huge vault door struck underwater, with a clean low bell-like resonance ringing out and a massive sub bass boom, cinematic, clean tone, no crackle, no sizzle, no electricity, no rustle, no debris"
+- Jump: "A massive capital starship jumping to faster than light right in front of the camera: an immediate gigantic deep boom, space itself bending with a huge low pitch dive, then a long rolling sub bass rumble fading into the distance, enormous weight, movie theatre low end, no hiss, no crackle, no high whoosh"
+- Jump charge: "A huge starship jump drive gathering power: a deep throbbing engine hum that swells steadily louder and slowly rises in pitch over two seconds, heavy sub bass pulses getting faster, stops at full power, warm and massive, no whine, no crackle, no hiss"
+- Grid sweep (Orbital Claim, for approval): "A vast energy grid powering up and sweeping out across a planet: a deep smooth synth power-up hum that swells outward and settles, thick warm low tones, heavy sub bass, clean and continuous, no crackle, no electric sparks, no zaps, no rustle, no hiss, cinematic sci-fi"

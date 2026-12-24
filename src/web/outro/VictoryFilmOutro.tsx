@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactEle
 import { readPref } from "../briefing/prefs.js";
 import { filmFrame } from "../film/FilmFps.js";
 import { wantsHighDetail } from "../film/films.js";
+import { FILM_SOUND, playFilm, type FilmPlayer, type FilmSoundId } from "../filmSound.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playConfirm,
@@ -61,6 +62,9 @@ import {
   playVictoryResolve,
   playVoidCollapse,
   playVoidDrone,
+  playVoidShipPass,
+  playSealWeb,
+  playSealBeacon,
   playVoidRelease,
 } from "../briefing/soundHooks.js";
 import { Debrief } from "./Debrief.js";
@@ -107,6 +111,7 @@ import {
   anchorTimes,
   anchorsBy,
   beaconsBy,
+  beaconTimes,
   starsBack,
   threadsBy,
   netOf,
@@ -257,7 +262,10 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
       { at: VOID.DRONE_AT, play: playVoidDrone },
       ...anchorTimes(won(s)).map((at, i, all) => ({ at, play: () => playSealAnchorLaunch(i, all.length) })),
       ...anchorTimes(won(s)).map((at, i, all) => ({ at: at + VOID.ANCHOR_FLY, play: () => playSealAnchorStrike(i, all.length) })),
+      { at: VOID.PASS_AT, play: playVoidShipPass },
       { at: VOID.RING_AT, play: playSealWeave },
+      { at: VOID.WEAVE_AT, play: playSealWeb },
+      ...beaconTimes(won(s)).map((at) => ({ at, play: playSealBeacon })),
       ...VOID.THRUM.map((at, i) => ({ at, play: () => playSealThrum(i) })),
       { at: VOID.CHARGE_AT, play: playSealLanceCharge },
       { at: VOID.FIRE_AT, play: playSealLanceFire },
@@ -334,6 +342,7 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
   // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
   const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   const scene = useMemo(() => film.scene(companyTheme, stats), [film, companyTheme, stats]);
@@ -364,7 +373,10 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
-      clock.current.start ||= now;
+      if (!clock.current.start) {
+        clock.current.start = now;
+        if (!still && !hold && film.id in FILM_SOUND) sound.current = playFilm(film.id as FilmSoundId, () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);
+      }
       const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
@@ -433,6 +445,7 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
     if (still) playVictoryResolve();
     return () => {
       cancelAnimationFrame(raf);
+      sound.current?.stop();
       scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -443,6 +456,7 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
+    sound.current?.skip();
     clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);

@@ -407,6 +407,8 @@ export const VOID = {
   /** The camera tilts down from the void and the Flagship glides into the picture (sound hook: the void's drone at 0.3 s). */
   DRONE_AT: 0.3,
   REVEAL_AT: 0.9,
+  /** The Flagship passes close to the camera (sound hook). */
+  PASS_AT: 1.6,
   SETTLE_AT: 4.2,
   /** The anchors: the first leaves at ANCHOR_AT (sound hook, once each), the last no later than ANCHOR_AT + ANCHOR_SPAN, at most ANCHOR_STEP apart; each flies ANCHOR_FLY to the rim (sound hook as it strikes). */
   ANCHOR_AT: 4.9,
