@@ -1624,7 +1624,7 @@ when: Automatic (the default)
 then: the high-detail films play; after one that was not smooth even at its lowest detail, this device plays the
       first versions from the next time on.
 when: Light
-then: the first versions play (Capital ship intro, Void Seal, Homecoming). The Animations gallery still shows
+then: the first versions play (the Capital ship intro and every outro redrawn in high detail). The Animations gallery still shows
       the film each card names.
 when: High detail
 then: the high-detail intro plays however slow it is.
