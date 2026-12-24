@@ -3,7 +3,7 @@
 // writes small copies to art/audio/: one channel, 44.1 kHz, silence cut from both ends, a short fade
 // at the end; 96 kbps for effects, 128 kbps for ambient, 80 kbps for music (music is minutes long:
 // about 7 MB for the first set; designer 2026-12-19). The game packs art/audio/ into
-// (the films' scores, music-film-*, keep two channels at 112 kbps: they are short and meant to be big)
+// (the films' scores, music-film-*, keep two channels at 96 kbps, their backgrounds take 80: they are short and meant to be big)
 // the one HTML file, so smaller files open faster on a phone. Needs ffmpeg (on the build machine).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -21,7 +21,7 @@ for (const f of files) {
   const trim = "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.005";
   const filters = sfx ? [trim, "areverse", trim, "areverse"] : [];
   const out = `${OUT}/${name}.mp3`;
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${SRC}/${f}`, ...(filters.length ? ["-af", filters.join(",")] : []), "-ac", name.startsWith("music-film-") ? "2" : "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", sfx ? "96k" : name.startsWith("music-film-") ? "112k" : name.startsWith("music-") ? "80k" : "128k", "-map_metadata", "-1", "-id3v2_version", "0", out]);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${SRC}/${f}`, ...(filters.length ? ["-af", filters.join(",")] : []), "-ac", name.startsWith("music-film-") ? "2" : "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", sfx ? "96k" : name.startsWith("music-film-") ? "96k" : name.startsWith("music-") ? "80k" : name.startsWith("ambient-film-") ? "80k" : "128k", "-map_metadata", "-1", "-id3v2_version", "0", out]);
   bytes += readdirSync(OUT).includes(`${name}.mp3`) ? Number(execFileSync("stat", ["-c", "%s", out]).toString()) : 0;
 }
 console.log(`${files.length} sounds -> ${OUT} (${(bytes / 1024).toFixed(0)} kB)`);

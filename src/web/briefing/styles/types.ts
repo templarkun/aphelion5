@@ -33,6 +33,11 @@ export interface IntroFilm {
   /** The film's score and background (filmSound.ts), and its own effects, in the long intro. */
   sound?: FilmSoundId;
   cues?: { at: number; play: () => void }[];
+  /**
+   * The short intro's sound (designer 2026-12-24): the end of the same score, lined up on the burn;
+   * `scoreAt` is the long film's second of the burn, `at` the short film's.
+   */
+  burn?: { at: number; scoreAt: number; play: () => void };
   /** The two lines under the name: long intro, short intro. */
   lines: { full: string; short: string };
 }

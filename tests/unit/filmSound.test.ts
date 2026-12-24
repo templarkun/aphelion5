@@ -4,8 +4,11 @@ import { describe, expect, it } from "vitest";
 import { FILM_SOUND, LEVELS, scoreAt } from "../../src/web/filmSound.js";
 import { BEDS } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
+import { CLAIM } from "../../src/web/outro/orbital/claim.js";
+import { DAWN } from "../../src/web/outro/terraformer2/dawn.js";
+import { HOMEWARD } from "../../src/web/outro/victory/homecoming/times.js";
 import { WITHDRAW } from "../../src/web/outro/loss/timeline.js";
-import { VOID } from "../../src/web/outro/victory/timeline.js";
+import { FORGE, VOID } from "../../src/web/outro/victory/timeline.js";
 import { intro2 } from "../../src/web/briefing/styles/intro2/index.js";
 
 describe("film sound", () => {
@@ -21,6 +24,10 @@ describe("film sound", () => {
   it("the score's big moment falls on the film's, at every speed", () => {
     expect(FILM_SOUND.voidseal.hit).toBe(VOID.RELEASE_AT);
     expect(FILM_SOUND.withdrawal.hit).toBe(WITHDRAW.JUMP_AT);
+    expect(FILM_SOUND.homecoming.hit).toBe(HOMEWARD.WAVE_AT);
+    expect(FILM_SOUND.orbital.hit).toBe(CLAIM.BUILD_AT);
+    expect(FILM_SOUND.terraformer2.hit).toBe(DAWN.WAVE_AT);
+    expect(FILM_SOUND.sunforge.hit).toBe(FORGE.JETS_AT);
     for (const speed of [0.6, 1, 1.6]) {
       expect(scoreAt(16.3, 16.3, speed)).toBeCloseTo(16.3);
       // one second of the page's clock is one second of music
@@ -37,6 +44,22 @@ describe("film sound", () => {
       expect(film.sound).toBe("intro");
       expect(film.cues?.map((c) => c.at)).toEqual([1.25, 9.3]);
     }
+  });
+  it("a skipped outro goes on at the score's calm end, after the big moment, with music left under the Debrief", () => {
+    for (const [id, end] of [["homecoming", HOMEWARD.DEBRIEF_AT], ["orbital", CLAIM.DEBRIEF_AT], ["terraformer2", DAWN.DEBRIEF_AT], ["sunforge", FORGE.DEBRIEF_AT]] as const) {
+      expect(FILM_SOUND[id].skipTo).toBeGreaterThan(FILM_SOUND[id].hit);
+      expect(FILM_SOUND[id].skipTo).toBeCloseTo(end, 0);
+    }
+  });
+  it("two scores each for Terraformer 2.0 and Sunforge, picked at random", () => {
+    expect(SOUNDS["music-film-terraformer2"]).toHaveLength(2);
+    expect(SOUNDS["music-film-sunforge"]).toHaveLength(2);
+  });
+  it("the short intro has the end of the main intro's score, its big moment on the burn", () => {
+    const b = intro2.intro.burn!;
+    expect(b.scoreAt).toBe(FILM_SOUND.intro.hit);
+    expect(b.at).toBeGreaterThan(0.2);
+    expect(b.at).toBeLessThan(intro2.intro.shortSeconds / 2);
   });
   it("the films' backgrounds are never picked as the ship's ambience in play", () => {
     expect(BEDS().some((f) => f.includes("film"))).toBe(false);

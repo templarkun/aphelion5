@@ -3,6 +3,7 @@
  * before the Field appears. Stars rush past, the mission's name lands with a shock wave, its Field
  * draws itself sector by sector, the objective and the Threat come up, a bar fills ("deploying"),
  * then a ring of light opens on the Field. About 5 seconds at Normal speed; a tap skips to the end.
+ * It has the sound of the main intro (filmSound.ts).
  * Words come from the Campaign data and the game; nothing here is a rule.
  */
 
@@ -14,13 +15,16 @@ import { gateLeft } from "./Gate.js";
 import { ms } from "./hud.js";
 import { MissionMap } from "./MissionMap.js";
 import { eventText, missionLabel, objectiveText } from "./missionText.js";
-import { playLaunch, playTransition } from "./soundHooks.js";
+import { FILM_SOUND, playFilm, type FilmPlayer } from "../filmSound.js";
+import { playIntroBurn, playLaunch, playOrbitLock, playTransition } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 import { THREAT_NAMES } from "./types.js";
 
 /** The intro at Normal speed, ms; the last OUT_MS of it is the ring opening on the Field. */
 export const MISSION_INTRO_MS = 5200;
 const OUT_MS = 800;
+/** The soft rising scan of the main intro, this long before the ring opens, ms (as in the main intro). */
+const LOCK_BEFORE = 2800;
 
 export function MissionIntro({ data, state, onDone }: { data: GameData; state: GameState; onDone: () => void }) {
   const total = ms(MISSION_INTRO_MS);
@@ -30,14 +34,17 @@ export function MissionIntro({ data, state, onDone }: { data: GameData; state: G
   const [go, setGo] = useState(() => gateLeft() <= 0);
   const cv = useRef<HTMLCanvasElement>(null);
   const done = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
   const camp = data.campaigns.find((c) => c.prefix === state.campaign);
   const m = camp?.missionById.get(state.mission);
   const acc = briefStyle().acc;
 
-  function leave(): void {
+  function leave(tapped = false): void {
     if (done.current || !go) return;
     done.current = true;
     playLaunch();
+    playIntroBurn();
+    if (tapped) sound.current?.skip();
     setLeaving(true);
     setTimeout(onDone, out);
   }
@@ -49,8 +56,18 @@ export function MissionIntro({ data, state, onDone }: { data: GameData; state: G
       return () => clearTimeout(t);
     }
     playTransition();
+    // The sound of the main intro (designer 2026-12-24): its score's biggest moment falls on the ring that
+    // opens on the Field. The game's own music waits until it has rung out (App.tsx).
+    const from = performance.now();
+    const hit = FILM_SOUND.intro.hit;
+    sound.current = playFilm("intro", () => hit + (performance.now() - from - (total - out)) / 1000);
+    const lock = setTimeout(() => !done.current && playOrbitLock(), Math.max(0, total - out - LOCK_BEFORE));
     const t = setTimeout(leave, total - out);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(lock);
+      sound.current?.stop(3);
+    };
   }, [go]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Stars rushing out from the middle: fast at first, slowing, then rushing again as the ring opens.
@@ -127,7 +144,7 @@ export function MissionIntro({ data, state, onDone }: { data: GameData; state: G
           "--acc": acc,
         } as React.CSSProperties
       }
-      onPointerDown={leave}
+      onPointerDown={() => leave(true)}
       role="status"
       aria-live="polite"
       aria-label={`${missionLabel(m)}. Tap to skip.`}

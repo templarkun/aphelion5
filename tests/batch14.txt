@@ -1760,14 +1760,38 @@ id: T14_FSND_02
 title: Void Seal and Withdrawal have their music, background and effects
 source: designer 2026-12-24 ("voidseal-main: apply this version"; Withdrawal: "no deep sound ... We should definitely add some")
 given: sound on; Void Seal or Withdrawal plays (after a game, or from the Animations gallery)
-then: Void Seal: the score's hit falls on the flash (16.3 s). Each anchor leaves with a deep thump and a synth tone
-      falling away, and strikes with a big low hit out of which a glowing chord opens; no crinkling noise, no empty
+then: Void Seal: the score's hit falls on the flash (16.3 s). Each anchor leaves with a smooth, deep whoosh passing
+      the camera (no shot, no thump, no falling tone), and strikes with a big low hit out of which a glowing chord opens; no crinkling noise, no empty
       metal sound.
 then: Withdrawal: every hit has a deep boom under it; the jump (7.3 s) is a huge low boom that rolls away.
 then: the score goes on under the Debrief. Two taps skip: the music moves to its calm end; leaving stops it.
 note: CHANGED 2026-12-24: new anchor sounds (designer: "dull empty metal bucket sounds. Redo them").
+note: CHANGED 2026-12-24 (later): only the launch is new (designer: "Still don't like sound of the rocket shooting at 5s").
 note: the Slow and Fast settings do not change the music's speed; its big moment still falls on the film's.
       The first versions kept for comparison have the same sound. The other outros follow as they are approved.
+
+id: T14_FSND_03
+title: Homecoming, Orbital Claim, Terraformer 2.0 and Sunforge have their music, background and effects
+source: designer 2026-12-24 ("Add sounds", "Apply sounds")
+given: sound on; one of the four plays (after a won game, or from the Animations gallery)
+then: its own score plays under the film, a background sound under that, and each event has its effect. The score's
+      big moment falls on the film's: the wave of light (Homecoming), the first towers (Orbital Claim), the wave of
+      living land (Terraformer 2.0), the polar jets (Sunforge).
+then: Terraformer 2.0 and Sunforge each have two scores; one of the two is picked at random.
+then: the score goes on under the Debrief; two taps skip to its calm end; leaving stops it.
+note: the shorter first films (lighter films setting) go to the score's calm end as their Debrief opens.
+      Star Chart, Surface Terraform and Signal Lost still have no sound of their own.
+
+id: T14_FSND_04
+title: The short intros have the sound of the main intro, and the game's music waits
+source: designer 2026-12-24 ("Incorporate sound from main intro into a short intro that is shown every time before gameplay")
+given: sound on
+then: the short intro when the game opens again (1.5 s): the end of the main intro's score, its big moment and the
+      engines' roar on the ship's burn. The Main theme starts about 2 s after it.
+then: the mission intro before the Field (about 5 s): the second half of the main intro's score with the orbit lock,
+      its big moment and the roar on the ring that opens on the Field. The mission's music and the ship's hum start
+      about 2 s after it. A tap skips: the last chord rings out.
+note: when the page opens a browser still plays nothing before the first tap.
 
 id: T14_ANIM_14
 title: Star Chart in high detail; the first version kept for comparison

@@ -57,6 +57,10 @@ async function filmSounds(browser, url, errors) {
   for (const [id, score, want] of [
     ["voidseal", /^music-film-voidseal$/, ["void-drone", "voidseal-ship-pass", "seal-anchor-launch", "seal-anchor-strike", "seal-weave", "seal-weave-web", "seal-thrum", "seal-lance-charge", "seal-lance-fire", "void-collapse", "void-release", "starlight-return", "seal-beacon"]],
     ["withdrawal", /^music-film-withdrawal(-2)?$/, ["overrun", "siege-lance", "evac-launch", "hull-impact", "jump-charge", "hull-breach", "jump"]],
+    ["homecoming", /^music-film-homecoming$/, ["jump-arrival", "home-ship-pass", "escort-flyby", "escort-spiral", "home-stream", "home-crystal", "dock-clamp", "home-shell", "home-wave"]],
+    ["orbital", /^music-film-orbital$/, ["sky-beam", "flagship-arrive", "orbital-lock", "sat-snap", "grid-sweep", "asset-secured", "claim-build", "claim-beacon", "claim-dawn"]],
+    ["terraformer2", /^music-film-terraformer2(-2)?$/, ["bay-doors", "retro-thrust", "reentry-streak", "terraform-shockwave", "world-dawn", "world-wave"]],
+    ["sunforge", /^music-film-sunforge(-2)?$/, ["forge-swarm", "forge-shell", "forge-keystone", "forge-eclipse", "forge-thrum", "forge-ignite", "forge-jets", "forge-relay", "forge-lattice"]],
   ]) {
     await clear();
     await playOutro(pg, id);
@@ -79,7 +83,38 @@ async function filmSounds(browser, url, errors) {
   await pg.waitForFunction(() => window.__film()?.playing.includes("ambient-film-nebula"), null, { timeout: 8000 }).catch(() => {});
   const sk = await film();
   if (!sk || !sk.playing.includes("music-film-voidseal") || !sk.playing.includes("ambient-film-nebula") || sk.playing.includes("ambient-film-void")) fails.push(`skipped: ${JSON.stringify(sk)}`);
+  await pg.locator(".ou button", { hasText: /Return/ }).click();
+  await pg.waitForSelector(".ou", { state: "detached", timeout: 15000 }).catch(() => {});
+
+  // The mission intro before the Field (designer 2026-12-24): the main intro's score; the music waits for it.
+  await clear();
+  await pg.locator('[data-anim-play="mission-intro"]').click();
+  await playing("intro");
+  const mi = await film();
+  const miMode = await pg.evaluate(() => window.__music().mode);
+  if (mi?.id !== "intro" || miMode !== "off") fails.push(`mission intro: ${JSON.stringify(mi)}, music ${miMode}`);
+  await pg.waitForSelector("[data-mission-intro]", { state: "detached", timeout: 15000 }).catch(() => fails.push("mission intro did not end"));
+  const waits = await pg.evaluate(() => window.__music().mode);
+  log = await pg.evaluate(() => [...window.__soundLog]);
+  if (waits !== "off" || !inOrder(log, ["orbit-lock", "intro-burn"])) fails.push(`mission intro: music ${waits} as it ends, effects ${log.join(", ")}`);
+  await pg.waitForFunction(() => window.__music().mode === "menu", null, { timeout: 6000 }).catch(() => fails.push("the theme is not back after the mission intro"));
   await pg.close();
+
+  // The short intro of a returning player: the end of the same score; the theme waits.
+  const sh = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
+  sh.on("pageerror", (e) => errors.push(e.message));
+  await sh.addInitScript(() => localStorage.setItem("aphelion5.intro.intro2", "seen"));
+  // It is over in 1.5 s: do not wait for the page's load event first.
+  await sh.goto(url, { waitUntil: "commit" });
+  await sh.waitForSelector(".bf-intro[data-intro=short]", { timeout: 20000, state: "attached" }).catch(() => fails.push("no short intro"));
+  await sh.mouse.click(450, 300);
+  const shMode = await sh.evaluate(() => window.__music().mode);
+  await sh.waitForSelector(".bf-intro", { state: "detached", timeout: 15000 }).catch(() => fails.push("short intro did not end"));
+  const shLog = await sh.evaluate(() => [...window.__soundLog]);
+  const shAfter = await sh.evaluate(() => window.__music().mode);
+  if (shMode !== "off" || shAfter !== "off" || !shLog.includes("intro-burn")) fails.push(`short intro: music ${shMode}, then ${shAfter}, effects ${shLog.join(", ")}`);
+  await sh.waitForFunction(() => window.__music().mode === "menu", null, { timeout: 6000 }).catch(() => fails.push("no theme after the short intro"));
+  await sh.close();
   return fails;
 }
 

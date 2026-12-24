@@ -62,6 +62,7 @@ import { download, loadSave, pickFile, writeSave } from "./idbStore.js";
 import { MotionSettings } from "./MotionSettings.js";
 import { SoundSettings } from "./SoundSettings.js";
 import { NowPlaying } from "./NowPlaying.js";
+import { isStill, speedFactor } from "./motion.js";
 import { setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
 import { FeaturesMenu } from "./FeaturesMenu.js";
@@ -106,6 +107,19 @@ function useDark(): boolean {
   }, [q]);
   return dark;
 }
+
+/** True while `on`, and for a while after: a score's last chord rings out before the game's music starts. */
+function useRingOut(on: boolean, after = 2000): boolean {
+  const [held, setHeld] = useState(on);
+  if (on && !held) setHeld(true);
+  useEffect(() => {
+    if (on || !held) return;
+    const t = window.setTimeout(() => setHeld(false), after);
+    return () => window.clearTimeout(t);
+  }, [on, held, after]);
+  return on || held;
+}
+const noFilms = () => isStill() || speedFactor() === 0;
 
 export function App() {
   const data = useMemo(() => gameData(), []);
@@ -159,8 +173,11 @@ export function App() {
   // The Command Deck plays the main theme (music.ts); an outro played from the gallery has its own sound.
   const onDeck = !playtest && (!game || inMenu);
   // So does an intro that has a score: the theme comes in as its last chord fades.
+  // The short intro has the end of the same score; the theme waits until it has rung out (designer 2026-12-24).
+  const shortScore = useRingOut(intro === "short" && !noFilms() && !!briefStyle().intro.burn);
+  const missionPreviewScore = useRingOut(!!missionIntroPreview);
   const introScore = (intro === "full" && !!briefStyle().intro.sound) || (!!introPreview && !!STYLES.find((s) => s.id === introPreview.style)?.intro.sound);
-  const deckQuiet = !!outroPreview || introScore;
+  const deckQuiet = !!outroPreview || introScore || shortScore || missionPreviewScore;
   useEffect(() => {
     if (onDeck) setMusicMode(deckQuiet ? "off" : "menu");
   }, [onDeck, deckQuiet]);
@@ -583,10 +600,6 @@ function GameScreen(p: GameProps) {
   // Music (designer 2026-12-19, music.ts): the theme on the preparation screens, waves on the Field,
   // the Overload pool during an Overload, none while an outro plays (it has its own sound).
   const outroOn = !realQ && hasOutro(real.state) && !upOpen && !win;
-  const musicPhase = real.state.phase;
-  useEffect(() => {
-    setMusicMode(outroOn ? "off" : musicPhase === "setup" || musicPhase === "preparation" ? "menu" : musicPhase === "overload" || musicPhase === "overloadEnd" ? "overload" : "play");
-  }, [outroOn, musicPhase]);
   useLayoutEffect(() => {
     // Not while the win celebration plays: the sheet opens after it.
     if (win) return;
@@ -664,6 +677,12 @@ function GameScreen(p: GameProps) {
       if (s.phase !== "gameEnd") setMissionIntro(s.mission);
     }
   }, [prepQ, s.mission]); // eslint-disable-line react-hooks/exhaustive-deps
+  const musicPhase = real.state.phase;
+  // The mission intro has the main intro's sound; the music starts once it has rung out (designer 2026-12-24).
+  const introRings = useRingOut((missionIntro === s.mission || (hadPrep.current && !prepQ && s.phase !== "gameEnd")) && !noFilms());
+  useEffect(() => {
+    setMusicMode(outroOn || introRings ? "off" : musicPhase === "setup" || musicPhase === "preparation" ? "menu" : musicPhase === "overload" || musicPhase === "overloadEnd" ? "overload" : "play");
+  }, [outroOn, introRings, musicPhase]);
   // Tiles in the hand put back one by one (V1 Bay 3, Gravity Well; designer 2026-11-16): StackPicker.
   const stackQ = stackAskOf(q, s);
   const lookAsk = !stackQ ? lookAskOf(look, s) : undefined;

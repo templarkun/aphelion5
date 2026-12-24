@@ -68,15 +68,23 @@ export function playFlyBy(): void {}
  * the right moments of the film, for real audio files later.
  */
 /** Terraformer outro, Act 1: the bay doors in the ship's belly start to slide open. */
-export function playBayDoorsOpen(): void {}
+export function playBayDoorsOpen(): void {
+  fx("bay-doors");
+}
 /** Terraformer outro, Act 2: the pylons meet the air and begin to burn (2.0: they reach the upper air and open their wings a little). */
-export function playReentryStreak(): void {}
+export function playReentryStreak(): void {
+  fx("reentry-streak");
+}
 /** Terraformer outro, Act 3: a pylon hits and its shock wave goes out (2.0: a pylon has anchored and fires its beam). `index` 0 = the first; `of` = how many pylons. */
-export function playTerraformShockwave(_index: number, _of: number): void {}
+export function playTerraformShockwave(_index: number, _of: number): void {
+  fx("terraform-shockwave");
+}
 /** Terraformer outro, Act 4: the sun comes over the edge; the Debrief follows. (Surface Terraform: the living world settles, Act 4.) */
 export function playVictoryResolve(): void {}
 /** Terraformer 2.0, Act 1: a pylon's braking thrusters light. `index` 0 = the first; `of` = how many pylons. (2.0 also calls the four above: doors, entering the air, each anchor lock with its beam, the sunrise.) */
-export function playRetroThrust(_index: number, _of: number): void {}
+export function playRetroThrust(_index: number, _of: number): void {
+  fx("retro-thrust");
+}
 /**
  * Surface Terraform (designer 2026-11-19), on the planet's surface. (It also calls playVictoryResolve
  * as the living world settles in Act 4.)
@@ -92,11 +100,29 @@ export function playWaterFlow(): void {}
  * playVictoryResolve as the camera settles into its vigil, Act 4.)
  */
 /** Act 1: the beacon beam fires from the liberated sector and climbs into space. */
-export function playSkyBeamFire(): void {}
+export function playSkyBeamFire(): void {
+  fx("sky-beam");
+}
+/** Act 2: the Flagship glides in over the beam. */
+export function playFlagshipArrive(): void {
+  fx("flagship-arrive");
+}
+/** Act 3: a relay satellite snaps into the lattice (12 of them, 0.075 s apart). */
+export function playSatSnap(): void {
+  fx("sat-snap");
+}
+/** Act 3: "ASSET SECURED". */
+export function playAssetSecured(): void {
+  fx("asset-secured");
+}
 /** Act 2: the Flagship's belly clamps lock on the beam with a flash: the orbital tether. */
-export function playOrbitalLock(): void {}
+export function playOrbitalLock(): void {
+  fx("orbital-lock");
+}
 /** Act 3: the hexagonal territory grid sweeps out over the region. */
-export function playGridSweep(): void {}
+export function playGridSweep(): void {
+  fx("grid-sweep");
+}
 /** Surface Terraform, the longer film (outro/surface/river.ts): the camera sets off down the river (4.6 s); the canyon opens on the sea. */
 export function playRiverFlight(): void {
   sfx("river-flight");
@@ -106,20 +132,20 @@ export function playRiverSea(): void {
 }
 /** Terraformer 2.0, the longer film (outro/terraformer2/dawn.ts): the sun breaks over the edge; the wave of living land runs round the world (5.4 s). */
 export function playWorldDawn(): void {
-  sfx("world-dawn");
+  fx("world-dawn");
 }
 export function playWorldWave(): void {
-  sfx("world-wave");
+  fx("world-wave");
 }
 /** Orbital Claim, the longer film (outro/orbital/claim.ts): the towers rise (3.8 s), one beacon per mission won, the sun comes up. */
 export function playClaimBuild(): void {
-  sfx("claim-build");
+  fx("claim-build");
 }
 export function playClaimBeacon(_index: number, _of: number): void {
-  sfx("claim-beacon");
+  fx("claim-beacon");
 }
 export function playClaimDawn(): void {
-  sfx("claim-dawn");
+  fx("claim-dawn");
 }
 /**
  * The loss outros (designer 2026-11-24; src/web/outro/LossOutro.tsx): a lost or conceded game, one of
@@ -185,10 +211,14 @@ export function playDefeatResolve(): void {
  * each plays as soon as its file is uploaded.
  */
 export function playJumpArrival(): void {
-  sfx("jump-arrival");
+  fx("jump-arrival");
+}
+/** Homecoming: the Flagship passes the camera as she comes out of the jump. */
+export function playHomeShipPass(): void {
+  fx("home-ship-pass");
 }
 export function playEscortFlyby(): void {
-  sfx("escort-flyby");
+  fx("escort-flyby");
 }
 /** One salute burst per mission won (index of of). */
 export function playSaluteBurst(_index: number, _of: number): void {
@@ -196,24 +226,24 @@ export function playSaluteBurst(_index: number, _of: number): void {
 }
 /** Homecoming, the longer film (outro/victory/homecoming/times.ts): the escorts spiral round the Flagship. */
 export function playEscortSpiral(): void {
-  sfx("escort-spiral");
+  fx("escort-spiral");
 }
 /** A stream of light leaves the home world for mission index of of, and 1.5 s later its crystal hardens. */
 export function playHomeStream(_index: number, _of: number): void {
-  sfx("home-stream");
+  fx("home-stream");
 }
 export function playHomeCrystal(_index: number, _of: number): void {
-  sfx("home-crystal");
+  fx("home-crystal");
 }
 /** The shell of energy cells closes round the station (2.1 s), then beats: a wave of light runs over the world. */
 export function playHomeShell(): void {
-  sfx("home-shell");
+  fx("home-shell");
 }
 export function playHomeWave(): void {
-  sfx("home-wave");
+  fx("home-wave");
 }
 export function playDockingClamp(): void {
-  sfx("dock-clamp");
+  fx("dock-clamp");
 }
 /** One star per mission won ignites (index of of). */
 export function playStarIgnite(_index: number, _of: number): void {
@@ -240,39 +270,39 @@ export function playStarChartWave(): void {
 }
 /** Sunforge, Act 1 (designer 2026-11-28): the Flagship's bay opens and the construction swarm streams out to the star. */
 export function playSunforgeSwarm(): void {
-  sfx("forge-swarm");
+  fx("forge-swarm");
 }
 /** Sunforge, Act 2: the shell's panels start flying in and locking (one long sound for the whole assembly). */
 export function playSunforgeShell(): void {
-  sfx("forge-shell");
+  fx("forge-shell");
 }
 /** Sunforge, Act 3: one keystone per mission won locks into the last gaps (index of of). */
 export function playSunforgeKeystone(_index: number, _of: number): void {
-  sfx("forge-keystone");
+  fx("forge-keystone");
 }
 /** Sunforge, Act 3: the last light goes out: total eclipse. */
 export function playSunforgeEclipse(): void {
-  sfx("forge-eclipse");
+  fx("forge-eclipse");
 }
 /** Sunforge, Act 3: the shell thrums in the dark (twice: index 0, 1). */
 export function playSunforgeThrum(_index: number): void {
-  sfx("forge-thrum");
+  fx("forge-thrum");
 }
 /** Sunforge, Act 4: the seams ignite in the Company's colour from pole to pole. */
 export function playSunforgeIgnite(): void {
-  sfx("forge-ignite");
+  fx("forge-ignite");
 }
 /** Sunforge, Act 4: the polar jets erupt (white flash, shake, the shock ring). The film's big moment. */
 export function playSunforgeJets(): void {
-  sfx("forge-jets");
+  fx("forge-jets");
 }
 /** Sunforge, Act 5: a beam from the shell reaches one world per mission won (index of of). */
 export function playSunforgeRelay(_index: number, _of: number): void {
-  sfx("forge-relay");
+  fx("forge-relay");
 }
 /** Sunforge, Act 5: the lattice of the Company's light spreads across the system. */
 export function playSunforgeLattice(): void {
-  sfx("forge-lattice");
+  fx("forge-lattice");
 }
 /** Void Seal, Act 1 (designer 2026-12-05): the void's low drone as the film opens on the dark. */
 export function playVoidDrone(): void {

@@ -34,6 +34,7 @@ import {
   playEscortSpiral,
   playHomeCrystal,
   playHomeShell,
+  playHomeShipPass,
   playHomeStream,
   playHomeWave,
   playJumpArrival,
@@ -141,6 +142,8 @@ interface VictoryFilm {
   ACT_NAMES: readonly string[];
   DEBRIEF_AT: number;
   STILL_AT: number;
+  /** Shorter than its score (the first Homecoming, 11.6 s). */
+  short?: boolean;
   cues: (stats: CampaignStats) => Cue[];
   scene: (theme: CompanyTheme, stats: CampaignStats) => LossScene;
   caption: (t: number, act: number, stats: CampaignStats) => string;
@@ -156,7 +159,9 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
     ...HOMEWARD,
     cues: (s) => [
       { at: HOMEWARD.ARRIVE_AT, play: playJumpArrival },
+      { at: HOMEWARD.ARRIVE_AT + 0.3, play: playHomeShipPass },
       { at: HOMEWARD.ESCORT_AT, play: playEscortFlyby },
+      { at: HOMEWARD.ESCORT_AT + 0.8, play: playEscortFlyby },
       { at: HOMEWARD.SPIRAL_AT, play: playEscortSpiral },
       ...crystalTimes(won(s)).map((at, i, all) => ({ at: at - HOMEWARD.RISE, play: () => playHomeStream(i, all.length) })),
       ...crystalTimes(won(s)).map((at, i, all) => ({ at, play: () => playHomeCrystal(i, all.length) })),
@@ -306,8 +311,10 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
 const HOMECOMING_FIRST: VictoryFilm = {
   id: "homecoming",
   ...HOME,
+  short: true,
   cues: (s) => [
     { at: HOME.ARRIVE_AT, play: playJumpArrival },
+    { at: HOME.ARRIVE_AT + 0.3, play: playHomeShipPass },
     { at: HOME.ESCORT_AT, play: playEscortFlyby },
     ...saluteTimes(won(s)).map((at, i, all) => ({ at, play: () => playSaluteBurst(i, all.length) })),
     { at: HOME.DOCK_AT, play: playDockingClamp },
@@ -438,6 +445,8 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
       if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
+        // A film shorter than its score: the score's calm end comes with the Debrief.
+        if (film.short) sound.current?.skip();
       }
       raf = requestAnimationFrame(draw);
     };

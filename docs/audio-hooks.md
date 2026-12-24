@@ -253,7 +253,7 @@ Not wanted: orchestral / choir / taiko / brass fanfares, anything "won a maratho
 
 ### Film sound in the game, deep bass, and noise to avoid (2026-12-24)
 
-In the game since 2026-12-24: the Capital ship intro, Void Seal, Withdrawal (`src/web/filmSound.ts`: score, background sounds, loudness of each effect; files `music-film-<id>.mp3` stereo 112 kbps, `ambient-film-<name>.mp3`; loaded only when the film plays). A film's score is lined up on its biggest moment (the burn at 9.3 s, the release at 16.3 s, the jump at 7.3 s).
+In the game since 2026-12-24: the Capital ship intro (its score also under the 1.5 s intro and the mission intro), Void Seal, Withdrawal, Homecoming, Orbital Claim, Terraformer 2.0, Sunforge (`src/web/filmSound.ts`: score, background sounds, loudness of each effect; files `music-film-<id>.mp3` stereo 96 kbps, `ambient-film-<name>.mp3`; loaded only when the film plays). A film's score is lined up on its biggest moment (the burn at 9.3 s, the release at 16.3 s, the jump at 7.3 s).
 
 **What gives the deep bass** (measured in the intro, which the designer liked: "My home PC sound system was shaking ... movie-like"): (1) a long layer at 45-80 Hz, about 10 dB louder than the middle tones; (2) under each big hit a sub drop, a pure tone sliding down from about 90 to 40 Hz in half a second, and a low rumble below it; (3) a quieter moment just before the hit. Generated effects alone are often thin down there, so the drop and the rumble are added when the file is mastered. In a prompt: "massive sub bass boom, movie theatre low end, clean tone". Small phone and tablet speakers cannot play these tones; the hits keep enough middle tones to be heard there.
 
@@ -261,7 +261,7 @@ In the game since 2026-12-24: the Capital ship intro, Void Seal, Withdrawal (`sr
 
 Prompts that worked:
 
-- Anchor launch: "A heavy magnetic cannon launching a large metal anchor from a warship: one deep solid thump with a clean smooth low electromagnetic pulse sliding down in pitch, massive sub bass, movie trailer weight, clean tone, no crackle, no rustle, no noise, no hiss, no whoosh"
+- Anchor launch (the fourth; the magnetic cannon, the muffled thump and the falling synth tone were all rejected): "Huge spacecraft drone flying past the camera very fast: one smooth deep Doppler whoosh passing from left to right, heavy air, warm low body, sleek futuristic, cinematic film trailer pass-by, no laser, no metal, no crackle, no high pitch"
 - Anchor strike: "A gigantic metal anchor slamming home and locking: one single deep solid impact, like a huge vault door struck underwater, with a clean low bell-like resonance ringing out and a massive sub bass boom, cinematic, clean tone, no crackle, no sizzle, no electricity, no rustle, no debris"
 - Jump: "A massive capital starship jumping to faster than light right in front of the camera: an immediate gigantic deep boom, space itself bending with a huge low pitch dive, then a long rolling sub bass rumble fading into the distance, enormous weight, movie theatre low end, no hiss, no crackle, no high whoosh"
 - Jump charge: "A huge starship jump drive gathering power: a deep throbbing engine hum that swells steadily louder and slowly rises in pitch over two seconds, heavy sub bass pulses getting faster, stops at full power, warm and massive, no whine, no crackle, no hiss"

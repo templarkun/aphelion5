@@ -23,6 +23,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
 import { wantsHighDetail } from "../film/films.js";
+import { playFilm, type FilmPlayer } from "../filmSound.js";
 import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { playBayDoorsOpen, playConfirm, playHover, playReentryStreak, playRetroThrust, playTerraformShockwave, playVictoryResolve, playWorldDawn, playWorldWave } from "../briefing/soundHooks.js";
@@ -78,6 +79,7 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
   // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
   const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   const scene = useMemo(() => (first ? createTerraformerFirst : createTerraformerFilm)({ theme: companyTheme, vesselId, tags: stats.missions.map((m) => m.tag), still }), [companyTheme, vesselId, stats.missions, first, still]);
@@ -124,7 +126,10 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
-      clock.current.start ||= now;
+      if (!clock.current.start) {
+        clock.current.start = now;
+        if (!still && !hold) sound.current = playFilm("terraformer2", () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);
+      }
       const t = hold || still ? hold || film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
       const r = cv.getBoundingClientRect();
       const w = r.width;
@@ -184,6 +189,8 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
       if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
+        // The first film is shorter than the score: its calm end comes with the Debrief.
+        if (!longer) sound.current?.skip();
       }
       raf = requestAnimationFrame(draw);
     };
@@ -191,6 +198,7 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
     if (still) playVictoryResolve();
     return () => {
       cancelAnimationFrame(raf);
+      sound.current?.stop();
       scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -201,6 +209,7 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
+    sound.current?.skip();
     clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);

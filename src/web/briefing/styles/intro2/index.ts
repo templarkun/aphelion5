@@ -28,6 +28,7 @@ const film: IntroFilm = {
     { at: IGNITE_AT, play: playEnginesIgnite },
     { at: BURN_AT, play: playIntroBurn },
   ],
+  burn: { at: (0.35 * SHORT_SECONDS) / (FULL_SECONDS - BURN_AT + 0.35), scoreAt: BURN_AT, play: playIntroBurn },
   lines: { full: "ORBIT REACHED · COMMAND DECK OPENING", short: "WELCOME BACK, COMMANDER" },
 };
 

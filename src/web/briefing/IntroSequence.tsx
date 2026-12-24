@@ -70,6 +70,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
     let raf = 0;
     let start = 0;
     let locked = false;
+    let burnt = false;
     const cues = film.cues ?? [];
     let cue = 0;
     let stillEnd: ReturnType<typeof setTimeout> | undefined;
@@ -84,6 +85,11 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
         start = now;
         if (long && film.sound && !hold) sound.current = playFilm(film.sound, () => (performance.now() - start) / 1000);
         if (!long) playFlyBy();
+        // The short intro has the end of the long one's score, its big moment on the burn (designer 2026-12-24).
+        if (!long && !still && film.sound && film.burn) {
+          const from = film.burn.scoreAt - film.burn.at;
+          sound.current = playFilm(film.sound, () => from + (performance.now() - start) / 1000);
+        }
         if (still) stillEnd = setTimeout(() => finish(), 700);
       }
       // Reduced motion: one moment of the long film, still.
@@ -106,6 +112,10 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
         return void finish();
       }
       while (long && !hold && cue < cues.length && cues[cue]!.at <= t) cues[cue++]!.play();
+      if (!long && !still && film.burn && !burnt && t >= film.burn.at) {
+        burnt = true;
+        film.burn.play();
+      }
       if (long && !locked && t >= film.lockAt) {
         locked = true;
         playOrbitLock();

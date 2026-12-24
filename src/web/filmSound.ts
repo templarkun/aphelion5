@@ -1,13 +1,15 @@
 /**
- * The sound of the films (designer 2026-12-24: the intro, Void Seal and Withdrawal first; the other
- * outros follow as the designer approves them): each film's score and its background sounds. The
+ * The sound of the films (designer 2026-12-24: the intro, Void Seal and Withdrawal first, then
+ * Homecoming, Orbital Claim, Terraformer 2.0 and Sunforge; the others follow as the designer approves them): each film's score and its background sounds. The
  * single effects stay sound hooks called by the films (briefing/soundHooks.ts), so they always fall
  * on their moment; `LEVELS` says how loud each one is under its film.
  *
  * The score is placed by the film's clock: its own big moment (`hit`) falls on the film's, also with
  * the Slow and Fast settings (the music itself is never sped up), when the first tap comes in the
  * middle of the film (browsers play nothing before a tap), and after the page was hidden for a while.
- * It goes on under the Debrief. Skipping the film moves the score to its calm end (`skipTo`).
+ * It goes on under the Debrief. Skipping the film moves the score to its calm end (`skipTo`); so does
+ * the Debrief of a film shorter than its score (the lighter films of Homecoming, Orbital Claim and
+ * Terraformer 2.0).
  *
  * To give a film its sound: put its files in art/ (music-film-<id>.mp3, more versions -2, -3 are picked
  * at random; ambient-film-<name>.mp3), run `npm run build:audio`, and add it to FILM_SOUND.
@@ -15,7 +17,7 @@
 
 import { audio, busNode, decode, forget, onAudioReady, SOUNDS, type Bus } from "./sound.js";
 
-export type FilmSoundId = "intro" | "voidseal" | "withdrawal";
+export type FilmSoundId = "intro" | "voidseal" | "withdrawal" | "homecoming" | "orbital" | "terraformer2" | "sunforge";
 
 /** A background sound, looped from film second `from` to `to`; `db` against the effects. */
 interface Bed {
@@ -63,6 +65,37 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
     skipTo: 7.9,
     beds: [{ file: "ambient-film-withdrawal", from: 0, to: 7.35, db: -4, fadeIn: 1, fadeOut: 0.2 }],
   },
+  homecoming: {
+    score: "music-film-homecoming",
+    db: -3,
+    hit: 17.4,
+    skipTo: 19.2,
+    beds: [{ file: "ambient-film-home-port", from: 0.6, to: EVER, db: 0, fadeIn: 1.5, fadeOut: 3 }],
+  },
+  orbital: {
+    score: "music-film-orbital",
+    db: -3,
+    hit: 10,
+    skipTo: 18.8,
+    beds: [{ file: "ambient-film-orbit", from: 0, to: EVER, db: 3, fadeIn: 1, fadeOut: 3 }],
+  },
+  terraformer2: {
+    score: "music-film-terraformer2",
+    db: -3,
+    hit: 13,
+    skipTo: 18.8,
+    beds: [{ file: "ambient-film-terraform", from: 0, to: EVER, db: 0, fadeIn: 1.5, fadeOut: 3 }],
+  },
+  sunforge: {
+    score: "music-film-sunforge",
+    db: -3,
+    hit: 16.6,
+    skipTo: 23.5,
+    beds: [
+      { file: "ambient-film-star", from: 0, to: 13.6, db: 0, fadeIn: 1, fadeOut: 0.8 }, // dark: the eclipse
+      { file: "ambient-film-star", from: 17, to: EVER, db: -2, fadeIn: 2, fadeOut: 3 },
+    ],
+  },
 };
 
 /** How loud each effect is under its film, dB (0 = as the file is). */
@@ -83,6 +116,39 @@ export const LEVELS: Record<string, number> = {
   "evac-launch": -5,
   "craft-lost": -5,
   "hull-impact": -3,
+  "jump-arrival": -2,
+  "home-ship-pass": -9,
+  "escort-flyby": -7,
+  "escort-spiral": -6,
+  "home-stream": -14,
+  "home-crystal": -10,
+  "dock-clamp": -3,
+  "home-shell": -5,
+  "home-wave": -1,
+  "sky-beam": -4,
+  "flagship-arrive": -6,
+  "orbital-lock": -3,
+  "sat-snap": -13,
+  "grid-sweep": -4,
+  "asset-secured": -17,
+  "claim-build": 1,
+  "claim-beacon": -9,
+  "claim-dawn": -7,
+  "bay-doors": -4,
+  "retro-thrust": -12,
+  "reentry-streak": -5,
+  "terraform-shockwave": -5,
+  "world-dawn": -7,
+  "world-wave": 1,
+  "forge-swarm": -7,
+  "forge-shell": -3,
+  "forge-keystone": -6,
+  "forge-eclipse": -6,
+  "forge-thrum": -3,
+  "forge-ignite": -4,
+  "forge-jets": 2,
+  "forge-relay": -9,
+  "forge-lattice": -6,
 };
 const amp = (db: number) => 10 ** (db / 20);
 /** The volume to give `sfx` for one of the films' effects. */
