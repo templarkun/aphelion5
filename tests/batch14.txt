@@ -1800,6 +1800,10 @@ then: five acts, 21 s, the Debrief at 18.8 s. Until the last pylon has fired (12
       rises until the whole blue and green world with white clouds lies below, the ship above it.
 when: press "Terraformer 2.0, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
 then: the film as it was, with its own four acts and length (Debrief at 13.2 s).
+note: CHANGED 2026-12-24 (designer: "Think of a way to show a ship closer/bigger in the final scene"): in "Living world" the
+      capital ship comes from behind, close over the camera, from about 16.8 s, sinks into the middle of the picture
+      and sails on in front of it, her side slowly turning into view, about half the picture wide; the pylons' tags
+      fade before that. Length and all other moments unchanged.
 
 id: T14_ANIM_16
 title: Surface Terraform in high detail and longer; the first version kept for comparison

@@ -57,6 +57,8 @@ const WAY: CamKey[] = [
 
 const bodyOf = (R: Rows, pos: V3, k: number): Body => ({ R, pos, k, M: place(R, pos, k) });
 const apply = (b: Body, v: V3): V3 => add(b.pos, mul([0, 1, 2].map((i) => dot(b.R[i]!, v)) as V3, b.k));
+/** From here on the ship belongs to the last scene. */
+const SHE_COMES = 15.0;
 const aside = (b: Body, v: V3): V3 => [0, 1, 2].map((i) => dot(b.R[i]!, v)) as V3;
 /** A frame from its x and (nearly) its y. */
 function frameXY(x0: V3, y0: V3): Rows {
@@ -100,7 +102,26 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
     return true;
   }
 
-  const shipAt = (t: number): Body => bodyOf(turn((1.2 * Math.sin(t * 0.5) - 1) * DEG, 0.5 * Math.sin(t * 0.37) * DEG, -24 * DEG), [-1 + 0.10 * t, HIGH + 0.15 * Math.sin(t * 0.6), 0], 1);
+  const shipAt = (t: number): Body => {
+    if (t < SHE_COMES) {
+      // On station over the sector; while the camera goes down to the coast she climbs out of the picture.
+      const c = Math.max(0, t - 12);
+      return bodyOf(turn((1.2 * Math.sin(t * 0.5) - 1) * DEG, 0.5 * Math.sin(t * 0.37) * DEG, -24 * DEG), [-1 + 0.10 * t + 1.2 * c * c, HIGH + 0.15 * Math.sin(t * 0.6) + 6.5 * c * c, 0], 1);
+    }
+    // The last scene (designer 2026-12-24: "a way to show a ship closer/bigger in the final scene"): she comes from
+    // behind, close over the camera, and sails on in front of it, over the living world.
+    const c = camPath(WAY, t);
+    const f = unit(sub(c.aim, c.pos));
+    const r = unit(cross(f, [0, 1, 0]));
+    const u = 1 - Math.pow(1 - clamp((t - SHE_COMES) / 5.2), 2.4);
+    // Over the camera and to its left until her drives are well past it; then she sinks into the middle of the picture.
+    const sink = smooth(0.62, 1, u);
+    const late = Math.max(0, t - 19);
+    const at = add(c.pos, add(mul(f, lerp(-17, 21.5, u) + 0.12 * late), add(mul(r, lerp(-6.5, 1.6, sink)), [0, lerp(7.2, 0.6, sink) + 0.12 * Math.sin(t * 0.6), 0])));
+    // Her course: ahead with the camera, easing round until her side shows.
+    const way = Math.atan2(-f[2], f[0]) / DEG;
+    return bodyOf(turn((2.5 - 3.5 * smooth(16, 20, t)) * DEG, (6 * Math.sin(Math.PI * u) - 2) * DEG, (way - lerp(4, 52, smooth(16.0, 21.5, t)) - 0.5 * late / (1 + late * 0.05)) * DEG), at, 1);
+  };
   /** Pylon i: where it is, how upright (0 lying, 1 standing), how far its wings are open, how hard it brakes. */
   function pylonAt(i: number, t: number): { b: Body; open: number; burn: number } {
     const since = t - free0[i]!;
@@ -211,17 +232,19 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
 
       /* ---- The light. ---- */
       const ship = shipAt(t);
-      const doors = smooth(DOORS_AT, DOORS_OPEN_AT, t);
+      const doors = smooth(DOORS_AT, DOORS_OPEN_AT, t) * (1 - smooth(9.5, 11.5, t));
+      // Close by, she is lit so that all of her can be seen: from above, and by the bright world under her.
+      const close = smooth(SHE_COMES - 0.4, SHE_COMES + 1.8, t);
       const bayK = doors * (1 - 0.8 * smooth(5, 8, t));
       const low = t > 12.2 ? sun : unit([0.75, -0.02, -0.65]);
       const shipLight: ShipLight = {
-        key: t > 12.2 ? unit([sun[0], Math.max(0.03, sun[1] + 0.12), sun[2]]) : unit([0.45, 0.35, 0.82]),
+        key: t > 12.2 ? unit(mix3(unit([sun[0], Math.max(0.03, sun[1] + 0.12), sun[2]]), [-0.22, 0.80, -0.55], close)) : unit([0.45, 0.35, 0.82]),
         keyCol: add(mul(sunC, 0.9), mul([1.9, 1.75, 1.7], 1 - smooth(12.2, 13.4, t))),
         kick: [0, -1, 0],
         kickCol: mix3([0.95, 0.30, 0.12], [0.35, 0.65, 0.75], smooth(12.5, 15, t)),
         glowCol: add(mul(mul(sunC, 0.08), 1), [0.10, 0.045, 0.03]),
         sky: mix3([0.02, 0.026, 0.045], [0.10, 0.16, 0.27], up),
-        fillCol: mix3([0.20, 0.24, 0.36], [0.30, 0.36, 0.46], up),
+        fillCol: mul(mix3([0.20, 0.24, 0.36], [0.30, 0.36, 0.46], up), 1 + 1.7 * close),
         haze: mix3([0.05, 0.03, 0.03], [0.16, 0.22, 0.32], up),
         lamps: bayK > 0 ? [{ p: apply(ship, [0, -2.1, 0]), r: 1.1, col: mul([1, 0.62, 0.32], 16 * bayK) }] : [],
         power: 0.42,
@@ -269,16 +292,19 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
 
       /* ---- Solid things. ---- */
       stage.ship(ship, shipLight);
-      const under = bodyOf(ship.R, apply(ship, [0, -1.28, 0]), 1);
-      stage.solid(bay.vao, bay.count, under, 0.25);
-      for (const e of [1, -1]) {
-        const a = doors * 100 * DEG;
-        const [c, sn] = [Math.cos(a), Math.sin(a)];
-        // Hinged along the bay's side, each swings down and outwards.
-        const X = aside(ship, [e, 0, 0]);
-        const Z = aside(ship, [0, -sn, -c * e]);
-        const Y = cross(Z, X);
-        stage.solid(door.vao, door.count, bodyOf([0, 1, 2].map((i) => [X[i]!, Y[i]!, Z[i]!]) as Rows, apply(ship, [0, -1.44, 0.84 * e]), 1), 0.3);
+      // The bay is part of the first acts; on her way home it is shut.
+      if (t < SHE_COMES) {
+        const under = bodyOf(ship.R, apply(ship, [0, -1.28, 0]), 1);
+        stage.solid(bay.vao, bay.count, under, 0.25);
+        for (const e of [1, -1]) {
+          const a = doors * 100 * DEG;
+          const [c, sn] = [Math.cos(a), Math.sin(a)];
+          // Hinged along the bay's side, each swings down and outwards.
+          const X = aside(ship, [e, 0, 0]);
+          const Z = aside(ship, [0, -sn, -c * e]);
+          const Y = cross(Z, X);
+          stage.solid(door.vao, door.count, bodyOf([0, 1, 2].map((i) => [X[i]!, Y[i]!, Z[i]!]) as Rows, apply(ship, [0, -1.44, 0.84 * e]), 1), 0.3);
+        }
       }
       const hidden = (i: number) => {
         // Under the deck it cannot be seen until its own well or the living land has opened it.
@@ -455,7 +481,7 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
       g.shadowBlur = 8;
       g.font = `600 ${Math.max(10, Math.round(s * 0.021))}px system-ui, sans-serif`;
       tags.slice(0, n).forEach((tag, i) => {
-        const a = smooth(0.2, 0.6, t - stand[i]! - BEAM_DELAY) * (1 - smooth(DAWN.DEBRIEF_AT + 0.5, DAWN.DEBRIEF_AT + 1.5, t));
+        const a = smooth(0.2, 0.6, t - stand[i]! - BEAM_DELAY) * (1 - smooth(15.6, 16.2, t));
         const p = pylons[i];
         const v = p && a > 0.01 && tag ? project(add(p.b.pos, [0, -1, 0])) : undefined;
         if (!v || v[2] < 9) return;
