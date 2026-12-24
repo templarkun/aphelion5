@@ -11,7 +11,7 @@ Before anything else:
 
 Every round:
 - Run `npm run check` and `npm run test:ui`; both must pass before you report.
-- Then `npm run build:artifact` and republish dist-artifact/aphelion5.html to
+- Then `npm run build:artifact` and republish dist-artifact/aphelion5.html (and the sound files, when its last line says they changed: CLAUDE.md, "Sound files beside the page") to
   https://claude.ai/artifact/Djc1u5gc9DZRsrP2K9kLT2 (same link).
 - Test scenarios go in tests/batchN.txt (CHANGED notes on agreed ones); tell me what to copy
   into the claude.ai Project.

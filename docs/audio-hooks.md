@@ -13,7 +13,7 @@ Plan for the designer, 2026-11-22. This file says which sounds to make, how long
 - **No silence at the start** of a sound that must match an animation. Trim it, so the sound begins on its first moment.
 - If you only have WAV, send WAV: I can convert it here.
 
-How it gets into the game (for the record): your uploads stay in `art/` as the masters; `npm run build:audio` writes the small copies to `art/audio/`; the build packs those into `dist-artifact/aphelion5.html` (about 0.6 MB for batch 1), and the game unpacks them with the browser's Web Audio on the first tap (phones only allow sound after a tap). Code: `src/web/sound.ts` (player, volumes), hooks in `FieldView.tsx`, `EndOverload.tsx`, `App.tsx` (taps, pop-ups) and `briefing/soundHooks.ts`.
+How it gets into the game (for the record): your uploads stay in `art/` as the masters; `npm run build:audio` writes the small copies to `art/audio/`; the build puts those beside the page as files of their own (`dist-artifact/audio/`; publishing steps in CLAUDE.md, "Sound files beside the page"), and the game fetches them as it opens and unpacks them with the browser's Web Audio on the first tap (phones only allow sound after a tap). Code: `src/web/sound.ts` (player, volumes), hooks in `FieldView.tsx`, `EndOverload.tsx`, `App.tsx` (taps, pop-ups) and `briefing/soundHooks.ts`.
 
 ## File names
 

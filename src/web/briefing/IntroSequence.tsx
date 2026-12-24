@@ -17,14 +17,12 @@ import { isStill } from "../motion.js";
 import { audio, unpackAll, volumes } from "../sound.js";
 import { BeginGate } from "./BeginGate.js";
 import { markIntroSeen, readPref } from "./prefs.js";
-import { playFilm, readyFilm, type FilmPlayer } from "../filmSound.js";
+import { filmSoundReady, playFilm, readyFilm, SOUND_WAIT, type FilmPlayer } from "../filmSound.js";
 import { playFlyBy, playOrbitLock } from "./soundHooks.js";
 import { briefStyle, STYLES } from "./styles/index.js";
 
 const SKIP_WINDOW = 1000;
 const LEAVE_MS = 420;
-/** After the tap to begin: how long the film may wait for its sound, ms. */
-const SOUND_WAIT = 1200;
 
 /** The mark: an orbit with its far point (the aphelion) lit, and the numeral. */
 export function Logo({ size = 120, draw = false }: { size?: number; draw?: boolean }) {
@@ -97,6 +95,12 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
         const soundOn = soundReady.current && audio()?.state === "running";
         if (waiting.current || (begunAt.current && !soundOn && performance.now() - begunAt.current < SOUND_WAIT)) {
           if (r.width >= 2) scene.warm?.(r.width, r.height, long ? "full" : "short", waiting.current);
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        // Played from the gallery or again: the same short wait for its sound.
+        if (!begunAt.current && !still && !hold && film.sound && (long || film.burn) && !filmSoundReady(film.sound)) {
+          if (r.width >= 2) scene.warm?.(r.width, r.height, long ? "full" : "short");
           raf = requestAnimationFrame(frame);
           return;
         }

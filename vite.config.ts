@@ -5,6 +5,13 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react()],
   base: "./",
-  // Pictures and sounds stay inside the page (the published Artifact is one file); the music pieces are up to 1.5 MB.
-  build: { outDir: "dist", chunkSizeWarningLimit: 2000, assetsInlineLimit: 4_000_000 },
+  // Pictures stay inside the page. Sounds are files of their own beside it, audio/<name>-<hash>.mp3 (2026-12-24;
+  // src/web/soundFiles.ts), at an address relative to the page itself.
+  build: {
+    outDir: "dist",
+    chunkSizeWarningLimit: 2000,
+    assetsInlineLimit: (file) => !file.endsWith(".mp3"),
+    rollupOptions: { output: { assetFileNames: (a) => (a.names?.[0] ?? a.name ?? "").endsWith(".mp3") ? "audio/[name]-[hash][extname]" : "assets/[name]-[hash][extname]" } },
+  },
+  experimental: { renderBuiltUrl: (file, { hostType }) => (file.endsWith(".mp3") && hostType === "js" ? { runtime: JSON.stringify(`./${file}`) } : { relative: true }) },
 });

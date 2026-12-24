@@ -81,6 +81,7 @@ export const TIMING = {
   longQuietMax: 360, // ... one piece plays at full volume, then quiet again
   backFade: 4, // a trigger during a quiet phase brings the music back this fast
   stingDip: 0.55, // a short sting plays together with the piece, which dips a little under it
+  retry: 12, // a file that could not be fetched is tried again after this
   liftFade: 2, // a lift crossfades in this fast instead of the piece playing
   bedFade: 8, // a new ambient bed crossfades in this slowly
   shotQuiet: [25, 60] as [number, number], // seconds between ship sounds while the music is quiet (Waves)
@@ -347,6 +348,11 @@ function mixNode(c: AudioContext): GainNode | undefined {
   return mix;
 }
 
+/** A file that could not be fetched: silence for now, and another try a little later. */
+function again(f: () => void): void {
+  setTimeout(f, TIMING.retry * 1000);
+}
+
 function start(file: string, fade: number, once = false): void {
   const c = audio();
   if (!c || !hasFile(file)) return;
@@ -356,7 +362,9 @@ function start(file: string, fade: number, once = false): void {
   setCurrent(file);
   void decode(file).then((b) => {
     const out = mixNode(c);
-    if (!b || !out || g !== gen) return;
+    if (g !== gen) return;
+    if (!b) return again(() => g === gen && (once ? next(fade) : start(file, fade)));
+    if (!out) return;
     const src = c.createBufferSource();
     src.buffer = b;
     src.loop = !once;
@@ -416,7 +424,11 @@ function setAmbient(on: boolean): void {
     ambient = { src: c.createBufferSource(), gain, file: f };
     const a = ambient;
     void decode(f).then((b) => {
-      if (!b || ambient !== a) return;
+      if (ambient !== a) return;
+      if (!b) {
+        ambient = undefined;
+        return again(() => !ambient && mode !== "off" && mode !== "menu" && setAmbient(true));
+      }
       a.src.buffer = b;
       a.src.loop = true;
       a.src.connect(gain);

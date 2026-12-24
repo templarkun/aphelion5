@@ -23,7 +23,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
 import { wantsHighDetail } from "../film/films.js";
-import { playFilm, type FilmPlayer } from "../filmSound.js";
+import { filmSoundReady, playFilm, type FilmPlayer } from "../filmSound.js";
 import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { playBayDoorsOpen, playConfirm, playHover, playReentryStreak, playRetroThrust, playTerraformShockwave, playVictoryResolve, playWorldDawn, playWorldWave } from "../briefing/soundHooks.js";
@@ -125,7 +125,11 @@ function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first
 
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
-      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
+      // Both get ready at once: the picture, and the sound (never waited for long).
+      if (!clock.current.start) {
+        const heard = still || hold || filmSoundReady("terraformer2");
+        if ((scene.warm && !scene.warm()) || !heard) return void (raf = requestAnimationFrame(draw));
+      }
       if (!clock.current.start) {
         clock.current.start = now;
         if (!still && !hold) sound.current = playFilm("terraformer2", () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);

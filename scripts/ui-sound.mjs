@@ -133,6 +133,50 @@ async function filmSounds(browser, url, errors) {
   return fails;
 }
 
+/**
+ * The sounds are files of their own (2026-12-24). With every sound file refused the game plays on, silent,
+ * with no error; on a slow connection a film starts all the same, waits only a short while, and its score
+ * joins in at the film's own second; "Tap to begin" has its score from the start.
+ */
+async function hardConnection(browser, url) {
+  const fails = [];
+  const errors = [];
+  // Refused: the intro runs to its end and the briefing works.
+  const no = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  no.on("pageerror", (e) => errors.push(e.message));
+  await no.addInitScript(() => localStorage.setItem("aphelion5.intro", "")); // the intro on, a first visit
+  let refused = 0;
+  await no.route("**/audio/*.mp3", (r) => (refused++, r.abort()));
+  await no.goto(url);
+  await no.locator("[data-action=begin]").click({ timeout: 15000 });
+  await no.waitForSelector(".bf-intro", { state: "detached", timeout: 40000 }).catch(() => fails.push("no sound files: the intro did not end"));
+  await no.getByRole("button", { name: "System options" }).click({ timeout: 8000 }).catch(() => fails.push("no sound files: the briefing does not answer"));
+  const none = await no.evaluate(() => window.__soundDecoded());
+  if (!refused || none) fails.push(`no sound files: ${refused} refused, ${none} unpacked`);
+  await no.close();
+
+  // Slow: each sound file takes 5 seconds.
+  const slow = await open(browser, url, 900, 600);
+  slow.on("pageerror", (e) => errors.push(e.message));
+  await slow.route("**/music-film-*.mp3", async (r) => {
+    await new Promise((f) => setTimeout(f, 5000));
+    await r.continue().catch(() => {});
+  });
+  await slow.reload();
+  await slow.waitForSelector(".brief[data-step=campaign]", { timeout: 10000 });
+  await openGallery(slow);
+  await slow.locator('[data-anim-play="intro-intro2-first"]').click();
+  await slow.waitForFunction(() => window.__film(), null, { timeout: 4500 }).catch(() => fails.push("slow files: the film waited too long"));
+  const before = await slow.evaluate(() => window.__film());
+  await slow.waitForFunction(() => window.__film()?.drift !== undefined, null, { timeout: 9000 }).catch(() => fails.push("slow files: the score never joined in"));
+  await slow.waitForTimeout(500);
+  const after = await slow.evaluate(() => window.__film());
+  if (before?.playing.some((f) => f.startsWith("music-")) || Math.abs(after?.drift ?? 9) > 0.15) fails.push(`slow files: before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`);
+  await slow.close();
+  if (errors.length) fails.push(`hard connection, page errors: ${errors.slice(0, 3).join(" | ")}`);
+  return fails;
+}
+
 export async function soundCheck(browser, url, out) {
   const fails = [];
   const errors = [];
@@ -223,6 +267,7 @@ export async function soundCheck(browser, url, out) {
   } else fails.push("no exposure save");
   await pg.close();
   fails.push(...(await filmSounds(browser, url, errors)));
+  fails.push(...(await hardConnection(browser, url)));
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);
   return fails.length ? `failed (${fails.join("; ")})` : "ok";
 }

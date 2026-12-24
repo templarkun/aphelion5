@@ -1,7 +1,7 @@
 /**
  * Sound (designer 2026-11-22, docs/audio-hooks.md): the designer's files, made small by
- * `npm run build:audio` into art/audio/ and packed into the page. Three volumes, kept in this
- * browser (Menu and System options > Sound): effects, ambient, music; 0 = off.
+ * `npm run build:audio` into art/audio/ and published as files of their own beside the page (2026-12-24;
+ * soundFiles.ts fetches them). Three volumes, kept in this browser (Menu and System options > Sound): effects, ambient, music; 0 = off.
  *
  * `sfx("hit")` plays art/audio/sfx-hit.mp3, or one of its versions (sfx-hit-2.mp3 ...) at random,
  * never the same one twice in a row when there are several. A name with no file plays nothing, so
@@ -11,6 +11,8 @@
  * they are unpacked only when about to play and let go afterwards (`decode`, `forget`), never all
  * at the first tap (a phone would hold minutes of unpacked sound).
  */
+
+import { FILES, fetchAll, soundBytes, urgentIdle } from "./soundFiles.js";
 
 export type Bus = "sfx" | "ambient" | "music";
 export interface Volumes {
@@ -27,19 +29,9 @@ export const BUSES: { id: Bus; label: string }[] = [
   { id: "music", label: "Music" },
 ];
 
-/** The packed files by name ("sfx-hit-2"), as data URLs. */
-const files: Record<string, string> = (() => {
-  try {
-    const g = import.meta.glob("../../art/audio/*.mp3", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
-    return Object.fromEntries(Object.entries(g).map(([path, url]) => [path.replace(/^.*\//, "").replace(/\.mp3$/, ""), url]));
-  } catch {
-    return {};
-  }
-})();
-
 /** Each sound's versions: "sfx-hit" -> ["sfx-hit", "sfx-hit-2", ...]. */
 export const SOUNDS: Record<string, string[]> = {};
-for (const n of Object.keys(files).sort()) {
+for (const n of Object.keys(FILES).sort()) {
   const base = n.replace(/-\d+$/, "");
   (SOUNDS[base] ??= []).push(n);
 }
@@ -92,14 +84,6 @@ function applyGains(): void {
   for (const b of BUSES) gains[b.id]?.gain.setTargetAtTime(level(vol[b.id]), ctx.currentTime, 0.02);
 }
 
-function bytesOf(dataUrl: string): ArrayBuffer {
-  const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
-  const s = atob(b64);
-  const a = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-  return a.buffer;
-}
-
 /**
  * Unpacks files before the first tap (the player itself may only be made at a tap): an offline context
  * can do that without playing anything. So the sound is there the moment the player taps to begin.
@@ -118,27 +102,37 @@ export function unpackAll(): void {
   if (unpacking) return;
   unpacking = true;
   // Music and the films' backgrounds are unpacked when about to play (music.ts, filmSound.ts).
-  const names = Object.keys(files).filter((n) => !n.startsWith("music-") && !n.startsWith("ambient-film-"));
-  const next = () => {
+  // Their files are fetched ahead all the same, last, so they start without a wait.
+  const later = (n: string) => n.startsWith("music-") || n.startsWith("ambient-film-");
+  const names = Object.keys(FILES).filter((n) => !later(n));
+  let running = 6;
+  const next = async (): Promise<void> => {
+    // A film's score or a sound asked for now comes first.
+    await urgentIdle();
     const n = names.shift();
-    if (n) void buffer(n).then(next);
+    if (n) return buffer(n, true).then(next);
+    if (--running === 0) fetchAll(Object.keys(FILES).filter(later));
   };
-  for (let i = 0; i < 4; i++) next();
+  for (let i = 0; i < 6; i++) void next();
 }
 
-function buffer(name: string): Promise<AudioBuffer | undefined> {
+function buffer(name: string, ahead = false): Promise<AudioBuffer | undefined> {
   let p = buffers.get(name);
   if (!p) {
-    const url = files[name];
     const c = ctx ?? unpacker();
-    // A file that cannot be read plays nothing; it never stops the game.
-    p = c && url
-      ? Promise.resolve()
-          .then(() => c.decodeAudioData(bytesOf(url)))
-          .then((b) => (decoded++, b))
-          // Unpacked before the first tap and that failed: the player tries again once it exists.
-          .catch(() => (c === ctx ? undefined : ctx ? (buffers.delete(name), buffer(name)) : (buffers.delete(name), undefined)))
-      : Promise.resolve(undefined);
+    if (!c || !FILES[name]) return Promise.resolve(undefined);
+    // A file that cannot be fetched or read plays nothing; it never stops the game. It is not kept as
+    // failed: the next time the sound is asked for, it is tried again.
+    const mine: Promise<AudioBuffer | undefined> = soundBytes(name, ahead)
+      .then((bytes) => (bytes ? c.decodeAudioData(bytes) : undefined))
+      .then((b) => (b && decoded++, b))
+      // Unpacked before the first tap and that failed: the player tries again once it exists.
+      .catch(() => (c !== ctx && ctx ? soundBytes(name).then((bytes) => (bytes ? ctx!.decodeAudioData(bytes) : undefined)).catch(() => undefined) : undefined))
+      .then((b) => {
+        if (!b && buffers.get(name) === mine) buffers.delete(name);
+        return b;
+      });
+    p = mine;
     buffers.set(name, p);
   }
   return p;
@@ -205,11 +199,11 @@ export function busNode(bus: Bus): GainNode | undefined {
 }
 /** Whether a packed file of this name exists ("music-theme"). */
 export function hasFile(name: string): boolean {
-  return name in files;
+  return name in FILES;
 }
 /** The packed file names that start with `prefix`. */
 export function filesStarting(prefix: string): string[] {
-  return Object.keys(files).filter((n) => n.startsWith(prefix)).sort();
+  return Object.keys(FILES).filter((n) => n.startsWith(prefix)).sort();
 }
 /** Unpacks one file (kept until `forget`). */
 export function decode(name: string): Promise<AudioBuffer | undefined> {
@@ -231,6 +225,8 @@ if (typeof window !== "undefined") {
 
 /** How many of one sound may start at once (an Order hitting every unit: a few, not twenty). */
 const MAX_TOGETHER = 3;
+/** An effect whose file arrives later than this after its moment is not played at all (seconds). */
+const TOO_LATE = 0.4;
 const together = new Map<string, number>();
 
 /**
@@ -262,7 +258,7 @@ function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } 
   const c = ctx;
   const when = c.currentTime + Math.max(0, opts.delay ?? 0);
   void buffer(pick).then((b) => {
-    if (!b || !gains[bus]) return;
+    if (!b || !gains[bus] || c.currentTime > when + TOO_LATE) return;
     const src = c.createBufferSource();
     src.buffer = b;
     const g = c.createGain();
@@ -273,4 +269,4 @@ function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } 
 }
 
 /** Test hooks: the sounds the page knows, and the last ones asked for (the browser check reads them). */
-if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(files).length, __soundNames: () => Object.keys(files) });
+if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(FILES).length, __soundNames: () => Object.keys(FILES) });
