@@ -10,7 +10,7 @@ import { AmbientLayer, FxLayer } from "./fx.js";
 import { hoverHook } from "./hud.js";
 import { Logo } from "./IntroSequence.js";
 import { playBack } from "./soundHooks.js";
-import { useBriefStyle } from "./styles/index.js";
+import { briefStyle } from "./styles/index.js";
 
 export function PageShell<T extends string>(p: {
   id: string;
@@ -23,7 +23,7 @@ export function PageShell<T extends string>(p: {
   right?: ReactNode;
   children: ReactNode;
 }) {
-  const style = useBriefStyle();
+  const style = briefStyle();
   return (
     <main className="brief flex flex-col" style={{ "--acc": style.acc } as CSSProperties} data-style={style.id} data-page={p.id} onPointerOver={hoverHook}>
       <AmbientLayer rgb={style.acc} />

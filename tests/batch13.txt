@@ -707,6 +707,8 @@ source: designer 2026-11-13; CHANGED 2026-11-14 (designer): the terminal boot, g
         CHANGED 2026-11-15 (designer): this film is now the intro of the style "intro1"
         (T13_STY_01); a new player gets the style "intro2" (T13_STY_02) unless they choose
         this one; the button reads "Replay the full intro of intro1"
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): this film is only in the Animations gallery now
+        ("Ringed planet"); System options' button reads "Replay the Intro" and plays the capital ship
 given: the style "intro1" chosen (System options > Style), its long intro not yet seen in
        this browser
 then: about 10 seconds: stars in several depths, nebula and dust; the Company ship flies from
@@ -847,6 +849,8 @@ note: CHANGED 2026-11-16 (designer, round 19): each confirm plays the logo gate 
 id: T13_STY_01
 title: Two styles to switch between; intro1 is the look made first
 source: designer 2026-11-14 / 2026-11-15 (screen only, no rule change)
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): there is no "Style" choice any more; every player
+        has intro2, also one who had chosen intro1. This scenario is replaced by T14_BEG_02
 given: the briefing (no game shown), System options open (the gear)
 then: under "Style - intro and menu look" two choices: "intro1" (Bright command deck: the
       ringed planet, blue glass, round buttons) and "intro2" (Capital ship: the sunrise
@@ -866,6 +870,7 @@ id: T13_STY_02
 title: intro2: the capital ship over the sunrise horizon
 source: designer 2026-11-14 (a massive capital-class Company vessel, not a flat rocket;
         layered exhaust; three-quarters rear view past the ship to the planet's curved horizon)
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): it is every player's intro, and waits for a tap first (T14_BEG_01)
 given: the style "intro2", its long intro not yet seen in this browser
 then: about 10 seconds. It opens from black close on the stern: an angular armoured ship with
       plating seams, four drive bells and two drive pods on pylons, radiator fins. The drives
@@ -892,6 +897,7 @@ id: T13_STY_03
 title: intro2: the menu in the same style, the layout unchanged
 source: designer 2026-11-14 ("change the menu selection screen's style, colours, animations,
         effects to reflect the new intro; keep the layout")
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): it is the only look of the menu
 given: the style "intro2", the briefing shown
 then: deep space behind the panels: stars, along the foot of the screen the planet's dark
       curve with its lit edge and the sunrise low on the right, soft blue-white exhaust dust

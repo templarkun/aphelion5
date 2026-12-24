@@ -100,17 +100,44 @@ function bytesOf(dataUrl: string): ArrayBuffer {
   return a.buffer;
 }
 
+/**
+ * Unpacks files before the first tap (the player itself may only be made at a tap): an offline context
+ * can do that without playing anything. So the sound is there the moment the player taps to begin.
+ */
+let offline: BaseAudioContext | undefined;
+function unpacker(): BaseAudioContext | undefined {
+  try {
+    return (offline ??= typeof OfflineAudioContext === "undefined" ? undefined : new OfflineAudioContext(1, 1, 44100));
+  } catch {
+    return undefined;
+  }
+}
+/** Unpacks every effect and ambient file, a few at a time, so the first play of each is instant. */
+let unpacking = false;
+export function unpackAll(): void {
+  if (unpacking) return;
+  unpacking = true;
+  // Music and the films' backgrounds are unpacked when about to play (music.ts, filmSound.ts).
+  const names = Object.keys(files).filter((n) => !n.startsWith("music-") && !n.startsWith("ambient-film-"));
+  const next = () => {
+    const n = names.shift();
+    if (n) void buffer(n).then(next);
+  };
+  for (let i = 0; i < 4; i++) next();
+}
+
 function buffer(name: string): Promise<AudioBuffer | undefined> {
   let p = buffers.get(name);
   if (!p) {
     const url = files[name];
-    const c = ctx;
+    const c = ctx ?? unpacker();
     // A file that cannot be read plays nothing; it never stops the game.
     p = c && url
       ? Promise.resolve()
           .then(() => c.decodeAudioData(bytesOf(url)))
           .then((b) => (decoded++, b))
-          .catch(() => undefined)
+          // Unpacked before the first tap and that failed: the player tries again once it exists.
+          .catch(() => (c === ctx ? undefined : ctx ? (buffers.delete(name), buffer(name)) : (buffers.delete(name), undefined)))
       : Promise.resolve(undefined);
     buffers.set(name, p);
   }
@@ -153,14 +180,7 @@ export function unlock(): void {
       g.connect(master);
       gains[b.id] = g;
     }
-    // Unpack every effect and ambient file now, a few at a time, so the first play of each is
-    // instant; music and the films' backgrounds are unpacked when about to play (music.ts, filmSound.ts).
-    const names = Object.keys(files).filter((n) => !n.startsWith("music-") && !n.startsWith("ambient-film-"));
-    const next = () => {
-      const n = names.shift();
-      if (n) void buffer(n).then(next);
-    };
-    for (let i = 0; i < 4; i++) next();
+    unpackAll();
     for (const f of readySubs) f();
   }
   if (ctx.state === "suspended" && !document.hidden) void ctx.resume();

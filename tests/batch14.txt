@@ -1749,6 +1749,8 @@ then: the first version plays by itself instead of the new one; the Debrief come
 id: T14_FSND_01
 title: The Capital ship intro has its music, background and effects
 source: designer 2026-12-24 ("preview-intro: I like the sounds, apply them to the game. Just change ... the "orbit lock" sound")
+        CHANGED 2026-12-24: the intro that plays when the game opens has its sound from the start (T14_BEG_01);
+        "TAP ONCE FOR SOUND" is gone
 given: sound on; the intro plays (when the game opens, or from the Animations gallery)
 then: its own score plays under the film and is at its biggest at the burn away (9.3 s); the drives light with a
       deep hit at 1.25 s; the orbit lock (6.5 s) is a soft, low tone that rises, not a warning.
@@ -1846,3 +1848,27 @@ given: Company V2, or "Intro and outro films" set to Light, or no fast graphics
 then: the blueprint, as before (V1's is now the Capital Ship from above).
 given: reduced motion
 then: she stands still, finished, until turned by hand or by a Bay.
+
+id: T14_BEG_01
+title: "Tap to begin": the intro has its sound from its first moment
+source: designer 2026-12-24 ("There is no sound on any device until I tap the screen. Can that be fixed?"; screen only,
+        no rule change). Browsers play no sound before the player touches the page.
+given: the game's page opens, its intro is switched on, at least one volume is above 0
+then: a quiet picture: the planet's edge and the sunrise, the Aphelion 5 mark with motes of light running round its
+      orbits, the name, and "TAP TO BEGIN" slowly brightening. No film and no sound yet, however long it stands.
+when: tap anywhere, click, or press Enter or Space
+then: the motes fly outwards, the picture goes dark in half a second and the intro starts, its music from the first
+      moment (the long one the first time, the 1.5-second one later, with the main theme). That tap does not count
+      towards "Tap twice to skip".
+given: every volume at 0, or reduced motion, or the intro played again from System options or the gallery
+then: no "Tap to begin"; the intro starts at once.
+given: "Play the intro when the game opens" switched off
+then: the Command Deck shows at once; its music starts at the first tap.
+
+id: T14_BEG_02
+title: One intro and one menu look
+source: designer 2026-12-24 ("remove style selection (intro1 and intro2 buttons). Intro2 is the only one that is by default")
+given: System options open
+then: no "Style" choice. The button under the films' choice reads "Replay the Intro" and plays the capital ship intro.
+given: a browser where intro1 was chosen before
+then: the capital ship intro and its menu look. The ringed planet film stays in the Animations gallery.

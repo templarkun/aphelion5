@@ -3,6 +3,9 @@
  * from the chosen style (styles/<id>/scene.ts); this shell is the same for every style.
  * First visit with a style: its long film (about 10 seconds), the lock closes, the mark and the
  * name come up, and the view goes into the Campaign screen.
+ * Browsers play no sound before the player touches the page, so an intro that starts by itself waits
+ * behind "Tap to begin" (BeginGate.tsx, designer 2026-12-24): it gets ready there, and starts with its
+ * sound at the tap.
  * Later visits: its 1.5-second film. Two taps within 1 second skip the long one (the first tap
  * shows the hint and a 1-second bar). Reduced motion: one still picture, briefly.
  */
@@ -10,14 +13,17 @@
 import { useEffect, useRef, useState } from "react";
 import { filmFrame } from "../film/FilmFps.js";
 import { isStill } from "../motion.js";
-import { audio } from "../sound.js";
+import { audio, unpackAll, volumes } from "../sound.js";
+import { BeginGate } from "./BeginGate.js";
 import { markIntroSeen, readPref } from "./prefs.js";
-import { playFilm, type FilmPlayer } from "../filmSound.js";
+import { playFilm, readyFilm, type FilmPlayer } from "../filmSound.js";
 import { playFlyBy, playOrbitLock } from "./soundHooks.js";
 import { briefStyle, STYLES } from "./styles/index.js";
 
 const SKIP_WINDOW = 1000;
 const LEAVE_MS = 420;
+/** After the tap to begin: how long the film may wait for its sound, ms. */
+const SOUND_WAIT = 1200;
 
 /** The mark: an orbit with its far point (the aphelion) lit, and the numeral. */
 export function Logo({ size = 120, draw = false }: { size?: number; draw?: boolean }) {
@@ -44,6 +50,11 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
   const hold = preview ? Number(readPref("aphelion5.introAt")) || 0 : 0;
   const long = mode === "full" && !still;
   const cv = useRef<HTMLCanvasElement>(null);
+  // Not needed when the page has been touched already (a replay), with every volume at 0, or for a still picture.
+  const [gate, setGate] = useState(() => !preview && !still && !audio() && Object.values(volumes()).some((v) => v > 0));
+  const waiting = useRef(gate);
+  const begunAt = useRef(0);
+  const soundReady = useRef(!gate);
   const [title, setTitle] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [armed, setArmed] = useState(0); // counts first taps: each one restarts the 1-second bar
@@ -73,9 +84,19 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
     const cues = film.cues ?? [];
     let cue = 0;
     let stillEnd: ReturnType<typeof setTimeout> | undefined;
+    if (waiting.current) {
+      const ready = long && film.sound ? readyFilm(film.sound) : Promise.resolve();
+      void ready.then(() => (soundReady.current = true)).then(unpackAll);
+    }
     const frame = (now: number) => {
       const r = canvas.getBoundingClientRect();
       if (!start) {
+        const soundOn = soundReady.current && audio()?.state === "running";
+        if (waiting.current || (begunAt.current && !soundOn && performance.now() - begunAt.current < SOUND_WAIT)) {
+          if (r.width >= 2) scene.warm?.(r.width, r.height, long ? "full" : "short");
+          raf = requestAnimationFrame(frame);
+          return;
+        }
         // The film gets ready first (a moment of black); its clock and its sound begin after that.
         if (r.width >= 2 && scene.warm && !scene.warm(r.width, r.height, still || long ? "full" : "short")) {
           raf = requestAnimationFrame(frame);
@@ -126,7 +147,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
 
   /** Two taps (or key presses) within 1 second skip the long intro; the short one needs no skip. */
   function tap(): void {
-    if (!long || done.current) return;
+    if (!long || done.current || gate) return;
     const now = Date.now();
     if (now - armedAt.current <= SKIP_WINDOW) return finish();
     armedAt.current = now;
@@ -151,11 +172,20 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
       data-intro={long ? "full" : "short"}
       data-intro-style={style.id}
       onPointerDown={tap}
-      role={long ? "button" : "status"}
-      aria-label={long ? "Intro. Tap twice to skip." : "Aphelion 5"}
-      tabIndex={long ? 0 : undefined}
+      role={gate ? undefined : long ? "button" : "status"}
+      aria-label={gate ? undefined : long ? "Intro. Tap twice to skip." : "Aphelion 5"}
+      tabIndex={long && !gate ? 0 : undefined}
     >
       <canvas ref={cv} className="absolute inset-0 h-full w-full" />
+      {gate && (
+        <BeginGate
+          onBegin={() => {
+            waiting.current = false;
+            begunAt.current = performance.now();
+          }}
+          onGone={() => setGate(false)}
+        />
+      )}
       {long && title && (
         <div className="bf-title-in pointer-events-none absolute inset-x-0 bottom-[12%] flex flex-col items-center px-4 text-center">
           <Logo size={84} draw />
@@ -165,7 +195,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
           <div className="mt-2 text-[12px] font-semibold tracking-[0.4em] text-amber-200 sm:text-sm">{film.lines.full}</div>
         </div>
       )}
-      {!long && (
+      {!long && !gate && (
         <div className="bf-title-in pointer-events-none absolute inset-x-0 bottom-[14%] flex flex-col items-center px-4 text-center" style={{ animationDuration: "0.35s" }}>
           <Logo size={64} />
           <div className="bf-glow bf-name mt-1 text-xl font-extrabold tracking-[0.3em] text-white sm:text-3xl" style={{ paddingLeft: "0.3em" }}>
@@ -174,7 +204,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
           <div className="mt-1 text-[12px] font-semibold tracking-[0.3em] text-amber-200">{film.lines.short}</div>
         </div>
       )}
-      {long && (
+      {long && !gate && (
         <div className="absolute inset-x-0 bottom-4 text-center text-[11px] font-semibold tracking-[0.3em]" data-skip={hintOn ? "armed" : "idle"}>
           {hintOn ? (
             <div className="mx-auto w-56">
@@ -185,8 +215,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
             </div>
           ) : (
             <div className="text-sky-100/70">
-              {/* Browsers play nothing before the first tap: one tap brings the sound in, at the film's moment. */}
-              {film.sound && !audio() ? "TAP ONCE FOR SOUND · " : ""}TAP TWICE TO SKIP
+              TAP TWICE TO SKIP
             </div>
           )}
         </div>
