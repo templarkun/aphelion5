@@ -1760,10 +1760,12 @@ id: T14_FSND_02
 title: Void Seal and Withdrawal have their music, background and effects
 source: designer 2026-12-24 ("voidseal-main: apply this version"; Withdrawal: "no deep sound ... We should definitely add some")
 given: sound on; Void Seal or Withdrawal plays (after a game, or from the Animations gallery)
-then: Void Seal: the score's hit falls on the flash (16.3 s). Anchors leave with a deep soft thump and strike with a
-      deep solid boom; no crinkling noise.
+then: Void Seal: the score's hit falls on the flash (16.3 s). Each anchor leaves with a deep thump and a synth tone
+      falling away, and strikes with a big low hit out of which a glowing chord opens; no crinkling noise, no empty
+      metal sound.
 then: Withdrawal: every hit has a deep boom under it; the jump (7.3 s) is a huge low boom that rolls away.
 then: the score goes on under the Debrief. Two taps skip: the music moves to its calm end; leaving stops it.
+note: CHANGED 2026-12-24: new anchor sounds (designer: "dull empty metal bucket sounds. Redo them").
 note: the Slow and Fast settings do not change the music's speed; its big moment still falls on the film's.
       The first versions kept for comparison have the same sound. The other outros follow as they are approved.
 

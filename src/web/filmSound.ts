@@ -67,7 +67,7 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
 
 /** How loud each effect is under its film, dB (0 = as the file is). */
 export const LEVELS: Record<string, number> = {
-  "orbit-lock": -6,
+  "orbit-lock": -1,
   "void-drone": -6,
   "voidseal-ship-pass": -7,
   "seal-anchor-launch": -8,
