@@ -24,7 +24,7 @@ const attr = (pg, k) => pg.locator("[data-outro]").getAttribute(k).catch(() => n
 
 /** What each film must have shown by the end (sample numbers: 7 missions won). */
 const DONE = {
-  homecoming: { "data-escorts": "14", "data-bursts": "7", "data-ring": "24", "data-docked": "1" },
+  homecoming: { "data-escorts": "14", "data-crystals": "7", "data-ring": "24", "data-docked": "1", "data-shell": "1", "data-wave": "1" },
   starchart: { "data-stars": "7", "data-links": "6", "data-chart": "1", "data-nova": "1", "data-ascended": "1", "data-wave": "1" },
   // Sunforge (designer 2026-11-28): five acts, the whole shell, one keystone and one world per mission won.
   sunforge: { "data-panels": "362", "data-keys": "7", "data-dark": "1", "data-ignited": "1", "data-jets": "1", "data-relays": "7", "data-lattice": "1" },
@@ -32,11 +32,11 @@ const DONE = {
   voidseal: { "data-anchors": "7", "data-threads": "41", "data-sealed": "1", "data-fired": "1", "data-released": "1", "data-starlight": "1800", "data-beacons": "7" },
 };
 /** The acts each film shows, in order. */
-const ACTS = { homecoming: "1234", starchart: "1234", sunforge: "12345", voidseal: "12345" };
+const ACTS = { homecoming: "12345", starchart: "1234", sunforge: "12345", voidseal: "12345" };
 /** How long after the Debrief comes in the film still has something to finish (ms). */
-const AFTER = { homecoming: 1300, starchart: 1300, sunforge: 3200, voidseal: 1300 };
+const AFTER = { homecoming: 2200, starchart: 1300, sunforge: 3200, voidseal: 1300 };
 /** Pictures on the way at 1400 px (seconds of film). */
-const SHOTS = { homecoming: [1.0, 4.6, 7.4, 10.4], starchart: [2.6, 6.4, 8.9, 10.6, 12.6, 15.4, 16.8], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5], voidseal: [2.5, 6.8, 9.6, 12.4, 14.8, 15.4, 16.1, 16.6, 19.0] };
+const SHOTS = { homecoming: [1.0, 5.2, 6.6, 9.6, 12.5, 14.2, 16.3, 17.7], starchart: [2.6, 6.4, 8.9, 10.6, 12.6, 15.4, 16.8], sunforge: [3.0, 7.5, 10.5, 12.4, 14.0, 15.7, 17.0, 18.2, 21.5], voidseal: [2.5, 6.8, 9.6, 12.4, 14.8, 15.4, 16.1, 16.6, 19.0] };
 
 export async function victoryCheck(browser, url, out) {
   const fails = [];
@@ -98,7 +98,7 @@ export async function victoryCheck(browser, url, out) {
   }
   // The high-detail films (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"), so
   // slowly: each must draw, not fall back to its first version, at its big moments and as the still picture.
-  const HD = { voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 2.6, 5.2, 7.5, 9.1], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 4.3, 5.8, 8.2, 11] };
+  const HD = { voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 4.3, 5.8, 8.2, 11] };
   for (const id of Object.keys(HD))
     for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
       const pg = await open(browser, url, w, h, reduced);

@@ -23,12 +23,18 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { readPref } from "../briefing/prefs.js";
 import { filmFrame } from "../film/FilmFps.js";
+import { wantsHighDetail } from "../film/films.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playConfirm,
   playConstellationLink,
   playDockingClamp,
   playEscortFlyby,
+  playEscortSpiral,
+  playHomeCrystal,
+  playHomeShell,
+  playHomeStream,
+  playHomeWave,
   playJumpArrival,
   playSaluteBurst,
   playStarChartAscend,
@@ -63,6 +69,7 @@ import type { CampaignStats, CompanyTheme, OutroProps } from "./types.js";
 import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createHomecomingScene } from "./victory/homecoming/index.js";
 import { createHomecomingScene as createHomecomingFirst } from "./victory/homecoming/first.js";
+import { crystalsBy, crystalTimes, guardFormed, HOMEWARD, shellClosed, waveRun, wheelLit } from "./victory/homecoming/times.js";
 import { createStarChartScene } from "./victory/starchart.js";
 import { createSunforgeScene } from "./victory/sunforge.js";
 import { createVoidSealScene } from "./victory/voidseal/index.js";
@@ -139,22 +146,34 @@ const won = (s: CampaignStats) => Math.max(1, s.missions.length);
 const FILMS: Record<VictoryId, VictoryFilm> = {
   homecoming: {
     id: "homecoming",
-    ...HOME,
+    ...HOMEWARD,
     cues: (s) => [
-      { at: HOME.ARRIVE_AT, play: playJumpArrival },
-      { at: HOME.ESCORT_AT, play: playEscortFlyby },
-      ...saluteTimes(won(s)).map((at, i, all) => ({ at, play: () => playSaluteBurst(i, all.length) })),
-      { at: HOME.DOCK_AT, play: playDockingClamp },
-      { at: HOME.RESOLVE_AT, keep: true, play: playVictoryResolve },
+      { at: HOMEWARD.ARRIVE_AT, play: playJumpArrival },
+      { at: HOMEWARD.ESCORT_AT, play: playEscortFlyby },
+      { at: HOMEWARD.SPIRAL_AT, play: playEscortSpiral },
+      ...crystalTimes(won(s)).map((at, i, all) => ({ at: at - HOMEWARD.RISE, play: () => playHomeStream(i, all.length) })),
+      ...crystalTimes(won(s)).map((at, i, all) => ({ at, play: () => playHomeCrystal(i, all.length) })),
+      { at: HOMEWARD.DOCK_AT, play: playDockingClamp },
+      { at: HOMEWARD.WEAVE_AT, play: playHomeShell },
+      { at: HOMEWARD.WAVE_AT, play: playHomeWave },
+      { at: HOMEWARD.RESOLVE_AT, keep: true, play: playVictoryResolve },
     ],
     scene: (theme, stats) => createHomecomingScene({ theme, stats }),
     caption: (t, act, s) => {
-      if (act === 1) return t < HOME.ARRIVE_AT ? "Jump drive spooling down" : "Jump complete · home system";
-      if (act === 2) return escortsFormed(t) < HOME.ESCORTS ? `Honour guard forming · ${escortsFormed(t)} of ${HOME.ESCORTS}` : "Honour guard in formation";
-      if (act === 3) return `Victory salute · ${burstsBy(t, won(s))} of ${won(s)} missions`;
-      return t < HOME.DOCK_AT ? "Docking" : `${s.campaignName} · home`;
+      if (act === 1) return t < HOMEWARD.ARRIVE_AT ? "Jump drive spooling down" : "Jump complete · home system";
+      if (act === 2) return guardFormed(t) < HOMEWARD.ESCORTS ? `Honour guard forming · ${guardFormed(t)} of ${HOMEWARD.ESCORTS}` : "Honour guard in formation";
+      if (act === 3) return `A light for every victory · ${crystalsBy(t, won(s))} of ${won(s)} missions`;
+      if (act === 4) return t < HOMEWARD.DOCK_AT ? "Docking" : "Clamps locked";
+      return t < HOMEWARD.WAVE_AT ? "The station wakes" : `${s.campaignName} · home`;
     },
-    marks: (t, s) => ({ escorts: escortsFormed(t), bursts: burstsBy(t, won(s)), ring: ringLit(t), docked: t >= HOME.DOCK_AT ? 1 : 0 }),
+    marks: (t, s) => ({
+      escorts: guardFormed(t),
+      crystals: crystalsBy(t, won(s)),
+      ring: wheelLit(t),
+      docked: t >= HOMEWARD.DOCK_AT ? 1 : 0,
+      shell: shellClosed(t) >= 1 ? 1 : 0,
+      wave: waveRun(t) >= 1 ? 1 : 0,
+    }),
   },
   starchart: {
     id: "starchart",
@@ -274,7 +293,25 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
 };
 
 /** Films as first made, kept unchanged for comparison (designer 2026-12-24): Homecoming (2026-11-27), Void Seal (2026-12-05). */
-const HOMECOMING_FIRST: VictoryFilm = { ...FILMS.homecoming, scene: (theme, stats) => createHomecomingFirst({ theme, stats }) };
+const HOMECOMING_FIRST: VictoryFilm = {
+  id: "homecoming",
+  ...HOME,
+  cues: (s) => [
+    { at: HOME.ARRIVE_AT, play: playJumpArrival },
+    { at: HOME.ESCORT_AT, play: playEscortFlyby },
+    ...saluteTimes(won(s)).map((at, i, all) => ({ at, play: () => playSaluteBurst(i, all.length) })),
+    { at: HOME.DOCK_AT, play: playDockingClamp },
+    { at: HOME.RESOLVE_AT, keep: true, play: playVictoryResolve },
+  ],
+  scene: (theme, stats) => createHomecomingFirst({ theme, stats }),
+  caption: (t, act, s) => {
+    if (act === 1) return t < HOME.ARRIVE_AT ? "Jump drive spooling down" : "Jump complete · home system";
+    if (act === 2) return escortsFormed(t) < HOME.ESCORTS ? `Honour guard forming · ${escortsFormed(t)} of ${HOME.ESCORTS}` : "Honour guard in formation";
+    if (act === 3) return `Victory salute · ${burstsBy(t, won(s))} of ${won(s)} missions`;
+    return t < HOME.DOCK_AT ? "Docking" : `${s.campaignName} · home`;
+  },
+  marks: (t, s) => ({ escorts: escortsFormed(t), bursts: burstsBy(t, won(s)), ring: ringLit(t), docked: t >= HOME.DOCK_AT ? 1 : 0 }),
+};
 const VOID_SEAL_FIRST: VictoryFilm = { ...FILMS.voidseal, scene: (theme, stats) => createVoidSealFirst({ theme, stats }) };
 
 function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps & { film: VictoryFilm }): ReactElement {
@@ -467,7 +504,9 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
 }
 
 export function HomecomingOutro(p: OutroProps): ReactElement {
-  return <VictoryFilmOutro {...p} film={FILMS.homecoming} />;
+  // The longer film is only the high-detail one: a device set to the lighter films gets the first one, at its own length.
+  const [film] = useState(() => (wantsHighDetail() ? FILMS.homecoming : HOMECOMING_FIRST));
+  return <VictoryFilmOutro {...p} film={film} />;
 }
 export function HomecomingFirstOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={HOMECOMING_FIRST} />;

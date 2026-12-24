@@ -4,6 +4,9 @@ import { expect, it } from "vitest";
 import { FIRST_OUTROS, LOSS_OUTROS, lossOutroFor, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
 import { camPath, LEVELS, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
 import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/station.js";
+import { HOME } from "../../src/web/outro/victory/timeline.js";
+import { buildCells, buildCrystal } from "../../src/web/outro/victory/homecoming/hardlight.js";
+import { crystalsBy, crystalTimes, crystalTurn, firstTime, guardFormed, guardSet, HOMEWARD, shellClosed, spiral, waveRun, wheelLit } from "../../src/web/outro/victory/homecoming/times.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -19,7 +22,9 @@ it("keeps each first version for comparison only", () => {
     for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);
     const card = (id: string) => GALLERY_ITEMS.find((i) => i.id === `outro-${id}`)!;
     expect(card(f.id).tag).toBe("Comparison only");
-    expect(card(f.id).seconds).toBe(card(f.of).seconds);
+    // Homecoming was made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); its first version was not.
+    if (f.of === "homecoming") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([HOME.DEBRIEF_AT, HOMEWARD.DEBRIEF_AT]);
+    else expect(card(f.id).seconds).toBe(card(f.of).seconds);
   }
 });
 
@@ -76,4 +81,50 @@ it("builds Homecoming's station: whole triangles, sound numbers, unit normals", 
     expect(bad).toBe(0);
   }
   expect((s.wheel.length + s.hub.length) / 45).toBeLessThan(400000);
+});
+
+it("tells Homecoming's longer story in order, 16 to 25 seconds", () => {
+  const H = HOMEWARD;
+  expect(H.FILM_SECONDS).toBeGreaterThanOrEqual(16);
+  expect(H.FILM_SECONDS).toBeLessThanOrEqual(25);
+  expect(H.ACT_NAMES.length).toBe(H.ACT_AT.length);
+  // The guard is whole before it spirals, and has spiralled before it peels away.
+  expect(guardFormed(H.ESCORT_AT)).toBe(0);
+  for (let k = 0; k < H.ESCORTS; k++) {
+    expect(spiral(k, guardSet(k))).toBeLessThan(0.01);
+    expect(spiral(k, H.PEEL_AT)).toBe(1);
+  }
+  // One crystal per mission won, all in act 3, each stream leaving in it too.
+  for (const n of [1, 2, 7, 12]) {
+    const c = crystalTimes(n);
+    expect(c.length).toBe(n);
+    for (const x of c) {
+      expect(x - H.RISE).toBeGreaterThanOrEqual(H.ACT_AT[2] - 1e-9);
+      expect(x).toBeLessThan(H.ACT_AT[3]);
+    }
+    expect(crystalsBy(H.ACT_AT[3], n)).toBe(n);
+  }
+  expect([wheelLit(H.RING_AT - 0.01), wheelLit(H.RING_FULL)]).toEqual([0, H.RING_SEGMENTS]);
+  // Dock, shell, wave, then the card; by the end all is done.
+  expect(H.DOCK_AT).toBeLessThan(H.WEAVE_AT);
+  expect(H.WEAVE_FULL).toBeLessThanOrEqual(H.WAVE_AT);
+  expect(H.WAVE_AT).toBeLessThan(H.DEBRIEF_AT);
+  expect([shellClosed(H.WEAVE_AT), shellClosed(H.WEAVE_FULL), waveRun(H.WAVE_AT), waveRun(H.STILL_AT)]).toEqual([0, 1, 0, 1]);
+  for (let t = 0; t < 22; t += 0.1) expect(crystalTurn(t + 0.1)).toBeGreaterThan(crystalTurn(t));
+});
+
+it("leads Homecoming's first film through the longer one's moments", () => {
+  for (let t = 0; t < 30; t += 0.05) expect(firstTime(t + 0.05)).toBeGreaterThan(firstTime(t));
+  expect(firstTime(HOMEWARD.ARRIVE_AT)).toBeCloseTo(HOME.ARRIVE_AT);
+  expect(firstTime(HOMEWARD.DOCK_AT)).toBeCloseTo(HOME.DOCK_AT);
+  expect(firstTime(HOMEWARD.FILM_SECONDS)).toBeCloseTo(HOME.FILM_SECONDS);
+});
+
+it("builds the crystals and the shell's cells: whole triangles, sound numbers, unit normals", () => {
+  for (const d of [buildCrystal(), buildCells()]) {
+    expect(d.length % 45).toBe(0);
+    expect(d.every(Number.isFinite)).toBe(true);
+    for (let i = 0; i < d.length; i += 15) expect(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!)).toBeCloseTo(1, 4);
+  }
+  expect(buildCrystal().length / 45).toBe(6 * 4 + 12 * 3);
 });

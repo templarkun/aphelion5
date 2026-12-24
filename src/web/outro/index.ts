@@ -43,7 +43,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-27: two more, generic for any Company. In System options only until the designer says.
     id: "homecoming",
     name: "Homecoming",
-    note: "The Flagship drops out of its jump and runs past the camera towards the home station, a great wheel over a night world full of city lights; an honour guard of escorts pulls in, one salute per mission won bursts over the station as its ring lights up, and the clamps lock at the berth.",
+    note: "The Flagship drops out of its jump and runs past the camera towards the home station, a great wheel over a night world full of city lights; an honour guard of escorts pulls in and spirals round her. The world answers: a stream of light climbs from its cities for each mission won and hardens into a crystal circling the station. Once the clamps lock, the crystals weave a shell of energy cells round the station, and a wave of light wakes the whole world.",
     Component: HomecomingOutro,
   },
   {

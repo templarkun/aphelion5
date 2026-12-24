@@ -228,3 +228,15 @@ Warm cinematic synth with a few organic touches; futuristic, spacious, neither s
 - **Momentum** (lift instead of the current piece, 40 s): "Warm cinematic synth score for a sci-fi strategy game, instrumental, D Dorian, 80 BPM, 40 seconds. Starts directly with a soft but bright analog synth swell into a warm, slightly more upbeat passage: a rippling analog arpeggio in eighth notes, lush pads, a confident synth lead melody of long notes, deep round bass, a soft cello line underneath. A small lift in energy, as after a hard-won moment, but calm and futuristic, never triumphant, no fanfare. No drums, no percussion, no hits, no vocals. Steady energy to the end, no fade-out."
 
 Not wanted: orchestral / choir / taiko / brass fanfares, anything "won a marathon"; too sad (F, G, C3); plain world-music or acoustic pieces without the synth core (batch 6 except Orbit).
+
+### Homecoming, the longer film (2026-12-24)
+
+21.5 s, Debrief at 19.2 s (`src/web/outro/victory/homecoming/times.ts`). `sfx-jump-arrival` (0.6 s), `sfx-escort-flyby` (3.0 s), `sfx-dock-clamp` (14.0 s) and the last chord (17.8 s) are played as before; `sfx-salute-burst` is only for the first version now. New names, no files yet (silent until there are):
+
+| Name | When | What happens |
+| --- | --- | --- |
+| `sfx-escort-spiral` | 5.7 s, about 2.3 s long | Fourteen escorts fly once round the Flagship, trails of light behind them |
+| `sfx-home-stream` | 7.2-9.8 s, one per mission won, each 1.5 s long | A braided stream of light climbs from the cities of the home world |
+| `sfx-home-crystal` | 8.7-11.3 s, one per mission won | The stream hardens into a glassy crystal beside the station |
+| `sfx-home-shell` | 15.1 s, 2.1 s long, building up | The crystals race round the station and a shell of hexagonal energy cells closes about it |
+| `sfx-home-wave` | 17.4 s, the film's peak, deep bass, rings out about 3 s | The shell beats once; a wave of light runs over the whole planet and its cities light up |

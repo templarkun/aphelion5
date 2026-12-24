@@ -159,6 +159,24 @@ export function playEscortFlyby(): void {
 export function playSaluteBurst(_index: number, _of: number): void {
   sfx("salute-burst");
 }
+/** Homecoming, the longer film (outro/victory/homecoming/times.ts): the escorts spiral round the Flagship. */
+export function playEscortSpiral(): void {
+  sfx("escort-spiral");
+}
+/** A stream of light leaves the home world for mission index of of, and 1.5 s later its crystal hardens. */
+export function playHomeStream(_index: number, _of: number): void {
+  sfx("home-stream");
+}
+export function playHomeCrystal(_index: number, _of: number): void {
+  sfx("home-crystal");
+}
+/** The shell of energy cells closes round the station (2.1 s), then beats: a wave of light runs over the world. */
+export function playHomeShell(): void {
+  sfx("home-shell");
+}
+export function playHomeWave(): void {
+  sfx("home-wave");
+}
 export function playDockingClamp(): void {
   sfx("dock-clamp");
 }

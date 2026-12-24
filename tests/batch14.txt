@@ -693,6 +693,7 @@ then: about 11.6 seconds, seen from the side. Act 1 "Jump return" (0-2.8 s): dee
       fly-by, one salute burst per mission, docking clamp, and the last chord (playVictoryResolve).
 note: CHANGED 2026-12-24 (designer: "start improving visuals for other outros"): redrawn in high detail, same
       story, length and moments; see T14_ANIM_08. The film described here is kept as "Homecoming, first version".
+note: CHANGED 2026-12-24 (designer): this describes the first version now; the new film is longer, see T14_ANIM_11.
 
 id: T14_WIN_03
 title: Star Chart
@@ -1607,6 +1608,7 @@ when: press "Homecoming, first version" (tag "Comparison only")
 then: the film exactly as it was before 2026-12-24. A won Campaign never plays this one.
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
+note: CHANGED 2026-12-24 (designer): the new film is longer and tells more, see T14_ANIM_11; the first version is unchanged.
 
 id: T14_FILM_01
 title: The high-detail intro stays sharp on a slower device
@@ -1688,3 +1690,19 @@ then: the film exactly as it was before 2026-12-24, with each Company's own ship
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
 note: CHANGES T13_OUT_18-23 (batch 13, closed): the film described there is now the first version.
+
+id: T14_ANIM_11
+title: Homecoming, longer: no fireworks, the world answers, the station wakes
+source: designer 2026-12-24 ("I don't want stereotypical fireworks animation. Change it to something sci-fi, futuristic,
+        unusual, and wow-looking. Add something interesting to it to make it longer"; 16 to 25 seconds; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Homecoming"
+then: five acts, 21.5 s, the Debrief at 19.2 s. "Jump return": as before. "Honour guard" (3 s): fourteen escorts pull in,
+      then fly once round the Flagship, pair after pair, their trails a spiral. "The world answers" (7.2 s): on the night side
+      cities glow and a braided stream of light climbs from each of seven places; each hardens into a crystal of light
+      with its mission's tag, circling the station, while the station's ring lights up. No fireworks. "Home berth"
+      (11.8 s): the clamps lock at 14 s. "Homelight" (15 s): the crystals race round the station and a shell of
+      hexagonal energy cells closes about it from the berth outwards; at 17.4 s it beats once, a wave of light runs over
+      the world and its cities burn in the Company's colours, with aurora along the edge.
+when: System options > "Intro and outro films" > Light, then a won Campaign that plays Homecoming
+then: the first version plays, with its own length (Debrief at 9.6 s), captions and sounds.
