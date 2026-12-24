@@ -654,6 +654,8 @@ note: sound hooks siege-lance (each lance), hull-impact (each bolt), hull-breach
 
 
 === SECTION: TWO MORE VICTORY OUTROS (designer 2026-11-27, screen only, no rule change) ===
+note: CHANGED 2026-12-24 (designer: "start improving visuals for other outros"): redrawn in high detail, same
+      story, hits, length and moments; see T14_ANIM_09. The film described here is kept as "Withdrawal, first version".
 
 id: T14_WIN_01
 title: Homecoming and Star Chart are in System options; a won game still plays Terraformer 2.0
@@ -1637,3 +1639,41 @@ then: it is remembered in this browser. Over every intro and outro (also from th
       how many are shown. When the film ends, its average and its slowest half second stay for about 5 seconds.
 when: Developer mode is not ticked
 then: the switch is not shown.
+
+id: T14_ANIM_09
+title: Withdrawal in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the third, after
+        Void Seal and Homecoming; screen only, no rule change)
+given: the Animations gallery > Campaign loss outros, on a computer or phone with a graphics card
+when: press "Withdrawal"
+then: the same story, captions, hits and length (Debrief at 8.4 s) as T14_LOSS_04, redrawn. The intro's
+      detailed capital ship over the night side of a world: glowing veins spread from three places and the
+      city lights go out before them. Siege lances (1.3, 3.2, 4.95 and 6.15 s) come up from the ground as thick
+      crimson beams after a hair of light has found the hull; seeker bolts arc over and dive. Every hit
+      shakes the picture, lights the hull, bursts into fire that turns to smoke, throws sparks and torn
+      armour, and leaves a hole in the plates with glowing edges and burning decks inside for the rest of
+      the film. Craft climb to the hangar, one is shot down. Light gathers at the bow from 5.5 s, the ship
+      leaps away at 7.3 s; her wreckage drifts over the burning world.
+when: press "Withdrawal, first version" (tag "Comparison only")
+then: the film exactly as it was before 2026-12-24. No game ever plays this one.
+given: a computer without a graphics card, or one far too slow
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_ANIM_10
+title: Orbital Claim in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the fourth; screen
+        only, no rule change). The capital ship for every Company is Claude's choice, open to change.
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card
+when: press "Orbital Claim"
+then: the same story, captions, readouts and length (Debrief at 10.1 s) as T13_OUT_18-23, redrawn. Low
+      orbit over a night side with lava, cloud, fires and first light along the edge. At 0.7 s the beacon's
+      beam climbs from the sector and lights the ground round it; rings of dust rise. The intro's
+      capital ship glides in over it, a head comes down under her keel and four jaws close on the beam at
+      5.65 s with a flash. Twelve satellites fly out and weave a lattice; from 7.6 s a wave of light runs
+      out over the curve of the ground, hexagonal borders standing up as it passes, and the Company's lights
+      come up inside them; "ASSET SECURED" at 8.9 s. Everything made of light is in the Company's colours.
+when: press "Orbital Claim, first version" (tag "Comparison only")
+then: the film exactly as it was before 2026-12-24, with each Company's own ship. No game ever plays it.
+given: a computer without a graphics card, or one far too slow
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
+note: CHANGES T13_OUT_18-23 (batch 13, closed): the film described there is now the first version.

@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
+import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playBeaconLost,
@@ -37,7 +38,8 @@ import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
 import type { CampaignStats, CompanyTheme, OutroProps } from "./types.js";
 import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createSignalScene } from "./loss/signal.js";
-import { createWithdrawalScene } from "./loss/withdrawal.js";
+import { createWithdrawalScene } from "./loss/withdrawal/index.js";
+import { createWithdrawalScene as createWithdrawalFirst } from "./loss/withdrawal/first.js";
 import { aboardBy, actOf, BREACH, craftEnd, glitchAt, heldAt, hitsBy, integrityAt, shakeAt, SIGNAL, uplinkAt, WITHDRAW, WITHDRAW_HITS, type ActNo, type LossId } from "./loss/timeline.js";
 
 /** The canvas is never drawn with more points than this. */
@@ -120,6 +122,9 @@ const FILMS: Record<LossId, LossFilm> = {
   },
 };
 
+/** Withdrawal as it was before 2026-12-24, kept unchanged for comparison. */
+const WITHDRAWAL_FIRST: LossFilm = { ...FILMS.withdrawal, scene: (theme) => createWithdrawalFirst({ theme }) };
+
 function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps & { film: LossFilm }): ReactElement {
   const stats = campaignStats;
   const still = useRef(isStill() || speedFactor() === 0).current;
@@ -135,6 +140,8 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
+  const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   const scene = useMemo(() => film.scene(companyTheme), [film, companyTheme]);
 
   useEffect(() => {
@@ -160,8 +167,10 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
       free = el.offsetWidth < w * 0.7 ? { x: 0, y: 0, w: Math.max(1, el.offsetLeft), h } : { x: 0, y: 0, w, h: Math.max(1, el.offsetTop) };
     };
     const draw = (now: number): void => {
+      // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
+      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
+      const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -190,6 +199,7 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
           g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
           try {
             scene.draw(g, w, h, t, free, quality);
+            if (hold) cv.dataset.held = "1";
           } catch (e) {
             // A film that cannot be drawn must never keep the player from the Debrief.
             console.error(e);
@@ -224,7 +234,10 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
     };
     raf = requestAnimationFrame(draw);
     if (still) playDefeatResolve();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      scene.dispose?.();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Jump to the end of the film behind a short dark veil. */
@@ -303,4 +316,7 @@ export function SignalLostOutro(p: OutroProps): ReactElement {
 }
 export function WithdrawalOutro(p: OutroProps): ReactElement {
   return <LossOutro {...p} film={FILMS.withdrawal} />;
+}
+export function WithdrawalFirstOutro(p: OutroProps): ReactElement {
+  return <LossOutro {...p} film={WITHDRAWAL_FIRST} />;
 }

@@ -84,6 +84,13 @@ export class Ribbons {
     }
   }
 }
+/** Smoke and fire that hide what is behind them. b.w: a whole number of its own + how thick it is (0..1). */
+const SMOKE_VS = `in vec4 a; in vec4 b; uniform mat4 VP; uniform float H; out vec3 C; flat out vec2 K; void main(){ C=b.rgb; K=vec2(floor(b.w),fract(b.w)); gl_Position=VP*vec4(a.xyz,1.); float w=gl_Position.w; gl_PointSize=clamp(a.w*2.*H/max(w,.01),1.,700.); K.y*=smoothstep(1.,4.,w); }`;
+const SMOKE_FS = `in vec3 C; flat in vec2 K; out vec4 o; uniform sampler2D tN;
+void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q); if(r>1.) discard; float an=K.x*2.399; mat2 R=mat2(cos(an),sin(an),-sin(an),cos(an)); vec2 p=R*q; vec2 at=p*.17+vec2(fract(K.x*.618),fract(K.x*.377));
+  float n=texture(tN,at).x*.6+texture(tN,at*2.9).y*.4, n2=texture(tN,at+vec2(-.03,.035)).x*.6+texture(tN,at*2.9+vec2(-.04,.05)).y*.4; float d=smoothstep(.0,.75,(1.-r)*1.25+(n-.52)*1.5-.05)*smoothstep(1.,.62,r)*K.y;
+  float sh=clamp(.55+(n-n2)*3.2-q.y*.30,.12,1.5); float hot=max(C.r,max(C.g,C.b)); vec3 c=C*mix(sh,.55+1.1*n,clamp(hot*1.2,0.,1.)); o=vec4(c*d,d); }`;
+
 /** Points of light, `size` their radius in the world. */
 export class Dots {
   data = new Float32Array(8 * 9000);
@@ -170,6 +177,10 @@ export interface Stage {
   block: WebGLTexture;
   ribbons: Ribbons;
   dots: Dots;
+  /** Smoke, put down far to near: `add(place, size, colour, 1, whole number + thickness 0..0.99)`. */
+  smoke: Dots;
+  /** Sets the film's own uniforms of the hull program (`hull` of createStage). */
+  onHull?: (p: Prog) => void;
   prog(name: string, vs: string, fs: string, attribs?: string[]): Prog;
   /** A step of getting ready; true when everything is there. */
   warm(wait: boolean): boolean;
@@ -192,8 +203,11 @@ export interface Stage {
   dispose(): void;
 }
 
-/** The stage, or undefined when this browser has no fast graphics (`soft`: without a graphics card too). */
-export function createStage(soft: boolean): Stage | undefined {
+/**
+ * The stage, or undefined when this browser has no fast graphics (`soft`: without a graphics card too).
+ * `hullToo`: a film's own uniforms, and code for the ship's plates (it changes `c`, their light).
+ */
+export function createStage(soft: boolean, hullToo: { head: string; more: string } = { head: "", more: "" }): Stage | undefined {
   if (typeof document === "undefined") return undefined;
   const canvas = document.createElement("canvas");
   const gl0 = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !soft });
@@ -208,12 +222,13 @@ export function createStage(soft: boolean): Stage | undefined {
 
   const P: Record<string, Prog> = {};
   const prog = (name: string, vs: string, fs: string, attribs: string[] = []): Prog => (P[name] = makeProg(gl, vs, fs, attribs));
-  prog("hull", SH.HULL_VS, SH.hullFs(SPACE_OPEN, MORE_LIGHT, "grime"), SH.HULL_ATTRIBS);
+  prog("hull", SH.HULL_VS, SH.hullFs(hullToo.head + SPACE_OPEN, MORE_LIGHT + hullToo.more, "grime"), SH.HULL_ATTRIBS);
   prog("shadow", SH.SHADOW_VS, SH.SHADOW_FS, ["pos"]);
   prog("flame", SH.FLAME_VS, SH.FLAME_FS);
   prog("point", SH.POINT_VS, SH.POINT_FS, ["a", "b"]);
   prog("ribbon", RIBBON_VS, RIBBON_FS, ["pos", "st", "col"]);
   prog("dot", DOT_VS, DOT_FS, ["a", "b"]);
+  prog("smoke", SMOKE_VS, SMOKE_FS, ["a", "b"]);
   prog("down", SH.QUAD_VS, SH.DOWN_FS);
   prog("up", SH.QUAD_VS, SH.UP_FS);
 
@@ -246,6 +261,7 @@ export function createStage(soft: boolean): Stage | undefined {
   const SHADOW = 2048;
   const ribbons = new Ribbons();
   const dots = new Dots();
+  const smoke = new Dots();
   let hull!: ReturnType<typeof buildHull>;
   let hullVao!: WebGLVertexArrayObject;
   let shadowVao!: WebGLVertexArrayObject;
@@ -387,6 +403,7 @@ export function createStage(soft: boolean): Stage | undefined {
     block: none as unknown as WebGLTexture,
     ribbons,
     dots,
+    smoke,
     prog,
     mesh,
     escort: { vao: none, count: 0 },
@@ -403,7 +420,7 @@ export function createStage(soft: boolean): Stage | undefined {
     begin(pw, ph, cam, VP, H, t) {
       if (gl.isContextLost()) throw new Error("outro film: the graphics were taken away");
       now = { cam, VP, H, t };
-      ribbons.n = dots.n = 0;
+      ribbons.n = dots.n = smoke.n = 0;
       ribbons.eye = cam.pos;
       const Z = targets(pw, ph);
       gl.bindFramebuffer(gl.FRAMEBUFFER, Z.msFb);
@@ -462,6 +479,7 @@ export function createStage(soft: boolean): Stage | undefined {
       u1(H, "grime", 0.42);
       gl.uniform4fv(H.u("noz"), hull.nozzles.slice(0, 6).flatMap((z) => [...z.p, z.r]));
       body(b, true);
+      stage.onHull?.(H);
       gl.uniform4f(H.u("spin"), 0, 0, 1, 0);
       gl.bindVertexArray(hullVao);
       gl.drawArrays(gl.TRIANGLES, 0, hull.spinFrom);
@@ -528,6 +546,15 @@ export function createStage(soft: boolean): Stage | undefined {
         gl.bindVertexArray(b.vao);
         gl.drawArrays(kind, 0, n);
       };
+      if (smoke.n) {
+        const K = P.smoke!;
+        gl.useProgram(K.p);
+        bindTex(gl, K, "tN", 2, stage.noise);
+        u1(K, "H", now.H);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        draw(K, dotBuf, smoke.data, smoke.n, 8, gl.POINTS);
+        gl.blendFunc(gl.ONE, gl.ONE);
+      }
       const B = P.ribbon!;
       gl.useProgram(B.p);
       bindTex(gl, B, "tN", 2, stage.noise);
@@ -536,7 +563,7 @@ export function createStage(soft: boolean): Stage | undefined {
       gl.useProgram(P.dot!.p);
       u1(P.dot!, "H", now.H);
       draw(P.dot!, dotBuf, dots.data, dots.n, 8, gl.POINTS);
-      ribbons.n = dots.n = 0;
+      ribbons.n = dots.n = smoke.n = 0;
     },
     finish(X, set) {
       const Z = size!;

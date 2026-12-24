@@ -1,15 +1,19 @@
 // Outros drawn anew in high detail (designer 2026-12-24), Void Seal first: the earlier film stays in the
 // gallery to compare with, is never played after a won Campaign, and a page without fast graphics gets it.
 import { expect, it } from "vitest";
-import { FIRST_OUTROS, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
+import { FIRST_OUTROS, LOSS_OUTROS, lossOutroFor, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
 import { camPath, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
 import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/station.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
   for (const f of FIRST_OUTROS) {
-    expect(OUTROS.map((o) => o.id)).toContain(f.of);
-    expect(OUTROS.map((o) => o.id)).not.toContain(f.id);
+    const played = [...OUTROS, ...LOSS_OUTROS];
+    expect(played.map((o) => o.id)).toContain(f.of);
+    expect(played.map((o) => o.id)).not.toContain(f.id);
+    expect(f.kind).toBe(played.find((o) => o.id === f.of)!.kind);
+    for (let r = 0; r <= 1; r += 0.05) expect(lossOutroFor(undefined, r).id).not.toBe(f.id);
+    if (f.kind === "loss") expect(lossOutroFor(f.id)).toBe(f);
     expect(outroFor("V1", f.id)).toBe(f);
     expect(f.Component).not.toBe(outroFor("V1", f.of).Component);
     for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);

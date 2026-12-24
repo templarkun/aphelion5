@@ -17,9 +17,11 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
+import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { playConfirm, playGridSweep, playOrbitalLock, playSkyBeamFire, playVictoryResolve } from "../briefing/soundHooks.js";
-import { createOrbitalScene, type FreeArea } from "./orbital/scene.js";
+import type { FreeArea } from "./loss/kit.js";
+import { createOrbitalFilm, createOrbitalFirst } from "./orbital/index.js";
 import { ACT_NAMES, actAt, BEAM_AT, BEAM_CLIMB, DEBRIEF_AT, FILM_SECONDS, GRID_AT, LOCK_AT, RESOLVE_AT, SATS, SECURED_AT, snappedBy, STILL_AT } from "./orbital/timeline.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
 import { Debrief } from "./Debrief.js";
@@ -31,8 +33,6 @@ export type OrbitalClaimOutroProps = OutroProps;
 const MAX_PIXELS = 3.2e6;
 /** On a slow machine the picture is drawn with fewer points, down to this share of its width and height. */
 const MIN_QUALITY = 0.45;
-/** Time a frame may spend making the ground picture during the first act, ms. */
-const PREPARE_BUDGET = 4;
 /** How long the white veil of a skip lasts, ms. */
 const SKIP_VEIL = 420;
 
@@ -43,7 +43,8 @@ interface Cue {
   play: () => void;
 }
 
-export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onComplete }: OrbitalClaimOutroProps): ReactElement {
+/** `first`: the film as first made (Animations gallery only, to compare with). */
+function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first }: OrbitalClaimOutroProps & { first?: boolean }): ReactElement {
   const stats = campaignStats;
   // The speed and motion settings as they were when the outro began.
   const still = useRef(isStill() || speedFactor() === 0).current;
@@ -63,7 +64,9 @@ export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onCom
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
-  const scene = useMemo(() => createOrbitalScene({ theme: companyTheme, vesselId }), [companyTheme, vesselId]);
+  // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
+  const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
+  const scene = useMemo(() => (first ? createOrbitalFirst : createOrbitalFilm)({ theme: companyTheme, vesselId, still }), [companyTheme, vesselId, first, still]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -96,8 +99,10 @@ export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onCom
     };
 
     const draw = (now: number): void => {
+      // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
+      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = still ? STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
+      const t = hold || (still ? STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -127,8 +132,8 @@ export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onCom
           lastKey = key;
           g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
           try {
-            scene.prepare(still ? Infinity : PREPARE_BUDGET);
             scene.draw(g, w, h, t, free, quality);
+            if (hold) cv.dataset.held = "1";
           } catch (e) {
             // A film that cannot be drawn must never keep the player from the Debrief.
             console.error(e);
@@ -161,7 +166,10 @@ export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onCom
     };
     raf = requestAnimationFrame(draw);
     if (still) playVictoryResolve();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      scene.dispose?.();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Jump to the end of the film (the region claimed, the Flagship on station) behind a short white veil. */
@@ -244,4 +252,12 @@ export function OrbitalClaimOutro({ companyTheme, vesselId, campaignStats, onCom
       }} />
     </div>
   );
+}
+
+export function OrbitalClaimOutro(p: OrbitalClaimOutroProps): ReactElement {
+  return <OrbitalClaim {...p} />;
+}
+/** Orbital Claim as first made (2026-11-19), kept unchanged for comparison (designer 2026-12-24). */
+export function OrbitalClaimFirstOutro(p: OrbitalClaimOutroProps): ReactElement {
+  return <OrbitalClaim {...p} first />;
 }

@@ -98,7 +98,7 @@ export async function victoryCheck(browser, url, out) {
   }
   // The high-detail films (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"), so
   // slowly: each must draw, not fall back to its first version, at its big moments and as the still picture.
-  const HD = { voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 2.6, 5.2, 7.5, 9.1] };
+  const HD = { voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 2.6, 5.2, 7.5, 9.1], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 4.3, 5.8, 8.2, 11] };
   for (const id of Object.keys(HD))
     for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
       const pg = await open(browser, url, w, h, reduced);

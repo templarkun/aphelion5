@@ -20,7 +20,7 @@ export type HdFilm = Omit<LossScene, "warm"> & { warm(wait: boolean): boolean; d
 /** How long a film may take to get ready, in ms. */
 const PATIENCE = 5000;
 
-export function chooseFilm(p: FilmProps, createHd: (p: FilmProps & { soft: boolean }) => HdFilm | undefined, createFirst: (p: FilmProps) => LossScene): LossScene {
+export function chooseFilm<P>(p: P, createHd: (p: P & { soft: boolean }) => HdFilm | undefined, createFirst: (p: P) => LossScene): LossScene {
   const soft = readPref(SOFT) === "1";
   let hd: HdFilm | undefined;
   let first: LossScene | undefined;
