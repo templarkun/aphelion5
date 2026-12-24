@@ -10,7 +10,7 @@
 import { TerraformerVictoryOutro } from "./TerraformerVictoryOutro.js";
 import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
-import { OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
+import { OrbitalClaimFirstOutro, OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
 import { HomecomingFirstOutro, HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
@@ -36,7 +36,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-19: the fourth, a corporate-military claim from orbit. In System options only until the designer says.
     id: "orbital",
     name: "Orbital Claim",
-    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the Flagship locks on it, relay satellites snap into a lattice and a hexagonal territory grid sweeps over the region.",
+    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the capital ship glides in over it and her clamps close on it; twelve relay satellites weave a lattice and a wave of hexagonal borders sweeps over the curve of the ground, the Company's lights coming up inside.",
     Component: OrbitalClaimOutro,
   },
   {
@@ -80,6 +80,7 @@ export const OUTROS: OutroDef[] = [
  * gallery only: no game ever plays one.
  */
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
+  { id: "orbital-first", of: "orbital", name: "Orbital Claim, first version", note: "The film as it was before 24 December 2026, with each Company's own ship, kept unchanged to compare with the new one.", Component: OrbitalClaimFirstOutro },
   { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
   { id: "withdrawal-first", of: "withdrawal", name: "Withdrawal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: WithdrawalFirstOutro, kind: "loss" },

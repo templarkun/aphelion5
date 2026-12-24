@@ -1626,3 +1626,22 @@ when: press "Withdrawal, first version" (tag "Comparison only")
 then: the film exactly as it was before 2026-12-24. No game ever plays this one.
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_ANIM_10
+title: Orbital Claim in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the fourth; screen
+        only, no rule change). The capital ship for every Company is Claude's choice, open to change.
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card
+when: press "Orbital Claim"
+then: the same story, captions, readouts and length (Debrief at 10.1 s) as T13_OUT_18-23, redrawn. Low
+      orbit over a night side with lava, cloud, fires and first light along the edge. At 0.7 s the beacon's
+      beam climbs from the sector and lights the ground round it; rings of dust rise. The intro's
+      capital ship glides in over it, a head comes down under her keel and four jaws close on the beam at
+      5.65 s with a flash. Twelve satellites fly out and weave a lattice; from 7.6 s a wave of light runs
+      out over the curve of the ground, hexagonal borders standing up as it passes, and the Company's lights
+      come up inside them; "ASSET SECURED" at 8.9 s. Everything made of light is in the Company's colours.
+when: press "Orbital Claim, first version" (tag "Comparison only")
+then: the film exactly as it was before 2026-12-24, with each Company's own ship. No game ever plays it.
+given: a computer without a graphics card, or one far too slow
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
+note: CHANGES T13_OUT_18-23 (batch 13, closed): the film described there is now the first version.
