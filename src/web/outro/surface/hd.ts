@@ -128,7 +128,7 @@ export function createSurfaceHd({ theme, pylons, soft, onHorizon }: { theme: Com
   /** The capital ship comes down through the open eye, slowly, and stands over the sea at the end. */
   const shipAt = (t: number): Body => {
     const u = smooth(6.5, 19, t);
-    return bodyOf(turn((2 + 1.2 * Math.sin(t * 0.4)) * DEG, (-3 * (1 - u) + 0.4 * Math.sin(t * 0.3)) * DEG, lerp(38, 62, u) * DEG), [lerp(-70, 78, u), lerp(300, 96, u), lerp(-300, -520, u)], 4.6);
+    return bodyOf(turn((2 + 1.2 * Math.sin(t * 0.4)) * DEG, (-3 * (1 - u) + 0.4 * Math.sin(t * 0.3)) * DEG, lerp(38, 62, u) * DEG), [lerp(-70, 62, u), lerp(300, 83, u), lerp(-300, -446, u)], 4.6);
   };
 
   /** A frame from its bow and (nearly) its up. */
