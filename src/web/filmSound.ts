@@ -180,11 +180,24 @@ interface Playing {
 
 let now: { id: FilmSoundId; score: string | undefined; live: Playing[] } | undefined;
 
+/** The version of the score picked, and unpacked, ahead of its film (`readyFilm`). */
+const picked = new Map<FilmSoundId, string>();
+function pickScore(id: FilmSoundId): string | undefined {
+  const versions = SOUNDS[FILM_SOUND[id].score] ?? [];
+  return versions[Math.floor(Math.random() * versions.length)];
+}
+/** Unpacks a film's score and backgrounds before it starts, so it has its sound from its first moment. */
+export function readyFilm(id: FilmSoundId): Promise<unknown> {
+  const score = picked.get(id) ?? pickScore(id);
+  if (score) picked.set(id, score);
+  return Promise.all([...(score ? [score] : []), ...FILM_SOUND[id].beds.map((b) => b.file)].map((n) => decode(n)));
+}
+
 /** Starts a film's score and background; `clock` gives the film's second now. */
 export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmPlayer {
   const f = FILM_SOUND[id];
-  const versions = SOUNDS[f.score] ?? [];
-  const score = versions[Math.floor(Math.random() * versions.length)];
+  const score = picked.get(id) ?? pickScore(id);
+  picked.delete(id);
   const me = { id, score, live: [] as Playing[] };
   now = me;
   let run = 0; // bumps at every new start, so a late unpack does nothing

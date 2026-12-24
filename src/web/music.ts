@@ -107,7 +107,9 @@ interface Voice {
 
 type Want = "none" | "theme" | "play" | "overload";
 
-let mode: MusicMode = "off";
+let mode: MusicMode = "off"; // what plays: `asked`, or "off" while held
+let asked: MusicMode = "off";
+let held = false;
 let style: MusicStyle = readStyle();
 let want: Want = "none";
 let gen = 0; // bumps whenever a new piece is chosen, so a late unpack or timer does nothing
@@ -170,6 +172,16 @@ export function setMusicStyle(s: MusicStyle): void {
 
 /** Tells the player where the game is; it does the rest. */
 export function setMusicMode(m: MusicMode): void {
+  asked = m;
+  apply(held ? "off" : m);
+}
+/** An intro plays over the screen (also over a saved game): the music under it waits (designer 2026-12-24). */
+export function holdMusic(on: boolean): void {
+  if (on === held) return;
+  held = on;
+  apply(on ? "off" : asked);
+}
+function apply(m: MusicMode): void {
   if (m === mode) return;
   mode = m;
   if (m !== "play" && m !== "overload") endBoost();

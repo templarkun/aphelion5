@@ -104,10 +104,10 @@ async function filmSounds(browser, url, errors) {
   const sh = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
   sh.on("pageerror", (e) => errors.push(e.message));
   await sh.addInitScript(() => localStorage.setItem("aphelion5.intro.intro2", "seen"));
-  // It is over in 1.5 s: do not wait for the page's load event first.
-  await sh.goto(url, { waitUntil: "commit" });
+  await sh.goto(url);
   await sh.waitForSelector(".bf-intro[data-intro=short]", { timeout: 20000, state: "attached" }).catch(() => fails.push("no short intro"));
-  await sh.mouse.click(450, 300);
+  await sh.locator("[data-action=begin]").click({ timeout: 20000 }).catch(() => fails.push("short intro: no tap to begin"));
+  await sh.waitForFunction(() => window.__film()?.playing.includes("music-film-intro"), null, { timeout: 8000 }).catch(() => fails.push("short intro: no score"));
   const shMode = await sh.evaluate(() => window.__music().mode);
   await sh.waitForSelector(".bf-intro", { state: "detached", timeout: 15000 }).catch(() => fails.push("short intro did not end"));
   const shLog = await sh.evaluate(() => [...window.__soundLog]);

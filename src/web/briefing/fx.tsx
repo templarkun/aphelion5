@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import { isStill } from "../motion.js";
 import { drawParticles, particles, stepEmitters, stepParticles } from "./particles.js";
-import { type AmbientPainter, useBriefStyle } from "./styles/index.js";
+import { type AmbientPainter, briefStyle } from "./styles/index.js";
 
 let kick = 0;
 /** The step changed: the dust and streaks rush sideways for a moment. dir: 1 forwards, -1 back. */
@@ -66,7 +66,7 @@ function useFrames(ref: React.RefObject<HTMLCanvasElement | null>, draw: (g: Can
  */
 export function AmbientLayer({ rgb }: { rgb: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const style = useBriefStyle();
+  const style = briefStyle();
   const acc = useRef(rgb);
   acc.current = rgb;
   const world = useRef<{ id: string; paint: AmbientPainter; mx: number; my: number; tx: number; ty: number } | undefined>(undefined);

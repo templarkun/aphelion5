@@ -21,7 +21,7 @@ import { Logo } from "./IntroSequence.js";
 import { burst, burstFrom, ring } from "./particles.js";
 import { readPref, setIntroMode } from "./prefs.js";
 import { playBack, playConfirm, playLaunch, playSelect, playTransition } from "./soundHooks.js";
-import { STYLES, setBriefStyle, useBriefStyle } from "./styles/index.js";
+import { briefStyle } from "./styles/index.js";
 import { BRIEF_STEPS, type BriefStep, type Loadout } from "./types.js";
 import { VesselSelect, hasMarks } from "./VesselSelect.js";
 
@@ -62,8 +62,7 @@ export function Briefing(p: BriefingProps) {
   const [launching, setLaunching] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [introOn, setIntroOn] = useState(() => readPref("aphelion5.intro") !== "off");
-  // The chosen style (System options > Style): its accent, background, lock and sparks.
-  const style = useBriefStyle();
+  const style = briefStyle();
   const acc = style.acc;
 
   const [campaign, setCampaign] = useState(data.campaigns[0]!.prefix);
@@ -285,26 +284,6 @@ export function Briefing(p: BriefingProps) {
                 Paste a save…
               </button>
               {p.onContinue && <p className="text-[14px] text-sky-100">Launching a new campaign replaces the game in progress.</p>}
-              <div className="bf-label mt-2">Style · intro and menu look</div>
-              <div className="flex flex-col gap-2" role="radiogroup" aria-label="Style">
-                {STYLES.map((x) => (
-                  <button
-                    key={x.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={x.id === style.id}
-                    data-style-pick={x.id}
-                    className={`bf-panel !p-3 text-left ${x.id === style.id ? "bf-sel" : ""}`}
-                    onClick={() => (playSelect(), setBriefStyle(x.id))}
-                  >
-                    <span className="flex items-center justify-between gap-2">
-                      <b className="text-[16px] font-extrabold tracking-wider text-white">{x.name}</b>
-                      {x.id === style.id && <Check size={18} className="text-emerald-300" />}
-                    </span>
-                    <span className="mt-0.5 block text-[14px] leading-snug text-sky-100">{x.note}</span>
-                  </button>
-                ))}
-              </div>
               <label className="flex items-start gap-2">
                 <input
                   type="checkbox"
@@ -327,7 +306,7 @@ export function Briefing(p: BriefingProps) {
               </div>
               <p className="text-[14px] leading-snug text-sky-100">Light plays the first versions, for a weaker device. Automatic changes to them by itself after a film was not smooth here.</p>
               <button type="button" className="bf-btn" onClick={() => (setDrawer(false), p.onReplayIntro())}>
-                Replay the full intro of {style.name}
+                Replay the Intro
               </button>
             </div>
           </aside>

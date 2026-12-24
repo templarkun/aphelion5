@@ -1,8 +1,8 @@
 # Styles of the intro and the menu screens
 
 A style is a look: an intro film, a background, colours, shapes, a confirm animation, sparks.
-It never changes the layout, the words or a rule. The player switches in System options (the
-gear) > Style; the choice is kept in the browser (`aphelion5.style`).
+It never changes the layout, the words or a rule. The game has one, `intro2` (designer 2026-12-24);
+the choice in System options is gone, and `intro1` stays as a film in the Animations gallery.
 
 | Style | What it is |
 | --- | --- |

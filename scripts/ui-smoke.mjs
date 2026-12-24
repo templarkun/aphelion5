@@ -69,6 +69,11 @@ async function clickField(pg, n = 0) {
 
 /** A step of the command briefing is on screen and ready for a tap. */
 const briefAt = (pg, step) => pg.waitForSelector(`.brief[data-step=${step}][data-busy="0"]`);
+/** The game opens on "Tap to begin" (no browser plays sound before a touch): tap it, wait for the film. */
+const enter = async (pg) => {
+  await pg.locator("[data-action=begin]").click({ timeout: 8000 });
+  await pg.waitForSelector("[data-action=begin]", { state: "detached", timeout: 4000 });
+};
 /** The logo gate between setup screens has opened again; a mission intro (before the Field) is tapped away. */
 async function settle(pg) {
   await pg.waitForSelector("[data-gate]", { state: "detached", timeout: 6000 }).catch(() => {});
@@ -1044,6 +1049,13 @@ if (runs("intro")) {
   pg.on("pageerror", (e) => errors.push(e.message));
   await pg.goto(url);
   await pg.waitForSelector(".bf-intro[data-intro=full]");
+  // It waits at "Tap to begin", silent and with no film, and its sound is unpacked by then: the score
+  // starts with the film (designer 2026-12-24).
+  await pg.waitForTimeout(2600);
+  await pg.screenshot({ path: `${out}/ui-begin-phone.png` });
+  const waits = await pg.evaluate(() => !window.__film() && !document.querySelector("[data-skip]") && !!document.querySelector("[data-action=begin]"));
+  await enter(pg);
+  const scored = await pg.waitForFunction(() => window.__film()?.playing.includes("music-film-intro"), null, { timeout: 2500 }).then(() => true, () => false);
   await pg.waitForTimeout(1500);
   await pg.screenshot({ path: `${out}/ui-intro-phone.png` });
   await pg.mouse.click(120, 300);
@@ -1056,22 +1068,26 @@ if (runs("intro")) {
   const skipped = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 1500 }).then(() => true, () => false);
   const noScroll = (await pg.evaluate(() => document.documentElement.scrollWidth)) <= 390;
   await pg.reload();
+  await enter(pg);
   const short = await pg.waitForSelector(".bf-intro[data-intro=short]", { timeout: 3000 }).then(() => true, () => false);
   const gone = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 3000 }).then(() => true, () => false);
   await start(pg).catch(() => {});
   const launched = (await pg.locator(".game").count()) === 1 && (await pg.locator("[data-prep=module] [data-prep-pick]").count()) === 3;
   await pg.close();
-  if (!(armed === 1 && lapsed && skipped && noScroll && short && gone && launched)) introCheck = `failed (hint ${armed}, lapsed ${lapsed}, skipped ${skipped}, fits ${noScroll}, short intro ${short}, ends ${gone}, launched ${launched})`;
+  if (!(waits && scored && armed === 1 && lapsed && skipped && noScroll && short && gone && launched)) introCheck = `failed (waits at the tap to begin ${waits}, score from the start ${scored}, hint ${armed}, lapsed ${lapsed}, skipped ${skipped}, fits ${noScroll}, short intro ${short}, ends ${gone}, launched ${launched})`;
 }
-// Styles (designer 2026-11-14): "intro1" and "intro2", each with its own long intro; frames of both
-// for the designer, and each ends by itself on the Campaign step in its own look.
+// One style (designer 2026-12-24: "Intro2 is the only one"): frames of the long intro for the designer; it ends
+// by itself on the Campaign step. A player who had chosen intro1 gets intro2 and is not asked again.
 let styleCheck = "ok";
-if (runs("intro")) for (const style of ["intro2", "intro1"]) {
+if (runs("intro")) for (const style of ["intro2"]) {
   const pg = await plainPage({ viewport: { width: 1400, height: 900 } });
   pg.on("pageerror", (e) => errors.push(e.message));
-  await pg.addInitScript((s) => localStorage.setItem("aphelion5.style", s), style);
+  await pg.addInitScript(() => localStorage.setItem("aphelion5.style", "intro1"));
   await pg.goto(url);
   await pg.waitForSelector(`.bf-intro[data-intro=full][data-intro-style=${style}]`);
+  await pg.waitForTimeout(1500);
+  await pg.screenshot({ path: `${out}/ui-begin.png` });
+  await enter(pg);
   for (const [i, wait] of [[1, 1200], [2, 2300], [3, 2500], [4, 2300], [5, 1200]]) {
     await pg.waitForTimeout(wait);
     await pg.screenshot({ path: `${out}/ui-intro-${style}-${i}.png` });
@@ -1096,6 +1112,7 @@ if (runs("intro")) {
     }, mode === "short");
     await pg.goto(url);
     await pg.waitForSelector(`.bf-intro[data-intro=${mode}][data-intro-style=intro2]`);
+    await pg.locator("[data-action=begin]").click({ timeout: 30000 });
     const ended = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 60000 }).then(() => true, () => false);
     await pg.close();
     if ((!ended || fell.length) && introCheck === "ok") introCheck = `failed (high-detail intro${name}: ended ${ended}; ${fell.join(" | ").slice(0, 300)})`;
@@ -1107,6 +1124,7 @@ if (runs("intro")) {
   const pg = await plainPage({ viewport: { width: 1180, height: 820 } });
   pg.on("pageerror", (e) => errors.push(e.message));
   await pg.goto(url);
+  await enter(pg);
   await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 20000 });
   await briefAt(pg, "campaign");
   const none = await pg.locator("[data-film-fps]").count();
@@ -1119,6 +1137,7 @@ if (runs("intro")) {
   await pg.evaluate(() => { localStorage.removeItem("aphelion5.intro"); localStorage.removeItem("aphelion5.intro.intro2"); });
   const kept = await pg.evaluate(() => [localStorage.getItem("aphelion5.films"), localStorage.getItem("aphelion5.films.fps")].join());
   await pg.reload();
+  await enter(pg);
   const overIntro = await pg.waitForSelector(".bf-intro", { timeout: 5000 }).then(() => pg.waitForSelector("[data-film-fps]", { timeout: 5000 })).then((e) => e.textContent(), () => "");
   await pg.waitForTimeout(1500);
   await pg.screenshot({ path: `${out}/ui-film-fps.png` });
@@ -1132,48 +1151,30 @@ if (runs("intro")) {
     introCheck = `failed (film FPS: shown without the switch ${none}, switch outside Developer mode ${hidden}, kept ${kept}, over the intro "${overIntro}", average ${mean}, over an outro ${overOutro})`;
 }
 if (runs("intro")) {
-  // The switch (System options > Style): the menu changes look at once and keeps its layout; the
-  // choice is remembered; "Replay the full intro" plays the chosen style's film.
+  // System options: no choice of style; "Replay the Intro" plays intro2's film at once (the page has been
+  // touched, so no "Tap to begin").
   const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   pg.on("pageerror", (e) => errors.push(e.message));
   await pg.goto(url);
   await briefAt(pg, "campaign");
-  const mark = () => pg.evaluate(() => document.documentElement.dataset.bfStyle);
-  const boxes = () => pg.evaluate(() => [...document.querySelectorAll(".brief [data-campaign], .brief [data-mission], .brief [data-action]")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(); }).join(";"));
-  const first = await mark();
-  await pg.waitForTimeout(1600); // the cards have slid in (twice as slow since 2026-11-16): measure them at rest
-  const lay2 = await boxes();
   await pg.locator("[aria-label='System options']").click();
   const picks = await pg.locator("[data-style-pick]").count();
-  await pg.locator("[data-style-pick=intro1]").click();
-  const second = await mark();
   await pg.screenshot({ path: `${out}/ui-style-options.png` });
-  await pg.locator("[aria-label='Close']").click();
-  await pg.waitForTimeout(1600);
-  const lay1 = await boxes();
-  await pg.screenshot({ path: `${out}/ui-style-intro1.png` });
-  await pg.reload();
-  await briefAt(pg, "campaign");
-  const kept = await mark();
-  await pg.locator("[aria-label='System options']").click();
-  await pg.getByRole("button", { name: /Replay the full intro/ }).click();
-  const replay = await pg.waitForSelector(".bf-intro[data-intro=full][data-intro-style=intro1]", { timeout: 3000 }).then(() => true, () => false);
+  await pg.getByRole("button", { name: "Replay the Intro", exact: true }).click();
+  const replay = await pg.waitForSelector(".bf-intro[data-intro=full][data-intro-style=intro2]", { timeout: 3000 }).then(() => true, () => false);
+  const asked = await pg.locator("[data-action=begin]").count();
+  await pg.waitForTimeout(300);
   await pg.mouse.click(300, 300);
   await pg.waitForTimeout(200);
   await pg.mouse.click(300, 300);
-  await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 3000 }).catch(() => {});
-  await pg.locator("[aria-label='System options']").click();
-  await pg.locator("[data-style-pick=intro2]").click();
-  const back = await mark();
+  const skipped = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 3000 }).then(() => true, () => false);
   await pg.close();
-  if (!(first === "intro2" && picks === 2 && second === "intro1" && kept === "intro1" && replay && back === "intro2" && lay1 === lay2) && styleCheck === "ok")
-    styleCheck = `failed (starts ${first}, ${picks} styles offered, after the switch ${second}, after a reload ${kept}, replay plays intro1 ${replay}, back ${back}, same layout ${lay1 === lay2})`;
+  if ((picks || !replay || asked || !skipped) && styleCheck === "ok") styleCheck = `failed (styles offered ${picks}, replay ${replay}, asks to begin again ${asked}, skipped ${skipped})`;
 }
-// The whole briefing walked in both styles (the layout is the same; only the look differs).
-if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "intro2"], ["-phone", 390, 800, "intro2"], ["-intro1", 1400, 900, "intro1"], ["-intro1-phone", 390, 800, "intro1"]]) {
+// The whole briefing walked, on a PC and on a phone.
+if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "intro2"], ["-phone", 390, 800, "intro2"]]) {
   const pg = await browser.newPage({ viewport: { width, height } });
   pg.on("pageerror", (e) => errors.push(e.message));
-  await pg.addInitScript((s) => localStorage.setItem("aphelion5.style", s), style);
   await pg.goto(url);
   await briefAt(pg, "campaign");
   // The unit roster: Omega units in their own place, a filter per type, a card per unit.
@@ -1370,11 +1371,11 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
       armed === "armed" && oneTapFilm && (w < 600 || (acts === "12345" && filmMs > 17000 && filmMs < 32000)) && gate && left && resume === 0 && sw <= w + 2;
     if (!ok) fails.push(`${w} px: shown ${shown}, plain card ${plainCard}, skip ${skip}, acts ${acts}, film ${filmMs} ms, debrief ${debrief}, hits ${hits}, skip gone ${skipGone}, one tap ${armed}/${oneTapFilm}, room ${room} (${JSON.stringify(card)}), cells ${cells}, rows ${rows}, counts ${counts}, modules ${mods}, score ${scoreShown}/${scoreWant}, gate ${gate}, left ${left}, resume ${resume}, width ${sw}, text "${text.slice(0, 160)}"`);
   }
-  // The preview from System options (sample numbers, the Company chosen in the briefing): 1.0 in one style, 2.0 in the other.
-  for (const [style, version] of [["intro1", "terraformer"], ["intro2", "terraformer2"]]) {
+  // The preview from System options (sample numbers, the Company chosen in the briefing): 1.0 and 2.0.
+  for (const [style, version] of [["1", "terraformer"], ["2", "terraformer2"]]) {
     const pg = await plainPage({ viewport: { width: 1100, height: 760 }, deviceScaleFactor: 1 });
     pg.on("pageerror", (e) => errors.push(e.message));
-    await pg.addInitScript((st) => { try { localStorage.setItem("aphelion5.intro", "off"); localStorage.setItem("aphelion5.style", st); } catch {} }, style);
+    await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.intro", "off"); } catch {} });
     await pg.goto(url);
     await briefAt(pg, "campaign");
     await openGallery(pg);

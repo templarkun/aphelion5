@@ -63,7 +63,7 @@ import { MotionSettings } from "./MotionSettings.js";
 import { SoundSettings } from "./SoundSettings.js";
 import { NowPlaying } from "./NowPlaying.js";
 import { isStill, speedFactor } from "./motion.js";
-import { setMusicMode } from "./music.js";
+import { holdMusic, setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
 import { FeaturesMenu } from "./FeaturesMenu.js";
 import { type WinShow, winOf } from "./celebrate/detect.js";
@@ -175,6 +175,8 @@ export function App() {
   // So does an intro that has a score: the theme comes in as its last chord fades.
   // The short intro has the end of the same score; the theme waits until it has rung out (designer 2026-12-24).
   const shortScore = useRingOut(intro === "short" && !noFilms() && !!briefStyle().intro.burn);
+  const introOver = !(intro !== "off" && briefStyle().intro.sound) && !shortScore;
+  useLayoutEffect(() => holdMusic(!introOver), [introOver]);
   const missionPreviewScore = useRingOut(!!missionIntroPreview);
   const introScore = (intro === "full" && !!briefStyle().intro.sound) || (!!introPreview && !!STYLES.find((s) => s.id === introPreview.style)?.intro.sound);
   const deckQuiet = !!outroPreview || introScore || shortScore || missionPreviewScore;
