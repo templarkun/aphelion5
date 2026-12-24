@@ -3,9 +3,9 @@
 import { expect, it } from "vitest";
 import { FIRST_OUTROS, LOSS_OUTROS, lossOutroFor, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
 import { camPath, LEVELS, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
-import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/station.js";
+import { buildFrame, buildJaw, buildStation, sectionAt, sectionHalf, sectionOf, splitWheel } from "../../src/web/outro/victory/homecoming/station.js";
 import { HOME } from "../../src/web/outro/victory/timeline.js";
-import { buildCells, buildCrystal } from "../../src/web/outro/victory/homecoming/hardlight.js";
+import { buildCells } from "../../src/web/outro/victory/homecoming/hardlight.js";
 import { crystalsBy, crystalTimes, crystalTurn, firstTime, guardFormed, guardSet, HOMEWARD, shellClosed, spiral, waveRun, wheelLit } from "../../src/web/outro/victory/homecoming/times.js";
 import { beaconsLit, beaconTimes, buildFront, built, CLAIM, claimAct, dawn, firstClaimTime, worldReach } from "../../src/web/outro/orbital/claim.js";
 import * as ORBITAL from "../../src/web/outro/orbital/timeline.js";
@@ -138,13 +138,12 @@ it("leads Homecoming's first film through the longer one's moments", () => {
   expect(firstTime(HOMEWARD.FILM_SECONDS)).toBeCloseTo(HOME.FILM_SECONDS);
 });
 
-it("builds the crystals and the shell's cells: whole triangles, sound numbers, unit normals", () => {
-  for (const d of [buildCrystal(), buildCells()]) {
+it("builds the shell's cells: whole triangles, sound numbers, unit normals", () => {
+  for (const d of [buildCells()]) {
     expect(d.length % 45).toBe(0);
     expect(d.every(Number.isFinite)).toBe(true);
     for (let i = 0; i < d.length; i += 15) expect(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!)).toBeCloseTo(1, 4);
   }
-  expect(buildCrystal().length / 45).toBe(6 * 4 + 12 * 3);
 });
 
 it("goes on with Orbital Claim after the grid: built, beacons, sunrise, 16 to 25 seconds", () => {
@@ -270,4 +269,23 @@ it("builds Signal Lost's bridge and its 61 sectors, and keeps the film as short 
   expect(seen.size).toBe(61);
   FALLS.forEach((f, i) => expect(seen.get(i)).toBeCloseTo(f, 4));
   expect(SIGNAL.DEBRIEF_AT).toBeLessThan(9);
+});
+
+it("leaves one length of Homecoming's wheel missing for each mission won, and every piece of it comes back", () => {
+  const { wheel } = buildStation([0.5, 0.2, 0.1]);
+  for (const n of [1, 7, 12]) {
+    const { rest, sections } = splitWheel(wheel, n);
+    expect(sections.length).toBe(n);
+    const pieces = sections.flat();
+    for (const p of pieces) expect(p.data.length).toBeGreaterThan(45);
+    // Nothing is lost: what stands and what is missing make the whole wheel.
+    expect(rest.length + pieces.reduce((m, p) => m + p.data.length, 0)).toBe(wheel.length);
+    for (let i = 0; i < n; i++) {
+      expect(sectionOf(sectionAt(i, n), n)).toBe(i);
+      expect(sectionOf(sectionAt(i, n) + sectionHalf(n) + 0.01, n)).not.toBe(i);
+    }
+    const f = buildFrame(n);
+    expect(f.length % 45).toBe(0);
+    expect(f.every(Number.isFinite)).toBe(true);
+  }
 });

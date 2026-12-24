@@ -174,7 +174,7 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
     caption: (t, act, s) => {
       if (act === 1) return t < HOMEWARD.ARRIVE_AT ? "Jump drive spooling down" : "Jump complete · home system";
       if (act === 2) return guardFormed(t) < HOMEWARD.ESCORTS ? `Honour guard forming · ${guardFormed(t)} of ${HOMEWARD.ESCORTS}` : "Honour guard in formation";
-      if (act === 3) return `A light for every victory · ${crystalsBy(t, won(s))} of ${won(s)} missions`;
+      if (act === 3) return `Every victory builds the station · ${crystalsBy(t, won(s))} of ${won(s)}`;
       if (act === 4) return t < HOMEWARD.DOCK_AT ? "Docking" : "Clamps locked";
       return t < HOMEWARD.WAVE_AT ? "The station wakes" : `${s.campaignName} · home`;
     },
