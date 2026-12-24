@@ -93,8 +93,11 @@ async function filmSounds(browser, url, errors) {
   await theme("a skipped outro");
   await pg.locator('[data-anim-play="intro-intro2-first"]').click();
   await playing("intro");
-  await pg.locator(".bf-intro").click(at);
-  await pg.locator(".bf-intro").click(at);
+  // Straight with the mouse: on a slow machine one locator click takes over a second, longer than the two taps may be apart.
+  for (let k = 0; k < 3 && !(await pg.locator(".bf-intro.bf-leave").count()) && (await pg.locator(".bf-intro").count()); k++) {
+    await pg.mouse.click(30, 300);
+    await pg.mouse.click(30, 300);
+  }
   await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 8000 }).catch(() => fails.push("the intro did not skip"));
   await theme("a skipped intro");
 
