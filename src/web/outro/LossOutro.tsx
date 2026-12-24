@@ -2,7 +2,7 @@
  * The loss outros (designer 2026-11-24: "two loss / conceded outros, which work for any Company, any
  * Campaign, play for either a loss or a concede, and are chosen at random"): what a lost or conceded
  * game shows at Game End (Core Rules 10.3), in place of the plain "Game over" card. Two films:
- * **Signal Lost** (the tactical display failing, loss/signal.ts) and **Withdrawal** (the intro's
+ * **Signal Lost** (the tactical display failing, loss/signal/) and **Withdrawal** (the intro's
  * capital ship, battered by siege lances and seeker swarms, jumps away from the lost planet, loss/withdrawal.ts); one of them at random each time
  * (`pickLossOutro`, loss/timeline.ts). Built the same way as the victory outros: the same props
  * (OutroProps), the shared Debrief card (Debrief.tsx, which reads "Campaign lost" or "Campaign
@@ -38,7 +38,8 @@ import { Debrief } from "./Debrief.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
 import type { CampaignStats, CompanyTheme, OutroProps } from "./types.js";
 import type { FreeArea, LossScene } from "./loss/kit.js";
-import { createSignalScene } from "./loss/signal.js";
+import { createSignalScene } from "./loss/signal/index.js";
+import { createSignalScene as createSignalFirst } from "./loss/signal/first.js";
 import { createWithdrawalScene } from "./loss/withdrawal/index.js";
 import { createWithdrawalScene as createWithdrawalFirst } from "./loss/withdrawal/first.js";
 import { aboardBy, actOf, BREACH, craftEnd, glitchAt, heldAt, hitsBy, integrityAt, shakeAt, SIGNAL, uplinkAt, WITHDRAW, WITHDRAW_HITS, type ActNo, type LossId } from "./loss/timeline.js";
@@ -123,6 +124,8 @@ const FILMS: Record<LossId, LossFilm> = {
   },
 };
 
+/** Signal Lost as it was before 2026-12-24, kept unchanged for comparison. */
+const SIGNAL_FIRST: LossFilm = { ...FILMS.signal, scene: (theme) => createSignalFirst({ theme }) };
 /** Withdrawal as it was before 2026-12-24, kept unchanged for comparison. */
 const WITHDRAWAL_FIRST: LossFilm = { ...FILMS.withdrawal, scene: (theme) => createWithdrawalFirst({ theme }) };
 
@@ -328,4 +331,8 @@ export function WithdrawalOutro(p: OutroProps): ReactElement {
 }
 export function WithdrawalFirstOutro(p: OutroProps): ReactElement {
   return <LossOutro {...p} film={WITHDRAWAL_FIRST} />;
+}
+/** Signal Lost as first made (2026-11-24), kept unchanged for comparison (designer 2026-12-24). */
+export function SignalLostFirstOutro(p: OutroProps): ReactElement {
+  return <LossOutro {...p} film={SIGNAL_FIRST} />;
 }

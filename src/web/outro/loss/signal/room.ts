@@ -138,6 +138,8 @@ export function buildBridge(): Float32Array {
       what = 0;
     }
   }
+  c = [0.05, 0.052, 0.06];
+  quad([[-46, 21, -30], [46, 21, -30], [46, 21, 34], [-46, 21, 34]], 92, 64);
   c = [0.07, 0.073, 0.082];
   for (let k = 0; k < 5; k++) box(-30, 30, 19.4, 21, -22 + k * 9, -20.4 + k * 9);
   // Consoles in two curved rows on both sides, each with its screens: they go out one by one.

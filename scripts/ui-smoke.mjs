@@ -1400,7 +1400,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator('.brief[data-step=campaign]').count()) === 1;
     await pg.close();
-    if (!(shown && listed === 18 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
+    if (!(shown && listed === 19 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
   }
   // Surface Terraform (designer 2026-11-19), from System options: at 1400 px the whole film untouched (five acts in order, three
   // spires firing, the Debrief by itself beside the sea at about 18 s); at 1100 px pictures of it on its way (nothing timed);

@@ -598,6 +598,8 @@ then: about 10.4 seconds on the Flagship's holographic tactical display, a tilte
       flickering "NO SIGNAL"; the Debrief slides in at 8.6 s and the picture moves into the part
       it leaves open. Sound hooks: hostile surge, signal glitch, beacon lost, screen off, and the
       last chord (batch 2's mission-lost) at 8.0 s.
+note: CHANGED 2026-12-24 (designer: better visuals for the other outros; loss outros stay short): redrawn in high detail,
+      same moments and length; see T14_ANIM_17. The film described here is kept as "Signal Lost, first version".
 
 id: T14_LOSS_03
 title: Withdrawal
@@ -1810,3 +1812,17 @@ then: five acts, 20.5 s, the Debrief at 18.0 s. Until the river is full (10 s) t
 then: no trees, plants, birds or bright greens anywhere. The recon feed (telemetry, horizon mark) runs as before.
 when: press "Surface Terraform, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
 then: the film as it was, with its own four acts and length (Debrief at 10.6 s).
+
+id: T14_ANIM_17
+title: Signal Lost in high detail, as short as before; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; "Loss outros should be kept
+        short"; the ninth and last; screen only, no rule change)
+given: the Animations gallery > Campaign loss outros, on a computer or phone with a graphics card
+when: press "Signal Lost"
+then: the moments and length of T14_LOSS_02 (10.4 s, Debrief at 8.6 s), redrawn: the Flagship's dark bridge, the sector as a
+      land of light over the tactical table, 61 hexagons in the Company's colour round a beacon. Crimson swarms fly in; each
+      sector that falls flashes and turns to burning crimson spikes, and the light in the room turns from the Company's
+      colour to red. The consoles go out one by one, the picture tears; the last beacon bursts at 6.3 s; at 6.8 s the
+      display collapses to a line, then a point. Then "NO SIGNAL" over the dead table, the burning world outside the window.
+when: press "Signal Lost, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
+then: the film as it was.

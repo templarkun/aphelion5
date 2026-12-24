@@ -29,7 +29,7 @@ const RED: V3 = [1.0, 0.10, 0.05];
 const HOT: V3 = [1.0, 0.40, 0.14];
 const WHITE: V3 = [1, 0.95, 0.9];
 /** Where the lost world hangs outside. */
-const WORLD = unit([0.20, -0.30, -1]);
+const WORLD = unit([0.22, -0.86, -1]);
 const ROWS = 24;
 
 const key = (t: number, pos: V3, aim: V3, f: number, roll: number): CamKey => ({ t, pos, aim, f, roll });
@@ -126,7 +126,7 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
       const fresh = FALLS.reduce((m, f) => m + (t > f ? Math.exp(-(t - f) * 6) : 0), 0);
       let holo = mul(mix3(mul(own, 1.0), mul(RED, 0.95), smooth(0.05, 0.85, lost)), (0.9 * smooth(0, 0.9, t) + 0.10 * Math.min(4, fresh)) * power * (1 - 0.35 * c1));
       if (beaconOn) holo = add(holo, mul(own, 0.35 * stutter * power * smooth(0.3, 1.2, t)));
-      holo = add(holo, mul(WHITE, 3.2 * boom + 1.5 * c1 * (1 - c2) + 2.2 * spark));
+      holo = add(holo, mul(WHITE, 1.9 * boom + 1.5 * c1 * (1 - c2) + 2.2 * spark));
       const alarmOn = smooth(T.GLITCH_AT, T.GLITCH_AT + 0.8, t);
       const alarm = mul(RED, 1.15 * alarmOn * (off ? 0.9 : 0.8));
       const veins = smooth(-1.5, 8, t);
@@ -195,7 +195,7 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
       gl.drawArrays(gl.TRIANGLES, 0, bridge!.count);
 
       /* ---- The display. ---- */
-      if (!off) {
+      if (!off && c1 < 0.98) {
         gl.useProgram(cellP.p);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -275,7 +275,7 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
           // It dies: a white burst, a ring of what it was, falling apart.
           const u = (t - T.LAST_AT) / 0.9;
           if (u < 1) {
-            dots.add(warp([0, 1, 0]), 7 * (0.6 + u), WHITE, 2.6 * boom, 0.2);
+            dots.add(warp([0, 1, 0]), 4.2 * (0.6 + u), WHITE, 2.2 * boom, 0.2);
             for (const e of span(420)) {
               if (!q(hash01(e * 83))) continue;
               const a = hash01(e * 89) * TAU;
@@ -327,14 +327,14 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
           const L = 9 * sq[0];
           ribbons.strip(span(15).map((e): V3 => [(e / 7 - 1) * L, 1.1, 0]), () => 0.10 + 0.25 * (1 - c1), (u) => mul(WHITE, 7 * c1 * Math.sin(Math.PI * u)), 0, 0.3);
           ribbons.strip(span(15).map((e): V3 => [(e / 7 - 1) * L, 1.1, 0]), () => 0.9, (u) => mul(RED, 1.3 * c1 * Math.sin(Math.PI * u)), 0, 0.7);
-          dots.add([0, 1.1, 0], 1 + 2.5 * c2, WHITE, 1.6 * c2, 0.3);
+          dots.add([0, 1.1, 0], 0.8 + 1.1 * c2, WHITE, 1.6 * c2, 0.3);
         }
       } else {
         // The point's afterglow; ash of the display sinking on the dead table, sparks from its emitters.
         const u = t - T.COLLAPSE_END;
         if (u < 1.4) {
-          dots.add([0, 1.1, 0], 0.5 + 2.4 * spark, WHITE, 4 * Math.exp(-u * 3.2), 0.4);
-          dots.add([0, 1.1, 0], 3, RED, 0.9 * Math.exp(-u * 2.4), 0.2);
+          dots.add([0, 1.1, 0], 0.5 + 1.4 * spark, WHITE, 4 * Math.exp(-u * 3.2), 0.4);
+          dots.add([0, 1.1, 0], 2, RED, 0.9 * Math.exp(-u * 2.4), 0.2);
         }
         for (const e of span(260)) {
           if (!q(hash01(e * 3 + 77))) continue;
@@ -365,7 +365,7 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
       const puffs = span(46).map((e) => {
         const p: V3 = [((hash01(e * 43) * 60 + t * 0.35) % 60) - 30, -4.5 + 13 * hash01(e * 47), -22 + 30 * hash01(e * 53)];
         const near = Math.hypot(p[0], p[1] - 1, p[2]);
-        const c = add(add(mul(holo, 1.5 / (10 + near * near * 0.12)), mul(world, 0.05 * smooth(8, -20, p[2]))), mul(alarm, 0.012 + 0.05 * Math.pow(Math.max(0, Math.cos(t * 2.1 + e)), 6)));
+        const c = add(add(mul(holo, (1.5 - 1.1 * boom) / (10 + near * near * 0.12)), mul(world, 0.05 * smooth(8, -20, p[2]))), mul(alarm, 0.012 + 0.05 * Math.pow(Math.max(0, Math.cos(t * 2.1 + e)), 6)));
         return { p, r: 4 + 5 * hash01(e * 59), c, z: dot(sub(p, cam.pos), cam.f), e };
       });
       puffs.sort((a, b) => b.z - a.z);
@@ -380,7 +380,7 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
         u3(X, "flashCol", [1.3, 1.1, 1.0]);
         u1(X, "T", t);
         u1(X, "rays", power * 0.35);
-        u1(X, "flash", 0.42 * boom + 0.22 * spark);
+        u1(X, "flash", 0.24 * boom + 0.2 * spark);
         u1(X, "shake", Math.min(1, sk));
         u1(X, "open", smooth(0, 0.7, t) * 1.05);
         u1(X, "ripple", beaconOn ? 0 : (t - T.LAST_AT) * 1.5);
@@ -394,10 +394,10 @@ export function createSignalHd({ theme, soft }: { theme: CompanyTheme; soft: boo
       g.save();
       g.textBaseline = "top";
       if (t < T.COLLAPSE_AT) {
-        const at = project(warp([-9.4, 3.6, -4.5]));
+        const at = project([-13.5, -1.5, 7]);
         const fs = clamp(s * 0.019, 9, 14);
         const lx = Math.max(14, at?.[0] ?? 14);
-        const ly = Math.max(h * 0.30, at?.[1] ?? 14);
+        const ly = Math.min(h - fs * 8, Math.max(h * 0.3, at?.[1] ?? h * 0.7));
         const shift = tear > 0 && hash01(beat * 3) < tear * 0.5 ? (hash01(beat) - 0.5) * 26 * tear : 0;
         const held = heldAt(t);
         const link = uplinkAt(t);

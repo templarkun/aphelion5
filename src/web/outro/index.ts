@@ -11,7 +11,7 @@ import { TerraformerVictoryOutro } from "./TerraformerVictoryOutro.js";
 import { TerraformerVictoryOutro2, TerraformerVictoryOutro2First } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformFirstOutro, SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimFirstOutro, OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
-import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
+import { SignalLostFirstOutro, SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
 import { HomecomingFirstOutro, HomecomingOutro, StarChartFirstOutro, StarChartOutro, SunforgeFirstOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
@@ -87,6 +87,7 @@ export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
   { id: "starchart-first", of: "starchart", name: "Star Chart, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: StarChartFirstOutro },
   { id: "sunforge-first", of: "sunforge", name: "Sunforge, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SunforgeFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
+  { id: "signal-first", of: "signal", name: "Signal Lost, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SignalLostFirstOutro, kind: "loss" },
   { id: "withdrawal-first", of: "withdrawal", name: "Withdrawal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: WithdrawalFirstOutro, kind: "loss" },
 ];
 
@@ -112,7 +113,7 @@ export const LOSS_OUTROS: OutroDef[] = [
   {
     id: "signal",
     name: "Signal Lost",
-    note: "The Flagship's tactical display: hostile swarms pour in and the sectors fall to crimson one by one; the command link fails, the display tears; the last beacon goes dark and the screen collapses to a point.",
+    note: "The sector on the Flagship's tactical table, a land of light on her dark bridge: crimson swarms pour in and the sectors fall one by one, the consoles go out, the picture tears; the last beacon bursts and the display collapses to a line, then a point. Only the burning world outside the window is left.",
     Component: SignalLostOutro,
     kind: "loss",
   },

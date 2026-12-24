@@ -133,7 +133,8 @@ const OUTRO_SHOTS: Record<string, readonly number[]> = {
   "sunforge-first": [7.5, 12.4, 17.0],
   "voidseal-first": [6.8, 12.4, 19.0],
   terraformer: [3.0, 6.0, 8.2],
-  signal: [2.5, 4.6, 6.0],
+  signal: [2.2, 5.0, 6.6],
+  "signal-first": [2.5, 4.6, 6.0],
   withdrawal: [1.6, 5.8, 6.5],
   "withdrawal-first": [1.38, 3.35, 6.45],
 };

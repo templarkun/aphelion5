@@ -98,7 +98,7 @@ export async function victoryCheck(browser, url, out) {
   }
   // The high-detail films (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"), so
   // slowly: each must draw, not fall back to its first version, at its big moments and as the still picture.
-  const HD = { surface: [2.4, 6.2, 8.6, 11.6, 13.4, 17.6], terraformer2: [1.6, 3.8, 9.5, 11.8, 14.6, 18.4], starchart: [2.4, 6.4, 9.1, 10.6, 12.8, 16], sunforge: [2.9, 9.6, 12.7, 16.7, 25], voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 5.8, 8.2, 12.8, 18.4] };
+  const HD = { signal: [1.6, 4.4, 6.4, 7.0, 8.2, 10], surface: [2.4, 6.2, 8.6, 11.6, 13.4, 17.6], terraformer2: [1.6, 3.8, 9.5, 11.8, 14.6, 18.4], starchart: [2.4, 6.4, 9.1, 10.6, 12.8, 16], sunforge: [2.9, 9.6, 12.7, 16.7, 25], voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 5.8, 8.2, 12.8, 18.4] };
   for (const id of Object.keys(HD))
     for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
       const pg = await open(browser, url, w, h, reduced);

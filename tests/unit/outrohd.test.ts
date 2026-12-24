@@ -20,6 +20,8 @@ import { firstRiverTime, RIVER, riverAct, waterRun, wetRun } from "../../src/web
 import * as SURFACE from "../../src/web/outro/surface/timeline.js";
 import { buildSpire } from "../../src/web/outro/surface/spire.js";
 import { FAR_AT_SEA, heightAt, layGround, riverX, SPIRES_AT, WATER_LEVEL } from "../../src/web/outro/surface/valley.js";
+import { buildBridge, buildCells as buildSectors, CENTRES, FALLS } from "../../src/web/outro/loss/signal/room.js";
+import { SIGNAL } from "../../src/web/outro/loss/timeline.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -253,4 +255,19 @@ it("lays Surface Terraform's canyon: the river bed under water to the sea, the s
   const spire = buildSpire();
   expect(spire.length % 45).toBe(0);
   expect(spire.every(Number.isFinite)).toBe(true);
+});
+
+it("builds Signal Lost's bridge and its 61 sectors, and keeps the film as short as it was", () => {
+  expect([CENTRES.length, FALLS.length]).toEqual([61, 61]);
+  const cells = buildSectors();
+  for (const d of [cells, buildBridge()]) {
+    expect(d.length % 45).toBe(0);
+    expect(d.every(Number.isFinite)).toBe(true);
+  }
+  // Every sector's own number and moment go with its corners.
+  const seen = new Map<number, number>();
+  for (let i = 0; i < cells.length; i += 15) seen.set(cells[i + 9]!, cells[i + 8]!);
+  expect(seen.size).toBe(61);
+  FALLS.forEach((f, i) => expect(seen.get(i)).toBeCloseTo(f, 4));
+  expect(SIGNAL.DEBRIEF_AT).toBeLessThan(9);
 });

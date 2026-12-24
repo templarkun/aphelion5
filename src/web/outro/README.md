@@ -33,7 +33,7 @@ cues, "Tap twice to skip", the Debrief); captions and the card's accent a muted 
 
 | Outro | What it is |
 | --- | --- |
-| `signal` | Signal Lost, about 10.4 s (`loss/signal.ts`): the Flagship's tactical display, a tilted sector of 61 hexes in the Company's colour; crimson swarms pour in and the hexes fall, outer ring first; the link fails and the display tears (slices, ghost, static, blackouts); the last beacon dies and the display collapses to a line, then a point; "NO SIGNAL", embers. |
+| `signal` | (Redrawn in high detail 2026-12-24, same story and moments, `loss/signal/hd.ts`, `room.ts`, `shaders.ts`; the film before it is `signal-first`, gallery only; what follows describes it.) Signal Lost, about 10.4 s (`loss/signal/first.ts`): the Flagship's tactical display, a tilted sector of 61 hexes in the Company's colour; crimson swarms pour in and the hexes fall, outer ring first; the link fails and the display tears (slices, ghost, static, blackouts); the last beacon dies and the display collapses to a line, then a point; "NO SIGNAL", embers. |
 | `withdrawal` | (Redrawn in high detail 2026-12-24, same story and moments; the film before it is `withdrawal-first`, gallery only.) Withdrawal, about 11 s (`loss/withdrawal/`): high orbit over the planet's night side; crimson veins (particle streams) spread and the Company's lights go out; twelve craft climb to the Flagship under fire, one is lost; the jump drive gathers light, a flash, the ship is gone; debris over the burning world. |
 
 ## What every outro is given (`types.ts`)
@@ -91,7 +91,7 @@ victory/voidseal/first.ts    the film as first made: the baked void and haze, le
 LossOutro.tsx                the two loss outros' page (Signal Lost, Withdrawal)
 loss/timeline.ts             both loss films' seconds, the random pick, the display's sectors, the craft
 loss/kit.ts                  light sprites, grain, vignette, where the picture's middle goes once the card is in
-loss/signal.ts               Signal Lost: the display, swarms, falls, the tear, the collapse
+loss/signal/                 Signal Lost (first.ts): the display, swarms, falls, the tear, the collapse
 loss/withdrawal/             Withdrawal: hd.ts the high-detail film, shaders.ts the lost world and the wounds of the hull; first.ts the film before it
 orbital/timeline.ts          Orbital: when things happen (seconds), up to the full grid; the first film's all
 orbital/claim.ts             Orbital, the longer film: when things happen after the grid
