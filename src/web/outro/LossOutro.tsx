@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { filmFrame } from "../film/FilmFps.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playBeaconLost,
@@ -178,6 +179,7 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
         const pw = Math.max(1, Math.round(w * k));
         const ph = Math.max(1, Math.round(h * k));
         const key = `${pw}x${ph}`;
+        if (!still) filmFrame(pw, ph);
         if (!still || key !== lastKey) {
           if (cv.width !== pw || cv.height !== ph) {
             cv.width = pw;

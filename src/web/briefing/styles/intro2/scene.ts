@@ -1,10 +1,12 @@
 /**
  * Style "intro2": which of its two films plays. The high-detail one (hd/scene.ts, designer
  * 2026-12-24) where the graphics card can draw it; otherwise, or if it fails or takes too long to
- * get ready, the first one (first.ts), which every browser can draw. Both have the same length and
+ * get ready, and on a device found too slow (film/films.ts), the first one (first.ts), which every browser can draw. Both have the same length and
  * the same moments, so nothing else changes.
  */
 
+import { filmNow } from "../../../film/FilmFps.js";
+import { wantsHighDetail } from "../../../film/films.js";
 import { readPref } from "../../prefs.js";
 import type { IntroScene } from "../types.js";
 import { createScene as createFirst } from "./first.js";
@@ -23,10 +25,11 @@ export function createScene(): IntroScene {
     if (why) console.warn("The high-detail intro cannot be drawn here; the first version plays instead.", why);
     hd?.dispose();
     hd = undefined;
+    filmNow.note = "first version";
     return (first ??= createFirst());
   };
   try {
-    hd = createHdScene(soft);
+    if (soft || wantsHighDetail()) hd = createHdScene(soft);
   } catch (e) {
     fallBack(e);
   }
@@ -59,6 +62,7 @@ export function createScene(): IntroScene {
     },
     dispose() {
       hd?.dispose();
+      filmNow.note = "";
     },
   };
 }

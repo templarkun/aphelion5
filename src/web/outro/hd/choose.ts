@@ -4,6 +4,8 @@
  * have the same length and moments, so nothing else changes.
  */
 
+import { filmNow } from "../../film/FilmFps.js";
+import { wantsHighDetail } from "../../film/films.js";
 import { readPref } from "../../briefing/prefs.js";
 import type { LossScene } from "../loss/kit.js";
 import type { CampaignStats, CompanyTheme } from "../types.js";
@@ -24,6 +26,7 @@ export function chooseFilm(p: FilmProps, createHd: (p: FilmProps & { soft: boole
   let first: LossScene | undefined;
   let since = 0;
   const fallBack = (why: unknown): void => {
+    filmNow.note = "";
     console.warn("The high-detail outro cannot be drawn here; the first version plays instead.", why);
     hd?.dispose();
     hd = undefined;
@@ -32,6 +35,11 @@ export function chooseFilm(p: FilmProps, createHd: (p: FilmProps & { soft: boole
   const ready = (wait: boolean): boolean => {
     if (first) return true;
     try {
+      if (!hd && !soft && !wantsHighDetail()) {
+        // Chosen in System options, or found out: this device plays the lighter films.
+        first = createFirst(p);
+        return true;
+      }
       hd ??= createHd({ ...p, soft });
       if (!hd) fallBack("no fast graphics");
       else return hd.warm(wait);

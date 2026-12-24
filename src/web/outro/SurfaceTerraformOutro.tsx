@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { filmFrame } from "../film/FilmFps.js";
 import { isStill, speedFactor } from "../motion.js";
 import { clamp } from "../briefing/styles/intro2/math3.js";
 import { playAtmosphereClear, playConfirm, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
@@ -144,6 +145,7 @@ export function SurfaceTerraformOutro({ companyTheme, vesselId, campaignStats, o
         const pw = Math.max(1, Math.round(w * k));
         const ph = Math.max(1, Math.round(h * k));
         const key = `${pw}x${ph}`;
+        if (!still) filmFrame(pw, ph);
         // A still picture is drawn once, and again only when the window changes.
         if (!still || key !== lastKey) {
           if (cv.width !== pw || cv.height !== ph) {

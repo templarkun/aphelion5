@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { filmFrame } from "../film/FilmFps.js";
 import { isStill } from "../motion.js";
 import { markIntroSeen, readPref } from "./prefs.js";
 import { playEngineHum, playFlyBy, playOrbitLock, stopEngineHum } from "./soundHooks.js";
@@ -92,6 +93,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
       try {
         // Nothing is drawn while the canvas has no size (it is just being taken off the page).
         if (r.width >= 2 && r.height >= 2) scene.draw(g, r.width, r.height, still ? t : Math.min(t, total), still ? "full" : long ? "full" : "short");
+        if (!still && !hold) filmFrame(w, h);
       } catch (e) {
         // A film that cannot be drawn must never keep the player from the game: end the intro.
         console.error(e);

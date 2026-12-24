@@ -1605,3 +1605,35 @@ when: press "Homecoming, first version" (tag "Comparison only")
 then: the film exactly as it was before 2026-12-24. A won Campaign never plays this one.
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_FILM_01
+title: The high-detail intro stays sharp on a slower device
+source: designer 2026-12-24 ("New 'Capital ship' has a compressed look on my iPad"; screen only, no rule change)
+given: the Capital ship intro on a device whose graphics card cannot keep up (such as an iPad Air 4)
+then: its detail goes down in up to three steps, each still sharp: thin lines, windows and the film grain are
+      as fine as the screen, never stretched or blocky. A device that saves its battery by showing 30 pictures
+      a second keeps full detail. The step that was right is used again next time.
+
+id: T14_FILM_02
+title: Which films play: Automatic, High detail, Light
+source: designer 2026-12-24 ("we may have to have both animations, with the older one ready for weaker devices")
+given: System options > "Intro and outro films"
+when: Automatic (the default)
+then: the high-detail films play; after one that was not smooth even at its lowest detail, this device plays the
+      first versions from the next time on.
+when: Light
+then: the first versions play (Capital ship intro, Void Seal, Homecoming). The Animations gallery still shows
+      the film each card names.
+when: High detail
+then: the high-detail intro plays however slow it is.
+
+id: T14_FILM_03
+title: FPS counter during intros and outros, developers only
+source: designer 2026-12-24 ("Add FPS counter during intro/outro (for dev only)")
+given: System options > Developer mode ticked
+when: tick "Show FPS during intros and outros"
+then: it is remembered in this browser. Over every intro and outro (also from the gallery) the lower left corner
+      shows the pictures a second; for the high-detail intro also its detail level, how many points are drawn and
+      how many are shown. When the film ends, its average and its slowest half second stay for about 5 seconds.
+when: Developer mode is not ticked
+then: the switch is not shown.

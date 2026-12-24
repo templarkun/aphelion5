@@ -1100,6 +1100,36 @@ if (runs("intro")) {
   }
 }
 if (runs("intro")) {
+  // Frames per second over the films (designer 2026-12-24, Developer mode only), and the choice of films:
+  // the switch shows only in Developer mode, is remembered, and the counter runs over the intro and an outro.
+  const pg = await plainPage({ viewport: { width: 1180, height: 820 } });
+  pg.on("pageerror", (e) => errors.push(e.message));
+  await pg.goto(url);
+  await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 20000 });
+  await briefAt(pg, "campaign");
+  const none = await pg.locator("[data-film-fps]").count();
+  await pg.locator("[aria-label='System options']").click();
+  const hidden = await pg.locator("[data-film-fps-switch]").count();
+  await pg.getByText("Developer mode (unlimited undo").click();
+  await pg.locator("[data-film-fps-switch]").check();
+  await pg.locator("[data-films=light]").click();
+  await pg.screenshot({ path: `${out}/ui-film-options.png` });
+  await pg.evaluate(() => { localStorage.removeItem("aphelion5.intro"); localStorage.removeItem("aphelion5.intro.intro2"); });
+  const kept = await pg.evaluate(() => [localStorage.getItem("aphelion5.films"), localStorage.getItem("aphelion5.films.fps")].join());
+  await pg.reload();
+  const overIntro = await pg.waitForSelector(".bf-intro", { timeout: 5000 }).then(() => pg.waitForSelector("[data-film-fps]", { timeout: 5000 })).then((e) => e.textContent(), () => "");
+  await pg.waitForTimeout(1500);
+  await pg.screenshot({ path: `${out}/ui-film-fps.png` });
+  await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 20000 }).catch(() => {});
+  const mean = await pg.waitForFunction(() => /average/.test(document.querySelector("[data-film-fps]")?.textContent ?? ""), null, { timeout: 5000 }).then(() => true, () => false);
+  await pg.locator("[data-action=open-animations]").click();
+  await pg.locator("[data-anim-play='outro-orbital']").click();
+  const overOutro = await pg.waitForFunction(() => /FPS · \d+ × \d+/.test(document.querySelector("[data-film-fps]")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+  await pg.close();
+  if ((none || hidden || kept !== "light,1" || !/FPS · first version/.test(overIntro ?? "") || !mean || !overOutro) && introCheck === "ok")
+    introCheck = `failed (film FPS: shown without the switch ${none}, switch outside Developer mode ${hidden}, kept ${kept}, over the intro "${overIntro}", average ${mean}, over an outro ${overOutro})`;
+}
+if (runs("intro")) {
   // The switch (System options > Style): the menu changes look at once and keeps its layout; the
   // choice is remembered; "Replay the full intro" plays the chosen style's film.
   const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });

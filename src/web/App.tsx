@@ -26,6 +26,8 @@ import { AnimationsPage } from "./briefing/AnimationsPage.js";
 import type { GalleryItem } from "./briefing/gallery.js";
 import type { GalleryChoice } from "./briefing/AnimationsPage.js";
 import { CampaignEditor } from "./briefing/editor/CampaignEditor.js";
+import { FilmFps } from "./film/FilmFps.js";
+import { filmsByName } from "./film/films.js";
 import { IntroSequence } from "./briefing/IntroSequence.js";
 import { applyLoadout } from "./briefing/launch.js";
 import { type IntroMode, introMode } from "./briefing/prefs.js";
@@ -123,6 +125,7 @@ export function App() {
   const [outroPreview, setOutroPreview] = useState<{ campaign: string; company: string; outro: string; gallery?: boolean } | undefined>();
   // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
   const [introPreview, setIntroPreview] = useState<{ style: string; first?: true | undefined } | undefined>();
+  filmsByName(!!(outroPreview?.gallery || introPreview));
   const [missionIntroPreview, setMissionIntroPreview] = useState<GameState | undefined>();
   // A mission celebration played from the Animations gallery (a made-up Field; no game is touched).
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
@@ -210,6 +213,7 @@ export function App() {
       {missionIntroPreview && <MissionIntro data={data} state={missionIntroPreview} onDone={() => setMissionIntroPreview(undefined)} />}
       {celebPreview && <CelebrationPreview key={`${celebPreview.what.kind}:${celebPreview.what.omega}:${celebPreview.what.piece}:${celebPreview.company}`} data={data} company={celebPreview.company} what={celebPreview.what} onClose={() => setCelebPreview(undefined)} />}
       <GateHost />
+      <FilmFps />
     </>
   );
 

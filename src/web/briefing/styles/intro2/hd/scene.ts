@@ -4,7 +4,7 @@
  * the first film (../first.ts), so its music and effects fit: the drives light at 1.25 s, the lock
  * closes at 6.5 s, the name comes at 7.5 s, the ship burns away at 9.3 s.
  *
- * Drawn by the graphics card (WebGL2) on a canvas of its own, then copied into the intro's canvas:
+ * Drawn by the graphics card (WebGL2) on a canvas of its own, laid under the intro's canvas:
  *   1. space, the sun, the planet and its air (SKY), the ground painted once (GROUND);
  *   2. the ship: about 100 000 triangles (hull.ts) with plating worked out per point, sunlight with
  *      real shadows, the light of its own drives, darker where little open space is seen (HULL);
@@ -13,9 +13,13 @@
  * The camera starts low under the stern looking up at the ship, then rises and draws back.
  *
  * Every moving thing is worked out from the time alone. A slow computer gets a coarser picture by
- * itself; one that cannot draw this at all gets the first film (../scene.ts decides).
+ * itself, still laid out at the screen's own resolution (film/pace.ts, film/sharp.ts); one that cannot draw this at all gets the first film (../scene.ts decides).
  */
 
+import { filmNow } from "../../../../film/FilmFps.js";
+import { filmChoice, keepLevel, knownLevel, tooSlowHere } from "../../../../film/films.js";
+import { createPace } from "../../../../film/pace.js";
+import { SHARP_FS } from "../../../../film/sharp.js";
 import type { IntroScene } from "../../types.js";
 import { BURN_AT, FULL_SECONDS, IGNITE_AT, LOCK_AT, SHORT_SECONDS, TITLE_AT } from "../first.js";
 import { add, cameraAxes, camToWorld, clamp, cross, dot, ease, easeOut, lerp, mix3, mul, rng, seg, sub, TAU, unit, type V3 } from "../math3.js";
@@ -207,6 +211,14 @@ export function noisePicture(n: number): Uint8Array {
   return out;
 }
 
+/** From full detail down: the most points drawn (the picture is then laid out at the screen's own resolution), and with fewer steps or not. */
+const LEVELS = [
+  { points: 2.2e6, lite: 0 },
+  { points: 1.8e6, lite: 1 },
+  { points: 1.3e6, lite: 1 },
+  { points: 0.9e6, lite: 1 },
+] as const;
+
 export interface HdScene extends IntroScene {
   warm(w: number, h: number, mode: "full" | "short"): boolean;
   dispose(): void;
@@ -245,7 +257,9 @@ export function createHdScene(soft = false): HdScene | undefined {
     point: makeProg(gl, SH.POINT_VS, SH.POINT_FS, ["a", "b"]),
     down: makeProg(gl, SH.QUAD_VS, SH.DOWN_FS),
     up: makeProg(gl, SH.QUAD_VS, SH.UP_FS),
+    glow: makeProg(gl, SH.QUAD_VS, SH.GLOW_FS),
     final: makeProg(gl, SH.QUAD_VS, SH.FINAL_FS),
+    sharp: makeProg(gl, SH.QUAD_VS, SHARP_FS),
   };
   const none = gl.createVertexArray()!;
 
@@ -381,18 +395,15 @@ export function createHdScene(soft = false): HdScene | undefined {
   }
 
   /* ---- The pictures drawn into, as large as the screen needs and the computer can manage. ---- */
-  let size: { w: number; h: number; msFb: WebGLFramebuffer; msC: WebGLRenderbuffer; msD: WebGLRenderbuffer; hdr: Target; down: Target[]; up: Target[] } | undefined;
-  let quality = 1;
+  let size: { w: number; h: number; msFb: WebGLFramebuffer; msC: WebGLRenderbuffer; msD: WebGLRenderbuffer; hdr: Target; ldr: Target; glow: Target; down: Target[]; up: Target[] } | undefined;
   function targets(w: number, h: number): NonNullable<typeof size> {
     if (size && size.w === w && size.h === h) return size;
     if (size) {
       gl.deleteFramebuffer(size.msFb);
       gl.deleteRenderbuffer(size.msC);
       gl.deleteRenderbuffer(size.msD);
-      for (const t of [size.hdr, ...size.down, ...size.up]) dropTarget(gl, t);
+      for (const t of [size.hdr, size.ldr, size.glow, ...size.down, ...size.up]) dropTarget(gl, t);
     }
-    canvas.width = w;
-    canvas.height = h;
     const formats = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
     const samples = Math.min(4, formats?.[0] ?? 0);
     const msC = gl.createRenderbuffer()!;
@@ -413,7 +424,7 @@ export function createHdScene(soft = false): HdScene | undefined {
       down.push(makeTarget(gl, tw, th, "hdr"));
       if (i < 6) up.push(makeTarget(gl, tw, th, "hdr"));
     }
-    size = { w, h, msFb, msC, msD, hdr: makeTarget(gl, w, h, "hdr"), down, up };
+    size = { w, h, msFb, msC, msD, hdr: makeTarget(gl, w, h, "hdr"), ldr: makeTarget(gl, w, h, "rgba8"), glow: makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), "hdr"), down, up };
     return size;
   }
 
@@ -449,38 +460,42 @@ export function createHdScene(soft = false): HdScene | undefined {
   const u1 = (p: Prog, n: string, v: number) => gl.uniform1f(p.u(n), v);
 
   let S: Shot | undefined;
+  const pace = createPace(LEVELS.length, knownLevel());
   let lastWall = 0;
   let lastT = 0;
-  let slow = 0;
-  let calm = 0;
-
-  /** Keeps the film smooth: when pictures take too long, they are made a little coarser. */
-  function pace(t: number): void {
+  /** Keeps the film smooth: when most pictures come late, the next level down is drawn. */
+  function keepPace(t: number): void {
     const now = performance.now();
-    const wall = (now - lastWall) / 1000;
-    const film = t - lastT;
+    const wall = now - lastWall;
+    const film = (t - lastT) * 1000;
     lastWall = now;
     lastT = t;
     // Only while it is really being played, picture after picture.
-    if (soft || film <= 0 || wall > 1 || Math.abs(wall - film) > 0.02) return;
-    if (calm > 0) calm--;
-    else if (wall > 0.027) slow += wall > 0.07 ? 3 : 1;
-    else slow = Math.max(0, slow - 1);
-    if (slow >= 7 && quality > 0.4) {
-      quality = Math.max(0.4, quality * 0.8);
-      slow = 0;
-      calm = 3;
-    } else if (slow >= 12 && wall > 0.14) throw new Error("intro film: this computer is too slow for it");
+    if (soft || film <= 0 || Math.abs(wall - film) > 20) return;
+    pace.note(wall);
+    // Chosen by hand, the high-detail film plays however slowly.
+    if (pace.slow === "now" && filmChoice() !== "high") {
+      tooSlowHere();
+      throw new Error("intro film: this device is too slow for it");
+    }
   }
 
   function render(w: number, h: number, dpr: number, t: number, mode: "full" | "short", time: number): { cam: Cam; sh: Shot } {
     if (!S || S.w !== w || S.h !== h) S = makeShot(w, h);
     const sh = S;
-    // At most about 2.2 million points, fewer on a slow computer.
-    const full = Math.min(dpr, Math.sqrt((soft ? 1.0e6 : 2.2e6) / (w * h))) * quality;
+    const { points, lite } = LEVELS[pace.level]!;
+    const full = Math.min(dpr, Math.sqrt((soft ? 1.0e6 : points) / (w * h)));
     const pw = Math.max(16, Math.round(w * full));
     const ph = Math.max(16, Math.round(h * full));
     const Z = targets(pw, ph);
+    // The screen's own points, whatever the film is drawn with.
+    const [ow, oh] = [Math.max(16, Math.round(w * dpr)), Math.max(16, Math.round(h * dpr))];
+    if (canvas.width !== ow || canvas.height !== oh) {
+      canvas.width = ow;
+      canvas.height = oh;
+    }
+    filmNow.note = `high detail, level ${pace.level + 1} of ${LEVELS.length} · drawn ${pw} × ${ph} · shown ${ow} × ${oh}`;
+    const i1 = (p: Prog, n: string, v: number) => gl.uniform1i(p.u(n), v);
 
     const go = advance(t);
     const { cam, shake } = camera(sh, t, go);
@@ -544,6 +559,7 @@ export function createHdScene(soft = false): HdScene | undefined {
     u3(sky, "e3", e3);
     u1(sky, "T", t);
     u1(sky, "drift", DRIFT);
+    i1(sky, "lite", lite);
     u1(sky, "px", Math.sqrt(dist * dist - 1) / (cam.focal * full));
     quad();
 
@@ -558,6 +574,7 @@ export function createHdScene(soft = false): HdScene | undefined {
     m4(H, "VP", VP);
     m4(H, "SM", SM);
     u3(H, "vmin", VOX.min);
+    i1(H, "lite", lite);
     u3(H, "vsize", VOX.size);
     u3(H, "sunCol", [8.2, 5.3, 3.1]);
     u3(H, "fillCol", [0.2, 0.31, 0.52]);
@@ -603,6 +620,7 @@ export function createHdScene(soft = false): HdScene | undefined {
     gl.useProgram(F.p);
     bindTex(gl, F, "tN", 2, noise);
     m4(F, "VP", VP);
+    i1(F, "lite", lite);
     u1(F, "T", t);
     u1(F, "fade", 1);
     const flame = (m: M4, e: V3, n: readonly [number, number, number, number], len: number, p: number) => {
@@ -674,30 +692,50 @@ export function createHdScene(soft = false): HdScene | undefined {
     }
 
     /* The finished picture. */
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, pw, ph);
+    const sz = dot(sh.sun, cam.f);
+    const sx = cam.cx + (cam.focal * dot(sh.sun, cam.r)) / Math.max(0.05, sz);
+    const sy = cam.cy + (cam.focal * dot(sh.sun, cam.d)) / Math.max(0.05, sz);
+    // The rays fade as the sun leaves the picture.
+    const away = Math.max(Math.abs(sx / w - 0.5), Math.abs(sy / h - 0.5));
+    const rays = sz > 0.1 ? 1 - seg(away, 0.5, 0.85) : 0;
+    const sunAt = (p: Prog) => {
+      gl.uniform2f(p.u("sunUV"), sx / w, 1 - sy / h);
+      gl.uniform2f(p.u("res"), pw, ph);
+      u1(p, "rays", rays);
+    };
+    const G = P.glow!;
+    into(Z.glow);
+    gl.useProgram(G.p);
+    bindTex(gl, G, "b2", 2, Z.down[2]!.tex);
+    sunAt(G);
+    quad();
+    into(Z.ldr);
     const X = P.final!;
     gl.useProgram(X.p);
     bindTex(gl, X, "t", 0, Z.hdr.tex);
     bindTex(gl, X, "b1", 1, Z.up[0]!.tex);
-    bindTex(gl, X, "b2", 2, Z.down[2]!.tex);
-    const sz = dot(sh.sun, cam.f);
-    const sx = cam.cx + (cam.focal * dot(sh.sun, cam.r)) / Math.max(0.05, sz);
-    const sy = cam.cy + (cam.focal * dot(sh.sun, cam.d)) / Math.max(0.05, sz);
-    gl.uniform2f(X.u("sunUV"), sx / w, 1 - sy / h);
-    gl.uniform2f(X.u("res"), pw, ph);
+    bindTex(gl, X, "gw", 2, Z.glow.tex);
+    sunAt(X);
     // The flash spreads from the drives.
     const st = sub(add(pos, [-8, 0, 0]), cam.pos);
     const dz = Math.max(0.5, dot(st, cam.f));
     gl.uniform2f(X.u("hotUV"), (cam.cx + (cam.focal * dot(st, cam.r)) / dz) / w, 1 - (cam.cy + (cam.focal * dot(st, cam.d)) / dz) / h);
     u1(X, "T", t);
     u1(X, "shake", clamp(shake * 14));
-    // The rays fade as the sun leaves the picture.
-    const away = Math.max(Math.abs(sx / w - 0.5), Math.abs(sy / h - 0.5));
-    u1(X, "rays", sz > 0.1 ? 1 - seg(away, 0.5, 0.85) : 0);
     const burn = seg(t, BURN_AT, FULL_SECONDS);
     u1(X, "flash", 0.85 * burn * burn * burn * burn + 0.1 * Math.exp(-Math.pow((t - IGNITE_AT - 0.3) / 0.12, 2)));
     u1(X, "open", mode === "short" ? seg(time, 0, 0.18) : ease(seg(t, 0, 1.0)));
+    quad();
+
+    /* Onto the screen, point for point. */
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, ow, oh);
+    const Y = P.sharp!;
+    gl.useProgram(Y.p);
+    bindTex(gl, Y, "t", 0, Z.ldr.tex);
+    gl.uniform2f(Y.u("src"), pw, ph);
+    gl.uniform2f(Y.u("out0"), ow, oh);
+    u1(Y, "T", t);
     quad();
     return { cam, sh };
   }
@@ -797,12 +835,17 @@ export function createHdScene(soft = false): HdScene | undefined {
       if (gl.isContextLost()) throw new Error("intro film: the graphics were taken away");
       // The short film is the end of the long one: the ship already there, then the burn away.
       const t = mode === "short" ? BURN_AT - 0.35 + time * ((FULL_SECONDS - BURN_AT + 0.35) / SHORT_SECONDS) : time;
-      pace(time);
+      keepPace(time);
       const dpr = g.canvas.width / w || 1;
       const { cam, sh } = render(w, h, dpr, t, mode, time);
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(canvas, 0, 0, w, h);
+      // Its own canvas lies under the intro's, which shows only what is drawn over the film: copying
+      // the whole picture across every time is slow on some tablets.
+      const over = g.canvas;
+      if (canvas.parentNode !== over.parentNode) {
+        canvas.className = over.className;
+        over.parentNode?.insertBefore(canvas, over);
+      }
+      g.clearRect(0, 0, w, h);
       if (mode === "full") lock(g, sh, cam, t);
       // Under the name, once it is up (and all through the short film): the foot of the picture a little darker.
       const foot = mode === "short" ? 1 : seg(t, TITLE_AT - 0.3, TITLE_AT + 0.5);
@@ -815,6 +858,9 @@ export function createHdScene(soft = false): HdScene | undefined {
       }
     },
     dispose() {
+      if (lastWall && !soft) keepLevel(pace.level);
+      if (pace.slow && !soft && filmChoice() !== "high") tooSlowHere();
+      canvas.remove();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };

@@ -66,7 +66,7 @@ void main(){
 export const SKY_FS = `
 in vec2 uv; out vec4 o;
 uniform sampler2D tA,tB,tN; uniform mat3 cam; uniform vec4 lens; // lens: x,y scale and shift of the picture
-uniform vec3 Pc,sunD,dayD,e1,e2,e3; uniform float T,drift,px,cosA;
+uniform vec3 Pc,sunD,dayD,e1,e2,e3; uniform float T,drift,px,cosA; uniform int lite; // lite: a slow graphics card, fewer steps where it hardly shows
 ${NOISE}
 vec3 airCol(float day,float high,out float lit){
   float warm=smoothstep(-.2,-.02,day), white=smoothstep(-.02,.26,day);
@@ -77,7 +77,7 @@ vec3 stars(vec3 d){
   for(int k=0;k<2;k++){ float g=k==0?150.:330.; vec3 a=abs(d); vec2 q=a.x>a.y&&a.x>a.z?d.yz/d.x:a.y>a.z?d.xz/d.y:d.xy/d.z; q=q*g+float(k)*37.; vec2 i=floor(q); float r=h21(i+3.1);
     if(r>.955){ vec2 c=vec2(h21(i+7.),h21(i+17.))*.6+.2; float w=max(px*g*.9,.05); float l=length(fract(q)-c); float m=pow(h21(i+29.),6.)*4.+.12; float tw=.8+.2*sin(T*(1.+3.*r)+r*90.);
       s+=mix(vec3(.72,.84,1.),vec3(1.,.86,.68),step(.72,h21(i+41.)))*m*tw*exp(-l*l/(w*w))*(k==0?1.:.5); } }
-  float band=exp(-pow(dot(d,normalize(vec3(.42,-.55,.72))),2.)*9.); float f=fbm(d*3.2+4.,5); float f2=fbm(d*7.+11.,4);
+  float band=exp(-pow(dot(d,normalize(vec3(.42,-.55,.72))),2.)*9.); float f=fbm(d*3.2+4.,lite>0?2:5); float f2=fbm(d*7.+11.,lite>0?2:4);
   s+=band*(vec3(.014,.030,.075)*(1.+1.9*f)+vec3(.030,.012,.045)*max(0.,f2+.15)); return s; }
 void main(){
   vec3 d=cam*normalize(vec3(uv*lens.xy+lens.zw,1.));
@@ -113,7 +113,7 @@ void main(){
     vec4 fine=texture(tN,nq*.21); vec4 fine2=texture(tN,nq*.93+.3); float fd=((fine.x-.5)*.7+(fine2.y-.5)*.5)*near;
     float cloud=clamp(m.x+fd*1.1*smoothstep(.02,.4,m.x)*(1.3-m.x),0.,1.);
     float low=1.-smoothstep(.1,.45,day); // long shadows when the sun is low
-    float shade=0.; for(int i=1;i<=3;i++) shade+=textureLod(tB,g+sd*(.35+.35*low)*float(i),1.).x; shade/=3.;
+    float shade=0.; int m3=lite>0?2:3; for(int i=1;i<=m3;i++) shade+=textureLod(tB,g+sd*(.35+.35*low)*float(i)*3./float(m3),1.).x; shade/=float(m3);
     float relief=textureGrad(tB,g+sd*.12,dx,dy).y-m.y;
     float bump=textureGrad(tB,g+sd*.30,dx,dy).x-m.x;
     vec3 alb=a.rgb*a.rgb*(1.+fd*1.4);
@@ -163,7 +163,7 @@ const SPACE_PLANET = `vec3 space(vec3 d,float rough){ // what a plate mirrors: d
  */
 export const hullFs = (space: string, more = "", grime = ".42") => `
 in vec3 P,N,W,C; in vec2 S; flat in vec2 Z; flat in vec2 K; in vec4 L; in float far; out vec4 o;
-uniform vec3 eye,sun,sunCol,horizon,down,fill,fillCol; uniform vec4 noz[6]; uniform float power,T,ao1,fade; uniform vec3 haze;
+uniform vec3 eye,sun,sunCol,horizon,down,fill,fillCol; uniform vec4 noz[6]; uniform float power,T,ao1,fade; uniform int lite; uniform vec3 haze;
 uniform highp sampler3D vox; uniform highp sampler2DShadow shad; uniform sampler2D tN,tM; uniform vec3 vmin,vsize;
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 // Plates laid in courses: distance to the nearest join, a number for the plate, and which way the join lies.
@@ -204,7 +204,7 @@ ${space}void main(){
     vec3 idle=vec3(1.,.20,.025)*(.03+pow(k,5.)*(C.y>0.?2.2*(1.1-C.y):1.))*.9*(1.-min(1.,power));
     float pp=power*power/(power+.25);
     o=vec4((hot*pp*(.12+4.2*pow(k,2.2))*ringy*vane+idle*vane*ringy+vec3(.010,.012,.016)*(1.-k))*fade,1.); return; }
-  float ao=1.; if(ao1>0.){ vec3 q=P+n*.05; ao=.40*open(q,n)+.15*(open(q,normalize(n+Tn*.9))+open(q,normalize(n-Tn*.9))+open(q,normalize(n+Bn*.9))+open(q,normalize(n-Bn*.9))); ao=mix(1.,ao,ao1); }
+  float ao=1.; if(ao1>0.&&lite>0){ vec3 q=P+n*.05; ao=.46*open(q,n)+.27*(open(q,normalize(n+Bn*.9))+open(q,normalize(n-Bn*.9))); } else if(ao1>0.){ vec3 q=P+n*.05; ao=.40*open(q,n)+.15*(open(q,normalize(n+Tn*.9))+open(q,normalize(n-Tn*.9))+open(q,normalize(n+Bn*.9))+open(q,normalize(n-Bn*.9))); ao=mix(1.,ao,ao1); }
   // The sun, with soft-edged shadows.
   float sh=1.; if(ao1>0.){ vec3 l=L.xyz*.5+.5; float r=6.28*h1(gl_FragCoord.xy); vec2 rr=vec2(cos(r),sin(r))/2048.*1.7; float bias=.0012; sh=0.; vec2 k[4]=vec2[4](rr,-rr,rr.yx*vec2(-1.,1.)*.6,rr.yx*vec2(1.,-1.)*.6); for(int i=0;i<4;i++) sh+=texture(shad,vec3(l.xy+k[i],l.z-bias)); sh*=.25; }
   vec3 F0=mix(vec3(.04),alb*1.6+.05,metal); vec3 dif=alb*(1.-.6*metal); float al=rough*rough;
@@ -230,14 +230,14 @@ void main(){ vec2 c=vec2(gl_VertexID&1,(gl_VertexID>>1)&1); float r=nz.w; vec3 a
   vec3 v=normalize(eye-m); vec3 s=normalize(cross(ax,v)); vec3 k=normalize(cross(s,v)); // k: along the axis as the eye sees it
   m+=s*(c.y*2.-1.)*r*3.4+k*(c.x*2.-1.)*r*2.*sign(dot(k,ax)); P=m; gl_Position=VP*(M*vec4(m,1.)); }`;
 export const FLAME_FS = `
-in vec3 P; out vec4 o; uniform vec4 nz; uniform vec3 eye; uniform float len,power,T,fade; uniform sampler2D tN;
+in vec3 P; out vec4 o; uniform vec4 nz; uniform vec3 eye; uniform float len,power,T,fade; uniform int lite; uniform sampler2D tN;
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 void main(){
   vec3 e=(eye-nz.xyz)/nz.w, d=normalize((P-eye)/nz.w); e.x=-e.x; d.x=-d.x; // x now runs astern from the mouth, in mouth radii
   float R=3.; float A=dot(d.yz,d.yz),B=dot(e.yz,d.yz),Cc=dot(e.yz,e.yz)-R*R; float D=B*B-A*Cc; if(D<=0.) discard; D=sqrt(D);
   float t0=(-B-D)/A,t1=(-B+D)/A; float xa=(0.-e.x)/d.x,xb=(len-e.x)/d.x; t0=max(max(t0,min(xa,xb)),0.); t1=min(t1,max(xa,xb)); if(t1<=t0) discard;
   t1=min(t1,t0+16.);
-  const int N=18; float st=(t1-t0)/float(N); float t=t0+st*h1(gl_FragCoord.xy+fract(T)*61.); vec3 c=vec3(0.); float pw=power;
+  int N=lite>0?11:18; float st=(t1-t0)/float(N); float t=t0+st*h1(gl_FragCoord.xy+fract(T)*61.); vec3 c=vec3(0.); float pw=power;
   for(int i=0;i<N;i++){ vec3 p=e+d*t; float x=p.x,r=length(p.yz); float k=x/len; float an=atan(p.z,p.y);
     vec2 q=vec2(x*.10-T*1.9,an*.159*2.); float n1=texture(tN,q*vec2(.6,1.)+nz.y).x,n2=texture(tN,vec2(x*.22-T*3.1,an*.318+.37)).y; float tur=(n1-.5)*.9+(n2-.5)*.6;
     float wob=1.+tur*smoothstep(.0,.35,k)*1.1;
@@ -266,20 +266,27 @@ void main(){ vec3 c=s(vec2(0.))*.25; c+=(s(vec2(1.,1.))+s(vec2(-1.,1.))+s(vec2(1
 export const UP_FS = `in vec2 uv; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float k;
 void main(){ vec3 c=texture(t,uv).rgb*.25; for(int i=0;i<4;i++){ vec2 d=vec2(i&1,i>>1)*2.-1.; c+=texture(t,uv+d*px).rgb*.125; c+=texture(t,uv+(i<2?vec2(float(i)*2.-1.,0.):vec2(0.,float(i)*2.-5.))*px).rgb*.0625; } o=vec4(c*k,1.); }`;
 
-/** The finished picture: spill, sun rays past the ship, lens streaks, film tone, a little grain. */
+/** The wide soft light of the finish, worked out small (it is far softer than this): lens streaks, sun rays past the ship. */
+export const GLOW_FS = `
+in vec2 uv; out vec4 o; uniform sampler2D b2; uniform vec2 sunUV,res; uniform float rays;
+void main(){ vec3 x=vec3(0.);
+  vec3 st=vec3(0.); for(int i=-10;i<=10;i++){ float f=float(i); st+=texture(b2,uv+vec2(f*.017,0.)).rgb*exp(-abs(f)*.26); } x+=st*vec3(.45,.72,1.)*.0085;
+  if(rays>0.){ vec2 d=(sunUV-uv)*18./22./45.; vec3 g=vec3(0.); vec2 q=uv+d*.5; for(int i=0;i<45;i++){ g+=texture(b2,q).rgb*exp(-float(i)*.008); q+=d; } float a=length((uv-sunUV)*vec2(res.x/res.y,1.)); x+=g*.4*vec3(1.,.78,.52)*rays*.018*exp(-a*1.5); }
+  o=vec4(x,1.); }`;
+/** The finished picture: spill, streaks and rays (GLOW_FS), film tone. SHARP_FS (film/sharp.ts) lays it on the screen. */
 export const FINAL_FS = `
-in vec2 uv; out vec4 o; uniform sampler2D t,b1,b2; uniform vec2 sunUV,res,hotUV; uniform float T,rays,flash,shake,open;
+in vec2 uv; out vec4 o; uniform sampler2D t,b1,gw; uniform vec2 sunUV,res,hotUV; uniform float T,rays,flash,shake,open;
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 film(vec3 x){ x*=.82; const mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=a*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(b*x,0.,1.); }
 void main(){
   vec2 c=uv-.5; float r2=dot(c,c); vec2 ab=c*r2*.0045*(1.+3.*shake);
   vec3 x=vec3(texture(t,uv-ab).r,texture(t,uv).g,texture(t,uv+ab).b);
-  x+=texture(b1,uv).rgb*.17;
-  vec3 st=vec3(0.); for(int i=-10;i<=10;i++){ float f=float(i); st+=texture(b2,uv+vec2(f*.017,0.)).rgb*exp(-abs(f)*.26); } x+=st*vec3(.45,.72,1.)*.0085;
-  if(rays>0.){ vec2 d=(sunUV-uv)/22.; float j=h1(gl_FragCoord.xy); vec3 g=vec3(0.); vec2 q=uv+d*j; for(int i=0;i<18;i++){ g+=texture(b2,q).rgb*exp(-float(i)*.02); q+=d; } float a=length((uv-sunUV)*vec2(res.x/res.y,1.)); x+=g*vec3(1.,.78,.52)*rays*.018*exp(-a*1.5); 
-    vec2 gh=vec2(.5)-sunUV; for(int i=0;i<4;i++){ float k=i==0?.55:i==1?1.3:i==2?1.62:2.15; float s=i==0?.022:i==1?.05:i==2?.018:.095; float l=length((uv-sunUV-gh*k)*vec2(res.x/res.y,1.)); x+=rays*(i%2==0?vec3(.5,.30,.13):vec3(.10,.22,.42))*(smoothstep(s,s*.9,l)*.030+.05*exp(-pow((l-s)/.004,2.))*step(l,s*1.15)); } }
+  x+=texture(b1,uv).rgb*.17+texture(gw,uv).rgb;
+  if(rays>0.){ vec2 gh=vec2(.5)-sunUV; for(int i=0;i<4;i++){ float k=i==0?.55:i==1?1.3:i==2?1.62:2.15; float s=i==0?.022:i==1?.05:i==2?.018:.095; float l=length((uv-sunUV-gh*k)*vec2(res.x/res.y,1.)); x+=rays*(i%2==0?vec3(.5,.30,.13):vec3(.10,.22,.42))*(smoothstep(s,s*.9,l)*.030+.05*exp(-pow((l-s)/.004,2.))*step(l,s*1.15)); } }
   x*=1.-1.05*smoothstep(.12,.62,r2);
   float hd=length((uv-hotUV)*vec2(res.x/res.y,1.)); x=mix(x,vec3(.60,1.3,1.7),clamp(flash*(.25+1.6*exp(-hd*hd*5.)+flash),0.,1.));
-  x=film(x*open); x=pow(x,vec3(1./2.2)); x+=(h1(gl_FragCoord.xy+fract(T*7.13)*311.)-.5)*.022*(1.-x*.7);
+  x=film(x*open); x=pow(x,vec3(1./2.2));
+  // A trace of noise, so that slow changes of tone show no steps.
+  x+=(h1(gl_FragCoord.xy)-.5)/255.;
   o=vec4(x,1.); }`;
 export const COPY_FS = `in vec2 uv; out vec4 o; uniform sampler2D t; void main(){ o=texture(t,uv); }`;

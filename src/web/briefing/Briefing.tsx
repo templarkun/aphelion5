@@ -5,6 +5,7 @@
  * This shell holds the state, the frame and the transitions between steps.
  */
 
+import { filmChoice, filmFps, setFilmChoice, setFilmFps } from "../film/films.js";
 import { SoundSettings } from "../SoundSettings.js";
 import { useEffect, useRef, useState } from "react";
 import { BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
@@ -70,6 +71,8 @@ export function Briefing(p: BriefingProps) {
   const [freshness, setFreshness] = useState<Loadout["freshness"]>("veteran");
   const [expansions, setExpansions] = useState<string[]>([]);
   const [dev, setDev] = useState(false);
+  const [fpsOn, setFpsOn] = useState(filmFps);
+  const [films, setFilms] = useState(filmChoice);
   const [seed, setSeed] = useState("");
 
   const co = data.companies.byId.get(company)!;
@@ -254,9 +257,16 @@ export function Briefing(p: BriefingProps) {
                 Seed (optional)
                 <input className="w-32 rounded-md border border-white/50 bg-indigo-950/50 px-2 py-1.5 text-white" style={{ userSelect: "text" }} value={seed} inputMode="numeric" onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} placeholder="random" />
               </label>
-              {dev && p.onEditor && (
+              {dev && (
                 <>
                   <div className="bf-label mt-2">Developer tools</div>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" className="mt-1 h-4 w-4 accent-sky-300" data-film-fps-switch checked={fpsOn} onChange={(e) => (setFilmFps(e.target.checked), setFpsOn(e.target.checked))} /> Show FPS during intros and outros (kept in this browser)
+                  </label>
+                </>
+              )}
+              {dev && p.onEditor && (
+                <>
                   <button type="button" className="bf-btn" data-action="open-editor" onClick={() => (setDrawer(false), p.onEditor?.())}>
                     <Hexagon size={16} /> Campaign editor
                   </button>
@@ -307,6 +317,15 @@ export function Briefing(p: BriefingProps) {
                 />
                 Play the intro when the game opens
               </label>
+              <div className="bf-label mt-2">Intro and outro films</div>
+              <div className="flex gap-2" role="radiogroup" aria-label="Intro and outro films">
+                {([["auto", "Automatic"], ["high", "High detail"], ["light", "Light"]] as const).map(([id, name]) => (
+                  <button key={id} type="button" role="radio" aria-checked={films === id} data-films={id} className={`bf-panel flex-1 !p-2 text-center font-bold text-white ${films === id ? "bf-sel" : ""}`} onClick={() => (playSelect(), setFilmChoice(id), setFilms(id))}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[14px] leading-snug text-sky-100">Light plays the first versions, for a weaker device. Automatic changes to them by itself after a film was not smooth here.</p>
               <button type="button" className="bf-btn" onClick={() => (setDrawer(false), p.onReplayIntro())}>
                 Replay the full intro of {style.name}
               </button>
