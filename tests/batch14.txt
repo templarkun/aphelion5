@@ -741,6 +741,8 @@ then: about 11.2 seconds in deep space with soft nebulae. Act 1 "Campaign record
 
 
 === SECTION: RANDOM VICTORY OUTROS AND TWO NEW MISSION WINS (designer 2026-11-27, screen only, no rule change) ===
+      CHANGED 2026-12-24 (designer: better visuals for all outros): redrawn in high detail with the same length and
+      moments, see T14_ANIM_14. The film described here is kept as "Star Chart, first version".
 
 id: T14_WIN_04
 title: A won Campaign plays one of five victory outros at random, for any Company
@@ -1736,6 +1738,21 @@ then: the same story, captions, moments and length (Debrief at 23.5 s) as T14_OU
       out with a flash and rings of light. The camera flies far back: a beam to one world per mission won, its orbit
       alight, a lattice of hexagons over the whole system.
 when: press "Sunforge, first version" (tag "Comparison only")
+then: the film as it was. It is never played after a won Campaign.
+when: the device has no fast graphics, or is far too slow for the new film
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_ANIM_14
+title: Star Chart in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the sixth; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Star Chart"
+then: the same captions, moments and length (Debrief at 18.0 s) as T14_WIN_03, redrawn. The capital ship flies the Campaign's
+      road at full burn instead of a comet, the camera beside her; a star lights as she passes each mission's place, a
+      disc of light spinning out of it. The camera stands off: links, the star chart's rings unfold in depth, the stars
+      pour their light into the middle, a new star is born. Then far back past streaking stars to a whole spiral galaxy
+      with dust and a bright middle; a wave of the Company's light crosses it and its arms keep the Company's colours.
+when: press "Star Chart, first version" (tag "Comparison only")
 then: the film as it was. It is never played after a won Campaign.
 when: the device has no fast graphics, or is far too slow for the new film
 then: the first version plays by itself instead of the new one; the Debrief comes as always.

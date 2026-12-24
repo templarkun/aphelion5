@@ -70,7 +70,8 @@ import type { FreeArea, LossScene } from "./loss/kit.js";
 import { createHomecomingScene } from "./victory/homecoming/index.js";
 import { createHomecomingScene as createHomecomingFirst } from "./victory/homecoming/first.js";
 import { crystalsBy, crystalTimes, guardFormed, HOMEWARD, shellClosed, waveRun, wheelLit } from "./victory/homecoming/times.js";
-import { createStarChartScene } from "./victory/starchart.js";
+import { createStarChartScene } from "./victory/starchart/index.js";
+import { createStarChartScene as createStarChartFirst } from "./victory/starchart/first.js";
 import { createSunforgeScene } from "./victory/sunforge/index.js";
 import { createSunforgeScene as createSunforgeFirst } from "./victory/sunforge/first.js";
 import { createVoidSealScene } from "./victory/voidseal/index.js";
@@ -293,7 +294,7 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
   },
 };
 
-/** Films as first made, kept unchanged for comparison (designer 2026-12-24): Homecoming (2026-11-27), Sunforge (2026-11-28), Void Seal (2026-12-05). */
+/** Films as first made, kept unchanged for comparison (designer 2026-12-24): Homecoming (2026-11-27), Star Chart (2026-11-27), Sunforge (2026-11-28), Void Seal (2026-12-05). */
 const HOMECOMING_FIRST: VictoryFilm = {
   id: "homecoming",
   ...HOME,
@@ -313,6 +314,7 @@ const HOMECOMING_FIRST: VictoryFilm = {
   },
   marks: (t, s) => ({ escorts: escortsFormed(t), bursts: burstsBy(t, won(s)), ring: ringLit(t), docked: t >= HOME.DOCK_AT ? 1 : 0 }),
 };
+const STAR_CHART_FIRST: VictoryFilm = { ...FILMS.starchart, scene: (theme, stats) => createStarChartFirst({ theme, stats }) };
 const SUNFORGE_FIRST: VictoryFilm = { ...FILMS.sunforge, scene: (theme, stats) => createSunforgeFirst({ theme, stats }) };
 const VOID_SEAL_FIRST: VictoryFilm = { ...FILMS.voidseal, scene: (theme, stats) => createVoidSealFirst({ theme, stats }) };
 
@@ -518,6 +520,9 @@ export function StarChartOutro(p: OutroProps): ReactElement {
 }
 export function SunforgeOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.sunforge} />;
+}
+export function StarChartFirstOutro(p: OutroProps): ReactElement {
+  return <VictoryFilmOutro {...p} film={STAR_CHART_FIRST} />;
 }
 export function SunforgeFirstOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={SUNFORGE_FIRST} />;

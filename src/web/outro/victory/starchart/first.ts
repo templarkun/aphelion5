@@ -19,9 +19,9 @@
  * alone (a skip, a still).
  */
 
-import type { CampaignStats, CompanyTheme } from "../types.js";
-import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../loss/kit.js";
-import { CHART, chartOpen, cometAt, coreFlareAt, hash01, linkTimes, pullBack, starPlaces, starTimes, waveRadius } from "./timeline.js";
+import type { CampaignStats, CompanyTheme } from "../../types.js";
+import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
+import { CHART, chartOpen, cometAt, coreFlareAt, hash01, linkTimes, pullBack, starPlaces, starTimes, waveRadius } from "../timeline.js";
 
 const T = CHART;
 const TAU = Math.PI * 2;

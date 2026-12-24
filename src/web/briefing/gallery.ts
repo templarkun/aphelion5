@@ -121,6 +121,8 @@ const OUTRO_SHOTS: Record<string, readonly number[]> = {
   homecoming: [6.6, 11.3, 17.7],
   "homecoming-first": [4.2, 7.4, 8.9],
   voidseal: [3.4, 12.2, 20.0],
+  starchart: [2.42, 9.1, 16.0],
+  "starchart-first": [4.0, 8.9, 15.9],
   sunforge: [2.9, 9.6, 16.9],
   "sunforge-first": [7.5, 12.4, 17.0],
   "voidseal-first": [6.8, 12.4, 19.0],
