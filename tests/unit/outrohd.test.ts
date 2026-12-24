@@ -10,6 +10,9 @@ import { crystalsBy, crystalTimes, crystalTurn, firstTime, guardFormed, guardSet
 import { beaconsLit, beaconTimes, buildFront, built, CLAIM, claimAct, dawn, firstClaimTime, worldReach } from "../../src/web/outro/orbital/claim.js";
 import * as ORBITAL from "../../src/web/outro/orbital/timeline.js";
 import { buildWorks, placeWorks } from "../../src/web/outro/orbital/towers.js";
+import { buildShell } from "../../src/web/outro/victory/forgeShell.js";
+import { buildPanels, buildSphere, lockTime } from "../../src/web/outro/victory/sunforge/panels.js";
+import { FORGE, FORGE_TILES } from "../../src/web/outro/victory/timeline.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -169,4 +172,23 @@ it("builds one work to a hexagon, none where nothing may stand", () => {
     for (let k = 0; k < 15; k++) if (!Number.isFinite(d[i + k]!)) bad++;
   }
   expect(bad).toBe(0);
+});
+
+it("builds Sunforge's panels: every tile, locked in its act, sound numbers, unit normals", () => {
+  const tiles = buildShell(7);
+  const d = buildPanels(tiles, 7);
+  // Six triangles to an edge: 12 pentagons, the rest hexagons.
+  expect(d.length / 45).toBe((FORGE_TILES * 6 - 12) * 6);
+  let bad = 0;
+  for (let i = 0; i < d.length; i += 15) {
+    if (!(Math.abs(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!) - 1) < 1e-3) || d[i + 6]! < 0 || d[i + 6]! > 1) bad++;
+    for (let k = 0; k < 15; k++) if (!Number.isFinite(d[i + k]!)) bad++;
+  }
+  expect(bad).toBe(0);
+  for (const tl of tiles) {
+    const at = lockTime(tl, 7);
+    expect(at).toBeGreaterThanOrEqual(tl.key < 0 ? FORGE.PANEL_AT : FORGE.KEY_AT);
+    expect(at).toBeLessThanOrEqual(tl.key < 0 ? FORGE.PANEL_END : FORGE.KEY_END);
+  }
+  expect(buildSphere(4, 8).length / 45).toBe(4 * 8 * 2);
 });
