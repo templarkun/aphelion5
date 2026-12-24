@@ -2,9 +2,9 @@
 // `npm run build:audio` reads art/sfx-*.mp3 (and later art/ambient-*.mp3, art/music-*.mp3), and
 // writes small copies to art/audio/: one channel, 44.1 kHz, silence cut from both ends, a short fade
 // at the end; 96 kbps for effects, 128 kbps for ambient, 80 kbps for music (music is minutes long:
-// about 7 MB for the first set; designer 2026-12-19). The game packs art/audio/ into
+// about 7 MB for the first set; designer 2026-12-19). The build puts art/audio/ beside
 // (the films' scores, music-film-*, keep two channels at 96 kbps, their backgrounds take 80: they are short and meant to be big)
-// the one HTML file, so smaller files open faster on a phone. Needs ffmpeg (on the build machine).
+// the page as files of their own (src/web/soundFiles.ts), so smaller files arrive faster on a phone. Needs ffmpeg (on the build machine).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 

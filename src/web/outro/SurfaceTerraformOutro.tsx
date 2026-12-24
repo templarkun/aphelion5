@@ -27,7 +27,7 @@ import { wantsHighDetail } from "../film/films.js";
 import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
 import { clamp } from "../briefing/styles/intro2/math3.js";
-import { playFilm, type FilmPlayer } from "../filmSound.js";
+import { filmSoundReady, playFilm, type FilmPlayer } from "../filmSound.js";
 import { playAtmosphereClear, playBridgeLock, playConfirm, playLifterPass, playRiverFlight, playRiverSea, playShipDescend, playSpireIgnition, playVictoryResolve, playWaterFlow } from "../briefing/soundHooks.js";
 import type { FreeArea } from "./loss/kit.js";
 import { createSurfaceFilm, createSurfaceFirst } from "./surface/index.js";
@@ -162,7 +162,11 @@ function Surface({ companyTheme, vesselId, campaignStats, onComplete, first }: S
 
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
-      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
+      // Both get ready at once: the picture, and the sound (never waited for long).
+      if (!clock.current.start) {
+        const heard = still || hold || filmSoundReady("surface");
+        if ((scene.warm && !scene.warm()) || !heard) return void (raf = requestAnimationFrame(draw));
+      }
       if (!clock.current.start) {
         clock.current.start = now;
         if (!still && !hold) sound.current = playFilm("surface", () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);

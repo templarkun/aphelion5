@@ -1,8 +1,21 @@
-// Builds the web app as ONE html file for publishing as a claude.ai Artifact,
-// so the designer can play in a browser without installing anything.
-// `npm run build:artifact` writes dist-artifact/aphelion5.html.
+// Builds the web app for publishing as a claude.ai Artifact, so the designer can play in a browser without
+// installing anything: one html file, dist-artifact/aphelion5.html, and the sounds beside it in
+// dist-artifact/audio/ (2026-12-24). The published page keeps the files it already has, so most rounds
+// publish the html alone. This script compares with the list of sounds last published
+// (art/audio-published.json, in the repo) and says which files to add and which to remove.
+// `npm run build:artifact`; after publishing changed sounds: `npm run build:artifact -- --published`.
 import { build } from "vite";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const LIST = "art/audio-published.json";
+const listed = () => (existsSync(LIST) ? JSON.parse(readFileSync(LIST, "utf8")) : []);
+if (process.argv.includes("--published")) {
+  const now = JSON.parse(readFileSync("dist-artifact/audio-files.json", "utf8"));
+  writeFileSync(LIST, `${JSON.stringify(now, null, 1)}\n`);
+  console.log(`${LIST}: ${now.length} sounds`);
+  process.exit(0);
+}
 
 const out = await build({
   configFile: "vite.config.ts",
@@ -15,11 +28,30 @@ const css = files.filter((f) => f.type === "asset" && f.fileName.endsWith(".css"
 if (js.length !== 1) throw new Error(`expected one script, got ${js.length}`);
 const safe = (s, tag) => s.replaceAll(`</${tag}`, `<\\/${tag}`);
 // The Artifact host adds doctype, head and body itself.
+const sounds = files.filter((f) => f.type === "asset" && f.fileName.endsWith(".mp3"));
+const other = files.filter((f) => f.type === "asset" && !/\.(css|mp3|html)$/.test(f.fileName)).map((f) => f.fileName);
+if (other.length) throw new Error(`files the page would not have: ${other.join(", ")}`);
 const html = `<title>Aphelion 5</title>
 <style>${safe(css.join("\n"), "style")}</style>
 <div id="root"></div>
 <script type="module">${safe(js[0], "script")}</script>
 `;
-mkdirSync("dist-artifact", { recursive: true });
+rmSync("dist-artifact/audio", { recursive: true, force: true });
+mkdirSync("dist-artifact/audio", { recursive: true });
+for (const s of sounds) writeFileSync(`dist-artifact/${s.fileName}`, s.source);
+const now = sounds.map((s) => s.fileName).sort();
+writeFileSync("dist-artifact/audio-files.json", JSON.stringify(now));
 writeFileSync("dist-artifact/aphelion5.html", html);
 console.log(`dist-artifact/aphelion5.html ${(html.length / 1024).toFixed(0)} kB`);
+const before = listed();
+const add = now.filter((f) => !before.includes(f));
+const remove = before.filter((f) => !now.includes(f));
+if (!add.length && !remove.length) console.log("Sounds: as published. Publish the html alone (as index.html).");
+else {
+  const publish = {
+    files: [{ as: "index.html", path: resolve("dist-artifact/aphelion5.html") }, ...add.map((f) => ({ as: f, path: resolve("dist-artifact", f) }))],
+    remove,
+  };
+  writeFileSync("dist-artifact/publish.json", JSON.stringify(publish, null, 1));
+  console.log(`Sounds changed: ${add.length} to add, ${remove.length} to remove. Publish what dist-artifact/publish.json lists, then run: npm run build:artifact -- --published`);
+}

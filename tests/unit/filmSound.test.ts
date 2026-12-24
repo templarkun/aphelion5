@@ -61,6 +61,14 @@ describe("film sound", () => {
     expect(SOUNDS["music-film-sunforge"]).toHaveLength(2);
     expect(SOUNDS["music-film-surface"]).toHaveLength(2);
   });
+  it("Surface Terraform's river is deep in the back, grows as the water runs and is full on the flight down it", () => {
+    const f = FILM_SOUND.surface;
+    const river = f.beds.find((b) => b.file === "ambient-film-river")!;
+    expect(river.from).toBeCloseTo(6.6); // the water starts to run (WATER_AT)
+    expect(river.from + river.fadeIn).toBeCloseTo(10.2); // the camera sets off down the river (RIVER.FLIGHT_AT)
+    expect(river.to - river.fadeOut).toBeCloseTo(14.8); // the canyon opens on the sea (RIVER.SEA_AT)
+    expect(river.db).toBeLessThan(0);
+  });
   it("the short intro has the end of the main intro's score, its big moment on the burn", () => {
     const b = intro2.intro.burn!;
     expect(b.scoreAt).toBe(FILM_SOUND.intro.hit);

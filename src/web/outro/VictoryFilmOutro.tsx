@@ -24,7 +24,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactEle
 import { readPref } from "../briefing/prefs.js";
 import { filmFrame } from "../film/FilmFps.js";
 import { wantsHighDetail } from "../film/films.js";
-import { FILM_SOUND, playFilm, type FilmPlayer, type FilmSoundId } from "../filmSound.js";
+import { FILM_SOUND, filmSoundReady, playFilm, type FilmPlayer, type FilmSoundId } from "../filmSound.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playConfirm,
@@ -402,7 +402,11 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
     };
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
-      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
+      // Both get ready at once: the picture, and the sound (never waited for long).
+      if (!clock.current.start) {
+        const heard = still || hold || filmSoundReady(film.id);
+        if ((scene.warm && !scene.warm()) || !heard) return void (raf = requestAnimationFrame(draw));
+      }
       if (!clock.current.start) {
         clock.current.start = now;
         if (!still && !hold && film.id in FILM_SOUND) sound.current = playFilm(film.id as FilmSoundId, () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump + (film.soundLead ?? 0), speed);

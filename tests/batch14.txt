@@ -1974,3 +1974,31 @@ source: coordinator 2026-12-24, after the designer's wish for Sunforge ("trigger
 given: Homecoming, "The world answers"
 then: each mission's light arrives, its length of the ring closes, and a deep short lock with a soft chime sounds as the
       pieces touch, not before.
+
+id: T14_SFILE_01
+title: Sounds are files of their own beside the page
+source: coordinator 2026-12-24 (room for new work; nothing a player sees changes)
+given: the published game opened for the first time, "Tap to begin" shown
+when: the player taps
+then: the intro starts with its score, as before; the other sounds arrive while it plays.
+
+id: T14_SFILE_02
+title: A sound file that cannot be fetched
+source: coordinator 2026-12-24
+given: every sound file refused
+then: the intro runs to its end, the Command Deck and the game work as always, silently; no error. Once the files can be
+      had again the sounds come back by themselves.
+
+id: T14_SFILE_03
+title: A slow connection
+source: coordinator 2026-12-24
+given: a film whose score takes 5 seconds to arrive
+then: the film starts within 2.5 seconds and never stops for it; the score joins in softly at the film's own second, in
+      step with the picture. An effect that comes too late is left out, not played late.
+
+id: T14_FSND_11
+title: Surface Terraform: deep water in the background
+source: designer 2026-12-24 ("add the sound of water - the deep one, not the high-pitched one. It should be in the background, not disruptive")
+given: Surface Terraform, either score
+then: a deep, slow river is heard far back as the canyon beds fill (from 6.6 s), fullest while the camera flies down the
+      river (10.2-14.8 s), fading as it climbs over the sea; no splashing, nothing high-pitched, the score stays in front.

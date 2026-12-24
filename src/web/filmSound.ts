@@ -104,6 +104,9 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
     beds: [
       { file: "ambient-film-dust-storm", from: 0, to: 7, db: 0, fadeIn: 0.5, fadeOut: 3.5 }, // the storm, until the sky is clear
       { file: "ambient-film-sea", from: 5.5, to: EVER, db: 0, fadeIn: 3, fadeOut: 3 },
+      // The river, deep and far back (designer 2026-12-24): it grows as the canyon beds fill, is fullest on the
+      // flight down the river (10.2 - 14.8) and is left behind as the camera climbs over the sea.
+      { file: "ambient-film-river", from: 6.6, to: 19.5, db: -3, fadeIn: 3.6, fadeOut: 4.7 },
     ],
   },
   starchart: {
@@ -224,7 +227,8 @@ interface Playing {
   gain: GainNode;
 }
 
-let now: { id: FilmSoundId; score: string | undefined; live: Playing[] } | undefined;
+/** `drift`: how many seconds the score is away from its film's picture (for the browser check). */
+let now: { id: FilmSoundId; score: string | undefined; live: Playing[]; drift: () => number | undefined } | undefined;
 
 /** The version of the score picked, and unpacked, ahead of its film (`readyFilm`). */
 const picked = new Map<FilmSoundId, string>();
@@ -239,12 +243,32 @@ export function readyFilm(id: FilmSoundId): Promise<unknown> {
   return Promise.all([...(score ? [score] : []), ...FILM_SOUND[id].beds.map((b) => b.file)].map((n) => decode(n)));
 }
 
+/**
+ * Whether a film may start now: its score and backgrounds are unpacked, or cannot be heard anyway, or the
+ * wait has been long enough (a slow connection: the score then joins in at the film's own second).
+ */
+const waits = new Map<FilmSoundId, { at: number; ready: boolean }>();
+export function filmSoundReady(id: string): boolean {
+  if (!(id in FILM_SOUND)) return true;
+  const film = id as FilmSoundId;
+  let w = waits.get(film);
+  if (!w) {
+    const mine = { at: performance.now(), ready: false };
+    waits.set(film, (w = mine));
+    void readyFilm(film).then(() => (mine.ready = true));
+  }
+  return w.ready || audio()?.state !== "running" || performance.now() - w.at > SOUND_WAIT;
+}
+/** The longest a film waits for its sound (milliseconds). */
+export const SOUND_WAIT = 2500;
+
 /** Starts a film's score and background; `clock` gives the film's second now. */
 export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmPlayer {
   const f = FILM_SOUND[id];
   const score = picked.get(id) ?? pickScore(id);
   picked.delete(id);
-  const me = { id, score, live: [] as Playing[] };
+  waits.delete(id);
+  const me = { id, score, live: [] as Playing[], drift: () => undefined as number | undefined };
   now = me;
   let run = 0; // bumps at every new start, so a late unpack does nothing
   let over = false;
@@ -263,8 +287,9 @@ export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmP
     }
     me.live = [];
   }
-  function play(c: AudioContext, bus: Bus, file: string, loop: boolean, start: (src: AudioBufferSourceNode, g: AudioParam) => boolean): void {
+  function play(c: AudioContext, bus: Bus, file: string, loop: boolean, start: (src: AudioBufferSourceNode, g: AudioParam, late: boolean) => boolean): void {
     const r = run;
+    const asked = performance.now();
     void decode(file).then((b) => {
       const out = busNode(bus);
       if (!b || !out || r !== run || over) return;
@@ -274,7 +299,7 @@ export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmP
       const gain = c.createGain();
       gain.gain.value = 0;
       src.connect(gain).connect(out);
-      if (!start(src, gain.gain)) return;
+      if (!start(src, gain.gain, performance.now() - asked > 300)) return;
       const p = { file, src, gain };
       me.live.push(p);
       src.onended = () => {
@@ -288,19 +313,20 @@ export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmP
     if (!c || over) return;
     run++;
     if (score)
-      play(c, "music", score, false, (src, g) => {
+      play(c, "music", score, false, (src, g, late) => {
         const pos = scoreAt(f.hit, time(), speed);
         if (pos >= src.buffer!.duration) return false;
         const t = c.currentTime + Math.max(0, -pos);
         g.setValueAtTime(0, t);
-        g.linearRampToValueAtTime(amp(f.db) * BUS_MATCH, t + fade);
+        g.linearRampToValueAtTime(amp(f.db) * BUS_MATCH, t + (late ? Math.max(fade, 0.8) : fade)); // a file that came late joins in softly
         src.start(t, Math.max(0, pos));
+        me.drift = () => c.currentTime - t + Math.max(0, pos) - scoreAt(f.hit, time(), speed);
         return true;
       });
     for (const b of f.beds)
       play(c, "ambient", b.file, true, (src, g) => {
         const T = time();
-        if (T >= b.to) return false;
+        if (T >= b.to - (T > b.from ? b.fadeOut : 0)) return false; // over, or already on its way out
         const t = c.currentTime + Math.max(0, b.from - T) / speed;
         const end = c.currentTime + (b.to - T) / speed;
         const full = amp(b.db) * BUS_MATCH;
@@ -339,4 +365,4 @@ export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmP
   };
 }
 
-if (typeof window !== "undefined") Object.assign(window, { __film: () => now && { id: now.id, score: now.score, playing: now.live.map((p) => p.file) } });
+if (typeof window !== "undefined") Object.assign(window, { __film: () => now && { id: now.id, score: now.score, playing: now.live.map((p) => p.file), drift: now.drift() } });
