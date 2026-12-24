@@ -7,6 +7,7 @@
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { openGallery, playOutro } from "./ui-play.mjs";
 
 async function open(browser, url, w, h) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -27,6 +28,61 @@ const setRange = (pg, sel, v) =>
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }, v);
 
+/**
+ * The films' sound (designer 2026-12-24): from the gallery, the capital ship intro, Void Seal and Withdrawal
+ * each play their score and background with the Command Deck's theme silent, and ask for their effects in
+ * order; a skipped film keeps its score's calm end under the Debrief; afterwards the theme comes back.
+ */
+async function filmSounds(browser, url, errors) {
+  const fails = [];
+  const pg = await open(browser, url, 900, 600);
+  pg.on("pageerror", (e) => errors.push(e.message));
+  const film = () => pg.evaluate(() => window.__film());
+  const playing = (id) => pg.waitForFunction((id) => window.__film()?.id === id && window.__film().playing.some((f) => f.startsWith("music-film-")) && window.__film().playing.some((f) => f.startsWith("ambient-film-")), id, { timeout: 25000 }).catch(() => {});
+  const inOrder = (log, want) => want.reduce((i, w) => (i < 0 ? i : log.indexOf(w, i) < 0 ? -1 : log.indexOf(w, i) + 1), 0) >= 0;
+  const clear = () => pg.evaluate(() => window.__soundLog.splice(0));
+
+  await openGallery(pg);
+  await clear();
+  await pg.locator('[data-anim-play="intro-intro2-first"]').click();
+  await playing("intro");
+  const i = await film();
+  const deck = await pg.evaluate(() => window.__music().mode);
+  if (!i || i.score !== "music-film-intro" || !i.playing.includes("ambient-film-intro") || deck !== "off") fails.push(`intro film: ${JSON.stringify(i)}, deck music ${deck}`);
+  await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 30000 }).catch(() => fails.push("intro film did not end"));
+  let log = await pg.evaluate(() => [...window.__soundLog]);
+  if (!inOrder(log, ["intro-ignite", "orbit-lock", "intro-burn"])) fails.push(`intro effects: ${log.join(", ")}`);
+  await pg.waitForFunction(() => window.__music().mode === "menu", null, { timeout: 5000 }).catch(() => fails.push("the theme is not back after the intro"));
+
+  for (const [id, score, want] of [
+    ["voidseal", /^music-film-voidseal$/, ["void-drone", "voidseal-ship-pass", "seal-anchor-launch", "seal-anchor-strike", "seal-weave", "seal-weave-web", "seal-thrum", "seal-lance-charge", "seal-lance-fire", "void-collapse", "void-release", "starlight-return", "seal-beacon"]],
+    ["withdrawal", /^music-film-withdrawal(-2)?$/, ["overrun", "siege-lance", "evac-launch", "hull-impact", "jump-charge", "hull-breach", "jump"]],
+  ]) {
+    await clear();
+    await playOutro(pg, id);
+    await playing(id);
+    const f = await film();
+    if (!f || !score.test(f.score ?? "") || f.playing.length < 2) fails.push(`${id}: ${JSON.stringify(f)}`);
+    await pg.waitForSelector(`[data-outro=${id}][data-phase=debrief]`, { timeout: 60000 }).catch(() => fails.push(`${id}: no Debrief`));
+    log = await pg.evaluate(() => [...window.__soundLog]);
+    if (!inOrder(log, want)) fails.push(`${id} effects: ${log.join(", ")}`);
+    await pg.locator(".ou button", { hasText: /Return/ }).click();
+    await pg.waitForSelector(".ou", { state: "detached", timeout: 15000 }).catch(() => fails.push(`${id}: did not close`));
+    if (await film()) fails.push(`${id}: its sound goes on after it closed`);
+  }
+  // Skipped at the start: the score jumps to its calm end, and the light's background plays, not the dark's.
+  await playOutro(pg, "voidseal");
+  await playing("voidseal");
+  const at = { position: { x: 30, y: 300 } };
+  await pg.locator(".ou").click(at);
+  await pg.locator(".ou").click(at);
+  await pg.waitForFunction(() => window.__film()?.playing.includes("ambient-film-nebula"), null, { timeout: 8000 }).catch(() => {});
+  const sk = await film();
+  if (!sk || !sk.playing.includes("music-film-voidseal") || !sk.playing.includes("ambient-film-nebula") || sk.playing.includes("ambient-film-void")) fails.push(`skipped: ${JSON.stringify(sk)}`);
+  await pg.close();
+  return fails;
+}
+
 export async function soundCheck(browser, url, out) {
   const fails = [];
   const errors = [];
@@ -42,8 +98,8 @@ export async function soundCheck(browser, url, out) {
   const files = await pg.evaluate(() => window.__soundFiles());
   await pg.waitForFunction((k) => window.__soundDecoded() >= k, files, { timeout: 15000 }).catch(() => {});
   const decoded = await pg.evaluate(() => window.__soundDecoded());
-  // Music is unpacked only when it plays: the Command Deck's theme.
-  const music = await pg.evaluate(() => window.__sounds().filter((n) => n.startsWith("music-")).length);
+  // Music and the films' backgrounds are unpacked only when they play: the Command Deck's theme.
+  const music = await pg.evaluate(() => window.__soundNames().filter((n) => /^(music-|ambient-film-)/.test(n)).length);
   await pg.waitForFunction(() => window.__music().playing.includes("music-theme"), null, { timeout: 15000 }).catch(() => {});
   const deck = await pg.evaluate(() => window.__music());
   if (deck.mode !== "menu" || !deck.playing.includes("music-theme")) fails.push(`deck music: ${JSON.stringify(deck)}`);
@@ -116,6 +172,7 @@ export async function soundCheck(browser, url, out) {
     await pg.locator(".menu-wrap > button").click();
   } else fails.push("no exposure save");
   await pg.close();
+  fails.push(...(await filmSounds(browser, url, errors)));
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);
   return fails.length ? `failed (${fails.join("; ")})` : "ok";
 }

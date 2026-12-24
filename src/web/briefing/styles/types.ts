@@ -6,6 +6,7 @@
  */
 
 import type { ReactElement } from "react";
+import type { FilmSoundId } from "../../filmSound.js";
 
 /** The intro film, drawn on one 2D canvas. t in seconds from its start. */
 export interface IntroScene {
@@ -29,6 +30,9 @@ export interface IntroFilm {
   /** The moment shown as one still picture with reduced motion. */
   stillAt: number;
   create(): IntroScene;
+  /** The film's score and background (filmSound.ts), and its own effects, in the long intro. */
+  sound?: FilmSoundId;
+  cues?: { at: number; play: () => void }[];
   /** The two lines under the name: long intro, short intro. */
   lines: { full: string; short: string };
 }

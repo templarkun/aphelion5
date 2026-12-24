@@ -1,0 +1,217 @@
+/**
+ * The sound of the films (designer 2026-12-24: the intro, Void Seal and Withdrawal first; the other
+ * outros follow as the designer approves them): each film's score and its background sounds. The
+ * single effects stay sound hooks called by the films (briefing/soundHooks.ts), so they always fall
+ * on their moment; `LEVELS` says how loud each one is under its film.
+ *
+ * The score is placed by the film's clock: its own big moment (`hit`) falls on the film's, also with
+ * the Slow and Fast settings (the music itself is never sped up), when the first tap comes in the
+ * middle of the film (browsers play nothing before a tap), and after the page was hidden for a while.
+ * It goes on under the Debrief. Skipping the film moves the score to its calm end (`skipTo`).
+ *
+ * To give a film its sound: put its files in art/ (music-film-<id>.mp3, more versions -2, -3 are picked
+ * at random; ambient-film-<name>.mp3), run `npm run build:audio`, and add it to FILM_SOUND.
+ */
+
+import { audio, busNode, decode, forget, onAudioReady, SOUNDS, type Bus } from "./sound.js";
+
+export type FilmSoundId = "intro" | "voidseal" | "withdrawal";
+
+/** A background sound, looped from film second `from` to `to`; `db` against the effects. */
+interface Bed {
+  file: string;
+  from: number;
+  to: number;
+  db: number;
+  fadeIn: number;
+  fadeOut: number;
+}
+interface FilmSound {
+  score: string;
+  /** The score's loudness against the effects, dB. */
+  db: number;
+  /** The film second the score is lined up on (its biggest moment). */
+  hit: number;
+  /** Where the score goes on from when the film is skipped. */
+  skipTo: number;
+  beds: Bed[];
+}
+
+const EVER = 600;
+export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
+  intro: {
+    score: "music-film-intro",
+    db: -3,
+    hit: 9.3,
+    skipTo: 10.4,
+    beds: [{ file: "ambient-film-intro", from: 0, to: 10.4, db: 2, fadeIn: 1, fadeOut: 1 }],
+  },
+  voidseal: {
+    score: "music-film-voidseal",
+    db: -3,
+    hit: 16.3,
+    skipTo: 17.5,
+    beds: [
+      { file: "ambient-film-void", from: 0, to: 15.95, db: 4, fadeIn: 0.8, fadeOut: 0.15 },
+      { file: "ambient-film-nebula", from: 16.6, to: EVER, db: 2, fadeIn: 2, fadeOut: 2 },
+    ],
+  },
+  withdrawal: {
+    score: "music-film-withdrawal",
+    db: -5,
+    hit: 7.3,
+    skipTo: 7.9,
+    beds: [{ file: "ambient-film-withdrawal", from: 0, to: 7.35, db: -4, fadeIn: 1, fadeOut: 0.2 }],
+  },
+};
+
+/** How loud each effect is under its film, dB (0 = as the file is). */
+export const LEVELS: Record<string, number> = {
+  "orbit-lock": -6,
+  "void-drone": -6,
+  "voidseal-ship-pass": -7,
+  "seal-anchor-launch": -8,
+  "seal-anchor-strike": -5,
+  "seal-weave": -10,
+  "seal-weave-web": -9,
+  "seal-thrum": -3,
+  "seal-lance-charge": -7,
+  "seal-lance-fire": -1,
+  "void-collapse": -2,
+  "starlight-return": -9,
+  "seal-beacon": -13,
+  "evac-launch": -5,
+  "craft-lost": -5,
+  "hull-impact": -3,
+};
+const amp = (db: number) => 10 ** (db / 20);
+/** The volume to give `sfx` for one of the films' effects. */
+export const filmLevel = (name: string): number => amp(LEVELS[name] ?? 0);
+
+/**
+ * The mixes were made with every slider equal; the game's sliders start at 0.8 for effects and 0.6 for
+ * music and ambient (squared), so score and background are raised by the difference.
+ */
+export const BUS_MATCH = 0.8 ** 2 / 0.6 ** 2;
+
+/** Where in the score's file to be at film second `t`, at film speed `speed`: `hit` always falls on `hit`. */
+export function scoreAt(hit: number, t: number, speed: number): number {
+  return hit + (t - hit) / speed;
+}
+
+export interface FilmPlayer {
+  /** The film was skipped: the score's calm end. */
+  skip(): void;
+  /** Lets everything fade out over `sec`. */
+  stop(sec?: number): void;
+}
+
+interface Playing {
+  file: string;
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+}
+
+let now: { id: FilmSoundId; score: string | undefined; live: Playing[] } | undefined;
+
+/** Starts a film's score and background; `clock` gives the film's second now. */
+export function playFilm(id: FilmSoundId, clock: () => number, speed = 1): FilmPlayer {
+  const f = FILM_SOUND[id];
+  const versions = SOUNDS[f.score] ?? [];
+  const score = versions[Math.floor(Math.random() * versions.length)];
+  const me = { id, score, live: [] as Playing[] };
+  now = me;
+  let run = 0; // bumps at every new start, so a late unpack does nothing
+  let over = false;
+  let skippedAt = 0; // the page's clock when the film was skipped
+  const time = () => (skippedAt ? f.skipTo + ((performance.now() - skippedAt) / 1000) * speed : clock());
+
+  function hush(sec: number): void {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime;
+    for (const p of me.live) {
+      p.gain.gain.cancelScheduledValues(t);
+      p.gain.gain.setValueAtTime(p.gain.gain.value, t);
+      p.gain.gain.linearRampToValueAtTime(0, t + sec);
+      p.src.stop(t + sec + 0.05);
+    }
+    me.live = [];
+  }
+  function play(c: AudioContext, bus: Bus, file: string, loop: boolean, start: (src: AudioBufferSourceNode, g: AudioParam) => boolean): void {
+    const r = run;
+    void decode(file).then((b) => {
+      const out = busNode(bus);
+      if (!b || !out || r !== run || over) return;
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.loop = loop;
+      const gain = c.createGain();
+      gain.gain.value = 0;
+      src.connect(gain).connect(out);
+      if (!start(src, gain.gain)) return;
+      const p = { file, src, gain };
+      me.live.push(p);
+      src.onended = () => {
+        me.live = me.live.filter((x) => x !== p);
+        if (over || !loop) if (!now?.live.some((x) => x.file === file)) forget(file);
+      };
+    });
+  }
+  function begin(fade: number): void {
+    const c = audio();
+    if (!c || over) return;
+    run++;
+    if (score)
+      play(c, "music", score, false, (src, g) => {
+        const pos = scoreAt(f.hit, time(), speed);
+        if (pos >= src.buffer!.duration) return false;
+        const t = c.currentTime + Math.max(0, -pos);
+        g.setValueAtTime(0, t);
+        g.linearRampToValueAtTime(amp(f.db) * BUS_MATCH, t + fade);
+        src.start(t, Math.max(0, pos));
+        return true;
+      });
+    for (const b of f.beds)
+      play(c, "ambient", b.file, true, (src, g) => {
+        const T = time();
+        if (T >= b.to) return false;
+        const t = c.currentTime + Math.max(0, b.from - T) / speed;
+        const end = c.currentTime + (b.to - T) / speed;
+        const full = amp(b.db) * BUS_MATCH;
+        g.setValueAtTime(0, t);
+        g.linearRampToValueAtTime(full, Math.min(t + b.fadeIn, end - b.fadeOut));
+        g.setValueAtTime(full, end - b.fadeOut);
+        g.linearRampToValueAtTime(0, end);
+        src.start(t);
+        src.stop(end + 0.05);
+        return true;
+      });
+  }
+  const offReady = onAudioReady(() => begin(0.05));
+  // The player stands still while the page is hidden, the film's clock does not: line up again.
+  const seen = () => {
+    if (document.hidden || over) return;
+    hush(0.05);
+    begin(0.6);
+  };
+  document.addEventListener("visibilitychange", seen);
+  return {
+    skip() {
+      if (over || skippedAt) return;
+      hush(0.5);
+      skippedAt = performance.now();
+      begin(1);
+    },
+    stop(sec = 1.5) {
+      if (over) return;
+      over = true;
+      offReady();
+      document.removeEventListener("visibilitychange", seen);
+      hush(sec);
+      if (now === me) now = undefined;
+    },
+  };
+}
+
+if (typeof window !== "undefined") Object.assign(window, { __film: () => now && { id: now.id, score: now.score, playing: now.live.map((p) => p.file) } });

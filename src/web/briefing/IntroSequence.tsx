@@ -10,8 +10,10 @@
 import { useEffect, useRef, useState } from "react";
 import { filmFrame } from "../film/FilmFps.js";
 import { isStill } from "../motion.js";
+import { audio } from "../sound.js";
 import { markIntroSeen, readPref } from "./prefs.js";
-import { playEngineHum, playFlyBy, playOrbitLock, stopEngineHum } from "./soundHooks.js";
+import { playFilm, type FilmPlayer } from "../filmSound.js";
+import { playFlyBy, playOrbitLock } from "./soundHooks.js";
 import { briefStyle, STYLES } from "./styles/index.js";
 
 const SKIP_WINDOW = 1000;
@@ -47,12 +49,14 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
   const [armed, setArmed] = useState(0); // counts first taps: each one restarts the 1-second bar
   const armedAt = useRef(0);
   const done = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
 
-  function finish(): void {
+  function finish(ended = false): void {
     if (done.current) return;
     done.current = true;
     if (mode === "full" && !preview) markIntroSeen(style.id);
-    stopEngineHum();
+    // Seen to its end, the last chord rings out over the Command Deck; skipped, it goes quickly.
+    sound.current?.stop(ended ? 3 : 0.8);
     setLeaving(true);
     setTimeout(onDone, still ? 0 : LEAVE_MS);
   }
@@ -66,6 +70,8 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
     let raf = 0;
     let start = 0;
     let locked = false;
+    const cues = film.cues ?? [];
+    let cue = 0;
     let stillEnd: ReturnType<typeof setTimeout> | undefined;
     const frame = (now: number) => {
       const r = canvas.getBoundingClientRect();
@@ -76,9 +82,9 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
           return;
         }
         start = now;
-        if (long) playEngineHum();
-        else playFlyBy();
-        if (still) stillEnd = setTimeout(finish, 700);
+        if (long && film.sound && !hold) sound.current = playFilm(film.sound, () => (performance.now() - start) / 1000);
+        if (!long) playFlyBy();
+        if (still) stillEnd = setTimeout(() => finish(), 700);
       }
       // Reduced motion: one moment of the long film, still.
       const t = hold || (still ? film.stillAt : (now - start) / 1000);
@@ -99,20 +105,21 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
         console.error(e);
         return void finish();
       }
+      while (long && !hold && cue < cues.length && cues[cue]!.at <= t) cues[cue++]!.play();
       if (long && !locked && t >= film.lockAt) {
         locked = true;
         playOrbitLock();
       }
       if (long && t >= film.titleAt) setTitle(true);
       if (still || hold) return void (canvas.dataset.held = "1");
-      if (t >= total - LEAVE_MS / 1000) finish();
+      if (t >= total - LEAVE_MS / 1000) finish(true);
       if (t < total + 0.5) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(stillEnd);
-      stopEngineHum();
+      sound.current?.stop();
       scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -177,7 +184,10 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
               </div>
             </div>
           ) : (
-            <div className="text-sky-100/70">TAP TWICE TO SKIP</div>
+            <div className="text-sky-100/70">
+              {/* Browsers play nothing before the first tap: one tap brings the sound in, at the film's moment. */}
+              {film.sound && !audio() ? "TAP ONCE FOR SOUND · " : ""}TAP TWICE TO SKIP
+            </div>
           )}
         </div>
       )}

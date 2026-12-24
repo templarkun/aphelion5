@@ -16,6 +16,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
 import { readPref } from "../briefing/prefs.js";
+import { FILM_SOUND, playFilm, type FilmPlayer, type FilmSoundId } from "../filmSound.js";
 import { isStill, speedFactor } from "../motion.js";
 import {
   playBeaconLost,
@@ -140,6 +141,7 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
+  const sound = useRef<FilmPlayer | undefined>(undefined);
   // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
   const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
   const scene = useMemo(() => film.scene(companyTheme), [film, companyTheme]);
@@ -169,7 +171,10 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
     const draw = (now: number): void => {
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
-      clock.current.start ||= now;
+      if (!clock.current.start) {
+        clock.current.start = now;
+        if (!still && !hold && film.id in FILM_SOUND) sound.current = playFilm(film.id as FilmSoundId, () => ((performance.now() - clock.current.start) / 1000) * speed + clock.current.jump, speed);
+      }
       const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
@@ -238,6 +243,7 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
     if (still) playDefeatResolve();
     return () => {
       cancelAnimationFrame(raf);
+      sound.current?.stop();
       scene.dispose?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -248,6 +254,7 @@ function LossOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
+    sound.current?.skip();
     clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);

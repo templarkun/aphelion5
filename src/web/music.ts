@@ -58,7 +58,7 @@ export const STINGS = () => filesStarting("music-sting-omega");
 export const LIFTS = () => filesStarting("music-lift-");
 export const AMBIENT = "ambient-field";
 /** The ambient beds: one picked at random each time play starts (each mission), never the one before. */
-export const BEDS = () => filesStarting("ambient-").filter((f) => !f.startsWith("ambient-oneshot-"));
+export const BEDS = () => filesStarting("ambient-").filter((f) => !f.startsWith("ambient-oneshot-") && !f.startsWith("ambient-film-"));
 /** Short sounds of the ship played now and then in play (designer 2026-12-19). */
 export const ONESHOTS = () => filesStarting("ambient-oneshot-");
 /** The ones that also fit an Overload (the reactor under strain). */

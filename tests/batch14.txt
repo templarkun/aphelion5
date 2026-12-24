@@ -1706,3 +1706,26 @@ then: five acts, 21.5 s, the Debrief at 19.2 s. "Jump return": as before. "Honou
       the world and its cities burn in the Company's colours, with aurora along the edge.
 when: System options > "Intro and outro films" > Light, then a won Campaign that plays Homecoming
 then: the first version plays, with its own length (Debrief at 9.6 s), captions and sounds.
+
+=== SECTION: SOUND OF THE FILMS (designer 2026-12-24, screen only, no rule change) ===
+
+id: T14_FSND_01
+title: The Capital ship intro has its music, background and effects
+source: designer 2026-12-24 ("preview-intro: I like the sounds, apply them to the game. Just change ... the "orbit lock" sound")
+given: sound on; the intro plays (when the game opens, or from the Animations gallery)
+then: its own score plays under the film and is at its biggest at the burn away (9.3 s); the drives light with a
+      deep hit at 1.25 s; the orbit lock (6.5 s) is a soft, low tone that rises, not a warning.
+then: the Main theme waits until the film is over.
+note: a browser plays no sound before the first tap on the page. Until then the foot of the intro says
+      "TAP ONCE FOR SOUND · TAP TWICE TO SKIP"; after one tap the music joins at the film's moment.
+
+id: T14_FSND_02
+title: Void Seal and Withdrawal have their music, background and effects
+source: designer 2026-12-24 ("voidseal-main: apply this version"; Withdrawal: "no deep sound ... We should definitely add some")
+given: sound on; Void Seal or Withdrawal plays (after a game, or from the Animations gallery)
+then: Void Seal: the score's hit falls on the flash (16.3 s). Anchors leave with a deep soft thump and strike with a
+      deep solid boom; no crinkling noise.
+then: Withdrawal: every hit has a deep boom under it; the jump (7.3 s) is a huge low boom that rolls away.
+then: the score goes on under the Debrief. Two taps skip: the music moves to its calm end; leaving stops it.
+note: the Slow and Fast settings do not change the music's speed; its big moment still falls on the film's.
+      The first versions kept for comparison have the same sound. The other outros follow as they are approved.

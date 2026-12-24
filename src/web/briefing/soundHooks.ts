@@ -13,7 +13,11 @@
  * Nothing else has to change: the buttons and transitions already call these.
  */
 
+import { filmLevel } from "../filmSound.js";
 import { sfx } from "../sound.js";
+
+/** An effect of a film, as loud as its mix says (filmSound.ts). */
+const fx = (name: string): void => sfx(name, { volume: filmLevel(name) });
 
 /** The pointer moved onto a button or a card. */
 export function playHover(): void {}
@@ -44,11 +48,18 @@ export function playThreatUp(_level: number): void {}
 export function playThreatDown(_level: number): void {}
 /** LAUNCH COMMAND SEQUENCE was pressed. */
 export function playLaunch(): void {}
-/** The intro's ship engines: start a loop here, and stop it in stopEngineHum. */
-export function playEngineHum(): void {}
-export function stopEngineHum(): void {}
-/** The intro's brackets lock onto the planet. */
-export function playOrbitLock(): void {}
+/** The capital ship intro (designer 2026-12-24; its score and engine hum: filmSound.ts): the drives light. */
+export function playEnginesIgnite(): void {
+  fx("intro-ignite");
+}
+/** The intro's brackets lock onto the planet: a soft, rising scan, never an alarm (designer 2026-12-24). */
+export function playOrbitLock(): void {
+  fx("orbit-lock");
+}
+/** The capital ship intro: the ship burns away. */
+export function playIntroBurn(): void {
+  fx("intro-burn");
+}
 /** The short fly-by of a returning player. */
 export function playFlyBy(): void {}
 
@@ -109,35 +120,35 @@ export function playScreenCollapse(): void {
 }
 /** Withdrawal, Act 1: the enemy's veins start to spread over the planet's night side (a low rumble). */
 export function playSectorOverrun(): void {
-  sfx("overrun");
+  fx("overrun");
 }
 /** Withdrawal, Act 2: the evacuation craft lift off from the surface. */
 export function playEvacLaunch(): void {
-  sfx("evac-launch");
+  fx("evac-launch");
 }
 /** Withdrawal, Act 2: hostile fire hits one evacuation craft on its way up. */
 export function playCraftLost(): void {
-  sfx("craft-lost");
+  fx("craft-lost");
 }
 /** Withdrawal (reworked 2026-12-01): a siege lance from the ground burns into the Flagship's hull (Acts 1-2, three of them). */
 export function playSiegeLance(): void {
-  sfx("siege-lance");
+  fx("siege-lance");
 }
 /** Withdrawal: one seeker bolt of a swarm slams into the hull (several in a row, a few tenths of a second apart). */
 export function playHullImpact(): void {
-  sfx("hull-impact");
+  fx("hull-impact");
 }
 /** Withdrawal, Act 3: the heaviest lance breaches the hull amidships and a chain of explosions runs along it. */
 export function playHullBreach(): void {
-  sfx("hull-breach");
+  fx("hull-breach");
 }
 /** Withdrawal, Act 3: the Flagship's jump drive starts to gather light at the prow. */
 export function playJumpCharge(): void {
-  sfx("jump-charge");
+  fx("jump-charge");
 }
 /** Withdrawal, Act 3: the jump: a white flash and the ship is gone. */
 export function playJumpFlash(): void {
-  sfx("jump");
+  fx("jump");
 }
 /** Both loss outros, Act 4: the last sombre chord before the Debrief (batch 2's mission-lost). Also their still picture (reduced motion, Instant). */
 export function playDefeatResolve(): void {
@@ -241,43 +252,55 @@ export function playSunforgeLattice(): void {
 }
 /** Void Seal, Act 1 (designer 2026-12-05): the void's low drone as the film opens on the dark. */
 export function playVoidDrone(): void {
-  sfx("void-drone");
+  fx("void-drone");
+}
+/** Void Seal, Act 1 (designer 2026-12-24): the Flagship glides past the camera. */
+export function playVoidShipPass(): void {
+  fx("voidseal-ship-pass");
+}
+/** Void Seal, Act 3: the threads leave the rim and weave across the void. */
+export function playSealWeb(): void {
+  fx("seal-weave-web");
+}
+/** Void Seal, Act 4: one beacon of the seal lights (one per mission won). */
+export function playSealBeacon(): void {
+  fx("seal-beacon");
 }
 /** Void Seal, Act 2: one seal anchor per mission won leaves the Flagship's spine (index of of). */
 export function playSealAnchorLaunch(_index: number, _of: number): void {
-  sfx("seal-anchor-launch");
+  fx("seal-anchor-launch");
 }
 /** Void Seal, Act 2: an anchor strikes the void's smouldering edge (index of of). */
 export function playSealAnchorStrike(_index: number, _of: number): void {
-  sfx("seal-anchor-strike");
+  fx("seal-anchor-strike");
 }
 /** Void Seal, Act 2: threads of light start running from anchor to anchor (one long sound for the whole weave). */
 export function playSealWeave(): void {
-  sfx("seal-weave");
+  fx("seal-weave");
 }
 /** Void Seal, Act 3: the net pulls the void closed (twice: index 0, 1). */
 export function playSealThrum(_index: number): void {
-  sfx("seal-thrum");
+  fx("seal-thrum");
 }
 /** Void Seal, Act 3: the spinal lance charges at the bow. */
 export function playSealLanceCharge(): void {
-  sfx("seal-lance-charge");
+  fx("seal-lance-charge");
 }
 /** Void Seal, Act 4: the spinal lance fires into the void. */
 export function playSealLanceFire(): void {
-  sfx("seal-lance-fire");
+  fx("seal-lance-fire");
 }
 /** Void Seal, Act 4: the void collapses to a point; then silence (the held breath). */
 export function playVoidCollapse(): void {
-  sfx("void-collapse");
+  fx("void-collapse");
 }
 /** Void Seal, Act 4: the release: the white flash and the ring of light out through the camera. The film's big moment. */
 export function playVoidRelease(): void {
-  sfx("void-release");
+  fx("void-release");
 }
 /** Void Seal, Act 4: every swallowed star comes back as the ring passes (a shimmer). */
 export function playStarlightReturn(): void {
-  sfx("starlight-return");
+  fx("starlight-return");
 }
 /**
  * Mission celebrations (designer 2026-11-20, src/web/celebrate/). The kill, Alpha Down: the last
