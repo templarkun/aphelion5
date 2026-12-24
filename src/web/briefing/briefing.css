@@ -79,6 +79,25 @@ button.bf-panel:hover:not(:disabled) { border-color: rgb(var(--acc) / 0.9); tran
 @keyframes bf-flash { 0% { opacity: 0; } 30% { opacity: 0.3; } 100% { opacity: 0; } }
 
 /* Wireframes are drawn stroke by stroke. */
+/* The Flagship in 3D on the Vessel screen (ship/ShipView.tsx). */
+.sv { position: relative; aspect-ratio: 5 / 3; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline-offset: -3px; }
+.sv.held { cursor: grabbing; }
+.sv-plan, .sv-ship { position: absolute; inset: 0; }
+.sv-plan { transition: opacity 0.5s; }
+.sv-ship { opacity: 0; transition: opacity 0.5s; }
+.sv.on .sv-ship { opacity: 1; }
+.sv.on .sv-plan { opacity: 0; pointer-events: none; }
+.sv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-bay { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity 0.25s; }
+.sv-bay i { position: absolute; left: -0.5px; width: 1px; height: 24px; background: linear-gradient(rgb(var(--acc)), rgb(var(--acc) / 0.15)); pointer-events: none; }
+.sv-bay.up i { bottom: 0; }
+.sv-bay.down i { top: 0; transform: scaleY(-1); }
+.sv-bay button { position: absolute; left: -22px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.sv-bay.up button { bottom: 13px; }
+.sv-bay.down button { top: 13px; }
+.sv-bay svg { width: 30px; height: 32px; overflow: visible; filter: drop-shadow(0 0 5px rgb(var(--acc) / 0.55)); transition: transform 0.2s; }
+.sv-bay.sel svg { transform: scale(1.22); }
+.sv-foot { position: absolute; left: 12px; right: 12px; bottom: 8px; font-size: 11px; letter-spacing: 0.09em; color: rgb(255 255 255 / 0.72); display: flex; justify-content: space-between; pointer-events: none; }
 .bf-draw path, .bf-draw polygon, .bf-draw polyline, .bf-draw line, .bf-draw circle, .bf-draw ellipse { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bf-draw 0.9s ease-out forwards; animation-delay: calc(var(--d, 0) * 0.6ms); }
 @keyframes bf-draw { to { stroke-dashoffset: 0; } }
 .bf-spin { transform-origin: center; transform-box: fill-box; animation: bf-spin 14s linear infinite; }

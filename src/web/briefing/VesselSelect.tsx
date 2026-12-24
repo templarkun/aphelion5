@@ -13,7 +13,7 @@ import type { Loadout } from "./types.js";
 import { UnitCard } from "./UnitCard.js";
 import { levelOf } from "./unitFacts.js";
 import { UnitTile } from "./UnitTile.js";
-import { VesselSchematic } from "./VesselSchematic.js";
+import { ShipView } from "./ship/ShipView.js";
 
 const ENERGY = [
   ["Yellow", "#fde047"],
@@ -111,7 +111,7 @@ export function VesselSelect(p: { data: GameData; profile: Profile; value: strin
             <div className="bf-label">Company {cur.id} · Flagship</div>
             <h3 className="text-xl font-extrabold uppercase tracking-wide text-white">{cur.name}</h3>
             <div className="mt-2 overflow-hidden rounded-xl bg-indigo-950/40">
-              <VesselSchematic company={cur} bay={bay} onBay={setBay} />
+              <ShipView key={cur.id} company={cur} bay={bay} onBay={setBay} />
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Readout label="Integrity">{cur.totalIntegrity}</Readout>

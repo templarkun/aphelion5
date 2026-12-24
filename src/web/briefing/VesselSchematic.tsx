@@ -1,5 +1,5 @@
 /**
- * A tactical wireframe of a Flagship, drawn from lines (a stand-in until the designer's ship art):
+ * A tactical wireframe of a Flagship, drawn from lines (shown until, or instead of, the ship in 3D: ship/ShipView.tsx):
  * hull, Bays as numbered nodes, a turning scanner and a sweep line. Each Company has its own hull;
  * a Company with no drawing here gets a plain hull with its Bays along the spine.
  */
@@ -14,12 +14,18 @@ interface Hull {
 }
 
 const HULLS: Record<string, Hull> = {
-  // A broad support ship: one deep hull, short wings, three Bays along the spine.
+  // The Capital Ship from above, as she is in the films (intro2/ship.ts): drives and their two outriggers at the
+  // stern, the bridge tower, hangars on both sides amidships, a long bow (designer 2026-12-24: she is V1's ship).
   V1: {
-    lines: ["M40 120 L92 78 L252 70 L332 100 L362 120 L332 140 L252 170 L92 162 Z", "M122 78 L102 40 L192 46 L212 72", "M122 162 L102 200 L192 194 L212 168", "M40 104 H22 V136 H40"],
-    thin: ["M70 120 H340", "M150 74 V166", "M218 71 V169", "M286 84 V156", "M102 40 L92 78", "M102 200 L92 162"],
-    bridge: [318, 120],
-    bays: [[116, 120], [184, 120], [252, 120]],
+    lines: [
+      "M38 92 L76 92 L88 98 L170 97 L176 86 L262 86 L270 98 L300 99 L332 105 L356 112 L372 119 L372 121 L356 128 L332 135 L300 141 L270 142 L262 154 L176 154 L170 143 L88 142 L76 148 L38 148 Z",
+      "M34 56 L58 52 L104 62 L104 68 L58 74 L34 74 Z",
+      "M34 184 L58 188 L104 178 L104 172 L58 166 L34 166 Z",
+      "M108 106 H150 L158 112 V128 L150 134 H108 Z",
+    ],
+    thin: ["M50 74 L62 92", "M50 166 L62 148", "M88 98 V142", "M176 86 V154", "M262 86 V154", "M300 99 V141", "M332 105 V135", "M44 100 H72 V114 H44 Z", "M44 126 H72 V140 H44 Z", "M196 108 H236 V132 H196 Z", "M372 117 H390", "M372 123 H390", "M186 86 V92 H206 V86", "M212 86 V92 H232 V86", "M186 154 V148 H206 V154", "M212 154 V148 H232 V154"],
+    bridge: [132, 120],
+    bays: [[284, 120], [216, 152], [132, 120]],
   },
   // A twin-hull ship: two long hulls, struts and a central pod, five Bays.
   V2: {

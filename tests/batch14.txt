@@ -1826,3 +1826,21 @@ then: the moments and length of T14_LOSS_02 (10.4 s, Debrief at 8.6 s), redrawn:
       display collapses to a line, then a point. Then "NO SIGNAL" over the dead table, the burning world outside the window.
 when: press "Signal Lost, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
 then: the film as it was.
+
+id: T14_SHIP_01
+title: The Vessel screen shows V1's Flagship in 3D
+source: designer 2026-12-24 ("let's make it an official V1 ship"; "An actual rotating 3D ship? If it has some interaction,
+        that might be cool to see"); the look is Claude's proposal, waiting for the designer
+given: the briefing, step 2, Company V1, tab "Flagship", on a device with a graphics card
+then: a blueprint of the Capital Ship from above for a moment, then the ship in 3D as lines of light, and her real plating
+      runs over her from the stern to the bow in about 2 seconds. She turns slowly by herself over a chart of light.
+when: drag across her (mouse or finger; or the arrow keys)
+then: she turns with it, a little further when let go, and goes on turning by herself after about 2 seconds. On a phone
+      a finger moving up or down scrolls the page.
+when: press 1, 2 or 3 on her hull, or point the mouse at a Bay in the list
+then: she turns to show that Bay, a ring of light marks it on the hull and its line in the list lights up. Pressing it
+      again, or dragging, lets it go.
+given: Company V2, or "Intro and outro films" set to Light, or no fast graphics
+then: the blueprint, as before (V1's is now the Capital Ship from above).
+given: reduced motion
+then: she stands still, finished, until turned by hand or by a Bay.
