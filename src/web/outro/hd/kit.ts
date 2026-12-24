@@ -23,7 +23,7 @@ export const SOFT = "aphelion5.softgl";
 export const light = (c: readonly number[], k = 1): V3 => [0, 1, 2].map((i) => Math.pow(c[i]! / 255, 2.2) * k) as V3;
 
 /** Round the ship: a dim sky and one great light far off (the void, a star). */
-const SPACE_OPEN = `uniform vec3 skyCol,glowDir,glowCol,kick,kickCol; uniform vec4 lampP[4]; uniform vec3 lampC[4];
+const SPACE_OPEN = `uniform float grime; uniform vec3 skyCol,glowDir,glowCol,kick,kickCol; uniform vec4 lampP[4]; uniform vec3 lampC[4];
 vec3 space(vec3 d,float rough){ float g=max(dot(d,glowDir),0.); return skyCol*(.55+.45*d.y)+glowCol*pow(g,mix(30.,3.,rough)); }
 `;
 /** That great light on the plates, softly hidden by the ship herself, and up to four lamps close by. */
@@ -53,7 +53,7 @@ const DOT_FS = `in vec4 C; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; 
 
 /** Ribbons of light: strips turned to the camera. Filled anew for every picture. */
 export class Ribbons {
-  data = new Float32Array(10 * 6 * 4096);
+  data = new Float32Array(10 * 6 * 9000);
   n = 0;
   eye: V3 = [0, 0, 0];
   private put(p: V3, u: number, v: number, kind: number, seed: number, c: V3): void {
@@ -179,7 +179,7 @@ export interface Stage {
   shadows(ship: Body, key: V3): void;
   ship(ship: Body, l: ShipLight): void;
   /** Something small built with hull.ts's Mesh, in the same light. */
-  solid(vao: WebGLVertexArrayObject, count: number, b: Body): void;
+  solid(vao: WebGLVertexArrayObject, count: number, b: Body, grime?: number): void;
   mesh(data: Float32Array): WebGLVertexArrayObject;
   escort: { vao: WebGLVertexArrayObject; count: number };
   /** From here on light is added to light. */
@@ -208,7 +208,7 @@ export function createStage(soft: boolean): Stage | undefined {
 
   const P: Record<string, Prog> = {};
   const prog = (name: string, vs: string, fs: string, attribs: string[] = []): Prog => (P[name] = makeProg(gl, vs, fs, attribs));
-  prog("hull", SH.HULL_VS, SH.hullFs(SPACE_OPEN, MORE_LIGHT), SH.HULL_ATTRIBS);
+  prog("hull", SH.HULL_VS, SH.hullFs(SPACE_OPEN, MORE_LIGHT, "grime"), SH.HULL_ATTRIBS);
   prog("shadow", SH.SHADOW_VS, SH.SHADOW_FS, ["pos"]);
   prog("flame", SH.FLAME_VS, SH.FLAME_FS);
   prog("point", SH.POINT_VS, SH.POINT_FS, ["a", "b"]);
@@ -459,6 +459,7 @@ export function createStage(soft: boolean): Stage | undefined {
       u3(H, "kickCol", l.kickCol);
       u1(H, "T", now.t);
       u1(H, "fade", 1);
+      u1(H, "grime", 0.42);
       gl.uniform4fv(H.u("noz"), hull.nozzles.slice(0, 6).flatMap((z) => [...z.p, z.r]));
       body(b, true);
       gl.uniform4f(H.u("spin"), 0, 0, 1, 0);
@@ -469,8 +470,9 @@ export function createStage(soft: boolean): Stage | undefined {
       gl.drawArrays(gl.TRIANGLES, hull.spinFrom, hull.count - hull.spinFrom);
       gl.uniform4f(H.u("spin"), 0, 0, 1, 0);
     },
-    solid(vao, count, b) {
+    solid(vao, count, b, grime = 0.42) {
       gl.useProgram(P.hull!.p);
+      u1(P.hull!, "grime", grime);
       body(b, false);
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, count);

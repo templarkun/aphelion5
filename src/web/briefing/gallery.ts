@@ -114,7 +114,8 @@ const OUTRO_SECONDS: Record<string, number> = {
 
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
-  homecoming: [4.2, 7.4, 8.9],
+  homecoming: [2.0, 5.2, 7.5],
+  "homecoming-first": [4.2, 7.4, 8.9],
   voidseal: [3.4, 12.2, 20.0],
   "voidseal-first": [6.8, 12.4, 19.0],
   terraformer: [3.0, 6.0, 8.2],

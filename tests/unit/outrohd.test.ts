@@ -3,6 +3,7 @@
 import { expect, it } from "vitest";
 import { FIRST_OUTROS, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
 import { camPath, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
+import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/station.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -44,4 +45,18 @@ it("makes sound ribbons and noise", () => {
   const b = noiseBlock(16);
   expect(b.length).toBe(16 ** 3 * 4);
   expect(Math.max(...b) - Math.min(...b)).toBeGreaterThan(120);
+});
+
+it("builds Homecoming's station: whole triangles, sound numbers, unit normals", () => {
+  const s = buildStation([0.5, 0.2, 0.05]);
+  for (const d of [s.wheel, s.hub, buildJaw()]) {
+    expect(d.length % 45).toBe(0);
+    let bad = 0;
+    for (let i = 0; i < d.length; i += 15) {
+      for (let k = 0; k < 15; k++) if (!Number.isFinite(d[i + k]!)) bad++;
+      if (Math.abs(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!) - 1) > 0.01) bad++;
+    }
+    expect(bad).toBe(0);
+  }
+  expect((s.wheel.length + s.hub.length) / 45).toBeLessThan(400000);
 });

@@ -23,7 +23,8 @@ import { QUAD_VS } from "../../../briefing/styles/intro2/hd/shaders.js";
 import { add, clamp, cross, dot, lerp, mix3, mul, sub, TAU, unit, type V3 } from "../../../briefing/styles/intro2/math3.js";
 import { camPath, createStage, light, type Body, type CamKey, type Rows, type ShipLight, type Stage } from "../../hd/kit.js";
 import { anchorCount, anchorTimes, beaconTimes, hash01, netOf, netPoints, rimPins, sealWave, VOID, voidShake, voidSize, voidTurn } from "../timeline.js";
-import { FINAL_FS, NEBULA_FS, SKY_FS } from "./shaders.js";
+import { FINAL_FS } from "../../hd/shaders.js";
+import { NEBULA_FS, SKY_FS } from "./shaders.js";
 
 const T = VOID;
 const DEG = Math.PI / 180;

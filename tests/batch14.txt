@@ -689,6 +689,8 @@ then: about 11.6 seconds, seen from the side. Act 1 "Jump return" (0-2.8 s): dee
       docking arm, the clamps lock with a flash at 8.9 s ("BERTH 01 · CLAMPS LOCKED"); the escorts
       peel away; the Debrief slides in at 9.6 s. Sound hooks (audio batch 4): jump arrival, escort
       fly-by, one salute burst per mission, docking clamp, and the last chord (playVictoryResolve).
+note: CHANGED 2026-12-24 (designer: "start improving visuals for other outros"): redrawn in high detail, same
+      story, length and moments; see T14_ANIM_08. The film described here is kept as "Homecoming, first version".
 
 id: T14_WIN_03
 title: Star Chart
@@ -1582,6 +1584,24 @@ then: the same story, captions and length (Debrief at 21.4 s) as T14_OUTRO_02, r
       brings the stars back and uncovers a nebula, lit from within; a ring of gas and a newborn star,
       an anchor per mission won round it, the ship lit from ahead by the star.
 when: press "Void Seal, first version" (tag "Comparison only")
+then: the film exactly as it was before 2026-12-24. A won Campaign never plays this one.
+given: a computer without a graphics card, or one far too slow
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_ANIM_08
+title: Homecoming in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the second after
+        Void Seal; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card
+when: press "Homecoming"
+then: the same story, captions and length (Debrief at 9.6 s) as T14_WIN_02, redrawn. At 0.6 s the intro's
+      detailed capital ship bursts out of her jump over the home world's sunrise edge and runs past the
+      camera; the camera swings after her onto the night side, full of city lights, and the home station: a
+      great turning wheel with an inner wheel, windows, six spokes and a hub. From 2.9 s fourteen escorts
+      pull in on both sides. From 6.0 s one salute per mission won climbs from the ship and bursts over the
+      station (its mission's tag in it) while the wheel lights up length by length. At 8.9 s her bow is in
+      the berth and four clamps close on it with a flash; the escorts pull up and away.
+when: press "Homecoming, first version" (tag "Comparison only")
 then: the film exactly as it was before 2026-12-24. A won Campaign never plays this one.
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.

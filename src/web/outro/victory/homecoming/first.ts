@@ -10,9 +10,9 @@
  * suits any Company). Everything is worked out from the film time alone (a skip, a still).
  */
 
-import type { CampaignStats, CompanyTheme } from "../types.js";
-import { clamp01, frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../loss/kit.js";
-import { escortIn, escortSet, hash01, HOME, ringLit, saluteTimes, shipTravel } from "./timeline.js";
+import type { CampaignStats, CompanyTheme } from "../../types.js";
+import { clamp01, frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
+import { escortIn, escortSet, hash01, HOME, ringLit, saluteTimes, shipTravel } from "../timeline.js";
 
 const T = HOME;
 const TAU = Math.PI * 2;

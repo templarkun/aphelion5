@@ -60,7 +60,8 @@ import { Debrief } from "./Debrief.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
 import type { CampaignStats, CompanyTheme, OutroProps } from "./types.js";
 import type { FreeArea, LossScene } from "./loss/kit.js";
-import { createHomecomingScene } from "./victory/homecoming.js";
+import { createHomecomingScene } from "./victory/homecoming/index.js";
+import { createHomecomingScene as createHomecomingFirst } from "./victory/homecoming/first.js";
 import { createStarChartScene } from "./victory/starchart.js";
 import { createSunforgeScene } from "./victory/sunforge.js";
 import { createVoidSealScene } from "./victory/voidseal/index.js";
@@ -271,7 +272,8 @@ const FILMS: Record<VictoryId, VictoryFilm> = {
   },
 };
 
-/** Void Seal as first made (2026-12-05), kept unchanged for comparison (designer 2026-12-24). */
+/** Films as first made, kept unchanged for comparison (designer 2026-12-24): Homecoming (2026-11-27), Void Seal (2026-12-05). */
+const HOMECOMING_FIRST: VictoryFilm = { ...FILMS.homecoming, scene: (theme, stats) => createHomecomingFirst({ theme, stats }) };
 const VOID_SEAL_FIRST: VictoryFilm = { ...FILMS.voidseal, scene: (theme, stats) => createVoidSealFirst({ theme, stats }) };
 
 function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: OutroProps & { film: VictoryFilm }): ReactElement {
@@ -462,6 +464,9 @@ function VictoryFilmOutro({ film, companyTheme, campaignStats, onComplete }: Out
 
 export function HomecomingOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.homecoming} />;
+}
+export function HomecomingFirstOutro(p: OutroProps): ReactElement {
+  return <VictoryFilmOutro {...p} film={HOMECOMING_FIRST} />;
 }
 export function StarChartOutro(p: OutroProps): ReactElement {
   return <VictoryFilmOutro {...p} film={FILMS.starchart} />;

@@ -158,9 +158,10 @@ const SPACE_PLANET = `vec3 space(vec3 d,float rough){ // what a plate mirrors: d
 /**
  * The hull: everything is worked out in the ship's own frame (P, N; the sun and the eye brought into it).
  * `space` says what lies round the ship (a function `vec3 space(vec3 d,float rough)`), `more` adds light
- * of its own: the outros put her in other places (outro/hd/kit.ts).
+ * of its own, `grime` is how strongly dirt darkens the plates: the outros put her in other places
+ * (outro/hd/kit.ts).
  */
-export const hullFs = (space: string, more = "") => `
+export const hullFs = (space: string, more = "", grime = ".42") => `
 in vec3 P,N,W,C; in vec2 S; flat in vec2 Z; flat in vec2 K; in vec4 L; in float far; out vec4 o;
 uniform vec3 eye,sun,sunCol,horizon,down,fill,fillCol; uniform vec4 noz[6]; uniform float power,T,ao1,fade; uniform vec3 haze;
 uniform highp sampler3D vox; uniform highp sampler2DShadow shad; uniform sampler2D tN,tM; uniform vec3 vmin,vsize;
@@ -192,7 +193,7 @@ ${space}void main(){
       // Worn, brighter metal along the edges of the side.
       if(Z.x>0.){ vec2 e=min(S,Z-S); float ed=min(e.x,e.y); float bev=smoothstep(.022,.0,ed)*clamp(.03/pxw,0.,1.); tilt+=(e.x<e.y?vec2(S.x<e.x+1e-4?-1.:1.,0.):vec2(0.,S.y<e.y+1e-4?-1.:1.))*bev*.8; alb=mix(alb,vec3(.34,.34,.35),bev*.5*smoothstep(.35,.7,gr.y)); }
     }
-    float dirt=smoothstep(.35,.8,gr2.x*.6+gr.y*.5); alb*=1.-.42*dirt; rough=clamp(rough+.18*(gr.x-.5)+.1*dirt,.24,.85);
+    float dirt=smoothstep(.35,.8,gr2.x*.6+gr.y*.5); alb*=1.-${grime}*dirt; rough=clamp(rough+.18*(gr.x-.5)+.1*dirt,.24,.85);
     n=normalize(n+Tn*tilt.x+Bn*tilt.y);
   } else if(mat==2){ metal=.95; rough=.34+.2*(gr.x-.5); float burnt=smoothstep(-8.6,-9.1,P.x); alb=mix(alb,mix(vec3(.16,.09,.07),vec3(.07,.09,.17),smoothstep(.3,.8,fract(S.x*2.))),.7*burnt); }
   else if(mat==4){ metal=.2; rough=.75; float ribs=smoothstep(.35,.6,abs(fract(S.x*14.)-.5)*2.); alb*=mix(1.,.45+1.2*ribs,clamp(.03/pxw,0.,1.)); }

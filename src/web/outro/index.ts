@@ -12,7 +12,7 @@ import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalOutro } from "./LossOutro.js";
-import { HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
+import { HomecomingFirstOutro, HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
 
@@ -43,7 +43,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-27: two more, generic for any Company. In System options only until the designer says.
     id: "homecoming",
     name: "Homecoming",
-    note: "The Flagship drops out of its jump by the Company's home world; an honour guard of escorts forms round it, one salute burst per mission won lights the sky, the station's ring lights up and the clamps lock at the berth.",
+    note: "The Flagship drops out of its jump and runs past the camera towards the home station, a great wheel over a night world full of city lights; an honour guard of escorts pulls in, one salute per mission won bursts over the station as its ring lights up, and the clamps lock at the berth.",
     Component: HomecomingOutro,
   },
   {
@@ -80,6 +80,7 @@ export const OUTROS: OutroDef[] = [
  * gallery only: a won Campaign never plays one.
  */
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
+  { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
 ];
 
