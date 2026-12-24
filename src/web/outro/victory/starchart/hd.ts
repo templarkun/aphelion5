@@ -235,6 +235,8 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
       const least = (p: V3, size: number, k: number) => Math.max(size, away(p) * k);
 
       /* ---- The light on the ship. ---- */
+      /** How far she still has to run to her place, `age` seconds after she is back (before that: the streak that becomes her). */
+      const runIn = (age: number): number => (age < 0 ? 46 - 420 * age : 46 * Math.exp(-age * 4.2));
       /** Where she is after the jump: near the camera, low on one side, the chart before her; when the camera flies back she stays. */
       const restAt = (tt: number): Body => {
         const v = view(Math.min(tt, T.PULL_AT - 0.2));
@@ -245,7 +247,8 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         const p = add(v.pos, add(mul(f1, 40 + 0.5 * Math.min(6, age)), add(mul(r1, lerp(-3.6, -10.5, smooth(0.6, 1.2, w / h))), mul(u1, -7.4 + 0.12 * Math.sin(tt * 0.8)))));
         const a = lerp(30, 58, smooth(0, 6.5, age)) * DEG;
         const x = unit(add(add(mul(f1, Math.cos(a)), mul(r1, Math.sin(a))), mul(u1, 0.10)));
-        return bodyOf(rows(x, add(u1, mul(r1, 0.05 * Math.sin(tt * 0.6)))), p, 1);
+        // She comes in bow first, from behind the camera's shoulder, and slows: never back along the way the light left.
+        return bodyOf(rows(x, add(u1, mul(r1, 0.05 * Math.sin(tt * 0.6)))), add(p, mul(x, -runIn(age))), 1);
       };
       const waiting = t < JUMP;
       const back = t >= BACK;
@@ -257,14 +260,13 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
       const charge = smooth(LEAP.CHARGE_AT - LEAD, JUMP, t) * (waiting ? 1 : 0);
       const thrown = t >= JUMP ? Math.exp(-(t - JUMP) * 4) : 0;
       const landed = back ? Math.exp(-(t - BACK) * 2.6) : 0;
-      /** The light she has become: along the road, then to the place where she comes out. */
-      const goal = restAt(BACK).pos;
+      /** The light she has become: along the road, then straight on past the last star and out of sight. */
       const cometAt = (tt: number): V3 => {
-        const u = clamp((tt - outAt) / (BACK - outAt));
-        if (u <= 0) return roadAt(tt);
-        // It leaves the road without a corner.
-        return mix3(roadAt(tt), goal, u * u * (3 - 2 * u));
+        if (tt <= outAt) return roadAt(tt);
+        const on = tt - outAt;
+        return add(roadAt(outAt), mul(sub(roadAt(outAt), roadAt(outAt - 0.05)), (on + 2.2 * on * on) / 0.05));
       };
+      const gone = smooth(outAt + 0.05, outAt + 0.55, t);
       const near = lit
         .map((at, i) => ({ i, on: t >= at ? 1 + 5 * Math.exp(-(t - at) * 3) : 0, d: Math.hypot(...sub(stars[i]!, ship.pos)) }))
         .filter((x) => x.on > 0)
@@ -365,7 +367,7 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         }
       }
       // The jump, and her coming out of it: a white flash, a ring thrown out, a torn streak along her way.
-      for (const [at, P, dir, k] of [[t - JUMP, S0, COURSE, thrown], [t - BACK, ship.pos, [0, 1, 2].map((i) => ship.R[i]![0]) as V3, landed]] as const) {
+      for (const [at, P, dir, k] of [[t - JUMP, S0, COURSE, thrown], [t - BACK, back ? add(ship.pos, mul([0, 1, 2].map((i) => ship.R[i]![0]) as V3, runIn(t - BACK))) : ship.pos, [0, 1, 2].map((i) => ship.R[i]![0]) as V3, landed]] as const) {
         if (at < 0 || at > 1.6 || (k === landed && !back)) continue;
         dots.add(P, 15 * (0.4 + 0.6 * k), pale, 1.7 * k, 0.3);
         dots.add(P, 4.5 * k + 0.4, white, 10 * k);
@@ -384,20 +386,36 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
           for (const x of [0, 1, 2]) dots.add(go(at - 0.022 * x), (0.09 + 0.10 * hash01(e * 53)) * (1 - 0.2 * x), e % 4 ? own : white, (2.8 / (1 + x)) * smooth(0, 0.1, at) * Math.pow(1 - at / 1.6, 1.6));
         }
       }
+      // She comes back as light along her own course, from behind the camera; the wake stays behind her drives.
+      const age = t - BACK;
+      if (age > -0.3 && age < 1.5) {
+        const b = restAt(t);
+        const bow = [0, 1, 2].map((i) => b.R[i]![0]) as V3;
+        const head = age < 0 ? b.pos : add(b.pos, mul(bow, -7));
+        const k = smooth(-0.3, -0.2, age) * Math.pow(1 - smooth(0.1, 1.5, age), 1.4);
+        const L = lerp(90, 46, smooth(-0.1, 1.2, age));
+        const line = span(25).map((e) => add(head, mul(bow, -L * (1 - e / 24))));
+        ribbons.strip(line, (x) => 0.4 + 1.9 * x, (x) => mul(own, 1.1 * k * x * x), 0, 0.3, 14);
+        ribbons.strip(line, (x) => 0.2 + 1.1 * x, (x) => mul(pale, 1.7 * k * x * x * x), 1, 0.6, 16);
+        if (age < 0) {
+          dots.add(head, 5, own, 1.6 * k, 0.2);
+          dots.add(head, 1.3, white, 14 * k);
+        }
+      }
       // The light she has become: its head, and its tail.
-      if (t >= JUMP && t < BACK) {
+      if (t >= JUMP && gone < 1) {
         const p = cometAt(t);
-        const k = smooth(BACK, BACK - 0.05, t);
+        const k = 1 - gone;
         dots.add(p, least(p, 6.5, 0.020), own, 1.5 * k, 0.2);
         dots.add(p, least(p, 2.2, 0.008), pale, 4.5 * k, 0.5);
         dots.add(p, least(p, 0.8, 0.0034), white, 18 * k);
       }
-      if (t < BACK + 1.0 && t >= JUMP) {
-        const k = 1 - smooth(BACK, BACK + 0.9, t);
+      if (t < outAt + 1.3 && t >= JUMP) {
+        const k = 1 - smooth(outAt + 0.1, outAt + 1.2, t);
         const N = 40;
         // It begins softly where she jumped.
         const born0 = (x: number) => smooth(JUMP + 0.02, JUMP + 0.16, t - 0.95 * (1 - x));
-        const pts = span(N + 1).map((e) => cometAt(Math.min(BACK, Math.max(JUMP, t - 0.95 * (1 - e / N)))));
+        const pts = span(N + 1).map((e) => cometAt(Math.max(JUMP, t - 0.95 * (1 - e / N))));
         ribbons.strip(pts, (x) => 0.3 + 2.4 * x, (x) => mul(own, 0.85 * k * x * x * born0(x)), 0, 0.3, 14);
         ribbons.strip(pts, (x) => 0.2 + 1.5 * x, (x) => mul(pale, 1.5 * k * x * x * x * born0(x)), 1, 0.6, 16);
         for (const e of span(420)) {
@@ -405,7 +423,7 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
           const cell = 1.3;
           const age = ((t * 1 + hash01(e * 7) * cell) % cell);
           const born = t - age;
-          if (born < JUMP || born > BACK) continue;
+          if (born < JUMP || born > outAt + 0.5) continue;
           const o = cometAt(born);
           const dir = unit([hash01(e * 11) - 0.5, hash01(e * 13) - 0.5, hash01(e * 17) - 0.5]);
           const p = add(o, mul(dir, (0.8 + 5.5 * hash01(e * 19)) * (1 - Math.exp(-age * 2)) + 0.6));
