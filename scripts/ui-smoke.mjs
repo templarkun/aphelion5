@@ -1321,10 +1321,10 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     let armed = "armed";
     let oneTapFilm = true;
     if (w >= 600) {
-      // The whole film, untouched (a screenshot would hold the page up): the Debrief comes by itself, at about 13.2 s.
+      // The whole film, untouched (a screenshot would hold the page up): the Debrief comes by itself, at about 18.8 s.
       await pg.waitForSelector("[data-outro][data-phase=debrief]", { timeout: 32000 }).catch(() => {});
       filmMs = Date.now() - t0;
-      // The page notes the acts it has shown: all four, in order.
+      // The page notes the acts it has shown: all five, in order.
       acts = await at("data-acts");
     } else {
       await pg.waitForTimeout(900);
@@ -1366,7 +1366,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
       shown && plainCard === 0 && skip === 1 && debrief && hits === "7" && skipGone && room && cells === 7 && rows === 7 && counts === 10 && mods > 0 && scoreShown === scoreWant && Number(scoreWant) >= 12 &&
       /campaign debrief/.test(text) && /campaign 1/.test(text) && /final score/.test(text) && /support vessel of ko and van/.test(text) && /expansion/.test(text) && /threat levels conquered/.test(text) && /modules/.test(text) && /overloads/.test(text) && !/total turns/.test(text) &&
       /units destroyed/.test(text) && /sleepers triggered/.test(text) && /flares triggered/.test(text) && /omega triggered/.test(text) && /sentinels triggered/.test(text) && /gyros drained/.test(text) && /return to command deck/.test(text) && /whole campaign completed/.test(text) &&
-      armed === "armed" && oneTapFilm && (w < 600 || (acts === "1234" && filmMs > 12000 && filmMs < 26000)) && gate && left && resume === 0 && sw <= w + 2;
+      armed === "armed" && oneTapFilm && (w < 600 || (acts === "12345" && filmMs > 17000 && filmMs < 32000)) && gate && left && resume === 0 && sw <= w + 2;
     if (!ok) fails.push(`${w} px: shown ${shown}, plain card ${plainCard}, skip ${skip}, acts ${acts}, film ${filmMs} ms, debrief ${debrief}, hits ${hits}, skip gone ${skipGone}, one tap ${armed}/${oneTapFilm}, room ${room} (${JSON.stringify(card)}), cells ${cells}, rows ${rows}, counts ${counts}, modules ${mods}, score ${scoreShown}/${scoreWant}, gate ${gate}, left ${left}, resume ${resume}, width ${sw}, text "${text.slice(0, 160)}"`);
   }
   // The preview from System options (sample numbers, the Company chosen in the briefing): 1.0 in one style, 2.0 in the other.
@@ -1400,7 +1400,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator('.brief[data-step=campaign]').count()) === 1;
     await pg.close();
-    if (!(shown && listed === 16 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
+    if (!(shown && listed === 17 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
   }
   // Surface Terraform (designer 2026-11-19), from System options: at 1400 px the whole film untouched (four acts in order, three
   // spires firing, the Debrief by itself beside the valley at about 10.6 s); at 1100 px pictures of it on its way (nothing timed);

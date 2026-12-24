@@ -14,13 +14,21 @@
  * The animation speed setting stretches or shortens the film; with reduced motion or the
  * Instant speed there is no film: one still picture of its end, and the Debrief at once.
  * Silent: the sound hooks (briefing/soundHooks.ts) are called at the right moments.
+ *
+ * Since 2026-12-24 (designer: better visuals for all outros, longer victory outros with new scenes) the film is
+ * the high-detail one (terraformer2/hd.ts), which goes on after the last pylon: sunrise, then the living world
+ * (terraformer2/dawn.ts). The film as first made keeps its own length.
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
+import { wantsHighDetail } from "../film/films.js";
+import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
-import { playBayDoorsOpen, playConfirm, playHover, playReentryStreak, playRetroThrust, playTerraformShockwave, playVictoryResolve } from "../briefing/soundHooks.js";
-import { createTerraformer2Scene, type FreeArea } from "./terraformer2/scene.js";
+import { playBayDoorsOpen, playConfirm, playHover, playReentryStreak, playRetroThrust, playTerraformShockwave, playVictoryResolve, playWorldDawn, playWorldWave } from "../briefing/soundHooks.js";
+import type { FreeArea } from "./loss/kit.js";
+import { DAWN, dawnAct, lifePercent } from "./terraformer2/dawn.js";
+import { createTerraformerFilm, createTerraformerFirst } from "./terraformer2/index.js";
 import { ACT_NAMES, actAt, anchorsBy, anchorTimes, BEAM_DELAY, DEBRIEF_AT, DOORS_AT, ENTRY_AT, FILM_SECONDS, ignitionTimes, pylonCount, RESOLVE_AT, STILL_AT } from "./terraformer2/timeline.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
 import { Debrief } from "./Debrief.js";
@@ -32,10 +40,12 @@ export type TerraformerVictoryOutro2Props = OutroProps;
 const MAX_PIXELS = 3.2e6;
 /** On a slow machine the picture is drawn with fewer points, down to this share of its width and height. */
 const MIN_QUALITY = 0.45;
-/** Time a frame may spend making the planet's pictures during the first act, ms. */
-const PREPARE_BUDGET = 3;
 /** How long the white veil of a skip lasts, ms. */
 const SKIP_VEIL = 420;
+
+/** The film as first made ends its story with its sunrise; the longer one goes on (terraformer2/dawn.ts). */
+const FIRST = { FILM_SECONDS, ACT_NAMES: ACT_NAMES as readonly string[], RESOLVE_AT, DEBRIEF_AT, STILL_AT, act: actAt as (t: number) => number };
+const LONGER = { ...DAWN, ACT_NAMES: DAWN.ACT_NAMES as readonly string[], act: dawnAct };
 
 interface Cue {
   at: number;
@@ -44,15 +54,22 @@ interface Cue {
   play: () => void;
 }
 
-export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats, onComplete }: TerraformerVictoryOutro2Props): ReactElement {
+/** `first`: the film as first made (Animations gallery only, to compare with). */
+function Terraformer2({ companyTheme, vesselId, campaignStats, onComplete, first }: TerraformerVictoryOutro2Props & { first?: boolean }): ReactElement {
   const stats = campaignStats;
+  // The longer film is only the high-detail one: a device set to the lighter films gets the first one, at its own length.
+  const [film] = useState(() => (first || !wantsHighDetail() ? FIRST : LONGER));
+  const longer = film === LONGER;
+  const lastAct = film.ACT_NAMES.length;
   const n = pylonCount(stats.missions.length);
   // The speed and motion settings as they were when the outro began.
   const still = useRef(isStill() || speedFactor() === 0).current;
   const speed = useRef(speedFactor() || 1).current;
   const [phase, setPhase] = useState<"film" | "debrief">(still ? "debrief" : "film");
-  const [act, setAct] = useState<1 | 2 | 3 | 4>(still ? 4 : 1);
+  const [act, setAct] = useState<number>(still ? lastAct : 1);
   const [hits, setHits] = useState(still ? n : 0);
+  /** How much of the world lives, in percent (the longer film). */
+  const [life, setLife] = useState(still ? 100 : 0);
   // The acts shown so far, in order ("1234" once the film has run through): for the browser check.
   const [acts, setActs] = useState("");
   const [veil, setVeil] = useState(0);
@@ -61,7 +78,9 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
   const back = useRef<HTMLButtonElement>(null);
   const clock = useRef({ start: 0, jump: 0, skipped: false });
   const left = useRef(false);
-  const scene = useMemo(() => createTerraformer2Scene({ theme: companyTheme, vesselId, tags: stats.missions.map((m) => m.tag) }), [companyTheme, vesselId, stats.missions]);
+  // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
+  const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
+  const scene = useMemo(() => (first ? createTerraformerFirst : createTerraformerFilm)({ theme: companyTheme, vesselId, tags: stats.missions.map((m) => m.tag), still }), [companyTheme, vesselId, stats.missions, first, still]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -72,7 +91,13 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
       ...ignitionTimes(n).map((at, i): Cue => ({ at, play: () => playRetroThrust(i, n) })),
       { at: ENTRY_AT, play: playReentryStreak },
       ...anchorTimes(n).map((at, i): Cue => ({ at: at + BEAM_DELAY, play: () => playTerraformShockwave(i, n) })),
-      { at: RESOLVE_AT, keep: true, play: playVictoryResolve },
+      ...(longer
+        ? [
+            { at: DAWN.SUN_AT, play: playWorldDawn },
+            { at: DAWN.WAVE_AT, play: playWorldWave },
+          ]
+        : []),
+      { at: film.RESOLVE_AT, keep: true, play: playVictoryResolve },
     ].sort((a, b) => a.at - b.at);
     let next = 0;
     let raf = 0;
@@ -80,6 +105,7 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
     let free: FreeArea | undefined;
     let shownAct = 0;
     let shownHits = -1;
+    let shownLife = -1;
     let debrief = still;
     let lastKey = "";
     // The picture is drawn smaller (and stretched) on a machine that cannot keep up: smooth before sharp.
@@ -96,8 +122,10 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
     };
 
     const draw = (now: number): void => {
+      // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
+      if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = still ? STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
+      const t = hold || still ? hold || film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump;
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -107,12 +135,14 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
           counted++;
           if (now - lastNow > 25) slow++;
           if (counted >= 30) {
-            if (slow > 20 && quality > MIN_QUALITY) quality = Math.max(MIN_QUALITY, quality * 0.78);
+            if (slow > 20 && quality > MIN_QUALITY && !scene.sharp?.()) quality = Math.max(MIN_QUALITY, quality * 0.78);
             counted = slow = 0;
           }
         }
         lastNow = now;
-        const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
+        // A high-detail film keeps its own pace: it gets the screen's own resolution.
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const k = scene.sharp?.() ? dpr : Math.min(dpr, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
         const pw = Math.max(1, Math.round(w * k));
         const ph = Math.max(1, Math.round(h * k));
         const key = `${pw}x${ph}`;
@@ -127,8 +157,8 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
           lastKey = key;
           g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
           try {
-            scene.prepare(still ? Infinity : PREPARE_BUDGET);
-            scene.draw(g, w, h, t, free);
+            scene.draw(g, w, h, t, free, quality);
+            if (hold) cv.dataset.held = "1";
           } catch (e) {
             // A film that cannot be drawn must never keep the player from the Debrief.
             console.error(e);
@@ -142,14 +172,16 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
         const c = cues[next++]!;
         if (!still && (!clock.current.skipped || c.keep)) c.play();
       }
-      const a = actAt(t);
+      const a = film.act(t);
       if (a !== shownAct) {
         setAct((shownAct = a));
         setActs((seen) => seen + a);
       }
       const hit = anchorsBy(t, n);
       if (hit !== shownHits) setHits((shownHits = hit));
-      if (!debrief && t >= DEBRIEF_AT) {
+      const lives = longer ? Math.floor(lifePercent(t) / 5) * 5 : 0;
+      if (lives !== shownLife) setLife((shownLife = lives));
+      if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
       }
@@ -157,7 +189,10 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
     };
     raf = requestAnimationFrame(draw);
     if (still) playVictoryResolve();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      scene.dispose?.();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Jump to the end of the film (all pylons anchored, the sun up) behind a short white veil. */
@@ -166,7 +201,7 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
-    clock.current.jump += Math.max(0, FILM_SECONDS - t);
+    clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);
     setPhase("debrief");
@@ -189,7 +224,13 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
           ? hits > 0
             ? `Pylon ${hits} of ${n} anchored${mission ? ` · ${mission.label}` : ""}`
             : "Anchor lock"
-          : `${stats.campaignName} · atmosphere seeded`;
+          : longer && act === 4
+            ? life > 0
+              ? `Living land spreading · ${life}%`
+              : "Sunrise over the sector"
+            : longer && life < 100
+              ? `Living land spreading · ${life}%`
+              : `${stats.campaignName} · ${longer ? "a living world" : "atmosphere seeded"}`;
 
   return (
     <div
@@ -199,6 +240,7 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
       data-acts={acts}
       data-phase={phase}
       data-hits={hits}
+      {...(longer ? { "data-life": life } : {})}
       role="dialog"
       onPointerDown={twoTaps.tap}
       aria-label={`${stats.campaignName} complete`}
@@ -211,13 +253,13 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
       <div className="ou-hud" aria-live="polite">
         <div className="ou-kicker">{stats.vesselName}</div>
         <div className="ou-act" key={act}>
-          {ACT_NAMES[act - 1]}
+          {film.ACT_NAMES[act - 1]}
         </div>
         <div className="ou-sub" key={sub}>
           {sub}
         </div>
-        <div className="ou-ticks" role="img" aria-label={`Act ${act} of 4`}>
-          {[1, 2, 3, 4].map((i) => (
+        <div className="ou-ticks" role="img" aria-label={`Act ${act} of ${lastAct}`}>
+          {film.ACT_NAMES.map((_, k) => k + 1).map((i) => (
             <i key={i} className={i < act ? "done" : i === act ? "on" : ""} />
           ))}
         </div>
@@ -233,4 +275,12 @@ export function TerraformerVictoryOutro2({ companyTheme, vesselId, campaignStats
       }} />
     </div>
   );
+}
+
+export function TerraformerVictoryOutro2(p: TerraformerVictoryOutro2Props): ReactElement {
+  return <Terraformer2 {...p} />;
+}
+/** Terraformer 2.0 as first made (2026-11-17), kept unchanged for comparison (designer 2026-12-24). */
+export function TerraformerVictoryOutro2First(p: TerraformerVictoryOutro2Props): ReactElement {
+  return <Terraformer2 {...p} first />;
 }

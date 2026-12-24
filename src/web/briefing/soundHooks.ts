@@ -97,6 +97,13 @@ export function playSkyBeamFire(): void {}
 export function playOrbitalLock(): void {}
 /** Act 3: the hexagonal territory grid sweeps out over the region. */
 export function playGridSweep(): void {}
+/** Terraformer 2.0, the longer film (outro/terraformer2/dawn.ts): the sun breaks over the edge; the wave of living land runs round the world (5.4 s). */
+export function playWorldDawn(): void {
+  sfx("world-dawn");
+}
+export function playWorldWave(): void {
+  sfx("world-wave");
+}
 /** Orbital Claim, the longer film (outro/orbital/claim.ts): the towers rise (3.8 s), one beacon per mission won, the sun comes up. */
 export function playClaimBuild(): void {
   sfx("claim-build");

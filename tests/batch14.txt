@@ -1779,3 +1779,18 @@ when: press "Star Chart, first version" (tag "Comparison only")
 then: the film as it was. It is never played after a won Campaign.
 when: the device has no fast graphics, or is far too slow for the new film
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
+
+id: T14_ANIM_15
+title: Terraformer 2.0 in high detail and longer; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; 16 to 25 seconds where new
+        scenes fill them; the seventh; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Terraformer 2.0"
+then: five acts, 21 s, the Debrief at 18.8 s. Until the last pylon has fired (12.1 s) the moments of T13_OUT_08, redrawn: the
+      capital ship over a deck of red storm cloud with lava glowing through it, her bay doors open, seven pylons drop out,
+      turn upright, light their thrusters and come down, each blowing a hole in the clouds; green beams, and rings in
+      which the storm gives way to sea and land. "First light" (12.4 s): the sun breaks over the edge, the camera goes down
+      over the new coast while a wave of light carries the living land to the horizon. "Living world" (16.2 s): it
+      rises until the whole blue and green world with white clouds lies below, the ship above it.
+when: press "Terraformer 2.0, first version" (tag "Comparison only"), or System options > "Intro and outro films" > Light
+then: the film as it was, with its own four acts and length (Debrief at 13.2 s).

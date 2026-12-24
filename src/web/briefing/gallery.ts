@@ -100,7 +100,8 @@ const intros: GalleryItem[] = [
 // Campaign outros
 
 const OUTRO_SECONDS: Record<string, number> = {
-  terraformer2: 13.2,
+  terraformer2: 18.8,
+  "terraformer2-first": 13.2,
   surface: 10.6,
   orbital: 18.8,
   "orbital-first": 10.1,
@@ -116,6 +117,8 @@ const OUTRO_SECONDS: Record<string, number> = {
 
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
+  terraformer2: [3.7, 11.8, 18.4],
+  "terraformer2-first": [3.4, 10.6, 12.9],
   orbital: [5.9, 12.8, 18.4],
   "orbital-first": [3.0, 5.6, 8.1],
   homecoming: [6.6, 11.3, 17.7],

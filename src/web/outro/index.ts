@@ -8,7 +8,7 @@
  */
 
 import { TerraformerVictoryOutro } from "./TerraformerVictoryOutro.js";
-import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
+import { TerraformerVictoryOutro2, TerraformerVictoryOutro2First } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimFirstOutro, OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
@@ -22,7 +22,7 @@ export const OUTROS: OutroDef[] = [
   {
     id: "terraformer2",
     name: "Terraformer 2.0",
-    note: "Industrial terraforming: the pylons are lowered out of the bay, turn upright and come down on braking thrusters; they anchor, fire their beams, and the toxic storm clears in rings over ocean and green land; the sun rises.",
+    note: "Industrial terraforming: the pylons are lowered out of the bay, turn upright and come down on braking thrusters; they anchor, fire their beams, and the toxic storm clears in rings over ocean and green land. The sun breaks over the edge, the camera skims the new coast while the living land runs out to the horizon, then rises until the whole blue and green world lies below.",
     Component: TerraformerVictoryOutro2,
   },
   {
@@ -82,6 +82,7 @@ export const OUTROS: OutroDef[] = [
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
   { id: "orbital-first", of: "orbital", name: "Orbital Claim, first version", note: "The film as it was before 24 December 2026, with each Company's own ship, kept unchanged to compare with the new one.", Component: OrbitalClaimFirstOutro },
   { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
+  { id: "terraformer2-first", of: "terraformer2", name: "Terraformer 2.0, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: TerraformerVictoryOutro2First },
   { id: "starchart-first", of: "starchart", name: "Star Chart, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: StarChartFirstOutro },
   { id: "sunforge-first", of: "sunforge", name: "Sunforge, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SunforgeFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },

@@ -1253,6 +1253,8 @@ note: Deployment and descent (first pylon out of the bay to first anchor) take a
       pylons (1 to 12). Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
 note: CHANGED 2026-11-17 round 3 (designer: "once they start to brake, push them down"): the
       plumes fire down (they pointed up before).
+note: CHANGED 2026-12-24 (designer: better visuals, longer victory outros): redrawn in high detail with two more
+      scenes, Debrief at 18.8 s; see batch 14 T14_ANIM_15. The film described here is kept as "Terraformer 2.0, first version".
 
 id: T13_OUT_09
 title: Terraformer 2.0: the pylon

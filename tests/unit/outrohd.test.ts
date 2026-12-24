@@ -13,6 +13,9 @@ import { buildWorks, placeWorks } from "../../src/web/outro/orbital/towers.js";
 import { buildShell } from "../../src/web/outro/victory/forgeShell.js";
 import { buildPanels, buildSphere, lockTime } from "../../src/web/outro/victory/sunforge/panels.js";
 import { FORGE, FORGE_TILES } from "../../src/web/outro/victory/timeline.js";
+import { DAWN, dawnAct, firstDawnTime, lifePercent, lifeReach, sunUp } from "../../src/web/outro/terraformer2/dawn.js";
+import * as TERRA from "../../src/web/outro/terraformer2/timeline.js";
+import { buildBay, buildPylon, buildWing } from "../../src/web/outro/terraformer2/pylon.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -28,8 +31,9 @@ it("keeps each first version for comparison only", () => {
     for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);
     const card = (id: string) => GALLERY_ITEMS.find((i) => i.id === `outro-${id}`)!;
     expect(card(f.id).tag).toBe("Comparison only");
-    // Homecoming and Orbital Claim were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
+    // Homecoming, Orbital Claim and Terraformer 2.0 were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
     if (f.of === "homecoming") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([HOME.DEBRIEF_AT, HOMEWARD.DEBRIEF_AT]);
+    else if (f.of === "terraformer2") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([TERRA.DEBRIEF_AT, DAWN.DEBRIEF_AT]);
     else if (f.of === "orbital") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([ORBITAL.DEBRIEF_AT, CLAIM.DEBRIEF_AT]);
     else expect(card(f.id).seconds).toBe(card(f.of).seconds);
   }
@@ -191,4 +195,27 @@ it("builds Sunforge's panels: every tile, locked in its act, sound numbers, unit
     expect(at).toBeLessThanOrEqual(tl.key < 0 ? FORGE.PANEL_END : FORGE.KEY_END);
   }
   expect(buildSphere(4, 8).length / 45).toBe(4 * 8 * 2);
+});
+
+it("goes on with Terraformer 2.0 after the last pylon: sunrise, then a living world, 16 to 25 seconds", () => {
+  expect(DAWN.FILM_SECONDS).toBeGreaterThanOrEqual(16);
+  expect(DAWN.FILM_SECONDS).toBeLessThanOrEqual(25);
+  expect([...DAWN.ACT_AT].slice(0, 3)).toEqual([...TERRA.ACT_AT].slice(0, 3));
+  for (const n of [1, 7, 12]) expect(TERRA.anchorTimes(n).at(-1)! + TERRA.BEAM_DELAY).toBeLessThan(DAWN.ACT_AT[3]);
+  expect([0, 4.2, 9, 12.4, 16.2, 40].map(dawnAct)).toEqual([1, 2, 3, 4, 5, 5]);
+  expect([sunUp(DAWN.SUN_AT), sunUp(DAWN.SUN_FULL), lifeReach(DAWN.WAVE_AT), lifePercent(DAWN.WAVE_FULL)]).toEqual([0, 1, 0, 100]);
+  for (let t = DAWN.WAVE_AT; t < DAWN.WAVE_FULL; t += 0.1) expect(lifeReach(t + 0.1)).toBeGreaterThan(lifeReach(t));
+  // The first film, where it takes over: the same moments until the pylons stand, its card with this one's.
+  for (const t of [0, 4.2, 9.15, 11.7]) expect(firstDawnTime(t)).toBe(t);
+  expect(firstDawnTime(DAWN.DEBRIEF_AT)).toBeCloseTo(TERRA.DEBRIEF_AT);
+  for (let t = 0; t < 30; t += 0.05) expect(firstDawnTime(t + 0.05)).toBeGreaterThan(firstDawnTime(t));
+});
+
+it("builds Terraformer 2.0's pylon, wing and bay: whole triangles, sound numbers", () => {
+  const { frame, door } = buildBay();
+  for (const d of [buildPylon([0.1, 1, 0.6], [0.5, 0.2, 0.1]), buildWing([0.1, 1, 0.6]), frame, door]) {
+    expect(d.length).toBeGreaterThan(45);
+    expect(d.length % 45).toBe(0);
+    expect(d.every(Number.isFinite)).toBe(true);
+  }
 });

@@ -266,3 +266,12 @@ Prompts that worked:
 - Jump: "A massive capital starship jumping to faster than light right in front of the camera: an immediate gigantic deep boom, space itself bending with a huge low pitch dive, then a long rolling sub bass rumble fading into the distance, enormous weight, movie theatre low end, no hiss, no crackle, no high whoosh"
 - Jump charge: "A huge starship jump drive gathering power: a deep throbbing engine hum that swells steadily louder and slowly rises in pitch over two seconds, heavy sub bass pulses getting faster, stops at full power, warm and massive, no whine, no crackle, no hiss"
 - Grid sweep (Orbital Claim, for approval): "A vast energy grid powering up and sweeping out across a planet: a deep smooth synth power-up hum that swells outward and settles, thick warm low tones, heavy sub bass, clean and continuous, no crackle, no electric sparks, no zaps, no rustle, no hiss, cinematic sci-fi"
+
+### Terraformer 2.0, the longer film (2026-12-24)
+
+21.0 s, Debrief at 18.8 s (`src/web/outro/terraformer2/dawn.ts`). Everything up to 12.1 s is as before (doors 0.45 s, thrusters from 3.65 s, upper air 6.3 s, pylons anchor from 9.15 s, each beam 0.35 s later); the last chord is now at 17.2 s. New names, no files yet:
+
+| Name | When | What happens |
+| --- | --- | --- |
+| `sfx-world-dawn` | 12.4 s, about 3 s | The sun breaks over the edge of the world, warm light floods in |
+| `sfx-world-wave` | 13.0 s, 5.4 s long, deep and rolling away | A wave of living land and sea runs from the sector to the horizon |
