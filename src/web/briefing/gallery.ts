@@ -120,10 +120,11 @@ const OUTRO_SHOTS: Record<string, readonly number[]> = {
   "voidseal-first": [6.8, 12.4, 19.0],
   terraformer: [3.0, 6.0, 8.2],
   signal: [2.5, 4.6, 6.0],
-  withdrawal: [1.38, 3.35, 6.45],
+  withdrawal: [1.6, 5.8, 6.5],
+  "withdrawal-first": [1.38, 3.35, 6.45],
 };
 
-const victory: GalleryItem[] = [...OUTROS, ...FIRST_OUTROS].map((o) => ({
+const victory: GalleryItem[] = [...OUTROS, ...FIRST_OUTROS.filter((o) => o.kind !== "loss")].map((o) => ({
   id: `outro-${o.id}`,
   name: o.name,
   note: o.note,
@@ -133,12 +134,13 @@ const victory: GalleryItem[] = [...OUTROS, ...FIRST_OUTROS].map((o) => ({
   ...(OUTRO_SHOTS[o.id] ? { shots: OUTRO_SHOTS[o.id] } : {}),
 }));
 
-const loss: GalleryItem[] = LOSS_OUTROS.map((o) => ({
+const loss: GalleryItem[] = [...LOSS_OUTROS, ...FIRST_OUTROS.filter((o) => o.kind === "loss")].map((o) => ({
   id: `outro-${o.id}`,
   name: o.name,
   note: o.note,
-  seconds: OUTRO_SECONDS[o.id] ?? 11,
+  seconds: OUTRO_SECONDS[o.id.replace(/-first$/, "")] ?? 11,
   play: { kind: "outro", outro: o.id } as const,
+  ...(o.id.endsWith("-first") ? { tag: "Comparison only" } : {}),
   ...(OUTRO_SHOTS[o.id] ? { shots: OUTRO_SHOTS[o.id] } : {}),
 }));
 

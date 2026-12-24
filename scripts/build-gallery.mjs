@@ -32,7 +32,7 @@ const url = `http://localhost:${PORT}`;
 const LEAD = { kill: 1.1, win: 2.1, outro: 0.2, missionIntro: 0.1, gate: 0 };
 
 /** The high-detail outros (outro/hd). */
-const HELD = ["outro-voidseal", "outro-homecoming"];
+const HELD = ["outro-voidseal", "outro-homecoming", "outro-withdrawal"];
 
 const browser = await chromium.launch();
 let made = 0;

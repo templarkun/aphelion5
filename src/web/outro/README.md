@@ -34,7 +34,7 @@ cues, "Tap twice to skip", the Debrief); captions and the card's accent a muted 
 | Outro | What it is |
 | --- | --- |
 | `signal` | Signal Lost, about 10.4 s (`loss/signal.ts`): the Flagship's tactical display, a tilted sector of 61 hexes in the Company's colour; crimson swarms pour in and the hexes fall, outer ring first; the link fails and the display tears (slices, ghost, static, blackouts); the last beacon dies and the display collapses to a line, then a point; "NO SIGNAL", embers. |
-| `withdrawal` | Withdrawal, about 11 s (`loss/withdrawal.ts`): high orbit over the planet's night side; crimson veins (particle streams) spread and the Company's lights go out; twelve craft climb to the Flagship under fire, one is lost; the jump drive gathers light, a flash, the ship is gone; debris over the burning world. |
+| `withdrawal` | (Redrawn in high detail 2026-12-24, same story and moments; the film before it is `withdrawal-first`, gallery only.) Withdrawal, about 11 s (`loss/withdrawal/`): high orbit over the planet's night side; crimson veins (particle streams) spread and the Company's lights go out; twelve craft climb to the Flagship under fire, one is lost; the jump drive gathers light, a flash, the ship is gone; debris over the burning world. |
 
 ## What every outro is given (`types.ts`)
 
@@ -92,7 +92,7 @@ LossOutro.tsx                the two loss outros' page (Signal Lost, Withdrawal)
 loss/timeline.ts             both loss films' seconds, the random pick, the display's sectors, the craft
 loss/kit.ts                  light sprites, grain, vignette, where the picture's middle goes once the card is in
 loss/signal.ts               Signal Lost: the display, swarms, falls, the tear, the collapse
-loss/withdrawal.ts           Withdrawal: planet, veins, lights, the plain hull, craft, flak, jump, debris
+loss/withdrawal/             Withdrawal: hd.ts the high-detail film, shaders.ts the lost world and the wounds of the hull; first.ts the film before it
 orbital/timeline.ts          Orbital: when things happen (seconds)
 orbital/globe.ts             Orbital: the intro's planet for a moving camera; the sector's place on it; points of the grid on the ground
 orbital/flagship.ts          Orbital: the Company's Flagship as a lit solid, in its outline from the Vessel screen; the clamps, the thrusters

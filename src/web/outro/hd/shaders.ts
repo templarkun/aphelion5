@@ -9,6 +9,22 @@ float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); retur
 float fb(vec3 p){ return texture(tV,p).r*.52+texture(tV,p*2.13+.31).g*.28+texture(tV,p*4.7+.17).b*.14+texture(tV,p*9.7).a*.06; }
 `;
 
+/** Stars and a far band of them, cut by dust (needs `px`, `T` and BLOCK). */
+export const STARS = `vec3 stars(vec3 d){ vec3 s=vec3(0.);
+  for(int k=0;k<3;k++){ float g=k==0?95.:k==1?210.:420.; vec3 a=abs(d); vec2 q=a.x>a.y&&a.x>a.z?d.yz/d.x:a.y>a.z?d.xz/d.y:d.xy/d.z; q=q*g+float(k)*37.; vec2 i=floor(q); float r=h21(i+3.1);
+    if(r>(k==2?.978:.962)){ vec2 c=vec2(h21(i+7.),h21(i+17.))*.6+.2; float w=max(px*g*.85,.045); float l=length(fract(q)-c); float m=pow(h21(i+29.),9.)*(k==0?14.:5.)+(k==2?.025:.05); float tw=.85+.15*sin(T*(1.+3.*r)+r*90.);
+      s+=mix(vec3(.66,.80,1.),vec3(1.,.80,.58),step(.70,h21(i+41.)))*m*tw*(exp(-l*l/(w*w))+(m>2.5?.05*exp(-l*l/(w*w*22.)):0.)); } }
+  float f1=fb(d*.55+4.),f2=fb(d*1.3+11.); float band=exp(-pow(dot(d,normalize(vec3(.30,.62,.72)))+.12*(f1-.5),2.)*12.);
+  s+=band*(vec3(.020,.032,.070)*(.3+2.4*f1)+vec3(.075,.040,.040)*pow(f2,2.)*1.6)*(1.-.85*smoothstep(.50,.66,fb(d*.9+vec3(0.,7.,2.))+.10*(f2-.5)))+vec3(.0022,.0032,.0070)*(.5+1.4*f1);
+  return s; }
+`;
+/** A world's city lights (needs BLOCK). */
+export const LAMPS = `// City lights: points on a grid that thins out where nobody lives, at two sizes, and the roads between.
+float lamps(vec2 p,float K,float fw,float dens){ vec2 q=p*K; float f=fw*K; vec2 i=floor(q); float s=0.; float w=max(.16,f*.8);
+  if(f<1.4) for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=i+vec2(x,y); float r=h21(c+K); if(r<dens){ vec2 at=c+.15+.7*vec2(h21(c+7.1),h21(c+13.7)); vec2 e=q-at; s+=(.35+2.2*pow(h21(c+23.),4.))*exp(-dot(e,e)/(w*w)); } }
+  return mix(s*min(1.,.03/(w*w)+.15),dens*.10,smoothstep(.5,1.4,f)); }
+`;
+
 /** The finished picture: spill, rays of light past the ship, the wave bending the picture, film tone, grain. */
 export const FINAL_FS = `
 in vec2 uv; out vec4 o; uniform sampler2D t,b1,b2; uniform vec2 res,eyeUV; uniform vec3 rayCol,flashCol; uniform float T,rays,flash,shake,open,ripple,rippleK,vig,desat;

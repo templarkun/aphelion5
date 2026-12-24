@@ -11,7 +11,7 @@ import { TerraformerVictoryOutro } from "./TerraformerVictoryOutro.js";
 import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
-import { SignalLostOutro, WithdrawalOutro } from "./LossOutro.js";
+import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
 import { HomecomingFirstOutro, HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
@@ -77,11 +77,12 @@ export const OUTROS: OutroDef[] = [
 
 /**
  * Earlier versions of outros drawn anew (designer 2026-12-24), unchanged, to compare with in the Animations
- * gallery only: a won Campaign never plays one.
+ * gallery only: no game ever plays one.
  */
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
   { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
+  { id: "withdrawal-first", of: "withdrawal", name: "Withdrawal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: WithdrawalFirstOutro, kind: "loss" },
 ];
 
 /** The first in the list, used only when nothing else fits (an empty pool). */
@@ -113,7 +114,7 @@ export const LOSS_OUTROS: OutroDef[] = [
   {
     id: "withdrawal",
     name: "Withdrawal",
-    note: "The capital ship over the lost planet: siege lances and seeker swarms tear into it while the evacuation craft climb, every hit shakes the picture and leaves a burning breach; the hull is breached amidships, the jump, wreckage drifting over the burning world.",
+    note: "The capital ship over a world whose lights go out under spreading veins of heat: siege lances and seeker swarms tear burning breaches into her hull while the evacuation craft climb, every hit shakes the picture; the hull is breached amidships, the jump, her wreckage drifting over the burning world.",
     Component: WithdrawalOutro,
     kind: "loss",
   },
@@ -133,5 +134,5 @@ export function outroFor(companyId: string, outroId?: string, r?: number): Outro
 
 /** A lost or conceded game: the loss outro named (System options), else one of the two at random; `r` in 0..1. */
 export function lossOutroFor(outroId?: string, r?: number): OutroDef {
-  return LOSS_OUTROS.find((o) => o.id === outroId) ?? LOSS_OUTROS.find((o) => o.id === pickLossOutro(r)) ?? LOSS_OUTROS[0]!;
+  return [...LOSS_OUTROS, ...FIRST_OUTROS].find((o) => o.kind === "loss" && o.id === outroId) ?? LOSS_OUTROS.find((o) => o.id === pickLossOutro(r)) ?? LOSS_OUTROS[0]!;
 }

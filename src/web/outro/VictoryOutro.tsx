@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
 import { gateBusy, runGate } from "../briefing/Gate.js";
-import { lossOutroFor, LOSS_OUTROS, outroFor } from "./index.js";
+import { FIRST_OUTROS, lossOutroFor, LOSS_OUTROS, outroFor } from "./index.js";
 import { campaignStatsOf, sampleStats } from "./stats.js";
 import { companyTheme } from "./themes.js";
 import { ReturnTo } from "./Debrief.js";
@@ -62,7 +62,7 @@ export function VictoryOutro({ data, state, onLeave }: { data: GameData; state: 
 /** `outro`: which one to show (System options lists them all); none: the Company's own. */
 export function OutroPreview({ data, campaign, company, outro, returnTo, onClose }: { data: GameData; campaign: string; company: string; outro?: string | undefined; returnTo?: string | undefined; onClose: () => void }) {
   // A loss outro is previewed as a lost game (sample numbers: two missions done).
-  const loss = LOSS_OUTROS.some((o) => o.id === outro);
+  const loss = [...LOSS_OUTROS, ...FIRST_OUTROS].some((o) => o.kind === "loss" && o.id === outro);
   const stats = useMemo(() => sampleStats(data, campaign, company, loss ? "lost" : "won"), [data, campaign, company, loss]);
   return <Show company={company} stats={stats} preview outro={outro} returnTo={returnTo} onLeave={onClose} />;
 }

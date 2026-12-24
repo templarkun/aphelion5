@@ -23,12 +23,12 @@
  * colours); the planet is no Campaign's. Everything is worked out from the film time alone.
  */
 
-import { createRenderer, type Lights, type Pose } from "../../briefing/styles/intro2/mesh.js";
-import { buildShip } from "../../briefing/styles/intro2/ship.js";
-import { add, cameraAxes, cross, dot, mul, sub, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
-import type { CompanyTheme } from "../types.js";
-import { BREACH, BREACH_CHAIN, craftEnd, craftLaunch, hash01, shakeAt, veinReach, WITHDRAW, WITHDRAW_HITS } from "./timeline.js";
-import { clamp01, EMBER, frameOf, glow, grain, HOSTILE, lerp, rgba, rgbOf, smooth, sprite, vignette, type LossScene } from "./kit.js";
+import { createRenderer, type Lights, type Pose } from "../../../briefing/styles/intro2/mesh.js";
+import { buildShip } from "../../../briefing/styles/intro2/ship.js";
+import { add, cameraAxes, cross, dot, mul, sub, unit, type V3 } from "../../../briefing/styles/intro2/math3.js";
+import type { CompanyTheme } from "../../types.js";
+import { BREACH, BREACH_CHAIN, craftEnd, craftLaunch, hash01, shakeAt, veinReach, WITHDRAW, WITHDRAW_HITS } from "../timeline.js";
+import { clamp01, EMBER, frameOf, glow, grain, HOSTILE, lerp, rgba, rgbOf, smooth, sprite, vignette, type LossScene } from "../kit.js";
 
 const T = WITHDRAW;
 const DEG = Math.PI / 180;
@@ -41,12 +41,12 @@ const DEEP: C3 = [190, 34, 18];
 const VAPOUR: C3 = [170, 205, 255];
 
 /** Where each hit lands on the ship (the ship's own frame: x to the bow, y up, z to starboard, which faces the camera), the side's outward normal, the breach's radius. */
-interface Spot {
+export interface Spot {
   p: V3;
   n: V3;
   r: number;
 }
-const SPOTS: Spot[] = [
+export const SPOTS: Spot[] = [
   { p: [4.45, -0.05, 1.05], n: [0, 0, 1], r: 0.62 }, // lance: the bow's flank
   { p: [2.05, 0.67, 0.42], n: [0, 1, 0], r: 0.36 }, // swarm 1: the fore deck
   { p: [3.25, 0.6, -0.12], n: [0, 1, 0], r: 0.34 },
@@ -71,7 +71,7 @@ const CHAIN: Spot[] = [
 const BATTERY: Record<number, [number, number]> = { 0: [0.3, -0.66], 4: [-0.2, -0.72], 9: [-0.58, -0.5], 10: [0.08, -0.6] };
 
 /** Every burst on the hull: the hits, then the breach's chain. */
-interface Blast {
+export interface Blast {
   at: number;
   spot: Spot;
   /** 1 a lance, about 0.45 a bolt, 0.6 a chain explosion. */
@@ -79,7 +79,7 @@ interface Blast {
   lance: boolean;
   seed: number;
 }
-const BLASTS: Blast[] = [
+export const BLASTS: Blast[] = [
   ...WITHDRAW_HITS.map((h, i) => ({ at: h.at, spot: SPOTS[i]!, size: h.kind === "lance" ? (i === BREACH ? 1.55 : 1) : 0.45, lance: h.kind === "lance", seed: i * 97 + 11 })),
   ...BREACH_CHAIN.map((c, j) => ({ at: WITHDRAW_HITS[BREACH]!.at + c.after, spot: CHAIN[j]!, size: 0.6, lance: false, seed: 1000 + j * 53 })),
 ];

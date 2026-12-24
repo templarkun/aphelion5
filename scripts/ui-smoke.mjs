@@ -23,8 +23,9 @@ const out = process.argv[3] ?? ".";
 const browser = await chromium.launch();
 // Groups of checks (designer 2026-11-22: each round runs only the groups it touched, the full set now and then):
 // UI_ONLY=game,intro,outro,pages,celebrate,looks,round23,round24,round25,round26,round29,round30,sound,gallery (any of them, comma-separated).
+// "outro" is three parts that can also run side by side: outro-planet (Terraformer, Surface, Orbital), outro-loss, outro-victory.
 // Not set: every group runs. A group not run counts as passed.
-const GROUPS = ["game", "intro", "outro", "pages", "celebrate", "looks", "round23", "round24", "round25", "round26", "round29", "round30", "sound", "gallery"];
+const GROUPS = ["game", "intro", "outro", "outro-planet", "outro-loss", "outro-victory", "pages", "celebrate", "looks", "round23", "round24", "round25", "round26", "round29", "round30", "sound", "gallery"];
 const ONLY = (process.env.UI_ONLY ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const unknown = ONLY.filter((g) => !GROUPS.includes(g));
 if (unknown.length) { console.error(`UI_ONLY: unknown group(s) ${unknown.join(", ")}; known: ${GROUPS.join(", ")}`); process.exit(2); }
@@ -1267,7 +1268,7 @@ if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "
 // briefing with no game left to resume. System options lists both versions (1.0 kept to compare), each with sample
 // numbers; with reduced motion there is no film, only the Debrief.
 let outroCheck = "skipped (no save)";
-if (runs("outro") && existsSync(`${out}/won-save.json`)) {
+if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`)) {
   const fails = [];
   for (const [w, h] of [[1400, 900], [390, 844]]) {
     const name = w < 600 ? "-phone" : "";
@@ -1346,7 +1347,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.goto(url);
     await briefAt(pg, "campaign");
     await openGallery(pg);
-    const listed = await outroCards(pg); // 8 victory outros + the first versions of Homecoming and Void Seal (2026-12-24) + 2 loss outros, on the Animations gallery (System options lists none since 2026-12-01)
+    const listed = await outroCards(pg); // 8 victory outros + the first versions of Homecoming, Void Seal and Withdrawal (2026-12-24) + 2 loss outros, on the Animations gallery (System options lists none since 2026-12-01)
     await playOutro(pg, version);
     const shown = await pg.waitForSelector(`[data-outro=${version}]`, { timeout: 4000 }).then(() => true, () => false);
     const badge = await pg.locator(".ou-preview").count();
@@ -1369,7 +1370,7 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator('.brief[data-step=campaign]').count()) === 1;
     await pg.close();
-    if (!(shown && listed === 12 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
+    if (!(shown && listed === 13 && badge === 1 && act === "1" && debrief && back)) fails.push(`preview of ${version} in ${style}: shown ${shown}, listed ${listed}, badge ${badge}, act ${act}, debrief ${debrief}, back ${back}`);
   }
   // Surface Terraform (designer 2026-11-19), from System options: at 1400 px the whole film untouched (four acts in order, three
   // spires firing, the Debrief by itself beside the valley at about 10.6 s); at 1100 px pictures of it on its way (nothing timed);
@@ -1537,8 +1538,8 @@ if (runs("outro") && existsSync(`${out}/won-save.json`)) {
   outroCheck = fails.length ? `failed (${fails.join(" | ")})` : "ok";
 }
 // The statistics page and the Campaign editor (designer 2026-11-18): scripts/ui-pages.mjs.
-const lossCheck = runs("outro") ? await runLossCheck(browser, url, out) : "skipped (not asked for)";
-const victoryCheck = runs("outro") ? await runVictoryCheck(browser, url, out) : "skipped (not asked for)";
+const lossCheck = runs("outro") || runs("outro-loss") ? await runLossCheck(browser, url, out) : "skipped (not asked for)";
+const victoryCheck = runs("outro") || runs("outro-victory") ? await runVictoryCheck(browser, url, out) : "skipped (not asked for)";
 const pagesCheck = runs("pages") ? await runPagesCheck(browser, url, out) : "skipped (not asked for)";
 // The Campaign editor round and its mission playtest (designer 2026-11-27): scripts/ui-playtest.mjs.
 const playtestCheck = runs("pages") ? await runPlaytestCheck(browser, url, out) : "skipped (not asked for)";
@@ -1562,5 +1563,5 @@ await browser.close();
 const game = runs("game");
 const gameChecks = [rowCheck, energyCheck, dragCheck, drag2Check, m03Check, bay3Check, stackCheck, damagePickCheck, bayDragCheck, takeCheck, anomalyCheck, moduleCheck, m01Check, nodeCheck, fillCheck, greyCheck, modDragCheck, orderDragCheck, flareChipCheck, fxCheck, damageCheck, pickCheck, repairCheck, upgradeCheck, motionCheck, askCheck, restCheck];
 const gameOk = !game || (gameChecks.every((x) => x === "ok") && noMenu && rotateShown && !!facingKept && closedByOutside && bubbles && raised && breathing && (tapThrough === "ok" || tapThrough === "only one Dark sector") && !!popupTitle?.startsWith("Dark sector") && scrollW <= 390);
-const groupOk = [["intro", introCheck], ["intro", styleCheck], ["outro", outroCheck], ["outro", lossCheck], ["outro", victoryCheck], ["pages", pagesCheck], ["pages", playtestCheck], ["celebrate", celebrateCheck], ["looks", looksCheck], ["round23", round23Check], ["round24", round24Check], ["round25", round25Check], ["round26", round26Check], ["round29", round29Check], ["round30", round30Check], ["sound", soundCheck], ["gallery", galleryCheck]].every(([g, x]) => !runs(g) || x === "ok");
+const groupOk = [["intro", introCheck], ["intro", styleCheck], ["outro", outroCheck], ["outro", lossCheck], ["outro", victoryCheck], ["outro-planet", outroCheck], ["outro-loss", lossCheck], ["outro-victory", victoryCheck], ["pages", pagesCheck], ["pages", playtestCheck], ["celebrate", celebrateCheck], ["looks", looksCheck], ["round23", round23Check], ["round24", round24Check], ["round25", round25Check], ["round26", round26Check], ["round29", round29Check], ["round30", round30Check], ["sound", soundCheck], ["gallery", galleryCheck]].every(([g, x]) => !runs(g) || x === "ok");
 if (errors.length || !gameOk || !groupOk) process.exit(1);

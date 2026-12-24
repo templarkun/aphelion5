@@ -4,23 +4,12 @@
  * Lengths of the planet are in its radii. Looks only.
  */
 
-import { BLOCK } from "../../hd/shaders.js";
+import { BLOCK, LAMPS, STARS } from "../../hd/shaders.js";
 
 export const HOME_SKY_FS = `
 in vec2 uv; out vec4 o; uniform mat3 cam; uniform vec4 lens; uniform vec3 Pc,dayD,own,own2,glowC,moonD; uniform float px,T,fest,flashK; uniform vec3 flashC;
 ${BLOCK}
-vec3 stars(vec3 d){ vec3 s=vec3(0.);
-  for(int k=0;k<3;k++){ float g=k==0?95.:k==1?210.:420.; vec3 a=abs(d); vec2 q=a.x>a.y&&a.x>a.z?d.yz/d.x:a.y>a.z?d.xz/d.y:d.xy/d.z; q=q*g+float(k)*37.; vec2 i=floor(q); float r=h21(i+3.1);
-    if(r>(k==2?.978:.962)){ vec2 c=vec2(h21(i+7.),h21(i+17.))*.6+.2; float w=max(px*g*.85,.045); float l=length(fract(q)-c); float m=pow(h21(i+29.),9.)*(k==0?14.:5.)+(k==2?.025:.05); float tw=.85+.15*sin(T*(1.+3.*r)+r*90.);
-      s+=mix(vec3(.66,.80,1.),vec3(1.,.80,.58),step(.70,h21(i+41.)))*m*tw*(exp(-l*l/(w*w))+(m>2.5?.05*exp(-l*l/(w*w*22.)):0.)); } }
-  float f1=fb(d*.55+4.),f2=fb(d*1.3+11.); float band=exp(-pow(dot(d,normalize(vec3(.30,.62,.72)))+.12*(f1-.5),2.)*12.);
-  s+=band*(vec3(.020,.032,.070)*(.3+2.4*f1)+vec3(.075,.040,.040)*pow(f2,2.)*1.6)*(1.-.85*smoothstep(.50,.66,fb(d*.9+vec3(0.,7.,2.))+.10*(f2-.5)))+vec3(.0022,.0032,.0070)*(.5+1.4*f1);
-  return s; }
-// City lights: points on a grid that thins out where nobody lives, at two sizes, and the roads between.
-float lamps(vec2 p,float K,float fw,float dens){ vec2 q=p*K; float f=fw*K; vec2 i=floor(q); float s=0.; float w=max(.16,f*.8);
-  if(f<1.4) for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=i+vec2(x,y); float r=h21(c+K); if(r<dens){ vec2 at=c+.15+.7*vec2(h21(c+7.1),h21(c+13.7)); vec2 e=q-at; s+=(.35+2.2*pow(h21(c+23.),4.))*exp(-dot(e,e)/(w*w)); } }
-  return mix(s*min(1.,.03/(w*w)+.15),dens*.10,smoothstep(.5,1.4,f)); }
-vec3 airCol(float day){ return mix(mix(vec3(.05,.07,.26),vec3(1.,.42,.14),smoothstep(-.10,-.005,day)),vec3(.32,.58,1.),smoothstep(.0,.12,day)); }
+${STARS}${LAMPS}vec3 airCol(float day){ return mix(mix(vec3(.05,.07,.26),vec3(1.,.42,.14),smoothstep(-.10,-.005,day)),vec3(.32,.58,1.),smoothstep(.0,.12,day)); }
 void main(){
   vec3 d=cam*normalize(vec3(uv*lens.xy+lens.zw,1.)); float CC=dot(Pc,Pc),b=dot(d,Pc),disc=b*b-(CC-1.); float hgt=b<0.?9.:sqrt(max(0.,CC-b*b))-1.; float edge=clamp(hgt/(px*1.4)+.5,0.,1.);
   vec3 sky=vec3(0.),land=vec3(0.);
