@@ -93,7 +93,9 @@ loss/timeline.ts             both loss films' seconds, the random pick, the disp
 loss/kit.ts                  light sprites, grain, vignette, where the picture's middle goes once the card is in
 loss/signal.ts               Signal Lost: the display, swarms, falls, the tear, the collapse
 loss/withdrawal/             Withdrawal: hd.ts the high-detail film, shaders.ts the lost world and the wounds of the hull; first.ts the film before it
-orbital/timeline.ts          Orbital: when things happen (seconds)
+orbital/timeline.ts          Orbital: when things happen (seconds), up to the full grid; the first film's all
+orbital/claim.ts             Orbital, the longer film: when things happen after the grid
+orbital/towers.ts            Orbital, the longer film: what the Company builds, as triangles
 orbital/hd.ts, shaders.ts    Orbital, the high-detail film: ship, clamps, beam, satellites, lattice, readouts; the ground with the grid on it (index.ts: which film plays)
 orbital/globe.ts             Orbital: the intro's planet for a moving camera; the sector's place on it; points of the grid on the ground
 orbital/flagship.ts          Orbital: the Company's Flagship as a lit solid, in its outline from the Vessel screen; the clamps, the thrusters

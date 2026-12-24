@@ -7,6 +7,9 @@ import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/s
 import { HOME } from "../../src/web/outro/victory/timeline.js";
 import { buildCells, buildCrystal } from "../../src/web/outro/victory/homecoming/hardlight.js";
 import { crystalsBy, crystalTimes, crystalTurn, firstTime, guardFormed, guardSet, HOMEWARD, shellClosed, spiral, waveRun, wheelLit } from "../../src/web/outro/victory/homecoming/times.js";
+import { beaconsLit, beaconTimes, buildFront, built, CLAIM, claimAct, dawn, firstClaimTime, worldReach } from "../../src/web/outro/orbital/claim.js";
+import * as ORBITAL from "../../src/web/outro/orbital/timeline.js";
+import { buildWorks, placeWorks } from "../../src/web/outro/orbital/towers.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
 it("keeps each first version for comparison only", () => {
@@ -22,8 +25,9 @@ it("keeps each first version for comparison only", () => {
     for (let r = 0; r <= 1; r += 0.05) expect(pickVictoryOutro(r)).not.toBe(f.id);
     const card = (id: string) => GALLERY_ITEMS.find((i) => i.id === `outro-${id}`)!;
     expect(card(f.id).tag).toBe("Comparison only");
-    // Homecoming was made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); its first version was not.
+    // Homecoming and Orbital Claim were made longer (designer 2026-12-24: 16 to 25 seconds, with scenes of its own); their first versions were not.
     if (f.of === "homecoming") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([HOME.DEBRIEF_AT, HOMEWARD.DEBRIEF_AT]);
+    else if (f.of === "orbital") expect([card(f.id).seconds, card(f.of).seconds]).toEqual([ORBITAL.DEBRIEF_AT, CLAIM.DEBRIEF_AT]);
     else expect(card(f.id).seconds).toBe(card(f.of).seconds);
   }
 });
@@ -127,4 +131,42 @@ it("builds the crystals and the shell's cells: whole triangles, sound numbers, u
     for (let i = 0; i < d.length; i += 15) expect(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!)).toBeCloseTo(1, 4);
   }
   expect(buildCrystal().length / 45).toBe(6 * 4 + 12 * 3);
+});
+
+it("goes on with Orbital Claim after the grid: built, beacons, sunrise, 16 to 25 seconds", () => {
+  expect(CLAIM.FILM_SECONDS).toBeGreaterThanOrEqual(16);
+  expect(CLAIM.FILM_SECONDS).toBeLessThanOrEqual(25);
+  expect([...CLAIM.ACT_AT].slice(0, 3)).toEqual([...ORBITAL.ACT_AT].slice(0, 3));
+  expect(CLAIM.ACT_AT[3]).toBeGreaterThan(ORBITAL.GRID_FULL);
+  expect([0, 3, 6.5, 9.8, 15.2, 30].map(claimAct)).toEqual([1, 2, 3, 4, 5, 5]);
+  expect([built(CLAIM.BUILD_AT), built(CLAIM.BUILD_FULL)]).toEqual([0, 1]);
+  expect(claimAct(CLAIM.BUILD_FULL)).toBe(4);
+  expect(buildFront(CLAIM.BUILD_FULL)).toBeGreaterThanOrEqual(CLAIM.BUILD_REACH + CLAIM.BUILD_DEPTH);
+  for (const n of [1, 2, 7, 12]) {
+    const b = beaconTimes(n);
+    expect(b.length).toBe(n);
+    for (const x of b) expect(claimAct(x)).toBe(5);
+    expect(beaconsLit(CLAIM.DEBRIEF_AT, n)).toBe(n);
+  }
+  expect([worldReach(CLAIM.WORLD_AT), worldReach(CLAIM.DEBRIEF_AT), dawn(CLAIM.DAWN_AT), dawn(CLAIM.STILL_AT)]).toEqual([0, 1, 0, 1]);
+  // The first film, where it takes over: the same moments until the grid is full, its card with this one's.
+  for (const t of [0, 0.7, 5.65, 9.4]) expect(firstClaimTime(t)).toBe(t);
+  expect(firstClaimTime(CLAIM.DEBRIEF_AT)).toBeCloseTo(ORBITAL.DEBRIEF_AT);
+  for (let t = 0; t < 30; t += 0.05) expect(firstClaimTime(t + 0.05)).toBeGreaterThan(firstClaimTime(t));
+});
+
+it("builds one work to a hexagon, none where nothing may stand", () => {
+  const all = placeWorks(4, CLAIM.BUILD_REACH, () => false);
+  const some = placeWorks(4, CLAIM.BUILD_REACH, (a) => a > 0);
+  expect(all.length).toBeGreaterThan(120);
+  expect(some.every((w) => w.a <= 0)).toBe(true);
+  expect(new Set(all.map((w) => `${w.a.toFixed(2)},${w.b.toFixed(2)}`)).size).toBe(all.length);
+  const d = buildWorks(all);
+  expect(d.length % 45).toBe(0);
+  let bad = 0;
+  for (let i = 0; i < d.length; i += 15) {
+    if (!(Math.abs(Math.hypot(d[i + 3]!, d[i + 4]!, d[i + 5]!) - 1) < 1e-3)) bad++;
+    for (let k = 0; k < 15; k++) if (!Number.isFinite(d[i + k]!)) bad++;
+  }
+  expect(bad).toBe(0);
 });

@@ -240,3 +240,13 @@ Not wanted: orchestral / choir / taiko / brass fanfares, anything "won a maratho
 | `sfx-home-crystal` | 8.7-11.3 s, one per mission won | The stream hardens into a glassy crystal beside the station |
 | `sfx-home-shell` | 15.1 s, 2.1 s long, building up | The crystals race round the station and a shell of hexagonal energy cells closes about it |
 | `sfx-home-wave` | 17.4 s, the film's peak, deep bass, rings out about 3 s | The shell beats once; a wave of light runs over the whole planet and its cities light up |
+
+### Orbital Claim, the longer film (2026-12-24)
+
+20.8 s, Debrief at 18.8 s (`src/web/outro/orbital/claim.ts`). Everything up to 9.4 s is as before (beam 0.7 s, clamps 5.65 s, grid 7.6 s, "ASSET SECURED" 8.9 s); the last chord is now at 17.8 s. New names, no files yet:
+
+| Name | When | What happens |
+| --- | --- | --- |
+| `sfx-claim-build` | 10.0 s, 3.8 s long, deep and rolling outwards | Spires of metal and light push up out of the ground in a wave, white-hot at the foot |
+| `sfx-claim-beacon` | 15.7-17.6 s, one per mission won | A far-off beacon beam lights on the horizon, a ring of light over the ground |
+| `sfx-claim-dawn` | 16.8 s, swelling to 20.2 s | The sun comes up over the claimed world |

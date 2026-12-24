@@ -36,7 +36,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-19: the fourth, a corporate-military claim from orbit. In System options only until the designer says.
     id: "orbital",
     name: "Orbital Claim",
-    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the capital ship glides in over it and her clamps close on it; twelve relay satellites weave a lattice and a wave of hexagonal borders sweeps over the curve of the ground, the Company's lights coming up inside.",
+    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the capital ship glides in over it and her clamps close on it; twelve relay satellites weave a lattice and a wave of hexagonal borders sweeps over the curve of the ground, the Company's lights coming up inside. Then the Company builds: spires of blades and light rise hexagon by hexagon while the camera flies low between them; a beacon for each mission won lights along the horizon, the grid runs round the world, and the sun comes up over it.",
     Component: OrbitalClaimOutro,
   },
   {

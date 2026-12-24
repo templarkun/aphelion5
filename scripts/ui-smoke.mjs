@@ -1457,7 +1457,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
   }
   // Orbital Claim (designer 2026-11-19), from System options: at 1400 px the whole film untouched (four acts in order, the
   // clamps locked, twelve satellites in the lattice, ASSET SECURED, the Debrief by itself beside ship and planet at about
-  // 10.1 s); at 1100 px pictures of it on its way (nothing timed); at 390 px two taps skip it and the card lies along the foot.
+  // 18.8 s); at 1100 px pictures of it on its way (nothing timed); at 390 px two taps skip it and the card lies along the foot.
   for (const [w, h] of [[1400, 900], [1100, 760], [390, 844]]) {
     const pg = await plainPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     pg.on("pageerror", (e) => errors.push(e.message));
@@ -1469,16 +1469,16 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     const t0 = Date.now();
     const at = async (k) => (await pg.locator("[data-outro]").getAttribute(k).catch(() => null)) ?? "";
     const skip = await pg.locator("[data-action=outro-skip]").count();
-    let acts = "1234";
+    let acts = "12345";
     let filmMs = 0;
-    let claimed = "1/12/1";
+    let claimed = "1/12/1/100/7";
     if (w === 1400) {
       await pg.waitForSelector("[data-outro][data-phase=debrief]", { timeout: 30000 }).catch(() => {});
       filmMs = Date.now() - t0;
       acts = await at("data-acts");
-      claimed = `${await at("data-locked")}/${await at("data-sats")}/${await at("data-secured")}`;
+      claimed = `${await at("data-locked")}/${await at("data-sats")}/${await at("data-secured")}/${await at("data-works")}/${await at("data-beacons")}`;
     } else if (w === 1100) {
-      for (const [i, sec] of [1.8, 5.9, 8.6].entries()) {
+      for (const [i, sec] of [1.8, 5.9, 8.6, 12.8].entries()) {
         await pg.waitForTimeout(Math.max(0, sec * 1000 - (Date.now() - t0)));
         await pg.screenshot({ path: `${out}/ui-outro-orbital-${i + 1}.png` });
       }
@@ -1501,7 +1501,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 6000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0 && (await pg.locator(".brief[data-step=campaign]").count()) === 1;
     await pg.close();
-    const ok = shown && /^play orbital claim$/i.test(label) && /orbital claim/i.test(badge) && skip === 1 && debrief && room && acts === "1234" && claimed === "1/12/1" && (w !== 1400 || (filmMs > 9000 && filmMs < 24000)) &&
+    const ok = shown && /^play orbital claim$/i.test(label) && /orbital claim/i.test(badge) && skip === 1 && debrief && room && acts === "12345" && claimed === "1/12/1/100/7" && (w !== 1400 || (filmMs > 17000 && filmMs < 34000)) &&
       /campaign debrief/.test(text) && /final score/.test(text) && /return to gallery/.test(text) && back && sw <= w + 2;
     if (!ok) fails.push(`Orbital Claim at ${w} px: shown ${shown}, label "${label}", badge "${badge}", skip ${skip}, acts ${acts}, locked/sats/secured ${claimed}, film ${filmMs} ms, debrief ${debrief}, room ${room} (${JSON.stringify(card)}), back ${back}, width ${sw}`);
   }
@@ -1563,7 +1563,7 @@ if ((runs("outro") || runs("outro-planet")) && existsSync(`${out}/won-save.json`
     await pg.waitForSelector("[data-outro]", { state: "detached", timeout: 3000 }).catch(() => {});
     const back = (await pg.locator("[data-outro]").count()) === 0;
     await pg.close();
-    if (!(debrief && skip === 0 && act === "4" && locked === "1" && sats === "12" && secured === "1" && back)) fails.push(`Orbital Claim, reduced motion: debrief ${debrief}, skip ${skip}, act ${act}, locked ${locked}, sats ${sats}, secured ${secured}, back ${back}`);
+    if (!(debrief && skip === 0 && act === "5" && locked === "1" && sats === "12" && secured === "1" && back)) fails.push(`Orbital Claim, reduced motion: debrief ${debrief}, skip ${skip}, act ${act}, locked ${locked}, sats ${sats}, secured ${secured}, back ${back}`);
   }
   outroCheck = fails.length ? `failed (${fails.join(" | ")})` : "ok";
 }

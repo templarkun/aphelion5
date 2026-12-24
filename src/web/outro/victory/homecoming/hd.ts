@@ -428,7 +428,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
             const far = pts.map(wide);
             const fall = (x: number) => Math.min(1, x * 5) * Math.min(1, (1 - x) * 9 + 0.35);
             // A soft body, three strands wound round it, and grains that run up it.
-            ribbons.strip(pts, (x) => 0.021 * far[Math.round(x * N)]! * (1 - 0.6 * line[Math.round(x * N)]!), (x) => mul(col, 0.34 * fall(x)), 2, hash01(i), 9);
+            ribbons.strip(pts, (x) => 0.021 * far[Math.round(x * N)]! * (1 - 0.6 * line[Math.round(x * N)]!), (x) => mul(col, 0.62 * fall(x)), 0, hash01(i), 9);
             for (const s of span(3)) {
               const strand = pts.map((p, e) => {
                 const an = line[e]! * 21 - t * 5 + (s * TAU) / 3;
@@ -476,7 +476,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
           const pace = (crystalTurn(t) - crystalTurn(t - 0.1)) / 0.1;
           const len = clamp((pace - 0.2) * 0.3) * 0.26;
           if (len > 0.02)
-            for (const s of span(3)) ribbons.strip(span(19).map((e) => add(orbit(i, t - len * (1 - e / 18), 39 + (s - 1) * (0.4 + 1.6 * (1 - e / 18))), [Math.sin(e * 0.5 + s * 2.1 + t * 6) * 1.2 * (1 - e / 18), 0, 0])), (x) => (s === 1 ? 1.5 : 0.75) * (0.25 + 0.75 * x), (x) => mul(mix3(col, white, 0.3 * x), (s === 1 ? 0.26 : 0.34) * x * x * clamp(len * 6)), 2, hash01(i + s * 7), 5);
+            for (const s of span(3)) ribbons.strip(span(19).map((e) => add(orbit(i, t - len * (1 - e / 18), 39 + (s - 1) * (0.4 + 1.6 * (1 - e / 18))), [Math.sin(e * 0.5 + s * 2.1 + t * 6) * 1.2 * (1 - e / 18), 0, 0])), (x) => (s === 1 ? 1.5 : 0.75) * (0.25 + 0.75 * x), (x) => mul(mix3(col, white, 0.3 * x), (s === 1 ? 1.1 : 0.7) * x * x * clamp(len * 6)), 0, hash01(i + s * 7), 5);
           if (len > 0.05)
             for (const e of span(46)) {
               if (!q(hash01(e * 3 + i))) continue;
@@ -499,7 +499,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
                 const next = pts[Math.min(12, Math.round(u * 12) + 1)]!;
                 dots.add(add(mix3(at, next, u * 12 - Math.round(u * 12) + 0.5), mul([hash01(e * 11) - 0.5, hash01(e * 13) - 0.5, hash01(e * 17) - 0.5], 1.6)), 0.16 + 0.14 * hash01(e * 19), mix3(col, white, 0.45), 2.4 * feeds * Math.sin(Math.PI * u) * smooth(0, 0.1, closed));
               }
-              ribbons.strip(pts, () => 0.5, (x) => mul(mix3(col, white, 0.2), 0.2 * feeds * (0.3 + x)), 2, hash01(i * 9 + s), 4, -t * 9);
+              ribbons.strip(pts, () => 0.5, (x) => mul(mix3(col, white, 0.2), 0.8 * feeds * (0.3 + x)), 0, hash01(i * 9 + s), 4, -t * 9);
               dots.add(Q, 1.5, col, 1.1 * feeds, 0.4);
             }
         }

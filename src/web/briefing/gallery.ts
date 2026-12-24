@@ -102,7 +102,8 @@ const intros: GalleryItem[] = [
 const OUTRO_SECONDS: Record<string, number> = {
   terraformer2: 13.2,
   surface: 10.6,
-  orbital: 10.1,
+  orbital: 18.8,
+  "orbital-first": 10.1,
   homecoming: 19.2,
   "homecoming-first": 9.6,
   starchart: 18.0,
@@ -115,7 +116,7 @@ const OUTRO_SECONDS: Record<string, number> = {
 
 /** Picture moments chosen by eye where the default ones miss the film's best moments. */
 const OUTRO_SHOTS: Record<string, readonly number[]> = {
-  orbital: [1.8, 5.9, 9.3],
+  orbital: [5.9, 12.8, 18.4],
   "orbital-first": [3.0, 5.6, 8.1],
   homecoming: [6.6, 11.3, 17.7],
   "homecoming-first": [4.2, 7.4, 8.9],

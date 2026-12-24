@@ -86,6 +86,16 @@ export function playSkyBeamFire(): void {}
 export function playOrbitalLock(): void {}
 /** Act 3: the hexagonal territory grid sweeps out over the region. */
 export function playGridSweep(): void {}
+/** Orbital Claim, the longer film (outro/orbital/claim.ts): the towers rise (3.8 s), one beacon per mission won, the sun comes up. */
+export function playClaimBuild(): void {
+  sfx("claim-build");
+}
+export function playClaimBeacon(_index: number, _of: number): void {
+  sfx("claim-beacon");
+}
+export function playClaimDawn(): void {
+  sfx("claim-dawn");
+}
 /**
  * The loss outros (designer 2026-11-24; src/web/outro/LossOutro.tsx): a lost or conceded game, one of
  * the two at random. Both end with playDefeatResolve. The names are audio batch 3 (docs/audio-hooks.md):

@@ -1690,6 +1690,7 @@ then: the film exactly as it was before 2026-12-24, with each Company's own ship
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
 note: CHANGES T13_OUT_18-23 (batch 13, closed): the film described there is now the first version.
+note: CHANGED 2026-12-24 (designer): the new film goes on after the grid and is longer, see T14_ANIM_12; the first version is unchanged.
 
 id: T14_ANIM_11
 title: Homecoming, longer: no fireworks, the world answers, the station wakes
@@ -1706,3 +1707,17 @@ then: five acts, 21.5 s, the Debrief at 19.2 s. "Jump return": as before. "Honou
       the world and its cities burn in the Company's colours, with aurora along the edge.
 when: System options > "Intro and outro films" > Light, then a won Campaign that plays Homecoming
 then: the first version plays, with its own length (Debrief at 9.6 s), captions and sounds.
+
+id: T14_ANIM_12
+title: Orbital Claim, longer: the Company builds, the world is claimed
+source: designer 2026-12-24 ("orbital claim outro animation looks good. Should we extend it? Or there is nothing to add
+        more?"; 16 to 25 seconds where new scenes fill them; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Orbital Claim"
+then: the same as T14_ANIM_10 up to "ASSET SECURED" (8.9 s). Then "Foundations" (9.8 s): from the tether outwards spires of
+      blades and light rise out of the ground, one to a hexagon, their feet white-hot; the satellites print with beams,
+      pods fall, the lava goes out; the camera flies low between the works, the ship overhead. "World claimed" (15.2 s): seven
+      beacons with their missions' tags light along the horizon, the grid runs on round the world and the sun comes up
+      behind the ship. The Debrief comes at 18.8 s.
+when: System options > "Intro and outro films" > Light, then a won Campaign that plays Orbital Claim
+then: the first version plays, with its own four acts and length (Debrief at 10.1 s).
