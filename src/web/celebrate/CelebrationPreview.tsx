@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
 import { FieldView } from "../FieldView.js";
+import { useFilmCover } from "../film/cover.js";
 import { MissionBar } from "../Mission.js";
 import { CelebrationSkip } from "./CelebrationSkip.js";
 import { type WinShow, winShowOf } from "./detect.js";
@@ -30,6 +31,7 @@ export function CelebrationPreview({ data, company, what, onClose }: { data: Gam
   const shake = useMemo<Shake>(() => (k, now) => shakeRef.current?.(k, now), []);
   const killed = useRef(false);
   const closing = useRef(false);
+  useFilmCover(true);
   const close = (after: number) => {
     if (closing.current) return;
     closing.current = true;

@@ -11,6 +11,7 @@ import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
+import { useFilmCover } from "../film/cover.js";
 import { gateBusy, runGate } from "../briefing/Gate.js";
 import { FIRST_OUTROS, lossOutroFor, LOSS_OUTROS, outroFor } from "./index.js";
 import { campaignStatsOf, sampleStats } from "./stats.js";
@@ -26,6 +27,7 @@ export function hasOutro(state: GameState): boolean {
 
 function Show({ company, stats, preview, outro, returnTo, onLeave }: { company: string; stats: CampaignStats; preview?: boolean; outro?: string | undefined; returnTo?: string | undefined; onLeave: () => void }) {
   const theme = useMemo(() => companyTheme(company), [company]);
+  useFilmCover(true);
   // A loss: one of the two loss outros, picked once at random when the page opens (or the one previewed).
   // Picked once, at random, when the page opens (a won game: one of VICTORY_POOL; a loss: one of the two loss outros).
   // The browser check may name one (`window.__outroPick`) so it knows which film to expect.

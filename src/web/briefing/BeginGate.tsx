@@ -94,7 +94,7 @@ export function BeginGate({ onBegin, onGone }: { onBegin: () => void; onGone: ()
 
   return (
     <button type="button" className={`bf-begin ${out ? "out" : ""}`} data-action="begin" onClick={begin} aria-label="Aphelion 5. Tap to begin.">
-      <AmbientLayer rgb={acc} />
+      <AmbientLayer rgb={acc} inFilm />
       <span className="bf-begin-mark">
         <canvas ref={cv} aria-hidden="true" />
         <Logo size={150} draw />

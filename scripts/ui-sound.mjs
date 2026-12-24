@@ -83,8 +83,17 @@ async function filmSounds(browser, url, errors) {
   await pg.waitForFunction(() => window.__film()?.playing.includes("ambient-film-nebula"), null, { timeout: 8000 }).catch(() => {});
   const sk = await film();
   if (!sk || !sk.playing.includes("music-film-voidseal") || !sk.playing.includes("ambient-film-nebula") || sk.playing.includes("ambient-film-void")) fails.push(`skipped: ${JSON.stringify(sk)}`);
-  await pg.locator(".ou button", { hasText: /Return/ }).click();
+  // Back in the gallery after a skipped film the theme plays again (2026-12-24).
+  const theme = (what) => pg.waitForFunction(() => window.__music().mode === "menu" && window.__music().playing.includes("music-theme"), null, { timeout: 12000 }).catch(() => fails.push(`the theme is not back after ${what}`));
+  await pg.locator(".ou button", { hasText: /Return/ }).click({ timeout: 10000 }).catch(() => fails.push("no Return after a skipped outro"));
   await pg.waitForSelector(".ou", { state: "detached", timeout: 15000 }).catch(() => {});
+  await theme("a skipped outro");
+  await pg.locator('[data-anim-play="intro-intro2-first"]').click();
+  await playing("intro");
+  await pg.locator(".bf-intro").click(at);
+  await pg.locator(".bf-intro").click(at);
+  await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 8000 }).catch(() => fails.push("the intro did not skip"));
+  await theme("a skipped intro");
 
   // The mission intro before the Field (designer 2026-12-24): the main intro's score; the music waits for it.
   await clear();
@@ -103,7 +112,10 @@ async function filmSounds(browser, url, errors) {
   // The short intro of a returning player: the end of the same score; the theme waits.
   const sh = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
   sh.on("pageerror", (e) => errors.push(e.message));
-  await sh.addInitScript(() => localStorage.setItem("aphelion5.intro.intro2", "seen"));
+  await sh.addInitScript(() => {
+    localStorage.setItem("aphelion5.intro", "seen"); // ui-smoke.mjs switches the intro off otherwise
+    localStorage.setItem("aphelion5.intro.intro2", "seen");
+  });
   await sh.goto(url);
   await sh.waitForSelector(".bf-intro[data-intro=short]", { timeout: 20000, state: "attached" }).catch(() => fails.push("no short intro"));
   await sh.locator("[data-action=begin]").click({ timeout: 20000 }).catch(() => fails.push("short intro: no tap to begin"));

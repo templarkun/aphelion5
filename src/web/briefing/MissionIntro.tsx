@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
+import { useFilmCover } from "../film/cover.js";
 import { loreOf } from "./CampaignSelect.js";
 import { gateLeft } from "./Gate.js";
 import { ms } from "./hud.js";
@@ -30,6 +31,7 @@ export function MissionIntro({ data, state, onDone }: { data: GameData; state: G
   const total = ms(MISSION_INTRO_MS);
   const out = ms(OUT_MS);
   const [leaving, setLeaving] = useState(false);
+  useFilmCover(!leaving && total > 0);
   // It starts when the logo gate over it has opened (the last preparation screen closes with one).
   const [go, setGo] = useState(() => gateLeft() <= 0);
   const cv = useRef<HTMLCanvasElement>(null);
