@@ -285,4 +285,4 @@ The designer is not a programmer. Explain in plain words, cite rule sections, ke
 - 2026-12-24 (later): Signal Lost redrawn in high detail, the first version kept in the gallery (see Decisions): every outro is now redrawn. 636 tests passing; browser groups outro, gallery, intro, sound passing; artifact republished. Next: the sound of the longer films, the designer's wishes for them.
 - 2026-12-24 (later): V1's Flagship in 3D on the Vessel screen, V2 flagship concepts (see Decisions). 638 tests passing; browser groups vessel, intro, gallery, pages passing; artifact republished. Next: the designer picks V2's ship; then her 3D model and one switch by Company for all films.
 - 2026-12-24 (later): Void Seal's anchor sounds made anew, the intro's orbit lock louder (see Decisions, "Film sound"). 638 tests passing; browser groups sound, intro passing; artifact republished.
-- 2026-12-24 (later): "Tap to begin", one style (see Decisions). TESTLINE
+- 2026-12-24 (later): "Tap to begin", one style (see Decisions). 638 tests passing; browser groups intro, sound, gallery passing; artifact republished.
