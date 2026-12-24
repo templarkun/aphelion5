@@ -17,7 +17,7 @@
  */
 
 import { filmNow } from "../../../../film/FilmFps.js";
-import { filmChoice, keepLevel, knownLevel, tooSlowHere } from "../../../../film/films.js";
+import { filmChoice, filmRan, knownLevel } from "../../../../film/films.js";
 import { createPace } from "../../../../film/pace.js";
 import { SHARP_FS } from "../../../../film/sharp.js";
 import type { IntroScene } from "../../types.js";
@@ -474,10 +474,7 @@ export function createHdScene(soft = false): HdScene | undefined {
     if (soft || film <= 0 || Math.abs(wall - film) > 20) return;
     pace.note(wall);
     // Chosen by hand, the high-detail film plays however slowly.
-    if (pace.slow === "now" && filmChoice() !== "high") {
-      tooSlowHere();
-      throw new Error("intro film: this device is too slow for it");
-    }
+    if (pace.slow === "now" && filmChoice() !== "high") throw new Error("intro film: this device is too slow for it");
   }
 
   function render(w: number, h: number, dpr: number, t: number, mode: "full" | "short", time: number): { cam: Cam; sh: Shot } {
@@ -858,8 +855,7 @@ export function createHdScene(soft = false): HdScene | undefined {
       }
     },
     dispose() {
-      if (lastWall && !soft) keepLevel(pace.level);
-      if (pace.slow && !soft && filmChoice() !== "high") tooSlowHere();
+      if (lastWall && !soft) filmRan(pace);
       canvas.remove();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

@@ -1629,13 +1629,15 @@ title: Which films play: Automatic, High detail, Light
 source: designer 2026-12-24 ("we may have to have both animations, with the older one ready for weaker devices")
 given: System options > "Intro and outro films"
 when: Automatic (the default)
-then: the high-detail films play; after one that was not smooth even at its lowest detail, this device plays the
-      first versions from the next time on.
+then: the high-detail films play, also on a device that shows only 15 pictures a second; the first versions only where
+      the new films cannot be drawn at all or are far too slow (T14_FILM_06).
 when: Light
 then: the first versions play (the Capital ship intro and every outro redrawn in high detail). The Animations gallery still shows
       the film each card names.
 when: High detail
 then: the high-detail intro plays however slow it is.
+note: CHANGED 2026-12-24 (designer: "Even with just 15fps, I would choose new animations over old"): it used to change
+      to the first versions after one film under 20 pictures a second.
 
 id: T14_FILM_04
 title: The four high-detail outros stay sharp on a slower device
@@ -1643,9 +1645,9 @@ source: designer 2026-12-24 ("compressed look on my iPad"; the same fix as T14_F
 given: Void Seal, Homecoming, Withdrawal or Orbital Claim on a device whose graphics card cannot keep up
 then: the detail goes down in up to three steps, as in T14_FILM_01: fewer points and particles, but lines, windows,
       stars and the film grain stay as fine as the screen, never stretched or blocky. The step that was right is
-      remembered, for the intro too. Still not smooth at the lowest step: the first version plays from the next
-      time on; hopelessly slow: the first version takes over at once, and the Debrief comes as always. With "High
-      detail" chosen in System options the film plays however slow it is.
+      remembered, for the intro too. Far too slow even at the lowest step: T14_FILM_06, and the Debrief comes as
+      always. With "High detail" chosen in System options the film plays however slow it is.
+note: CHANGED 2026-12-24 (designer), see T14_FILM_02.
 then: the FPS counter shows the detail level, the points drawn and the points shown for these outros too.
 
 id: T14_FILM_03
@@ -1923,3 +1925,21 @@ when: an intro, a Mission intro, an outro, a kill, a win or a Salvage milestone 
 then: the film looks and sounds as before; the menu's background, sparks and turning Flagship stop, unseen.
 when: the film ends, or is skipped
 then: the menu is there as it was and moves again at once; its music comes back as before.
+
+id: T14_FILM_06
+title: Automatic keeps the new films unless a device is far too slow for them
+source: designer 2026-12-24 ("one time iPad showed me the old intro. You should lower the cutoff threshold ... Even with just
+        15fps, I would choose new animations over old"; intro and all outros; screen only, no rule change)
+given: System options > "Intro and outro films" > Automatic
+when: a film runs at 15 pictures a second all the way, or starts badly, or stutters for a moment
+then: it plays to its end, and the new films play the next time too.
+when: a film stays under 10 pictures a second for 5 seconds on end at its lowest detail, and the next film does too
+then: this device plays the first versions from then on. One such film alone changes nothing; a good one in between
+      clears it. Choosing Automatic again forgets it.
+when: a film stays under 4 pictures a second for 4 seconds on end
+then: the first version takes over at once, for that film.
+given: a private window or a first visit: nothing is kept from before, the film takes long to get ready
+then: the page waits for it, up to 15 seconds after the tap ("GETTING READY" shows after about a second); the time at "Tap to
+      begin" does not count. Only then the first version plays, that once.
+given: a device the older, stricter rule had put on the first versions
+then: it plays the new films again.

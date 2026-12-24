@@ -96,7 +96,7 @@ export function IntroSequence({ mode, onDone, styleId, first, preview }: { mode:
       if (!start) {
         const soundOn = soundReady.current && audio()?.state === "running";
         if (waiting.current || (begunAt.current && !soundOn && performance.now() - begunAt.current < SOUND_WAIT)) {
-          if (r.width >= 2) scene.warm?.(r.width, r.height, long ? "full" : "short");
+          if (r.width >= 2) scene.warm?.(r.width, r.height, long ? "full" : "short", waiting.current);
           raf = requestAnimationFrame(frame);
           return;
         }

@@ -576,3 +576,7 @@ html.still .fp-svg *, .fp-choice:disabled .fp-svg * { animation: none !important
 /* A film covers the menu (film/cover.ts): nothing of it is drawn or moves until the film leaves. */
 html.film-over .brief > .bf-ambient, html.film-over .bf-fx { display: none; }
 html.film-over .brief *, html.film-over .brief *::before, html.film-over .brief *::after { animation-play-state: paused !important; }
+
+/* A film that is still getting ready (film/patience.ts): a word instead of a black page. */
+html.film-waiting body::after { content: "GETTING READY"; position: fixed; inset: auto 0 46%; z-index: 9999; text-align: center; font: 700 13px/1.4 system-ui, sans-serif; letter-spacing: 0.34em; padding-left: 0.34em; color: #bfe6ff; text-shadow: 0 0 16px rgb(56 189 248 / 0.9); pointer-events: none; animation: bf-waiting 1.8s ease-in-out infinite; }
+@keyframes bf-waiting { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }

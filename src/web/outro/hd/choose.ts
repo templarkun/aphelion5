@@ -6,6 +6,7 @@
 
 import { filmNow } from "../../film/FilmFps.js";
 import { wantsHighDetail } from "../../film/films.js";
+import { createPatience } from "../../film/patience.js";
 import { readPref } from "../../briefing/prefs.js";
 import type { LossScene } from "../loss/kit.js";
 import type { CampaignStats, CompanyTheme } from "../types.js";
@@ -17,14 +18,11 @@ export interface FilmProps {
 }
 export type HdFilm = Omit<LossScene, "warm"> & { warm(wait: boolean): boolean; dispose(): void };
 
-/** How long a film may take to get ready, in ms. */
-const PATIENCE = 5000;
-
 export function chooseFilm<P>(p: P, createHd: (p: P & { soft: boolean }) => HdFilm | undefined, createFirst: (p: P) => LossScene): LossScene {
   const soft = readPref(SOFT) === "1";
   let hd: HdFilm | undefined;
   let first: LossScene | undefined;
-  let since = 0;
+  let patience = createPatience();
   const fallBack = (why: unknown): void => {
     filmNow.note = "";
     console.warn("The high-detail outro cannot be drawn here; the first version plays instead.", why);
@@ -50,10 +48,11 @@ export function chooseFilm<P>(p: P, createHd: (p: P & { soft: boolean }) => HdFi
   };
   return {
     warm() {
-      since ||= performance.now();
-      if (ready(false)) return true;
-      if (soft || performance.now() - since < PATIENCE) return false;
-      fallBack("it took too long to get ready");
+      if (!ready(false)) {
+        if (!patience.over() || soft) return false;
+        fallBack("it took too long to get ready");
+      }
+      patience.done();
       return true;
     },
     draw(g, w, h, t, free, quality) {
@@ -72,7 +71,8 @@ export function chooseFilm<P>(p: P, createHd: (p: P & { soft: boolean }) => HdFi
       hd?.dispose();
       hd = undefined;
       filmNow.note = "";
-      since = 0;
+      patience.done();
+      patience = createPatience();
     },
   };
 }

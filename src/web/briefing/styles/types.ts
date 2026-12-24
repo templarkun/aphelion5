@@ -13,9 +13,10 @@ export interface IntroScene {
   draw(g: CanvasRenderingContext2D, w: number, h: number, t: number, mode: "full" | "short"): void;
   /**
    * Gets ready a piece at a time, called once a frame before the film starts; true when it can
-   * start (the clock begins then). A film without it starts at once.
+   * start (the clock begins then). A film without it starts at once. `early`: nobody waits for it yet
+   * ("Tap to begin" is up), so it may take as long as it needs.
    */
-  warm?(w: number, h: number, mode: "full" | "short"): boolean;
+  warm?(w: number, h: number, mode: "full" | "short", early?: boolean): boolean;
   /** Gives back what it holds (the graphics card's memory) once the film is over. */
   dispose?(): void;
 }

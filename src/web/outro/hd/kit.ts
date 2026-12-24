@@ -17,7 +17,7 @@ import { buildEscort, buildHull, marksPicture, STRIDE, VOX, voxels } from "../..
 import { inv, noisePicture, type Cam, type M4 } from "../../briefing/styles/intro2/hd/scene.js";
 import * as SH from "../../briefing/styles/intro2/hd/shaders.js";
 import { filmNow } from "../../film/FilmFps.js";
-import { filmChoice, keepLevel, knownLevel, tooSlowHere } from "../../film/films.js";
+import { filmChoice, filmRan, knownLevel } from "../../film/films.js";
 import { createPace } from "../../film/pace.js";
 import { SHARP_FS } from "../../film/sharp.js";
 import { GLOW_FS } from "./shaders.js";
@@ -437,10 +437,7 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
     if (soft || film <= 0 || film > wall * 3 + 30) return;
     pace.note(wall);
     // Chosen by hand, the high-detail film plays however slowly.
-    if (pace.slow === "now" && filmChoice() !== "high") {
-      tooSlowHere();
-      throw new Error("outro film: this device is too slow for it");
-    }
+    if (pace.slow === "now" && filmChoice() !== "high") throw new Error("outro film: this device is too slow for it");
   }
 
   let step = 0;
@@ -710,8 +707,7 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
       quad();
     },
     dispose() {
-      if (lastWall && !soft) keepLevel(pace.level);
-      if (pace.slow && !soft && filmChoice() !== "high") tooSlowHere();
+      if (lastWall && !soft) filmRan(pace);
       canvas.remove();
       drop();
     },

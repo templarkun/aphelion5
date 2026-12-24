@@ -1,12 +1,13 @@
 /**
  * Style "intro2": which of its two films plays. The high-detail one (hd/scene.ts, designer
  * 2026-12-24) where the graphics card can draw it; otherwise, or if it fails or takes too long to
- * get ready, and on a device found too slow (film/films.ts), the first one (first.ts), which every browser can draw. Both have the same length and
+ * get ready (film/patience.ts), and on a device found far too slow (film/films.ts), the first one (first.ts), which every browser can draw. Both have the same length and
  * the same moments, so nothing else changes.
  */
 
 import { filmNow } from "../../../film/FilmFps.js";
 import { wantsHighDetail } from "../../../film/films.js";
+import { createPatience } from "../../../film/patience.js";
 import { readPref } from "../../prefs.js";
 import type { IntroScene } from "../types.js";
 import { createScene as createFirst } from "./first.js";
@@ -14,8 +15,6 @@ import { createHdScene, type HdScene } from "./hd/scene.js";
 
 /** "1": draw the high-detail film without a graphics card too (slow; for the gallery's pictures and the browser check). */
 const SOFT = "aphelion5.softgl";
-/** How long the film may take to get ready, in ms. */
-const PATIENCE = 4000;
 
 export function createScene(): IntroScene {
   const soft = readPref(SOFT) === "1";
@@ -33,22 +32,20 @@ export function createScene(): IntroScene {
   } catch (e) {
     fallBack(e);
   }
-  let since = 0;
+  const patience = createPatience();
   return {
-    warm(w, h, mode) {
+    warm(w, h, mode, early) {
       if (!hd) return true;
-      since ||= performance.now();
+      let ready = true;
       try {
-        if (hd.warm(w, h, mode)) return true;
+        ready = hd.warm(w, h, mode);
+        if (!ready && patience.over(early) && !soft) throw new Error("it took too long to get ready");
       } catch (e) {
         fallBack(e);
-        return true;
+        ready = true;
       }
-      if (!soft && performance.now() - since > PATIENCE) {
-        fallBack("it took too long to get ready");
-        return true;
-      }
-      return false;
+      if (ready) patience.done();
+      return ready;
     },
     draw(g, w, h, t, mode) {
       if (hd) {
@@ -61,6 +58,7 @@ export function createScene(): IntroScene {
       (first ?? fallBack()).draw(g, w, h, t, mode);
     },
     dispose() {
+      patience.done();
       hd?.dispose();
       filmNow.note = "";
     },

@@ -304,7 +304,7 @@ export function Briefing(p: BriefingProps) {
                   </button>
                 ))}
               </div>
-              <p className="text-[14px] leading-snug text-sky-100">Light plays the first versions, for a weaker device. Automatic changes to them by itself after a film was not smooth here.</p>
+              <p className="text-[14px] leading-snug text-sky-100">Light plays the first versions, for a weaker device. Automatic plays the new ones, and changes to Light only when two of them in a row were far too slow here.</p>
               <button type="button" className="bf-btn" onClick={() => (setDrawer(false), p.onReplayIntro())}>
                 Replay the Intro
               </button>
