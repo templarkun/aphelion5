@@ -143,23 +143,12 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
     return add(HUB, [x * BIG, Math.cos(an) * r * BIG, Math.sin(an) * r * BIG]);
   };
 
-  let last = 0;
-  let slowK = 0;
-  function pace(quality: number): void {
-    const now = performance.now();
-    const wall = now - last;
-    last = now;
-    if (soft || wall > 1500) return;
-    slowK = quality < 0.5 && wall > 125 ? slowK + 1 : Math.max(0, slowK - 1);
-    if (slowK >= 12) throw new Error("outro film: this computer is too slow for it");
-  }
-
   return {
     warm,
     dispose: () => stage.dispose(),
-    draw(g, w, h, t, free, quality) {
+    draw(g, w, h, t, free) {
       warm(true);
-      pace(quality);
+      const { quality, full, pw, ph } = stage.frame(g, w, h, t);
       const kD = smooth(T.DEBRIEF_AT - 0.2, T.DEBRIEF_AT + 1.0, t);
       const frame = frameOf(w, h, free, kD);
       const s = frame.s;
@@ -186,9 +175,6 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
         cx: frame.cx,
         cy: frame.cy,
       };
-      const k = (g.canvas.width || w) / w;
-      const full = Math.min(k, Math.sqrt((soft ? 0.5e6 : 2.6e6) / (w * h)));
-      const [pw, ph] = [Math.max(16, Math.round(w * full)), Math.max(16, Math.round(h * full))];
       const VP = viewProj(cam, w, h, 420);
       const project = (p: V3): [number, number, number] | undefined => {
         const v = sub(p, cam.pos);
@@ -479,11 +465,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
         u1(X, "vig", 1);
         u1(X, "desat", 0);
       });
-      g.globalCompositeOperation = "source-over";
-      g.globalAlpha = 1;
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(stage.canvas, 0, 0, w, h);
+      stage.show(g, w, h);
 
       /* ---- Words: the mission each salute is for; the berth. ---- */
       g.save();

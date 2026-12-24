@@ -112,12 +112,14 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
           counted++;
           if (now - lastNow > 25) slow++;
           if (counted >= 30) {
-            if (slow > 20 && quality > MIN_QUALITY) quality = Math.max(MIN_QUALITY, quality * 0.78);
+            if (slow > 20 && quality > MIN_QUALITY && !scene.sharp?.()) quality = Math.max(MIN_QUALITY, quality * 0.78);
             counted = slow = 0;
           }
         }
         lastNow = now;
-        const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
+        // A high-detail film keeps its own pace: it gets the screen's own resolution.
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const k = scene.sharp?.() ? dpr : Math.min(dpr, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
         const pw = Math.max(1, Math.round(w * k));
         const ph = Math.max(1, Math.round(h * k));
         const key = `${pw}x${ph}`;

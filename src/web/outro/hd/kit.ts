@@ -5,7 +5,10 @@
  * points and ribbons of light for everything made of energy; the light that spills over. Each film adds
  * its own sky and its own finish. Void Seal is the first (victory/voidseal/hd.ts).
  *
- * A film draws into `stage.begin()` .. `stage.finish()`; the picture is then copied into the page's canvas.
+ * A film asks `stage.frame()` how finely to draw, draws into `stage.begin()` .. `stage.finish()`, and
+ * `stage.show()` lays the stage's canvas under the page's, which then shows only what is written over the
+ * film. A device that cannot keep up draws fewer points and particles, level by level (film/pace.ts), but
+ * the picture is always laid out at the screen's own resolution (film/sharp.ts), as in the intro.
  * Looks only; no game data.
  */
 
@@ -13,11 +16,34 @@ import { bindTex, dropTarget, makeProg, makeTarget, progDone, type GL, type Prog
 import { buildEscort, buildHull, marksPicture, STRIDE, VOX, voxels } from "../../briefing/styles/intro2/hd/hull.js";
 import { inv, noisePicture, type Cam, type M4 } from "../../briefing/styles/intro2/hd/scene.js";
 import * as SH from "../../briefing/styles/intro2/hd/shaders.js";
+import { filmNow } from "../../film/FilmFps.js";
+import { filmChoice, keepLevel, knownLevel, tooSlowHere } from "../../film/films.js";
+import { createPace } from "../../film/pace.js";
+import { SHARP_FS } from "../../film/sharp.js";
+import { GLOW_FS } from "./shaders.js";
 import { add, clamp, cross, dot, lerp, mul, rng, sub, TAU, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
 
 export type Rows = [V3, V3, V3];
 /** "1": draw the high-detail films without a graphics card too (slow; for the gallery's pictures and the browser check). */
 export const SOFT = "aphelion5.softgl";
+
+/** How finely a film is drawn, from full detail down (film/pace.ts): points, simpler plates and flames, the share of particles. */
+export const LEVELS = [
+  { points: 2.6e6, lite: 0, quality: 1 },
+  { points: 1.8e6, lite: 1, quality: 0.75 },
+  { points: 1.3e6, lite: 1, quality: 0.6 },
+  { points: 0.9e6, lite: 1, quality: 0.45 },
+] as const;
+/** The same without a graphics card (for pictures and the browser check). */
+const SOFT_POINTS = 0.5e6;
+
+/** How one picture is to be drawn: `full` points of the film to a point of the page, `quality` the share of particles. */
+export interface Frame {
+  pw: number;
+  ph: number;
+  full: number;
+  quality: number;
+}
 
 /** A 0-255 colour as light. */
 export const light = (c: readonly number[], k = 1): V3 => [0, 1, 2].map((i) => Math.pow(c[i]! / 255, 2.2) * k) as V3;
@@ -184,6 +210,10 @@ export interface Stage {
   prog(name: string, vs: string, fs: string, attribs?: string[]): Prog;
   /** A step of getting ready; true when everything is there. */
   warm(wait: boolean): boolean;
+  /** How finely to draw the picture of film time t into the page's canvas (w x h). Throws when this device is too slow for the film. */
+  frame(g: CanvasRenderingContext2D, w: number, h: number, t: number): Frame;
+  /** Lays the finished picture under the page's canvas and clears that one, ready for what is written over the film. */
+  show(g: CanvasRenderingContext2D, w: number, h: number): void;
   /** Starts a picture of pw x ph points and leaves it ready for the film's sky (`quad`). */
   begin(pw: number, ph: number, cam: Cam, VP: M4, focalPx: number, t: number): void;
   quad(): void;
@@ -198,7 +228,7 @@ export interface Stage {
   flames(b: Body, l: ShipLight, all: boolean): void;
   /** Draws the ribbons and dots put down so far. */
   energy(): void;
-  /** Ends the picture: the light that spills over is worked out, `finish` lays the film's own finish on it. */
+  /** Ends the picture: the light that spills over is worked out, `finish` lays the film's own finish on it (`set` is called for the wide soft light, GLOW_FS, too). */
   finish(prog: Prog, set: (p: Prog) => void): void;
   dispose(): void;
 }
@@ -231,6 +261,8 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
   prog("smoke", SMOKE_VS, SMOKE_FS, ["a", "b"]);
   prog("down", SH.QUAD_VS, SH.DOWN_FS);
   prog("up", SH.QUAD_VS, SH.UP_FS);
+  prog("glow", SH.QUAD_VS, GLOW_FS);
+  prog("sharp", SH.QUAD_VS, SHARP_FS);
 
   const none = gl.createVertexArray()!;
   const quad = () => {
@@ -327,17 +359,15 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
     dotBuf = buffer(dots.data.byteLength, [4, 4], 8);
   }
 
-  let size: { w: number; h: number; msFb: WebGLFramebuffer; msC: WebGLRenderbuffer; msD: WebGLRenderbuffer; hdr: Target; down: Target[]; up: Target[] } | undefined;
+  let size: { w: number; h: number; msFb: WebGLFramebuffer; msC: WebGLRenderbuffer; msD: WebGLRenderbuffer; hdr: Target; ldr: Target; glow: Target; down: Target[]; up: Target[] } | undefined;
   function targets(w: number, h: number): NonNullable<typeof size> {
     if (size && size.w === w && size.h === h) return size;
     if (size) {
       gl.deleteFramebuffer(size.msFb);
       gl.deleteRenderbuffer(size.msC);
       gl.deleteRenderbuffer(size.msD);
-      for (const t of [size.hdr, ...size.down, ...size.up]) dropTarget(gl, t);
+      for (const t of [size.hdr, size.ldr, size.glow, ...size.down, ...size.up]) dropTarget(gl, t);
     }
-    canvas.width = w;
-    canvas.height = h;
     const formats = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
     const samples = Math.min(4, formats?.[0] ?? 0);
     const store = (format: number): WebGLRenderbuffer => {
@@ -360,7 +390,7 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
       down.push(makeTarget(gl, tw, th, "hdr"));
       if (i < 6) up.push(makeTarget(gl, tw, th, "hdr"));
     }
-    return (size = { w, h, msFb, msC, msD, hdr: makeTarget(gl, w, h, "hdr"), down, up });
+    return (size = { w, h, msFb, msC, msD, hdr: makeTarget(gl, w, h, "hdr"), ldr: makeTarget(gl, w, h, "rgba8"), glow: makeTarget(gl, Math.max(2, w >> 2), Math.max(2, h >> 2), "hdr"), down, up });
   }
 
   const m4 = (p: Prog, n: string, m: M4) => gl.uniformMatrix4fv(p.u(n), false, m);
@@ -393,6 +423,26 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
     }
   }
 
+  const pace = createPace(LEVELS.length, knownLevel());
+  let lastWall = 0;
+  let lastT = 0;
+  /** Keeps the film smooth: when most pictures come late, the next level down is drawn. */
+  function keepPace(t: number): void {
+    const at = performance.now();
+    const wall = at - lastWall;
+    const film = (t - lastT) * 1000;
+    lastWall = at;
+    lastT = t;
+    // Only while it is really being played, picture after picture (at any speed setting), not across a skip.
+    if (soft || film <= 0 || film > wall * 3 + 30) return;
+    pace.note(wall);
+    // Chosen by hand, the high-detail film plays however slowly.
+    if (pace.slow === "now" && filmChoice() !== "high") {
+      tooSlowHere();
+      throw new Error("outro film: this device is too slow for it");
+    }
+  }
+
   let step = 0;
   const steps = [pictures, blocks, ships];
   const stage: Stage = {
@@ -416,6 +466,31 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
       }
       for (const k of Object.keys(P)) if (!progDone(gl, P[k]!, wait)) return false;
       return true;
+    },
+    frame(g, w, h, t) {
+      keepPace(t);
+      const { points, quality } = LEVELS[pace.level]!;
+      const [ow, oh] = [Math.max(16, g.canvas.width), Math.max(16, g.canvas.height)];
+      if (canvas.width !== ow || canvas.height !== oh) {
+        canvas.width = ow;
+        canvas.height = oh;
+      }
+      const full = Math.min(ow / w, Math.sqrt((soft ? SOFT_POINTS : points) / (w * h)));
+      const [pw, ph] = [Math.max(16, Math.round(w * full)), Math.max(16, Math.round(h * full))];
+      filmNow.note = `high detail, level ${pace.level + 1} of ${LEVELS.length} · drawn ${pw} × ${ph} · shown ${ow} × ${oh}`;
+      return { pw, ph, full, quality };
+    },
+    show(g, w, h) {
+      // Copying the whole picture into the page's canvas every time is slow on some tablets.
+      const over = g.canvas;
+      if (canvas.parentNode !== over.parentNode) {
+        canvas.className = over.className;
+        canvas.setAttribute("aria-hidden", "true");
+        over.parentNode?.insertBefore(canvas, over);
+      }
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, w, h);
     },
     begin(pw, ph, cam, VP, H, t) {
       if (gl.isContextLost()) throw new Error("outro film: the graphics were taken away");
@@ -477,6 +552,7 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
       u1(H, "T", now.t);
       u1(H, "fade", 1);
       u1(H, "grime", 0.42);
+      gl.uniform1i(H.u("lite"), LEVELS[pace.level]!.lite);
       gl.uniform4fv(H.u("noz"), hull.nozzles.slice(0, 6).flatMap((z) => [...z.p, z.r]));
       body(b, true);
       stage.onHull?.(H);
@@ -511,6 +587,7 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
       u3(F, "eye", mul(inv(b.R, sub(now.cam.pos, b.pos)), 1 / b.k));
       u1(F, "T", now.t);
       u1(F, "fade", 1);
+      gl.uniform1i(F.u("lite"), LEVELS[pace.level]!.lite);
       const pw = l.power;
       for (const z of all ? hull.nozzles : [{ p: [-0.2, 0.01, 0] as V3, r: 0.034 }]) {
         if (pw < 0.05) break;
@@ -606,17 +683,38 @@ export function createStage(soft: boolean, hullToo: { head: string; more: string
         quad();
         gl.disable(gl.BLEND);
       }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, Z.w, Z.h);
+      const G = P.glow!;
+      into(Z.glow);
+      gl.useProgram(G.p);
+      bindTex(gl, G, "b2", 2, Z.down[2]!.tex);
+      gl.uniform2f(G.u("res"), Z.w, Z.h);
+      set(G);
+      quad();
+      into(Z.ldr);
       gl.useProgram(X.p);
       bindTex(gl, X, "t", 0, Z.hdr.tex);
       bindTex(gl, X, "b1", 1, Z.up[0]!.tex);
-      bindTex(gl, X, "b2", 2, Z.down[2]!.tex);
+      bindTex(gl, X, "gw", 2, Z.glow.tex);
       gl.uniform2f(X.u("res"), Z.w, Z.h);
       set(X);
       quad();
+      // Onto the screen, at its own resolution.
+      const Y = P.sharp!;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(Y.p);
+      bindTex(gl, Y, "t", 0, Z.ldr.tex);
+      gl.uniform2f(Y.u("src"), Z.w, Z.h);
+      gl.uniform2f(Y.u("out0"), canvas.width, canvas.height);
+      u1(Y, "T", now.t);
+      quad();
     },
-    dispose: () => void drop(),
+    dispose() {
+      if (lastWall && !soft) keepLevel(pace.level);
+      if (pace.slow && !soft && filmChoice() !== "high") tooSlowHere();
+      canvas.remove();
+      drop();
+    },
   };
   return stage;
 }

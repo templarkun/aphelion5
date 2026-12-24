@@ -1629,6 +1629,17 @@ then: the first versions play (the Capital ship intro and every outro redrawn in
 when: High detail
 then: the high-detail intro plays however slow it is.
 
+id: T14_FILM_04
+title: The four high-detail outros stay sharp on a slower device
+source: designer 2026-12-24 ("compressed look on my iPad"; the same fix as T14_FILM_01; screen only, no rule change)
+given: Void Seal, Homecoming, Withdrawal or Orbital Claim on a device whose graphics card cannot keep up
+then: the detail goes down in up to three steps, as in T14_FILM_01: fewer points and particles, but lines, windows,
+      stars and the film grain stay as fine as the screen, never stretched or blocky. The step that was right is
+      remembered, for the intro too. Still not smooth at the lowest step: the first version plays from the next
+      time on; hopelessly slow: the first version takes over at once, and the Debrief comes as always. With "High
+      detail" chosen in System options the film plays however slow it is.
+then: the FPS counter shows the detail level, the points drawn and the points shown for these outros too.
+
 id: T14_FILM_03
 title: FPS counter during intros and outros, developers only
 source: designer 2026-12-24 ("Add FPS counter during intro/outro (for dev only)")

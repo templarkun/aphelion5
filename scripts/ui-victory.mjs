@@ -115,6 +115,9 @@ export async function victoryCheck(browser, url, out) {
         await playOutro(pg, id);
         if (at) await pg.waitForSelector(".ou canvas[data-held]", { timeout: 60000 }).catch(() => fails.push(`${id} hd${name}: nothing drawn at ${at} s`));
         else await pg.waitForTimeout(2500);
+        // The film lies under the page's canvas, laid out at the screen's own resolution, however coarsely it is drawn.
+        const sizes = await pg.evaluate(() => [...document.querySelectorAll(".ou canvas")].map((c) => `${c.width}x${c.height}`));
+        if (sizes.length !== 2 || sizes.some((s) => s !== `${w}x${h}`)) fails.push(`${id} hd${name} at ${at} s: canvases ${sizes.join(", ")}, the screen ${w}x${h}`);
         await pg.screenshot({ path: `${out}/ui-${id}-hd${name}-${at}.png` });
       }
       if (fell.length) fails.push(`${id} hd${name}: fell back (${fell.join(" | ").slice(0, 300)})`);

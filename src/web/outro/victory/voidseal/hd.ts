@@ -217,24 +217,12 @@ export function createVoidSealHd({ theme, stats, soft }: { theme: CompanyTheme; 
     return at(c * x - s * y1, s * x + c * y1, -zAway);
   }
 
-  let last = 0;
-  let slow = 0;
-  /** A computer that cannot keep up even with the coarsest picture gets the first film. */
-  function pace(quality: number): void {
-    const now = performance.now();
-    const wall = now - last;
-    last = now;
-    if (soft || wall > 1500) return;
-    slow = quality < 0.5 && wall > 125 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow >= 12) throw new Error("outro film: this computer is too slow for it");
-  }
-
   return {
     warm,
     dispose: () => stage.dispose(),
-    draw(g, w, h, t, free, quality) {
+    draw(g, w, h, t, free) {
       warm(true);
-      pace(quality);
+      const { quality, full, pw, ph } = stage.frame(g, w, h, t);
       const kD = smooth(T.DEBRIEF_AT - 0.2, T.DEBRIEF_AT + 0.7, t);
       const frame = frameOf(w, h, free, kD);
       const s = frame.s;
@@ -262,9 +250,6 @@ export function createVoidSealHd({ theme, stats, soft }: { theme: CompanyTheme; 
         cx: frame.cx + s * 0.012 * sk * jig(71, 0),
         cy: frame.cy + s * 0.012 * sk * jig(83, 4),
       };
-      const k = (g.canvas.width || w) / w;
-      const full = Math.min(k, Math.sqrt((soft ? 0.5e6 : 2.6e6) / (w * h)));
-      const [pw, ph] = [Math.max(16, Math.round(w * full)), Math.max(16, Math.round(h * full))];
       const VP = viewProj(cam, w, h, 420);
       const project = (p: V3): [number, number, number] | undefined => {
         const v = sub(p, cam.pos);
@@ -680,11 +665,7 @@ export function createVoidSealHd({ theme, stats, soft }: { theme: CompanyTheme; 
         u1(X, "vig", 1.0 + 0.5 * hold);
         u1(X, "desat", 0.6 * hold);
       });
-      g.globalCompositeOperation = "source-over";
-      g.globalAlpha = 1;
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(stage.canvas, 0, 0, w, h);
+      stage.show(g, w, h);
 
       /* ---- The mission each anchor, then each beacon, stands for. ---- */
       const tag = (p: V3, i: number, alpha: number, fs: number) => {

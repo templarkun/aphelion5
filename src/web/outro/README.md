@@ -83,7 +83,7 @@ victory/homecoming/          Homecoming: hd.ts the high-detail film, station.ts 
 victory/starchart.ts         Star Chart: comet, stars and companions, links, star chart, new star, flight back, 3D galaxy, wave, marker
 victory/forgeShell.ts        Sunforge: the Goldberg shell (dual of a subdivided icosahedron), the locking order, the keystones, the worlds' orbits (pure numbers)
 victory/sunforge.ts          Sunforge: star, Flagship, swarm, panels in flight and locked, beams through the gaps, eclipse, ignition, jets, shock rings, the system, the lattice
-hd/kit.ts                    what the high-detail outros share: a WebGL2 stage, the intro's detailed ship in other light, ribbons and dots of light, bloom, the camera's path
+hd/kit.ts                    what the high-detail outros share: a WebGL2 stage, the intro's detailed ship in other light, ribbons and dots of light, bloom, the camera's path; its detail levels and the picture at the screen's own resolution (`stage.frame`, `stage.show`; src/web/film/)
 hd/shaders.ts, hd/choose.ts  their shared noise and finish; which film plays (the high-detail one, or the first where the graphics card cannot draw it)
 victory/voidseal/index.ts    Void Seal: its two films (hd.ts, first.ts)
 victory/voidseal/hd.ts       the high-detail film (designer 2026-12-24): ship, anchors, web, lance, wave, camera; shaders.ts its sky, nebula and finish

@@ -2,7 +2,7 @@
 // gallery to compare with, is never played after a won Campaign, and a page without fast graphics gets it.
 import { expect, it } from "vitest";
 import { FIRST_OUTROS, LOSS_OUTROS, lossOutroFor, outroFor, OUTROS, pickVictoryOutro } from "../../src/web/outro/index.js";
-import { camPath, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
+import { camPath, LEVELS, noiseBlock, Ribbons, type CamKey } from "../../src/web/outro/hd/kit.js";
 import { buildJaw, buildStation } from "../../src/web/outro/victory/homecoming/station.js";
 import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 
@@ -38,6 +38,19 @@ it("leads the camera through its moments without a jump", () => {
     expect(c.f).toBeLessThanOrEqual(2.0001);
     last = c;
   }
+});
+
+it("goes down in even steps on a slow device, never as coarse as before", () => {
+  // The intro remembers its step for the outros too, so both have the same number of steps.
+  expect(LEVELS.length).toBe(4);
+  expect(LEVELS[0]).toMatchObject({ lite: 0, quality: 1 });
+  for (let i = 1; i < LEVELS.length; i++) {
+    expect(LEVELS[i]!.points).toBeLessThan(LEVELS[i - 1]!.points);
+    expect(LEVELS[i]!.points).toBeGreaterThan(LEVELS[i - 1]!.points * 0.6);
+    expect(LEVELS[i]!.quality).toBeLessThan(LEVELS[i - 1]!.quality);
+  }
+  // The first way of doing it went down to 0.65 million points on an iPad Air 4.
+  expect(LEVELS.at(-1)!.points).toBeGreaterThanOrEqual(0.9e6);
 });
 
 it("makes sound ribbons and noise", () => {

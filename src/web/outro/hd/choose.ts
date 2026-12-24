@@ -67,9 +67,11 @@ export function chooseFilm<P>(p: P, createHd: (p: P & { soft: boolean }) => HdFi
       }
       first!.draw(g, w, h, t, free, quality);
     },
+    sharp: () => !!hd,
     dispose() {
       hd?.dispose();
       hd = undefined;
+      filmNow.note = "";
       since = 0;
     },
   };

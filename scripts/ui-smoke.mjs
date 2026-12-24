@@ -1125,7 +1125,7 @@ if (runs("intro")) {
   const mean = await pg.waitForFunction(() => /average/.test(document.querySelector("[data-film-fps]")?.textContent ?? ""), null, { timeout: 5000 }).then(() => true, () => false);
   await pg.locator("[data-action=open-animations]").click();
   await pg.locator("[data-anim-play='outro-orbital']").click();
-  const overOutro = await pg.waitForFunction(() => /FPS · \d+ × \d+/.test(document.querySelector("[data-film-fps]")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
+  const overOutro = await pg.waitForFunction(() => /FPS · (\d+ × \d+|high detail, level \d of 4 · drawn \d+ × \d+ · shown \d+ × \d+)/.test(document.querySelector("[data-film-fps]")?.textContent ?? ""), null, { timeout: 8000 }).then(() => true, () => false);
   await pg.close();
   if ((none || hidden || kept !== "light,1" || !/FPS · first version/.test(overIntro ?? "") || !mean || !overOutro) && introCheck === "ok")
     introCheck = `failed (film FPS: shown without the switch ${none}, switch outside Developer mode ${hidden}, kept ${kept}, over the intro "${overIntro}", average ${mean}, over an outro ${overOutro})`;

@@ -114,6 +114,8 @@ export interface LossScene {
   draw(g: CanvasRenderingContext2D, w: number, h: number, t: number, free: FreeArea | undefined, quality: number): void;
   /** Gets ready a piece at a time, called once a frame before the film starts; true when it can start (its clock begins then). A film without it starts at once. */
   warm?(): boolean;
+  /** True while a film keeps its own pace and stays sharp (outro/hd): the page then gives it the screen's full resolution. */
+  sharp?(): boolean;
   /** Gives back what it holds (the graphics card's memory) once the film is over. */
   dispose?(): void;
 }

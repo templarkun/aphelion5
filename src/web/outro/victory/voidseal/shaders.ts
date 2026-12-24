@@ -42,7 +42,7 @@ vec3 stars(vec3 d,float e){ vec3 s=vec3(0.);
     if(r>(k==2?.965:.945)){ vec2 c=vec2(h21(i+7.),h21(i+17.))*.6+.2; float w=max(px*g*.85,.045); float l=length(fract(q)-c); float m=pow(h21(i+29.),9.)*(k==0?16.:6.)+(k==2?.05:.10); float tw=.82+.18*sin(T*(1.+3.*r)+r*90.);
       float gone=step(h21(i+53.),.72)*smoothstep(12.5,5.,e); float back=after<0.?0.:smoothstep(0.,.10,swept(e)); float pop=after<0.?0.:back*exp(-max(0.,swept(e))*4.5)*gone;
       m=m*mix(1.,back,gone)+pop*1.6;
-      s+=mix(vec3(.66,.80,1.),vec3(1.,.80,.58),step(.70,h21(i+41.)))*m*tw*(exp(-l*l/(w*w))+(m>2.5?.05*exp(-l*l/(w*w*22.)):0.)); } }
+      s+=mix(vec3(.66,.80,1.),vec3(1.,.80,.58),step(.70,h21(i+41.)))*m*tw*(exp(-l*l/(w*w))+(m>2.5?.05*exp(-l*l/(w*w*22.))*smoothstep(1.,.35,l/min(min(c.x,1.-c.x),min(c.y,1.-c.y))):0.)); } }
   return s; }
 // The darkness at a place in the void (its own radius = 1), and how near its torn skin that is.
 vec2 dark(vec3 p){ float r=length(p); float an=rot+1.5*exp(-r*1.1)-.55*r; float c=cos(an),s=sin(an); vec3 q=vec3(c*p.x+s*p.y,-s*p.x+c*p.y,p.z);
