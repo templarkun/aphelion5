@@ -20,9 +20,9 @@
  * any Company and any Campaign. Everything is worked out from the film time alone (a skip, a still).
  */
 
-import type { CampaignStats, CompanyTheme } from "../types.js";
-import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../loss/kit.js";
-import { buildShell, worldOf, type V3 } from "./forgeShell.js";
+import type { CampaignStats, CompanyTheme } from "../../types.js";
+import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
+import { buildShell, worldOf, type V3 } from "../forgeShell.js";
 import {
   FORGE,
   FORGE_TILES,
@@ -39,7 +39,7 @@ import {
   relayTimes,
   shockRadius,
   worldCount,
-} from "./timeline.js";
+} from "../timeline.js";
 
 const T = FORGE;
 const TAU = Math.PI * 2;

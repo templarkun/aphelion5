@@ -12,15 +12,19 @@
  * the same way as the Terraformer outros: the same props, the shared Debrief card (Debrief.tsx) and
  * "Tap twice to skip" (SkipHint.tsx), every moving thing worked out from the time alone, the speed
  * setting, one still picture with reduced motion or the Instant speed, and a softer picture on a
- * slow machine. Silent: the sound hooks (briefing/soundHooks.ts) are called at the right moments.
+ * slow machine. Since 2026-12-24 (designer: longer victory outros, with new scenes) the high-detail film goes on
+ * after the grid: the Company builds, beacons light round the world, the sun comes up (orbital/claim.ts);
+ * the film as first made keeps its own length. Silent: the sound hooks (briefing/soundHooks.ts) are called at the right moments.
  */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { filmFrame } from "../film/FilmFps.js";
+import { wantsHighDetail } from "../film/films.js";
 import { readPref } from "../briefing/prefs.js";
 import { isStill, speedFactor } from "../motion.js";
-import { playConfirm, playGridSweep, playOrbitalLock, playSkyBeamFire, playVictoryResolve } from "../briefing/soundHooks.js";
+import { playClaimBeacon, playClaimBuild, playClaimDawn, playConfirm, playGridSweep, playOrbitalLock, playSkyBeamFire, playVictoryResolve } from "../briefing/soundHooks.js";
 import type { FreeArea } from "./loss/kit.js";
+import { beaconsLit, beaconTimes, built, CLAIM, claimAct, dawn } from "./orbital/claim.js";
 import { createOrbitalFilm, createOrbitalFirst } from "./orbital/index.js";
 import { ACT_NAMES, actAt, BEAM_AT, BEAM_CLIMB, DEBRIEF_AT, FILM_SECONDS, GRID_AT, LOCK_AT, RESOLVE_AT, SATS, SECURED_AT, snappedBy, STILL_AT } from "./orbital/timeline.js";
 import { SkipHint, useTwoTapSkip } from "./SkipHint.js";
@@ -36,6 +40,10 @@ const MIN_QUALITY = 0.45;
 /** How long the white veil of a skip lasts, ms. */
 const SKIP_VEIL = 420;
 
+/** The film as first made ends its story with the grid; the longer one goes on (orbital/claim.ts). */
+const FIRST = { FILM_SECONDS, ACT_NAMES: ACT_NAMES as readonly string[], RESOLVE_AT, DEBRIEF_AT, STILL_AT, act: actAt as (t: number) => number };
+const LONGER = { ...CLAIM, ACT_NAMES: CLAIM.ACT_NAMES as readonly string[], act: claimAct };
+
 interface Cue {
   at: number;
   /** Still played when the film is skipped (the last chord). */
@@ -46,16 +54,24 @@ interface Cue {
 /** `first`: the film as first made (Animations gallery only, to compare with). */
 function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first }: OrbitalClaimOutroProps & { first?: boolean }): ReactElement {
   const stats = campaignStats;
+  // The longer film is only the high-detail one: a device set to the lighter films gets the first one, at its own length.
+  const [film] = useState(() => (first || !wantsHighDetail() ? FIRST : LONGER));
+  const longer = film === LONGER;
+  const lastAct = film.ACT_NAMES.length;
+  const won = Math.max(1, stats.missions.length);
   // The speed and motion settings as they were when the outro began.
   const still = useRef(isStill() || speedFactor() === 0).current;
   const speed = useRef(speedFactor() || 1).current;
   const [phase, setPhase] = useState<"film" | "debrief">(still ? "debrief" : "film");
-  const [act, setAct] = useState<1 | 2 | 3 | 4>(still ? 4 : 1);
+  const [act, setAct] = useState<number>(still ? lastAct : 1);
   // What has happened so far, for the captions and the browser check.
   const [beam, setBeam] = useState(still ? 2 : 0);
   const [locked, setLocked] = useState(still);
   const [sats, setSats] = useState(still ? SATS : 0);
   const [secured, setSecured] = useState(still);
+  const [works, setWorks] = useState(still ? 100 : 0);
+  const [beacons, setBeacons] = useState(still ? won : 0);
+  const [risen, setRisen] = useState(still);
   // The acts shown so far, in order ("1234" once the film has run through): for the browser check.
   const [acts, setActs] = useState("");
   const [veil, setVeil] = useState(0);
@@ -66,7 +82,7 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
   const left = useRef(false);
   // For taking pictures (scripts/build-gallery.mjs): the film stands at this moment, in seconds.
   const hold = useRef(Number(readPref("aphelion5.outroAt")) || 0).current;
-  const scene = useMemo(() => (first ? createOrbitalFirst : createOrbitalFilm)({ theme: companyTheme, vesselId, still }), [companyTheme, vesselId, first, still]);
+  const scene = useMemo(() => (first ? createOrbitalFirst : createOrbitalFilm)({ theme: companyTheme, vesselId, still, missions: stats.missions }), [companyTheme, vesselId, first, still, stats.missions]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -76,13 +92,21 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
       { at: BEAM_AT, play: playSkyBeamFire },
       { at: LOCK_AT, play: playOrbitalLock },
       { at: GRID_AT, play: playGridSweep },
-      { at: RESOLVE_AT, keep: true, play: playVictoryResolve },
+      ...(longer
+        ? [
+            { at: CLAIM.BUILD_AT, play: playClaimBuild },
+            ...beaconTimes(won).map((at, i, all) => ({ at, play: () => playClaimBeacon(i, all.length) })),
+            { at: CLAIM.DAWN_AT, play: playClaimDawn },
+          ]
+        : []),
+      { at: film.RESOLVE_AT, keep: true, play: playVictoryResolve },
     ];
+    cues.sort((a, b) => a.at - b.at);
     let next = 0;
     let raf = 0;
     let frame = 0;
     let free: FreeArea | undefined;
-    const shown = { act: 0, beam: -1, locked: false, sats: -1, secured: false };
+    const shown = { act: 0, beam: -1, locked: false, sats: -1, secured: false, works: -1, beacons: -1, risen: false };
     let debrief = still;
     let lastKey = "";
     // The picture is drawn smaller (and stretched) on a machine that cannot keep up: smooth before sharp.
@@ -102,7 +126,7 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
       // A film drawn by the graphics card gets ready first (a moment of black); its clock and its sound begin after that.
       if (!clock.current.start && scene.warm && !scene.warm()) return void (raf = requestAnimationFrame(draw));
       clock.current.start ||= now;
-      const t = hold || (still ? STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
+      const t = hold || (still ? film.STILL_AT : ((now - clock.current.start) / 1000) * speed + clock.current.jump);
       const r = cv.getBoundingClientRect();
       const w = r.width;
       const h = r.height;
@@ -149,7 +173,7 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
         const c = cues[next++]!;
         if (!still && (!clock.current.skipped || c.keep)) c.play();
       }
-      const a = actAt(t);
+      const a = film.act(t);
       if (a !== shown.act) {
         setAct((shown.act = a));
         setActs((seen) => seen + a);
@@ -160,7 +184,14 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
       const n = snappedBy(t);
       if (n !== shown.sats) setSats((shown.sats = n));
       if (t >= SECURED_AT !== shown.secured) setSecured((shown.secured = t >= SECURED_AT));
-      if (!debrief && t >= DEBRIEF_AT) {
+      if (longer) {
+        const wk = Math.floor(built(t) * 20) * 5;
+        if (wk !== shown.works) setWorks((shown.works = wk));
+        const bs = beaconsLit(t, won);
+        if (bs !== shown.beacons) setBeacons((shown.beacons = bs));
+        if (dawn(t) >= 1 !== shown.risen) setRisen((shown.risen = dawn(t) >= 1));
+      }
+      if (!debrief && t >= film.DEBRIEF_AT) {
         debrief = true;
         setPhase("debrief");
       }
@@ -180,7 +211,7 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
     const now = performance.now();
     const t = ((now - (clock.current.start || now)) / 1000) * speed + clock.current.jump;
     clock.current.skipped = true;
-    clock.current.jump += Math.max(0, FILM_SECONDS - t);
+    clock.current.jump += Math.max(0, film.FILM_SECONDS - t);
     playConfirm();
     setVeil((v) => v + 1);
     setPhase("debrief");
@@ -208,7 +239,13 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
             : secured
               ? "Asset secured · region claimed"
               : "Territory grid sweeping the region"
-          : `${stats.campaignName} · claimed`;
+          : longer && act === 4
+            ? works < 100
+              ? `The Company builds · ${works}%`
+              : "Every sector holds"
+            : longer && beacons < won
+              ? `Claim beacons · ${beacons} of ${won} missions`
+              : `${stats.campaignName} · claimed`;
 
   return (
     <div
@@ -220,6 +257,7 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
       data-locked={locked ? 1 : 0}
       data-sats={sats}
       data-secured={secured ? 1 : 0}
+      {...(longer ? { "data-works": works, "data-beacons": beacons, "data-dawn": risen ? 1 : 0 } : {})}
       role="dialog"
       onPointerDown={twoTaps.tap}
       aria-label={`${stats.campaignName} complete`}
@@ -232,13 +270,13 @@ function OrbitalClaim({ companyTheme, vesselId, campaignStats, onComplete, first
       <div className="ou-hud" aria-live="polite">
         <div className="ou-kicker">{stats.vesselName}</div>
         <div className="ou-act" key={act}>
-          {ACT_NAMES[act - 1]}
+          {film.ACT_NAMES[act - 1]}
         </div>
         <div className="ou-sub" key={sub}>
           {sub}
         </div>
-        <div className="ou-ticks" role="img" aria-label={`Act ${act} of 4`}>
-          {[1, 2, 3, 4].map((i) => (
+        <div className="ou-ticks" role="img" aria-label={`Act ${act} of ${lastAct}`}>
+          {film.ACT_NAMES.map((_, k) => k + 1).map((i) => (
             <i key={i} className={i < act ? "done" : i === act ? "on" : ""} />
           ))}
         </div>

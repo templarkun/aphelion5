@@ -12,7 +12,7 @@ import { TerraformerVictoryOutro2 } from "./TerraformerVictoryOutro2.0.js";
 import { SurfaceTerraformOutro } from "./SurfaceTerraformOutro.js";
 import { OrbitalClaimFirstOutro, OrbitalClaimOutro } from "./OrbitalClaimOutro.js";
 import { SignalLostOutro, WithdrawalFirstOutro, WithdrawalOutro } from "./LossOutro.js";
-import { HomecomingFirstOutro, HomecomingOutro, StarChartOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
+import { HomecomingFirstOutro, HomecomingOutro, StarChartOutro, SunforgeFirstOutro, SunforgeOutro, VoidSealFirstOutro, VoidSealOutro } from "./VictoryFilmOutro.js";
 import { pickLossOutro } from "./loss/timeline.js";
 import type { OutroDef } from "./types.js";
 
@@ -36,7 +36,7 @@ export const OUTROS: OutroDef[] = [
     // Designer 2026-11-19: the fourth, a corporate-military claim from orbit. In System options only until the designer says.
     id: "orbital",
     name: "Orbital Claim",
-    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the capital ship glides in over it and her clamps close on it; twelve relay satellites weave a lattice and a wave of hexagonal borders sweeps over the curve of the ground, the Company's lights coming up inside.",
+    note: "The Company claims the sector from orbit: a beacon beam climbs from the liberated sector into space, the capital ship glides in over it and her clamps close on it; twelve relay satellites weave a lattice and a wave of hexagonal borders sweeps over the curve of the ground, the Company's lights coming up inside. Then the Company builds: spires of blades and light rise hexagon by hexagon while the camera flies low between them; a beacon for each mission won lights along the horizon, the grid runs round the world, and the sun comes up over it.",
     Component: OrbitalClaimOutro,
   },
   {
@@ -82,6 +82,7 @@ export const OUTROS: OutroDef[] = [
 export const FIRST_OUTROS: (OutroDef & { of: string })[] = [
   { id: "orbital-first", of: "orbital", name: "Orbital Claim, first version", note: "The film as it was before 24 December 2026, with each Company's own ship, kept unchanged to compare with the new one.", Component: OrbitalClaimFirstOutro },
   { id: "homecoming-first", of: "homecoming", name: "Homecoming, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: HomecomingFirstOutro },
+  { id: "sunforge-first", of: "sunforge", name: "Sunforge, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: SunforgeFirstOutro },
   { id: "voidseal-first", of: "voidseal", name: "Void Seal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: VoidSealFirstOutro },
   { id: "withdrawal-first", of: "withdrawal", name: "Withdrawal, first version", note: "The film as it was before 24 December 2026, kept unchanged to compare with the new one.", Component: WithdrawalFirstOutro, kind: "loss" },
 ];

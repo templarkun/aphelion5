@@ -1299,6 +1299,8 @@ then: "Tap twice to skip" jumps to the end and the Debrief; reduced motion or In
 note: Generic like Homecoming and Star Chart: the Company lends its colours and name only, so any
       Company can be given it. One of six victory outros a won Campaign picks at random (T14_WIN_04).
       Silent until its sounds are uploaded (audio batch 5 in docs/audio-hooks.md).
+note: CHANGED 2026-12-24 (designer: better visuals for all outros): the film is redrawn in high detail with the same
+      story, length and moments; see T14_ANIM_13. The film described here is kept as "Sunforge, first version".
 
 id: T14_OUTRO_02
 title: Void Seal, the seventh victory outro
@@ -1690,6 +1692,7 @@ then: the film exactly as it was before 2026-12-24, with each Company's own ship
 given: a computer without a graphics card, or one far too slow
 then: the first version plays by itself instead of the new one; the Debrief comes as always.
 note: CHANGES T13_OUT_18-23 (batch 13, closed): the film described there is now the first version.
+note: CHANGED 2026-12-24 (designer): the new film goes on after the grid and is longer, see T14_ANIM_12; the first version is unchanged.
 
 id: T14_ANIM_11
 title: Homecoming, longer: no fireworks, the world answers, the station wakes
@@ -1706,6 +1709,36 @@ then: five acts, 21.5 s, the Debrief at 19.2 s. "Jump return": as before. "Honou
       the world and its cities burn in the Company's colours, with aurora along the edge.
 when: System options > "Intro and outro films" > Light, then a won Campaign that plays Homecoming
 then: the first version plays, with its own length (Debrief at 9.6 s), captions and sounds.
+
+id: T14_ANIM_12
+title: Orbital Claim, longer: the Company builds, the world is claimed
+source: designer 2026-12-24 ("orbital claim outro animation looks good. Should we extend it? Or there is nothing to add
+        more?"; 16 to 25 seconds where new scenes fill them; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Orbital Claim"
+then: the same as T14_ANIM_10 up to "ASSET SECURED" (8.9 s). Then "Foundations" (9.8 s): from the tether outwards spires of
+      blades and light rise out of the ground, one to a hexagon, their feet white-hot; the satellites print with beams,
+      pods fall, the lava goes out; the camera flies low between the works, the ship overhead. "World claimed" (15.2 s): seven
+      beacons with their missions' tags light along the horizon, the grid runs on round the world and the sun comes up
+      behind the ship. The Debrief comes at 18.8 s.
+when: System options > "Intro and outro films" > Light, then a won Campaign that plays Orbital Claim
+then: the first version plays, with its own four acts and length (Debrief at 10.1 s).
+
+id: T14_ANIM_13
+title: Sunforge in high detail; the first version kept for comparison
+source: designer 2026-12-24 ("In the same way, start improving visuals for other outros"; the fifth; screen only, no rule change)
+given: the Animations gallery > Campaign victory outros, on a computer or phone with a graphics card, 7 missions won
+when: press "Sunforge"
+then: the same story, captions, moments and length (Debrief at 23.5 s) as T14_OUTRO_01, redrawn. A boiling star with dark spots
+      and streaming corona; the detailed capital ship passes in front of it and lets the swarm go. Thick armoured panels
+      tumble in and lock from the poles to the equator with weld sparks, the star's light burning through every gap; a
+      golden keystone per mission won closes the last ones; dark. The seams light from the north pole down, two jets burst
+      out with a flash and rings of light. The camera flies far back: a beam to one world per mission won, its orbit
+      alight, a lattice of hexagons over the whole system.
+when: press "Sunforge, first version" (tag "Comparison only")
+then: the film as it was. It is never played after a won Campaign.
+when: the device has no fast graphics, or is far too slow for the new film
+then: the first version plays by itself instead of the new one; the Debrief comes as always.
 
 === SECTION: SOUND OF THE FILMS (designer 2026-12-24, screen only, no rule change) ===
 

@@ -24,9 +24,12 @@ import { FINAL_FS } from "../hd/shaders.js";
 import { hash01 } from "../loss/timeline.js";
 import { buildJaw } from "../victory/homecoming/station.js";
 import { groundPoint, RP } from "./globe.js";
-import { CLAIM_SKY_FS } from "./shaders.js";
-import { ARRIVE_AT, ARRIVE_FROM, BEAM_AT, BEAM_CLIMB, DEBRIEF_AT, GRID_AT, gridReach, LATTICE_AT, LOCK_AT, RING_EVERY, RING_FROM, satLaunch, SATS, satSnap, SECURED_AT, snappedBy, TETHER_FULL } from "./timeline.js";
+import { beaconTimes, buildFront, built, CLAIM, dawn, worldReach } from "./claim.js";
+import { CLAIM_SKY_FS, WORKS_FS, WORKS_VS } from "./shaders.js";
+import { buildWorks, placeWorks } from "./towers.js";
+import { ARRIVE_AT, ARRIVE_FROM, BEAM_AT, BEAM_CLIMB, GRID_AT, gridReach, LATTICE_AT, LOCK_AT, RING_EVERY, RING_FROM, satLaunch, SATS, satSnap, SECURED_AT, snappedBy, TETHER_FULL } from "./timeline.js";
 
+const { DEBRIEF_AT } = CLAIM;
 const DEG = Math.PI / 180;
 const span = (n: number) => Array.from({ length: n }, (_, k) => k);
 /** The ship's height on station, the grid's hexagon and region, the lattice (as in scene.ts). */
@@ -35,7 +38,8 @@ const HEX = 4;
 const REGION = 110;
 /** Under the keel, where the clamps hold the beam (the ship's own frame). */
 const HUB: V3 = [0.4, -1.95, 0];
-const SUN = unit([0.84, -0.105, 0.5]);
+/** The sun: under the edge until the last act. */
+const sunAt = (t: number): V3 => unit([0.84, -0.105 + 0.088 * dawn(t), 0.5]);
 
 /** Time, look-at height, round from astern and above (degrees), distance, focal, roll. */
 const look = (t: number, x: number, y: number, az: number, el: number, dist: number, f: number, roll: number): CamKey => {
@@ -49,8 +53,16 @@ const WAY: CamKey[] = [
   look(5.65, 0, 24, 54, -12, 22, 1.1, 4),
   look(6.8, 0, 20, 68, 8, 32, 1.08, 1),
   look(9.4, 0, 17, 84, 21, 38, 1.1, 0),
-  look(12, 0, 17.5, 101, 24, 37, 1.1, -1),
-  look(40, 0, 17.5, 126, 23, 37, 1.1, -1),
+  // Down to the ground, low between the rising towers round the tether, then up and back to the sunrise.
+  look(10.5, 0, 14, 78, 19, 45, 1.06, 0),
+  look(11.7, 0, 10.5, 62, 9, 47, 1.02, -2),
+  look(12.8, 0, 11, 44, -2, 38, 0.98, -3),
+  look(13.9, 0, 13.5, 26, -12, 33, 0.95, -2),
+  look(15.0, 0, 15.5, 8, -10, 36, 0.98, 0),
+  look(16.4, 0, 14, -10, 6, 58, 1.02, 1),
+  look(18.2, 0, 12.5, -20, 9, 78, 1.08, 0),
+  look(20.8, 0, 12.5, -25, 9.5, 84, 1.1, 0),
+  look(40, 0, 12.5, -33, 9.5, 88, 1.1, 0),
 ];
 
 const bodyOf = (R: Rows, pos: V3, k: number): Body => ({ R, pos, k, M: place(R, pos, k) });
@@ -98,7 +110,7 @@ function buildSat(own: V3): Float32Array {
   return new Float32Array(M.out);
 }
 
-export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: boolean }): HdFilm | undefined {
+export function createOrbitalHd({ theme, soft, missions = [] }: { theme: CompanyTheme; soft: boolean; missions?: readonly { tag: string }[] }): HdFilm | undefined {
   const made = createStage(soft);
   if (!made) return undefined;
   const stage: Stage = made;
@@ -109,16 +121,30 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
   const pale = mix3(own, white, 0.5);
   const sky = stage.prog("sky", QUAD_VS, CLAIM_SKY_FS);
   const final = stage.prog("final", QUAD_VS, FINAL_FS);
+  const worksP = stage.prog("works", WORKS_VS, WORKS_FS, ["pos", "nor", "st", "zz", "col", "kk"]);
+  // No work stands where the camera flies.
+  const flight = span(60).map((i) => camPath(WAY, CLAIM.ACT_AT[3] + i * 0.12).pos);
+  const plan = placeWorks(HEX, CLAIM.BUILD_REACH, (a, b, h) => flight.some((p) => p[1] < h * 1.25 + 1.5 && Math.hypot(p[0] - a, p[2] - b) < 5.2));
+  const lit = beaconTimes(missions.length);
+  /** Where each beacon stands: far out, spread to both sides of where the sun comes up. */
+  const beaconAt = lit.map((_, i): V3 => {
+    const u = lit.length > 1 ? ((i * 0.618 + 0.31) % 1) : 0.3;
+    const a = Math.atan2(0.5, 0.84) + lerp(-0.62, 0.60, u);
+    const d = 95 + 125 * hash01(i * 71 + 9);
+    return groundPoint(Math.cos(a) * d, Math.sin(a) * d);
+  });
   type Solid = { vao: WebGLVertexArrayObject; count: number };
   let sat: Solid | undefined;
   let head!: Solid;
   let jaw!: Solid;
+  let works!: Solid;
   function warm(wait: boolean): boolean {
     if (!stage.warm(wait)) return false;
     if (!sat) {
       const up = (d: Float32Array): Solid => ({ vao: stage.mesh(d), count: d.length / 15 });
       head = up(buildHead(own));
       jaw = up(buildJaw());
+      works = up(buildWorks(plan));
       sat = up(buildSat(own));
     }
     return true;
@@ -216,13 +242,18 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
       const beam = fired <= 0 ? 0 : smooth(0, 0.12, fired) * (0.8 + 0.35 * tether + 1.3 * Math.exp(-fired * 2.4) + 0.9 * lockF);
       const pulse = 0.93 + 0.07 * Math.sin(t * 9);
       const gridK = smooth(GRID_AT, GRID_AT + 1.2, t);
+      const front = buildFront(t);
+      const work = built(t);
+      const sun = sunAt(t);
+      const day = dawn(t);
+      const world = worldReach(t);
 
       /* ---- The light on the ship. ---- */
       const lamps: ShipLight["lamps"] = [];
       if (over) lamps.push({ p: add(hub, [0, -1.6, 0]), r: 0.5, col: mul(pale, 7 * beam * pulse + 60 * lockF) });
       const shipLight: ShipLight = {
-        key: unit([0.42, 0.16, 0.86]),
-        keyCol: [3.6, 2.2, 1.3],
+        key: unit(mix3(unit([0.42, 0.16, 0.86]), unit([0.84, 0.10, 0.5]), smooth(14.5, 17.5, t))),
+        keyCol: mix3([3.6, 2.2, 1.3], [6.4, 3.6, 1.8], day),
         kick: unit([0.05, -1, 0.12]),
         kickCol: mul(own, 0.18 + 0.5 * tether + 0.9 * gridK + 5 * lockF),
         glowCol: add(mul(own, 0.05 + 0.18 * gridK), [0.03, 0.02, 0.02]),
@@ -245,7 +276,9 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
       // |Pc|^2 - 1, worked out here: too fine a difference for the graphics card's numbers.
       const y = cam.pos[1] / RP;
       u1(sky, "CC1", Pc[0] ** 2 + Pc[2] ** 2 + y * (2 + y));
-      u3(sky, "sunD", SUN);
+      u3(sky, "sunD", sun);
+      u1(sky, "dawn", day);
+      u1(sky, "front", front);
       u3(sky, "own", own);
       u3(sky, "own2", own2);
       u3(sky, "pale", pale);
@@ -253,8 +286,9 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
       u1(sky, "T", t);
       u1(sky, "RP", RP);
       u1(sky, "HEX", HEX);
-      u1(sky, "region", REGION);
-      u1(sky, "reach", gridReach(t) * REGION * 1.08);
+      // In the last act the grid runs on, round the curve of the world.
+      u1(sky, "region", REGION + 1500 * smooth(0, 0.12, world));
+      u1(sky, "reach", gridReach(t) * REGION * 1.08 + 420 * world);
       u1(sky, "beam", Math.min(2.2, beam));
       u1(sky, "pulse", pulse);
       u1(sky, "calm", calm);
@@ -287,6 +321,26 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
         stage.solid(sat!.vao, sat!.count, bodyOf(facing(f1), p, 1.7 * smooth(satLaunch(i), satLaunch(i) + 0.25, t)), 0.15);
       }
 
+      if (front > 0) {
+        gl.useProgram(worksP.p);
+        gl.uniformMatrix4fv(worksP.u("VP"), false, VP);
+        bindTex(gl, worksP, "tN", 2, stage.noise);
+        u3(worksP, "eye", cam.pos);
+        u3(worksP, "own", own);
+        u3(worksP, "own2", own2);
+        u3(worksP, "sun", shipLight.key);
+        u3(worksP, "sunCol", mix3([1.5, 0.85, 0.5], [6.5, 3.5, 1.7], day));
+        u3(worksP, "skyCol", mix3([0.045, 0.065, 0.12], [0.16, 0.15, 0.2], day));
+        u3(worksP, "haze", mix3(add([0.006, 0.012, 0.026], mul(own, 0.012)), [0.10, 0.06, 0.045], day));
+        u1(worksP, "hazeD", 0.0045);
+        u1(worksP, "front", front);
+        u1(worksP, "depth", CLAIM.BUILD_DEPTH);
+        u1(worksP, "beam", beam * pulse);
+        u1(worksP, "T", t);
+        gl.bindVertexArray(works.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, works.count);
+      }
+
       /* ---- Smoke of the battle, light. ---- */
       stage.glowOn();
       const { dots, ribbons, smoke } = stage;
@@ -300,7 +354,7 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
           const p = groundPoint(Math.cos(a) * d + 6 * x + 1.4 * hash01(i + j * 5), Math.sin(a) * d + 2.4 * x, 0.4 + 5.5 * x);
           const lit = Math.exp(-Math.hypot(p[0], p[2]) / 13) * beam;
           const c = add([0.016 + 0.10 * Math.pow(1 - x, 4), 0.016 + 0.022 * Math.pow(1 - x, 4), 0.022], mul(own, 0.16 * lit));
-          puffs.push({ p, r: 0.9 + 3.2 * x, c, k: ((i * 5 + j) % 997) + 0.42 * (1 - 0.75 * calm) * Math.sin(Math.PI * Math.min(1, x * 1.1 + 0.08)), d: dot(sub(p, cam.pos), cam.f) });
+          puffs.push({ p, r: 0.9 + 3.2 * x, c, k: ((i * 5 + j) % 997) + 0.42 * (1 - 0.75 * calm) * (1 - work) * Math.sin(Math.PI * Math.min(1, x * 1.1 + 0.08)), d: dot(sub(p, cam.pos), cam.f) });
         }
       }
       puffs.sort((a, b) => b.d - a.d);
@@ -442,6 +496,81 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
           }
         }
       }
+      // The Company builds: each satellite prints with a beam of grains along the front, pods rain down between them.
+      if (front > 0 && work < 1) {
+        const k = smooth(0, 0.06, work) * (1 - smooth(0.4, 0.56, work));
+        const rain = smooth(0, 0.06, work) * (1 - smooth(0.8, 1, work));
+        for (const i of sats) {
+          const from = satAt(i, t);
+          const a = Math.atan2(from[2], from[0]) + 0.35 * Math.sin(t * 2.1 + i * 2.4);
+          const r = Math.max(3, front - 4 - 5 * hash01(i * 3 + Math.floor(t * 2.5)));
+          const to = groundPoint(Math.cos(a) * r, Math.sin(a) * r, 0.2);
+          ribbons.strip(span(9).map((e) => mix3(from, to, e / 8)), (x) => 0.12 + 0.55 * x, (x) => mul(i % 3 ? own : own2, 1.1 * k * (0.4 + x)), 1, hash01(i), 4);
+          for (const e of span(64)) {
+            if (!q(hash01(e * 3 + i))) continue;
+            const x = (hash01(e * 7 + i) + t * 1.6) % 1;
+            dots.add(add(mix3(from, to, x), mul([hash01(e * 11) - 0.5, hash01(e * 13) - 0.5, hash01(e * 17) - 0.5], 0.5)), 0.06 + 0.07 * hash01(e * 19), e % 3 ? own : own2, 3 * k);
+          }
+          dots.add(to, 2.2, own, 1.1 * k, 0.3);
+          dots.add(to, 0.4, white, 4 * k);
+          for (const e of span(14)) {
+            const u1a = (hash01(e * 23 + i) + t * 1.4) % 1;
+            const an = hash01(e * 29 + i) * TAU;
+            const v = 2.5 + 4 * hash01(e * 31);
+            const p = (x: number): V3 => [to[0] + Math.cos(an) * v * x, to[1] + 6 * x * (1 - x) * hash01(e * 37), to[2] + Math.sin(an) * v * x];
+            ribbons.strip([p(Math.max(0, u1a - 0.12)), p(u1a)], () => 0.035, (x) => mul(e % 2 ? pale : [1.6, 0.8, 0.3], 3 * x * k * (1 - u1a)), 0, hash01(e));
+          }
+        }
+        for (const e of span(90)) {
+          if (!q(hash01(e * 41))) continue;
+          const u1a = (hash01(e * 43) + t * 0.8) % 1;
+          const a = hash01(e * 47 + Math.floor(hash01(e * 43) + t * 0.8)) * TAU;
+          const r = Math.max(4, front * (0.5 + 0.55 * hash01(e * 53)));
+          const p = (x: number) => groundPoint(Math.cos(a) * r, Math.sin(a) * r, 0.4 + 30 * Math.pow(1 - x, 1.4));
+          if (Math.hypot(...sub(p(u1a), cam.pos)) < 15) continue;
+          ribbons.strip([p(Math.max(0, u1a - 0.09)), p(Math.max(0, u1a - 0.045)), p(u1a)], (x) => 0.02 + 0.07 * x, (x) => mul(e % 4 ? pale : own2, 3 * x * rain * Math.min(1, u1a * 5)), 0, hash01(e));
+        }
+      }
+      // Traffic between the finished works, on lanes round the tether.
+      const busy = smooth(0.55, 1, work);
+      if (busy > 0)
+        for (const e of span(170)) {
+          if (!q(hash01(e * 59))) continue;
+          const lane = 8 + 46 * hash01(e * 61);
+          const v = ((e % 2 ? 1 : -1) * (2.4 + 3 * hash01(e * 67))) / lane;
+          const lift = 1.2 + 9 * hash01(e * 71) * Math.exp(-lane / 40);
+          const p = (x: number) => groundPoint(Math.cos(hash01(e * 73) * TAU + v * x) * lane, Math.sin(hash01(e * 73) * TAU + v * x) * lane, lift);
+          dots.add(p(t), 0.06 + 0.0011 * Math.hypot(...sub(p(t), cam.pos)), e % 5 ? white : own2, 2.6 * busy);
+          ribbons.strip([p(t - 0.7), p(t - 0.35), p(t)], (x) => 0.015 + 0.035 * x, (x) => mul(e % 3 ? own : [1.4, 0.7, 0.3], 1.3 * x * busy), 0, hash01(e));
+        }
+      // A beacon for every mission won lights along the horizon.
+      lit.forEach((b, i) => {
+        const since = t - b;
+        if (since <= 0) return;
+        const P = beaconAt[i]!;
+        const col = i % 2 ? own2 : own;
+        const up = unit(add(P, [0, RP, 0]));
+        const tallB = 74 * (1 - Math.exp(-since * 2.6));
+        const at = (x: number) => add(P, mul(up, tallB * x));
+        const far1 = Math.hypot(...sub(P, cam.pos));
+        const fl = Math.exp(-since * 3);
+        ribbons.strip(span(15).map((e) => at(e / 14)), (x) => far1 * 0.015 * (1 + 1.2 * fl) * (1 - 0.35 * x), (x) => mul(mix3(col, white, 0.12), (2.6 + 5 * fl) * Math.pow(1 - x, 1.5) * pulse), 1, hash01(i), 6);
+        for (const e of span(90)) {
+          if (!q(hash01(e * 5 + i))) continue;
+          const x = (hash01(e * 7 + i * 3) + t * (0.25 + 0.3 * hash01(e * 11))) % 1;
+          const an = e * 2.4 + t * 2;
+          dots.add(add(at(x), [Math.cos(an) * far1 * 0.006, 0, Math.sin(an) * far1 * 0.006]), far1 * 0.0011, e % 3 ? col : white, 2.4 * (1 - x));
+        }
+        dots.add(P, far1 * 0.030 * (1 + 1.5 * fl), col, 0.9 + 2 * fl, 0.3);
+        dots.add(P, far1 * 0.006, white, 4 + 8 * fl);
+        // It throws a ring of grains out over the ground.
+        if (since < 1.8)
+          for (const e of span(70)) {
+            const a = (e / 70) * TAU + i;
+            const go = (x: number) => add(groundPoint(P[0] + Math.cos(a) * 34 * (1 - Math.exp(-Math.max(0, x) * 1.8)), P[2] + Math.sin(a) * 34 * (1 - Math.exp(-Math.max(0, x) * 1.8))), [0, 0.6, 0]);
+            ribbons.strip([go(since - 0.12), go(since)], () => far1 * 0.0009, (x) => mul(mix3(col, white, 0.4), 2.6 * x * Math.pow(1 - since / 1.8, 1.4)), 0, hash01(e));
+          }
+      });
       // Dust adrift past the camera.
       const box = 26;
       for (const e of span(200)) {
@@ -460,14 +589,16 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
       /* ---- The finish. ---- */
       const lp = project(add(hub, [0, -0.9, 0]));
       const bp = project([0, 0.3, 0]);
-      const eye = lockT > -0.1 && lockT < 1 ? lp : t < 3 ? bp : undefined;
+      // The rays come from the lock, the beacon's foot, and at the end from the sun.
+      const rising = day > 0.02 ? project(add(cam.pos, mul(sun, 500))) : undefined;
+      const eye = lockT > -0.1 && lockT < 1 ? lp : t < 3 ? bp : rising;
       stage.finish(final, (X) => {
         const [ex, ey] = eye ?? [w / 2, h / 2];
         gl.uniform2f(X.u("eyeUV"), ex / w, 1 - ey / h);
-        u3(X, "rayCol", mix3(own, white, 0.4));
+        u3(X, "rayCol", rising ? [1, 0.72, 0.42] : mix3(own, white, 0.4));
         u3(X, "flashCol", mul(mix3(own, white, 0.6), 2));
         u1(X, "T", t);
-        u1(X, "rays", eye ? (lockT > -0.1 && lockT < 1 ? 1.6 * lockF : 0.7 * Math.exp(-Math.max(0, fired) * 1.6) * (fired > 0 ? 1 : 0)) : 0);
+        u1(X, "rays", rising ? 1.1 * day : eye ? (lockT > -0.1 && lockT < 1 ? 1.6 * lockF : 0.7 * Math.exp(-Math.max(0, fired) * 1.6) * (fired > 0 ? 1 : 0)) : 0);
         u1(X, "flash", lockT > 0 ? 0.32 * Math.exp(-lockT * 9) : fired > 0 ? 0.22 * Math.exp(-fired * 9) : 0);
         u1(X, "shake", sk * 0.6);
         u1(X, "open", smooth(0, 0.6, t));
@@ -522,9 +653,9 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
       const aLat = smooth(satLaunch(0), satLaunch(0) + 0.4, t) * (1 - smooth(SECURED_AT - 0.2, SECURED_AT + 0.2, t));
       note(mid, s * 0.07, aLat, `RELAY LATTICE ${snappedBy(t)} / ${SATS}`, `GRID SWEEP ${Math.round(gridReach(t) * 100)}%`, (t - satLaunch(0)) / 0.5);
       const sec = t - SECURED_AT;
-      if (sec > 0 && mid) {
+      if (sec > 0 && mid && t < CLAIM.BUILD_AT + 0.6) {
         const big = fs * 1.75;
-        const a = 1 - 0.35 * smooth(DEBRIEF_AT, DEBRIEF_AT + 1.5, t);
+        const a = 1 - smooth(CLAIM.BUILD_AT + 0.1, CLAIM.BUILD_AT + 0.6, t);
         const small = "SECTOR ANNEXED · ORBITAL TETHER STABLE";
         g.font = `700 ${big}px system-ui, sans-serif`;
         g.letterSpacing = `${(big * 0.1).toFixed(1)}px`;
@@ -551,6 +682,14 @@ export function createOrbitalHd({ theme, soft }: { theme: CompanyTheme; soft: bo
         say(x, mid[1] - big * 0.12, "ASSET SECURED", big, [255, 255, 255], a, sec / 0.35);
         say(x, mid[1] + big * 0.86, small, fs * 0.86, c2, a, (sec - 0.3) / 0.5);
       }
+      const aB = smooth(CLAIM.BUILD_AT + 0.7, CLAIM.BUILD_AT + 1.1, t) * (1 - smooth(CLAIM.BUILD_FULL + 0.4, CLAIM.BUILD_FULL + 0.9, t));
+      note(mid, s * 0.07, aB, `FOUNDATIONS ${Math.round(work * plan.length)} / ${plan.length}`, work < 1 ? "HARD LIGHT PRINT RUNNING" : "ALL SECTORS HOLDING", (t - CLAIM.BUILD_AT - 0.7) / 0.5);
+      // Each beacon carries the tag of its mission.
+      g.textAlign = "center";
+      lit.forEach((b, i) => {
+        const p = missions[i]?.tag ? project(add(beaconAt[i]!, [0, 11, 0])) : undefined;
+        if (p) say(p[0], p[1], missions[i]!.tag, fs * 1.05, i % 2 ? c2 : c1, smooth(0.3, 0.7, t - b) * (1 - smooth(DEBRIEF_AT, DEBRIEF_AT + 1, t)));
+      });
       g.restore();
     },
   };
