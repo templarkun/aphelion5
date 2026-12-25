@@ -26,6 +26,7 @@ import type { GameState } from "../engine/state.js";
 import { UpgradeGlyph } from "./Upgrade.js";
 import { UpgradeFx } from "./upgradeFx.js";
 import { noFlying } from "./motion.js";
+import { sfx } from "./sound.js";
 
 type Group = "flagship" | "mecha" | "req";
 const COLOUR: Record<Group, string> = { flagship: "#38d9ff", mecha: "#ffb547", req: "#b98bff" };
@@ -151,11 +152,13 @@ export function UpgradeSheet(p: { data: GameData; state: GameState; q: Question 
         if (reset) setHeld((h) => ({ ...h, [id!]: u.cost }));
         else setPending((x) => ({ ...x, [id!]: Math.max(0, (x[id!] ?? 0) - 1) }));
         if (to) fx.current?.spark(to.x, to.y, colour);
+        sfx("upgrade", { volume: full ? 0.6 : 1 });
         const card = rootRef.current?.querySelector(`[data-upgrade="${id}"]`);
         bump(card, "up-hit");
         if (!full) return;
         const c = centre(card) ?? to;
         window.setTimeout(() => {
+          sfx("upgrade-online");
           if (c) fx.current?.burst(c.x, c.y, colour, true);
           bump(card, "up-burst");
           bump(rootRef.current, "up-flash");

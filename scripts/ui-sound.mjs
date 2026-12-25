@@ -193,10 +193,11 @@ export async function soundCheck(browser, url, out) {
   // The first tap made the player: every file unpacks.
   const known = await pg.evaluate(() => window.__sounds().length);
   const files = await pg.evaluate(() => window.__soundFiles());
-  await pg.waitForFunction((k) => window.__soundDecoded() >= k, files, { timeout: 15000 }).catch(() => {});
+  // Two versions of each effect and the ambient files unpack ahead (sound.ts unpackedAhead).
+  const ahead = await pg.evaluate(() => window.__soundAhead());
+  await pg.waitForFunction((k) => window.__soundDecoded() >= k, ahead, { timeout: 15000 }).catch(() => {});
   const decoded = await pg.evaluate(() => window.__soundDecoded());
-  // Music and the films' backgrounds are unpacked only when they play: the Command Deck's theme.
-  const music = await pg.evaluate(() => window.__soundNames().filter((n) => /^(music-|ambient-film-)/.test(n)).length);
+  // Music is unpacked only when it plays: the Command Deck's theme.
   await pg.waitForFunction(() => window.__music().playing.includes("music-theme"), null, { timeout: 15000 }).catch(() => {});
   const deck = await pg.evaluate(() => window.__music());
   if (deck.mode !== "menu" || !deck.playing.includes("music-theme")) fails.push(`deck music: ${JSON.stringify(deck)}`);
@@ -205,7 +206,7 @@ export async function soundCheck(browser, url, out) {
   await pg.getByRole("button", { name: "System options" }).click();
   const kept = await pg.locator('[role=dialog] [data-volume="music"]').inputValue();
   if (n !== 3 || kept !== "30") fails.push(`options: sliders ${n}, music kept ${kept}`);
-  if (known < 19 || files < 57 || decoded < files - music - 1) fails.push(`files: ${known} sounds, ${decoded} of ${files} unpacked`);
+  if (known < 19 || files < 57 || decoded < ahead - 1) fails.push(`files: ${known} sounds, ${decoded} of ${ahead} unpacked`);
 
   // 2. In the game: the Menu's sliders, the Menu stays open; End the Overload asks for its sounds.
   if (existsSync(`${out}/exposure-save.json`)) {

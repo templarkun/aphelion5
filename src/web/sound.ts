@@ -96,14 +96,23 @@ function unpacker(): BaseAudioContext | undefined {
     return undefined;
   }
 }
-/** Unpacks every effect and ambient file, a few at a time, so the first play of each is instant. */
+/**
+ * What is unpacked ahead: the first two versions of each effect, and the ambient files. A third version
+ * and later ones are fetched ahead but unpacked when first played, which takes a few milliseconds: with
+ * about six versions of every sound (2026-12-25) a phone would else hold hundreds of unpacked files.
+ */
+export function unpackedAhead(name: string): boolean {
+  if (name.startsWith("music-") || name.startsWith("ambient-film-")) return false;
+  return !name.startsWith("sfx-") || Number(/-(\d+)$/.exec(name)?.[1] ?? 1) <= 2;
+}
+/** Unpacks those files, a few at a time, so the first play of each is instant. */
 let unpacking = false;
 export function unpackAll(): void {
   if (unpacking) return;
   unpacking = true;
   // Music and the films' backgrounds are unpacked when about to play (music.ts, filmSound.ts).
   // Their files are fetched ahead all the same, last, so they start without a wait.
-  const later = (n: string) => n.startsWith("music-") || n.startsWith("ambient-film-");
+  const later = (n: string) => !unpackedAhead(n);
   const names = Object.keys(FILES).filter((n) => !later(n));
   let running = 6;
   const next = async (): Promise<void> => {
@@ -269,4 +278,4 @@ function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } 
 }
 
 /** Test hooks: the sounds the page knows, and the last ones asked for (the browser check reads them). */
-if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(FILES).length, __soundNames: () => Object.keys(FILES) });
+if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(FILES).length, __soundNames: () => Object.keys(FILES), __soundAhead: () => Object.keys(FILES).filter(unpackedAhead).length });

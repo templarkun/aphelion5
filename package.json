@@ -16,6 +16,7 @@
     "test:ui": "vite build && node scripts/ui-check.mjs",
     "build:artifact": "node scripts/build-artifact.mjs",
     "build:audio": "node scripts/build-audio.mjs",
+    "build:packs": "node scripts/build-packs.mjs",
     "build:gallery": "node scripts/build-gallery.mjs"
   },
   "devDependencies": {

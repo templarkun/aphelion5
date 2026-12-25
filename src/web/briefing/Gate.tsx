@@ -20,7 +20,7 @@ import { GATE } from "./gate/doors.js";
 import { fit, gateFailed, gateReady, gateScene, lightOf, warmGate } from "./gate/scene.js";
 import { ms } from "./hud.js";
 import { readPref } from "./prefs.js";
-import { playTransition } from "./soundHooks.js";
+import { playGate } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 
 /** The whole gate at Normal speed, ms. */
@@ -80,7 +80,7 @@ export function runGate(o: { title: string; sub?: string; acc?: string; first?: 
     o.onEnd?.();
     return;
   }
-  playTransition();
+  playGate(((hd ? GATE.slam / GATE.total : 0.2) * total) / 1000);
   let midDone = false;
   let over = false;
   const run: Run = {

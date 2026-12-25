@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("sound files", () => {
   it("knows every file in art/audio, by an address", () => {
-    expect(names.sort()).toEqual(readdirSync("art/audio").filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, "")).sort());
+    expect(names.sort()).toEqual(["art/audio", "art/audio/game"].flatMap((d) => readdirSync(d)).filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, "")).sort());
     expect(Object.values(FILES).filter((u) => u.startsWith("data:"))).toEqual([]);
   });
   it("fetches a file once and gives a fresh copy each time", async () => {

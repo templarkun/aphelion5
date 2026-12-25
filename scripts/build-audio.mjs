@@ -6,12 +6,16 @@
 // (the films' scores, music-film-*, keep two channels at 96 kbps, their backgrounds take 80: they are short and meant to be big)
 // the page as files of their own (src/web/soundFiles.ts), so smaller files arrive faster on a phone. Needs ffmpeg (on the build machine).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { baseOf, buildPacks, groups } from "./build-packs.mjs";
 
 const SRC = "art";
 const OUT = "art/audio";
 mkdirSync(OUT, { recursive: true });
-for (const f of readdirSync(OUT)) if (f.endsWith(".mp3")) rmSync(`${OUT}/${f}`);
+mkdirSync(`${OUT}/game`, { recursive: true });
+for (const d of [OUT, `${OUT}/game`]) for (const f of readdirSync(d)) if (f.endsWith(".mp3")) rmSync(`${d}/${f}`);
+// The gameplay's sounds (src/web/soundList.ts) go to art/audio/game/ and from there into packs.
+const game = new Set(groups().flatMap((g) => g[1]));
 const files = readdirSync(SRC).filter((f) => /^(sfx|ambient|music)-[a-z0-9-]+\.(mp3|wav|ogg|m4a)$/.test(f));
 let bytes = 0;
 for (const f of files) {
@@ -20,8 +24,10 @@ for (const f of files) {
   // Effects: cut silence at the start (so they line up with their animation) and at the end.
   const trim = "silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.005";
   const filters = sfx ? [trim, "areverse", trim, "areverse"] : [];
-  const out = `${OUT}/${name}.mp3`;
+  const dir = sfx && game.has(baseOf(name)) ? `${OUT}/game` : OUT;
+  const out = `${dir}/${name}.mp3`;
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${SRC}/${f}`, ...(filters.length ? ["-af", filters.join(",")] : []), "-ac", name.startsWith("music-film-") ? "2" : "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", sfx ? "96k" : name.startsWith("music-film-") ? "96k" : name.startsWith("music-") ? "80k" : name.startsWith("ambient-film-") ? "80k" : "128k", "-map_metadata", "-1", "-id3v2_version", "0", out]);
-  bytes += readdirSync(OUT).includes(`${name}.mp3`) ? Number(execFileSync("stat", ["-c", "%s", out]).toString()) : 0;
+  bytes += statSync(out).size;
 }
 console.log(`${files.length} sounds -> ${OUT} (${(bytes / 1024).toFixed(0)} kB)`);
+buildPacks();

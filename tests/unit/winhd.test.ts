@@ -55,7 +55,7 @@ describe("high-detail mission wins", () => {
       const names = [...asked];
       expect(names.length, p.id).toBeGreaterThan(1);
       for (const n of names) {
-        expect(existsSync(`art/audio/sfx-${n}.mp3`), `${p.id}: ${n}`).toBe(true);
+        expect(existsSync(`art/audio/sfx-${n}.mp3`) || existsSync(`art/audio/game/sfx-${n}.mp3`), `${p.id}: ${n}`).toBe(true);
         expect(n, p.id).not.toBe("asset-secured");
       }
     }

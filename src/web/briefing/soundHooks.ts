@@ -43,17 +43,29 @@ export function playBack(): void {
 }
 /** The screen changes from one step to the next. */
 export function playTransition(): void {}
+/** The logo gate closes: `shut`, seconds until its doors meet (the sound begins at that touch, no whoosh before it). */
+export function playGate(shut: number): void {
+  sfx("gate", { delay: shut });
+}
 /** A unit's information card opened. */
 export function playOpenInfo(): void {
   sfx("popup");
 }
 /** An expansion chip was plugged in / pulled out. */
-export function playChipIn(): void {}
-export function playChipOut(): void {}
-/** A Threat column was added: `level` is the new Threat Level, 1 to 4 (louder and darker as it rises). */
-export function playThreatUp(_level: number): void {}
+export function playChipIn(): void {
+  sfx("chip-in");
+}
+export function playChipOut(): void {
+  sfx("chip-out");
+}
+/** A Threat column was added: `level` is the new Threat Level, 1 to 4 (louder as it rises). */
+export function playThreatUp(level: number): void {
+  sfx("threat-up", { volume: Math.min(1, 0.6 + 0.12 * level) });
+}
 /** A Threat column was removed. */
-export function playThreatDown(_level: number): void {}
+export function playThreatDown(_level: number): void {
+  sfx("threat-down");
+}
 /** LAUNCH COMMAND SEQUENCE was pressed. */
 export function playLaunch(): void {}
 /** The capital ship intro (designer 2026-12-24; its score and engine hum: filmSound.ts): the drives light. */

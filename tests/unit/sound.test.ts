@@ -8,13 +8,13 @@ const FIRST_20 = ["tap", "back", "popup", "move", "mecha-land", "reveal", "revea
 describe("sound", () => {
   it("every uploaded file has its small copy in art/audio (npm run build:audio)", () => {
     const up = readdirSync("art").filter((f) => /^(sfx|ambient|music)-.*\.(mp3|wav|ogg|m4a)$/.test(f)).map((f) => f.replace(/\.[a-z0-9]+$/, ""));
-    const made = readdirSync("art/audio").filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, ""));
+    const made = ["art/audio", "art/audio/game"].flatMap((d) => readdirSync(d)).filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, ""));
     expect(made.sort()).toEqual(up.sort());
   });
   it("groups versions under one name and knows the first batch", () => {
     expect(SOUNDS["sfx-hit"]).toEqual(["sfx-hit", "sfx-hit-2", "sfx-hit-3", "sfx-hit-4"]);
     const missing = FIRST_20.filter((n) => !SOUNDS[`sfx-${n}`]);
-    expect(missing).toEqual(["energy"]); // not uploaded yet: asked again in batch 2
+    expect(missing).toEqual([]);
   });
   it("keeps volumes between 0 and 1", () => {
     setVolume("music", 2);

@@ -3,15 +3,27 @@
  * not packed into it, so the page stays small and there is room for more. The page's own list below
  * names them; the hash in a name changes with the sound, so a page never plays another version's file.
  *
+ * The gameplay's sounds travel in packs, one for each group of soundList.ts (2026-12-25; scripts/build-packs.mjs):
+ * many small sounds in one file, cut out of it here by their first and last byte.
+ *
  * A file is fetched once and kept (packed, small). A fetch that fails is tried again twice; if it still
  * fails the sound is simply not heard, and it is tried anew when it is next asked for, but not at once.
  */
 
-/** Every file's address, by name ("sfx-hit-2"). */
+import packs from "./generated/soundPacks.json" with { type: "json" };
+
+/** The sounds that travel in a pack: which one, first byte, end. */
+export const PARTS = packs as unknown as Record<string, [pack: string, from: number, to: number]>;
+
+/** Every sound's address, by name ("sfx-hit-2"): its own file or its pack. */
 export const FILES: Record<string, string> = (() => {
   try {
     const g = import.meta.glob("../../art/audio/*.mp3", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-    return Object.fromEntries(Object.entries(g).map(([path, url]) => [path.replace(/^.*\//, "").replace(/\.mp3$/, ""), url]));
+    const packed = import.meta.glob("../../art/audio/packs/*.mp3", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+    return {
+      ...Object.fromEntries(Object.entries(g).map(([path, url]) => [path.replace(/^.*\//, "").replace(/\.mp3$/, ""), url])),
+      ...Object.fromEntries(Object.entries(PARTS).map(([name, [pack]]) => [name, packed[`../../art/audio/packs/pack-${pack}.mp3`]!])),
+    };
   } catch {
     return {};
   }
@@ -56,17 +68,17 @@ async function get(url: string, ahead: boolean): Promise<ArrayBuffer | undefined
 export async function soundBytes(name: string, ahead = false): Promise<ArrayBuffer | undefined> {
   const url = FILES[name];
   if (!url) return undefined;
-  if (!kept.has(name) && performance.now() - (failedAt.get(name) ?? -Infinity) < FETCHING.restAfterFailure) return undefined;
-  let p = kept.get(name);
+  if (!kept.has(url) && performance.now() - (failedAt.get(url) ?? -Infinity) < FETCHING.restAfterFailure) return undefined;
+  let p = kept.get(url);
   if (!p) {
     p = get(url, ahead).then((b) => {
       if (!b) {
-        kept.delete(name);
-        failedAt.set(name, performance.now());
+        kept.delete(url);
+        failedAt.set(url, performance.now());
       }
       return b;
     });
-    kept.set(name, p);
+    kept.set(url, p);
   }
   if (!ahead) urgent++;
   const b = await p;
@@ -74,7 +86,8 @@ export async function soundBytes(name: string, ahead = false): Promise<ArrayBuff
     for (const f of idle) f();
     idle = [];
   }
-  return b?.slice(0);
+  const part = PARTS[name];
+  return part ? b?.slice(part[1], part[2]) : b?.slice(0);
 }
 
 /** Resolves once nothing that is needed now is still being fetched. */

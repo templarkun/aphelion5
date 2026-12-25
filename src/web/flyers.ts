@@ -8,6 +8,7 @@
 import { useSyncExternalStore } from "react";
 import type { GameState } from "../engine/state.js";
 import { noFlying } from "./motion.js";
+import { sfx } from "./sound.js";
 
 type Colour = "Yellow" | "Red" | "Blue";
 type Pt = { x: number; y: number };
@@ -204,6 +205,8 @@ export function trophyFlights(before: GameState, after: GameState): void {
     if (!c0) continue;
     const unit = after.tiles[t]?.unitId;
     flyChip("Yellow", { x: r.left + c0[0], y: r.top + c0[1] }, to, delay, { cls: `trophy-fly ${unit === "F_01" ? "node" : "omega"}`, text: unit === "F_01" ? "N" : "Ω" });
+    // Heard as it lands (0.9 s of flight).
+    if (delay === 250) sfx("trophy", { delay: noFlying() ? 0 : (delay + 850) / 1000 });
     delay += 160;
   }
 }

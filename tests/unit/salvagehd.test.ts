@@ -61,7 +61,7 @@ describe("high-detail Salvage milestones", () => {
       KILL_FILMS[p.id]!.sounds((at) => at > 0 && at < KILL_FILMS[p.id]!.times.total);
       expect(asked.length, p.id).toBeGreaterThan(2);
       for (const n of asked) {
-        expect(existsSync(`art/audio/sfx-${n}.mp3`), `${p.id}: ${n}`).toBe(true);
+        expect(existsSync(`art/audio/sfx-${n}.mp3`) || existsSync(`art/audio/game/sfx-${n}.mp3`), `${p.id}: ${n}`).toBe(true);
         expect(n, p.id).not.toBe("asset-secured");
       }
     }
