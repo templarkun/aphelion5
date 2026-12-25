@@ -50,6 +50,14 @@ gallery, and the fallback). How they work:
 - A new kill: a first version is not needed; add a `Film`, its id in `pieces.ts`, its card and pictures in the gallery, and a
   simple step in `kills.ts` for devices that cannot draw it.
 
+**The wins are 3D films too since 2026-12-25** (`hd/win.ts`; the films in `winA.ts`, `winB.ts`, `winC.ts`, listed in
+`winFilms.ts`), 7.2-7.6 s. `MissionWin.tsx` plays one with `startWin` over the page and lays the standard banner on it
+(`.cb-win.hd`: low on the page); the table below describes the first versions (`<id>-first`), which play where the 3D one cannot
+be drawn. `WinSet`: the whole board, its middle at 0, `from` the sector the last unit left, `k` its size against a board 5
+lengths wide (camera distances are multiplied by it). `gold`: the Mission bar turns gold; `slam`: the banner; `acts` for the
+browser check. Sounds: `playCelebrationSound(name, db)`: names from `filmSound.ts` `LEVELS`; one or two deep bass notes a film
+(`deep-drop`, `deep-boom`, `deep-swell`), never a voice.
+
 | Piece | Kind | For | What it is |
 | --- | --- | --- | --- |
 | `alphaDown` | kill | Alpha | Alpha Down, about 4.5 s: the Field zooms in on the unit and the rest darkens, brackets lock on; violet light through tapered, branching fractures with motes leaking out (`cracksFx.ts` `fractureLight`), the glyph flares and collapses into a core, then bursts (shards, shock ring, sparks, a small shake); the Wreck smokes with a label "ALPHA DOWN · 5 / 6" turning to "6 / 6"; the zoom eases back. |

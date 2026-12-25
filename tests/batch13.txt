@@ -1826,6 +1826,8 @@ note: CHANGED 2026-11-21 (designer): Mission Complete is now one of three wins, 
       Salvage missions. For a Salvage mission the line reads "POWER NODES 5 / 5 · CLEARED 3 / 3",
       with five Power Node badges and three Cleared sector badges. The Field's dim is now drawn by
       the Field itself (its tiles darken a little), the same look.
+note: CHANGED 2026-12-25: a new 3D film, 7.2 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Mission Complete, first version" (Animations gallery; T14_WIN_15).
 
 id: T13_CEL_05
 title: Both in one answer
@@ -2162,6 +2164,8 @@ note: CHANGED 2026-11-21 (designer: "I like the standard banner. Make it standar
       wins"): act 3 shows the same banner as Mission Complete (T13_CEL_04): "MISSION COMPLETE"
       slams in, the line under it fades in, the badges drop in one by one; no typing, caret,
       stamped frames or colour fringe. Its moments stay as above (2.2-3.8 s).
+note: CHANGED 2026-12-25: a new 3D film, 7.3 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Perimeter Sweep, first version" (Animations gallery; T14_WIN_15).
 
 id: T13_CEL_18
 title: Sector Flip, the third win
@@ -2191,6 +2195,8 @@ note: CHANGED 2026-11-21 (designer: "I like the standard banner. Make it standar
       slams in, the line under it fades in, the badges drop in one by one; no typing, caret,
       stamped frames or glass card, no "OMEGA TARGETS CLEARED" / "SALVAGE SECURED" line. Its moments stay as
       above (3.1-4.2 s).
+note: CHANGED 2026-12-25: a new 3D film, 7.4 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Sector Flip, first version" (Animations gallery; T14_WIN_15).
 
 id: T13_CEL_19
 title: The new wins: speed, reduced motion, slow machines, skip

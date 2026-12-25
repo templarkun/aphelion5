@@ -42,6 +42,9 @@ export interface KillEnv {
   onPlay?: ((on: boolean) => void) | undefined;
 }
 
+/** The Field as the 3D wins (hd/win.ts) see it: set by FieldView.tsx while it is on the page. */
+export const field3d: { current?: { take: () => BoardShot | undefined; hide: (on: boolean) => void } | undefined } = {};
+
 /** The Field photographed for a high-detail kill, in the Field's own pixels. */
 export interface BoardShot {
   /** The board as it is after the kill, and the unit's tile as it was before it; where (x, z) in hex sizes from the unit lies on each. */

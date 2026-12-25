@@ -15,6 +15,7 @@ import { FIRST_OUTROS, LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.
 import { FIRST, KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
 import { KILL_FILMS } from "../celebrate/hd/films.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
+import { WIN_FILMS } from "../celebrate/hd/winFilms.js";
 import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
 import { STYLES } from "./styles/index.js";
 
@@ -180,33 +181,58 @@ const WIN_SECONDS: Record<string, number> = {
 };
 
 const WIN_NOTES: Record<string, string> = {
-  missionComplete: "The Mission bar's cells flare and turn gold, a crackling energy sweep crosses the whole Field tracing every sector's edge, and the Mission Complete banner lands.",
-  perimeterSweep: "The cells charge and burst, a ring of energy sweeps out off the Field, every sector's edge flashes and stays secured with corner ticks.",
-  sectorFlip: "Column by column each sector lifts, turns over showing its circuit underside, and slams down with a ring of dust.",
-  chainSurge: "An arc runs along the Mission bar, a bolt strikes the Field and the surge leaps sector to sector, then runs home to the bar.",
-  beaconSpiral: "Brackets lock the cells, one beam of falling particles per sector in a spiral to the middle, and a pillar of light rises off the page.",
-  resonance: "A drop of light falls into the Field, rings echo off its edges, the board rings in four beats and locks in a gold lattice.",
-  murmuration: "Hundreds of drones leave the cells, fly through every sector, and form an emblem round the banner before they burst.",
-  singularity: "Threads of light feed a black core, the board falls in turning, then a nova flings the tiles back to their places under a gold halo.",
-  armillary: "Three orbs draw great rings of particles that tumble in 3D over the Field, then fall into one plane and lock as a triple halo.",
-  aurora: "Night falls, three curtains of aurora fold down the Field, gather into one band and meet in a crown that flares gold.",
-  circuitTrace: "The board becomes a circuit: traces race along every edge, each sector powers up as its last edge closes, then a gold lock.",
-  flyover: "The Flagship itself sweeps low over the Field, its shadow and engine wash rippling the tiles, drops a salute flare on every sector, then pulls up with a boom through the Mission bar.",
+  missionComplete: "A wall of energy stands up at the Field's edge and rolls over the whole of it; every sector heaves under it and answers in gold.",
+  perimeterSweep: "Twelve pylons rise out of the dark, a ring of light runs out to them, walls spring up between them and a dome of cells closes over the Field.",
+  sectorFlip: "Every sector is thrown up out of its place, turns right over in slow motion over the camera, and slams home, one ring after another.",
+  chainSurge: "Lightning out of the sky strikes the last sector; masts rise wherever it leaps, and the whole Field fires its charge back into the sky.",
+  beaconSpiral: "Beams from orbit nail the sectors one by one in a spiral, then all of them swing together into one pillar of golden light.",
+  resonance: "Two drops of liquid metal fall into the Field; the sectors ride the waves like a sea until all of them find one note and lock.",
+  murmuration: "Four hundred small craft wind through the Field as one living flock, then draw themselves up into a great emblem over it.",
+  singularity: "The Field becomes a whirlpool and every sector goes down the drain; one breath of dark, then it is all thrown back up and lays itself out again.",
+  armillary: "Three great machined rings swing round the Field and a newborn sun, then fall into one plane and lock as its halo.",
+  aurora: "Night falls; curtains of light come down between the sectors, draw together into a crown and burst into gold.",
+  circuitTrace: "A pulse runs through the gutters; each sector it closes switches on and grows its machines, until together they start the core.",
+  flyover: "The capital ship passes low over your head and across the whole Field, then stands on its drives and climbs away with a crack that shakes the board.",
 };
 
-/** Picture moments chosen by eye for a win (the ship low over the board, the pull-up, the banner). */
+/** Picture moments chosen by eye. */
 const WIN_SHOTS: Record<string, readonly number[]> = {
-  flyover: [2.5, 3.0, 4.6],
+  missionComplete: [1.7, 2.9, 5.6],
+  perimeterSweep: [2.4, 3.6, 5.8],
+  sectorFlip: [1.5, 2.2, 5.9],
+  chainSurge: [1.6, 4.0, 4.5],
+  beaconSpiral: [1.8, 3.3, 4.6],
+  resonance: [1.1, 2.0, 4.1],
+  murmuration: [1.3, 2.0, 5.9],
+  singularity: [1.6, 3.5, 4.4],
+  armillary: [1.4, 2.8, 4.7],
+  aurora: [1.6, 3.2, 4.9],
+  circuitTrace: [2.1, 4.0, 4.6],
+  flyover: [2.0, 2.65, 4.0],
 };
 
-const wins: GalleryItem[] = WIN_PIECES.map((p) => ({
-  id: `win-${p.id}`,
-  name: p.name,
-  note: WIN_NOTES[p.id] ?? "",
-  seconds: round1(WIN_SECONDS[p.id] ?? 5.5),
-  play: { kind: "win", win: p.id } as const,
-  ...(WIN_SHOTS[p.id] ? { shots: WIN_SHOTS[p.id] } : {}),
-}));
+const wins: GalleryItem[] = [
+  ...WIN_PIECES.map((p) => ({
+    id: `win-${p.id}`,
+    name: p.name,
+    note: WIN_NOTES[p.id] ?? "",
+    seconds: round1(WIN_FILMS[p.id]?.total ?? WIN_SECONDS[p.id] ?? 5.5),
+    play: { kind: "win", win: p.id } as const,
+    group: "Now playing",
+    tag: "Random pool",
+    ...(WIN_SHOTS[p.id] ? { shots: WIN_SHOTS[p.id] } : {}),
+  })),
+  // As they were before 25 December 2026; they also play where the 3D ones cannot be drawn.
+  ...WIN_PIECES.filter((p) => WIN_FILMS[p.id]).map((p) => ({
+    id: `win-${p.id}${FIRST}`,
+    name: `${p.name}, first version`,
+    note: "The animation as it was before 25 December 2026, kept unchanged to compare with the new one.",
+    seconds: round1(WIN_SECONDS[p.id] ?? 5.5),
+    play: { kind: "win", win: `${p.id}${FIRST}` } as const,
+    group: "First versions",
+    tag: "Comparison only",
+  })),
+];
 
 const KILL_NOTES: Record<string, string> = {
   alphaDown: "Brackets close on the ground round the Alpha, its own light cracks it open and draws in, and it bursts in slow motion, its pieces landing on the board.",

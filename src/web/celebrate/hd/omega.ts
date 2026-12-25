@@ -21,6 +21,9 @@ export interface Body {
   width: number;
 }
 
+/** No unit: the board alone. */
+export const NO_BODY = (): Body => ({ kind: "Alpha", ids: [], parts: [], heart: [0, 0.6, 0], height: 1, width: 0.5 });
+
 const round = (a: number, s: Solid): Solid => moved(s, (p) => [p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1], p[0] * Math.sin(a) + p[2] * Math.cos(a)]);
 /** An upright slab at the distance and height of its lower and upper edge: `[out, y, half width, half thickness]`. */
 const slab = (lo: readonly number[], hi: readonly number[], mat: number = MAT.omega): Solid => {

@@ -90,6 +90,11 @@ export interface Look {
   scorch: V3 & { length: 3 };
   scorchK: number;
   scorchHeat: number;
+  /** The light of the sectors' edges (film.ts board: `edge`), and what it turns into (`gold`). */
+  edge: V3;
+  edgeB: V3;
+  /** How far round the middle shadows fall. */
+  cover: number;
   /** Frost creeping over the board from the middle (world lengths). */
   frost: number;
   lamps: { p: V3; r: number; col: V3 }[];
@@ -440,7 +445,7 @@ function create(soft: boolean): KillStage | undefined {
       const sr = unit(cross(l.key, Math.abs(l.key[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
       const su = cross(sr, l.key);
       const C: V3 = [0, 0.6, 0];
-      const [kx, kz] = [1 / 5.2, 1 / 9];
+      const [kx, kz] = [1 / l.cover, 1 / (l.cover * 1.75)];
       const SM = new Float32Array([sr[0] * kx, su[0] * kx, -l.key[0] * kz, 0, sr[1] * kx, su[1] * kx, -l.key[1] * kz, 0, sr[2] * kx, su[2] * kx, -l.key[2] * kz, 0, -dot(sr, C) * kx, -dot(su, C) * kx, dot(l.key, C) * kz, 1]);
       const gone = (p: Prog) => {
         u4(p, "scan", l.scan?.n[0] ?? 0, l.scan?.n[1] ?? 0, l.scan?.n[2] ?? 0, l.scan?.d ?? 0);
@@ -519,6 +524,8 @@ function create(soft: boolean): KillStage | undefined {
       u1(X, "real", l.real);
       u1(X, "T", t);
       u1(X, "frostG", l.frost);
+      u3(X, "edgeA", l.edge);
+      u3(X, "edgeB", l.edgeB);
       gl.uniform1i(X.u("lite"), lite);
       u4(X, "blob", 0, 0, 0.75, pre.k * 0.55 * l.real);
       u4(X, "scorch", l.scorch[0], l.scorch[1], Math.max(0.01, l.scorch[2]), l.scorchK);

@@ -8,7 +8,7 @@
 import { add, cross, dot, len, mul, rng, sub, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
 
 /** What a face is made of (the shader's materials). */
-export const MAT = { top: 0, side: 1, omega: 2, inner: 3, metal: 4, glow: 5, trim: 6, void: 7 } as const;
+export const MAT = { top: 0, side: 1, omega: 2, inner: 3, metal: 4, glow: 5, trim: 6, void: 7, hull: 8, lamp: 9, liquid: 10, star: 11 } as const;
 
 interface Face {
   n: V3;
@@ -28,6 +28,20 @@ const EPS = 1e-6;
 export function prism(n: number, r0: number, r1: number, y0: number, y1: number, mat: number = MAT.omega, turn = 0, flat = 1): Solid {
   const ring = (r: number, y: number): V3[] => Array.from({ length: n }, (_, i) => [Math.cos(turn + (i / n) * Math.PI * 2) * r, y, Math.sin(turn + (i / n) * Math.PI * 2) * r * flat]);
   return hullOf(ring(Math.max(r0, 1e-3), y0), ring(Math.max(r1, 1e-3), y1), mat);
+}
+/** A ball of `r` about `c`, its sides `n` round. */
+export function ball(b: Build, r: number, mat: number, part = 95, c: V3 = [0, 0, 0], n = 28): number {
+  const K = Math.max(6, Math.round(n / 3));
+  const at = (k: number): [number, number] => { const a = (k / K) * Math.PI; return [Math.max(0.004, Math.sin(a)) * r, Math.cos(a) * r]; };
+  let id = -1;
+  for (let k = 0; k < K; k++) {
+    const [[r1, y1], [r0, y0]] = [at(k), at(k + 1)];
+    const s = moved(prism(n, r0, r1, y0, y1, mat), (p) => add(p, c));
+    if (id < 0) id = b.add(s, part, c);
+    else b.onto(id, s);
+  }
+  b.pieces[id]!.r = r;
+  return id;
 }
 /** The solid between two outlines of the same number of points. */
 export function hullOf(a: V3[], b: V3[], mat: number = MAT.omega): Solid {
@@ -194,7 +208,7 @@ export class Build {
     return id;
   }
   /** Adds a solid to a piece already there. */
-  onto(id: number, s: Solid): void {
+  onto(id: number, s: Solid, grey = 9): void {
     for (const f of s.faces) {
       const N = f.pts.length;
       const m = mul(f.pts.reduce((a, p) => add(a, p), [0, 0, 0] as V3), 1 / N);
@@ -206,9 +220,9 @@ export class Build {
         if (L < 1e-6) continue;
         const h = f.cut[i] ? len(cross(ab, sub(m, a))) / L : 9;
         const put = (p: V3, e: number) => this.data.push(p[0], p[1], p[2], f.n[0], f.n[1], f.n[2], e, f.mat, id);
-        put(m, h);
-        put(a, f.cut[i] ? 0 : 9);
-        put(b, f.cut[i] ? 0 : 9);
+        put(m, f.cut[i] ? h : grey);
+        put(a, f.cut[i] ? 0 : grey);
+        put(b, f.cut[i] ? 0 : grey);
       }
     }
   }

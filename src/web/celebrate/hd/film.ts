@@ -6,7 +6,7 @@
  */
 
 import { add, clamp, cross, dot, ease, easeOut, len, lerp, mix3, mul, rng, seg, smooth, sub, TAU, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
-import { omegaBody, tileBlock, type Body, type OmegaKind, type Slice } from "./omega.js";
+import { NO_BODY, omegaBody, tileBlock, type Body, type OmegaKind, type Slice } from "./omega.js";
 import { Build } from "./solid.js";
 import { cameraAt, type KillStage, type Look, type Q4 } from "./stage.js";
 
@@ -54,7 +54,8 @@ export interface FilmTimes {
 export interface Film {
   id: string;
   title: string;
-  omega: OmegaKind;
+  /** The Omega unit on the tile; none: a Salvage milestone (the board alone). */
+  omega?: OmegaKind;
   times: FilmTimes;
   cam: CamKey[];
   /** Flat cuts right through the body. */
@@ -148,12 +149,12 @@ export class FilmSet {
   body!: Body;
   R = rng(20261225);
   private hexes: { x: number; z: number }[] = [];
-  constructor(omega: OmegaKind, centres: readonly { key: string; x: number; z: number }[], cuts = 1, slices: readonly Slice[] = []) {
+  constructor(omega: OmegaKind | undefined, centres: readonly { key: string; x: number; z: number }[], cuts = 1, slices: readonly Slice[] = []) {
     centres.forEach((c, i) => {
       this.tiles.push({ id: tileBlock(this.b, c.x, c.z, i), key: c.key, x: c.x, z: c.z, d: Math.hypot(c.x, c.z) });
       this.hexes.push(c);
     });
-    this.body = omegaBody(this.b, omega, cuts, slices);
+    this.body = omega ? omegaBody(this.b, omega, cuts, slices) : NO_BODY();
   }
   get own(): Tile {
     return this.tiles.reduce((a, b) => (b.d < a.d ? b : a));
@@ -285,7 +286,7 @@ export interface Wave {
   from?: V3;
 }
 /** The board's tiles: jolted by waves that run outwards; `more` moves a tile further. */
-export function board(s: Shot, waves: readonly Wave[], more?: (tile: Tile) => { d?: V3; q?: Q4; heat?: number; s?: number; frost?: number } | undefined): void {
+export function board(s: Shot, waves: readonly Wave[], more?: (tile: Tile) => { d?: V3; q?: Q4; heat?: number; s?: number; frost?: number; edge?: number; gold?: number } | undefined): void {
   for (const tl of s.set.tiles) {
     let y = 0;
     let tip = 0;
@@ -305,7 +306,7 @@ export function board(s: Shot, waves: readonly Wave[], more?: (tile: Tile) => { 
     const r = s.look.real;
     const q0 = tip ? spin([dir[2], 0, -dir[0]], tip * r) : Q0;
     const d: V3 = add([0, y * r, 0], mul(m?.d ?? [0, 0, 0], 1));
-    s.st.table.set(tl.id, [tl.x, 0, tl.z], d, m?.q ? mulQ(m.q, q0) : q0, m?.s ?? 1, m?.heat ?? 0, 0, m?.frost ?? 0, tl.id, lerp(0.02, 1, smooth(0, 0.6, r)));
+    s.st.table.set(tl.id, [tl.x, 0, tl.z], d, m?.q ? mulQ(m.q, q0) : q0, m?.s ?? 1, m?.heat ?? 0, m?.edge ? 8 + Math.min(3.9, m.edge) + 4 * Math.round(clamp(m.gold ?? 0) * 15) : 0, m?.frost ?? 0, tl.id, lerp(0.02, 1, smooth(0, 0.6, r)));
   }
 }
 
@@ -422,6 +423,9 @@ export function firstLook(): Look {
     scorchK: 0,
     scorchHeat: 0,
     frost: 0,
+    edge: CYAN,
+    edgeB: GOLD,
+    cover: 5.2,
     lamps: [],
     vols: [],
     open: 1,
@@ -440,7 +444,8 @@ export function firstLook(): Look {
 }
 
 /** Through the moments of the camera without a jerk (a curve through all of them, at rest at both ends). */
-export function cameraPath(keys: CamKey[], home: { far: number; focal: number; cx: number; cy: number }, T: FilmTimes, w: number, h: number) {
+/** `T.back` undefined: it stays where the last moment leaves it. */
+export function cameraPath(keys: CamKey[], home: { far: number; focal: number; cx: number; cy: number }, T: { back?: readonly [number, number] }, w: number, h: number) {
   type Row = number[];
   const wide = w / h;
   // On a tall screen (a phone) the picture is narrow: stand further back.
@@ -449,7 +454,7 @@ export function cameraPath(keys: CamKey[], home: { far: number; focal: number; c
   const top: Row = [0, 0, 0, 0, 90, Math.log(home.far), 0, home.cx, home.cy, 0];
   const last = keys[keys.length - 1]!;
   const full = Math.round(last.az / 360) * 360;
-  const pts = [{ t: 0, v: top }, ...keys.map((k) => ({ t: k.t, v: row(k) })), { t: T.back[1], v: top.map((x, i) => (i === 3 ? full : x)) }];
+  const pts = [{ t: 0, v: top }, ...keys.map((k) => ({ t: k.t, v: row(k) })), ...(T.back ? [{ t: T.back[1], v: top.map((x, i) => (i === 3 ? full : x)) }] : [])];
   const slope = (i: number, j: number): number => {
     if (i === 0 || i === pts.length - 1) return 0;
     const [a, b, c] = [pts[i - 1]!, pts[i]!, pts[i + 1]!];

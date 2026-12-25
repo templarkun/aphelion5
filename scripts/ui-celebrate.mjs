@@ -81,7 +81,7 @@ export async function celebrateCheck(browser, url, out) {
     const l = await log(pg);
     const ms = killMs(l);
     await pg.close();
-    if (!(listed === 44 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
+    if (!(listed === 56 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
   }
 
   // 1b. Alpha Purge (1100 px), the second Alpha kill (I21), Rail Strike (1400 px) and Alpha Erased (390 px), the third and
@@ -287,6 +287,25 @@ export async function celebrateCheck(browser, url, out) {
     const gold = l.some((s) => s.endsWith("gold"));
     await pg.close();
     if (!(shown && acts === "1234" && title === "mission complete" && want.test(sub) && badges === imgs && places === all && gold && closed)) fails.push(`${win} (${omega}, ${w} px): shown ${shown}, acts "${acts}", title "${title}", sub "${sub}", badges ${badges}/${places}, gold ${gold}, closed ${closed}`);
+  }
+
+  // 4d. The high-detail wins (designer 2026-12-25), drawn here without a graphics card: over the whole page, the banner on top,
+  //     four acts, the bar gold, and everything gone at the end. (The checks above play the first versions.)
+  for (const [w, h, omega, win] of [[960, 640, "Alpha", "armillary"], [390, 844, "Gamma", "resonance"], [960, 640, "Salvage", "perimeterSweep"], [820, 1100, "Beta", "flyover"]]) {
+    const pg = await open(w, h);
+    await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.softgl", "1"); } catch {} });
+    await preview(pg, "win", omega, "", win);
+    const drawn = await pg.waitForSelector(".cb-kill3d", { timeout: 60000 }).then(() => true, () => false);
+    const box = await pg.locator(".cb-kill3d").boundingBox({ timeout: 3000 }).catch(() => null);
+    const banner = await until(pg, async () => Number(await pg.evaluate(() => document.querySelector(".cb-band")?.style.opacity ?? 0)) > 0.9, 40000);
+    await pg.screenshot({ path: `${out}/ui-celebrate-3d-${win}.png` });
+    const closed = await pg.waitForSelector("[data-celebration-preview]", { state: "detached", timeout: 40000 }).then(() => true, () => false);
+    const gone = await pg.waitForSelector(".cb-kill3d", { state: "detached", timeout: 5000 }).then(() => true, () => false);
+    const l = (await log(pg)).map(([, s]) => s);
+    const acts = l.map((s) => s.split(" ")[2]).filter(Boolean).pop() ?? "";
+    const gold = l.some((s) => s.endsWith("gold"));
+    await pg.close();
+    if (!(drawn && box && Math.abs(box.width - w) < 2 && Math.abs(box.height - h) < 2 && banner && closed && gone && acts === "1234" && gold)) fails.push(`3D ${win}: drawn ${drawn}, box ${JSON.stringify(box)}, banner ${banner}, closed ${closed}, gone ${gone}, acts "${acts}", gold ${gold}`);
   }
 
   // 5. A real game, won with the Developer tool (Mission 1, Eliminate Alpha): the win plays from the middle of the

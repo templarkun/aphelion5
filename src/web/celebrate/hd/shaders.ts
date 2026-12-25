@@ -45,13 +45,13 @@ export const SHADOW_VS = `in vec3 pos,nrm; in vec3 emb; uniform mat4 SM; out vec
 /** Parts of a body that are not there (yet, or any more). */
 const GONE = `uniform vec4 scan; uniform float scanOn,emerge; uniform sampler2D tN;
 float grainAt(vec3 l){ return texture(tN,l.xy*.9+l.z*.37).x*.6+texture(tN,l.zy*2.3+l.x*.5).y*.4; }
-bool gone(vec3 w,vec3 l,int m,float dis){ if(m<2) return false; if(emerge>0.&&w.y<0.) return true; if(scanOn>0.&&dot(l,scan.xyz)+(grainAt(l)-.5)*.10>scan.w) return true; return dis>0.&&grainAt(l*1.6)<dis*1.08-.04; }
+bool gone(vec3 w,vec3 l,int m,float dis){ if(m<2||m==9||m==11) return false; if(emerge>0.&&w.y<0.) return true; if(scanOn>0.&&dot(l,scan.xyz)+(grainAt(l)-.5)*.10>scan.w) return true; return dis>0.&&dis<7.5&&grainAt(l*1.6)<dis*1.08-.04; }
 `;
-export const SHADOW_FS = `in vec3 W,L; flat in int M; flat in vec4 Q; ${GONE} void main(){ if(M==5||M==7||gone(W,L,M,Q.y)) discard; }`;
+export const SHADOW_FS = `in vec3 W,L; flat in int M; flat in vec4 Q; ${GONE} void main(){ if(M==5||M==7||M==9||M==11||gone(W,L,M,Q.y)) discard; }`;
 
 export const SOLID_FS = `in vec3 W,N,L; in float E,D; flat in vec2 W0; flat in int M; flat in vec4 Q; out vec4 o;
 uniform vec3 eye,key,keyCol,veinCol,heatCol,scanCol,envTint; uniform sampler2D tE,tTop,tPre; uniform sampler2DShadow tS; uniform mat4 SM;
-uniform float T,real,envK,veins,crack,pre,rimK,frostG; uniform vec4 uvT,uvP,blob,scorch; uniform vec4 lampP[5]; uniform vec3 lampC[5]; uniform int preId,lite;
+uniform float T,real,envK,veins,crack,pre,rimK,frostG; uniform vec4 uvT,uvP,blob,scorch; uniform vec4 lampP[5]; uniform vec3 lampC[5]; uniform int preId,lite; uniform vec3 edgeA,edgeB;
 ${COMMON}${GONE}
 vec3 envAt(vec3 d,float rough){ vec2 e=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5); vec3 c=textureLod(tE,e,1.5+rough*6.).rgb*2.2;
   // Two long soft lights that only show as reflections, so that dark glass has a shape.
@@ -68,7 +68,10 @@ void main(){
   if(M<=1){
     vec2 at=L.xz; vec3 top=pow(texture(tTop,at*uvT.xy+uvT.zw).rgb,vec3(2.2));
     int id=int(Q.w+.5); if(id==preId&&pre>0.){ vec3 p=pow(texture(tPre,at*uvP.xy+uvP.zw).rgb,vec3(2.2)); top=mix(top,p,pre); }
-    if(M==1||n.y<.5){ alb=mix(vec3(.030,.034,.050),top*.35,.35); rough=.38; metal=.6; float ln=exp(-pow((L.y+.085)/.010,2.)); alb*=.8+.4*step(.5,fract(L.y*11.)); em+=(top*1.3+vec3(.02,.03,.05))*ln*real*.85; }
+    bool sd=M==1||L.y<-.04,un=L.y<-.455; vec2 cu=L.xz-W0; float hu=max(abs(cu.x),abs(cu.x)*.5+abs(cu.y)*.8660254);
+    if(un){ // Underneath: machined plates in rings, ribbed.
+      alb=vec3(.050,.056,.078)*(.7+.6*g2)*(1.-.75*step(abs(hu-.262),.012)); F0=vec3(.20,.21,.26); rough=.42+.2*g3; metal=.75; }
+    else if(sd){ alb=mix(vec3(.030,.034,.050),top*.35,.35); rough=.38; metal=.6; float ln=exp(-pow((L.y+.085)/.010,2.)); alb*=.8+.4*step(.5,fract(L.y*11.)); em+=(top*1.3+vec3(.02,.03,.05))*ln*real*.85; }
     else { float t1=texture(tN,at*.31).x,t2=texture(tN,at*1.9).y,t3=texture(tN,at*4.3).z; rough=mix(.27,.42,t1)+.03*(t3-.5);
       // The film's light: the printed colours go deeper, a machined frame runs round the edge.
       vec3 deep=top/(1.+.95*max(top.r,max(top.g,top.b)))*(.62+.5*t1)*(1.-.25*smoothstep(.5,.8,t2)*t3);
@@ -77,7 +80,20 @@ void main(){
     if(scorch.w>0.&&M==0){ float r=length(at-scorch.xy)/scorch.z; float b=smoothstep(1.15,.25,r+(g1-.5)*.9+(g3-.5)*.25)*scorch.w; alb*=1.-.90*b; rough=mix(rough,.85,b); float cr=1.-smoothstep(.0,.07,abs(g2-.5)); em+=hot(scorch.w*smoothstep(1.,.05,r+(g1-.5)*.6)*(.35+.65*cr)*heat*1.1,heatCol); }
     else em+=hot(heat*.5,heatCol);
     if(frostG>0.){ frost=max(frost,smoothstep(.0,.35,frostG-length(W.xz)*.42-(g1-.5)*.8-(g3-.5)*.2)); }
+    // The sector's edge alight (Q.y - 8: how much, + 4 x how golden in fifteenths).
+    if(Q.y>7.5){ float go=floor(Q.y*.25-2.),k=Q.y-8.-go*4.; vec3 ec=mix(edgeA,edgeB,go/15.); vec2 ce=L.xz-W0; float hx=max(abs(ce.x),abs(ce.x)*.5+abs(ce.y)*.8660254);
+      float ln=un?exp(-pow((hx-.262)/.010,2.))*1.2+.02:sd?exp(-pow((L.y+.085)/.020,2.))*1.4+exp(-pow((L.y+.298)/.010,2.))*.8+.014:exp(-pow((hx-.722)/.008,2.))*1.6+exp(-abs(hx-.722)*26.)*.24+smoothstep(.45,.73,hx)*.035; em+=(ec+vec3(.25)*min(k,1.)*step(.9,ln))*ln*k*1.5*real; }
     glow=0.;
+  } else if(M==9){ // Lamps let into a tile: they shine with its edge.
+    alb=vec3(.02); float go=max(0.,floor(Q.y*.25-2.)),k=max(0.,Q.y-8.-go*4.); em+=mix(edgeA,edgeB,go/15.)*(.12+k*2.2);
+  } else if(M==10){ // Liquid metal: a ball about its piece's middle, smooth whatever its sides.
+    n=normalize(L+vec3(.05,.03,.04)*sin(L.zxy*9.+T*7.)); if(dot(n,V)<0.) n=normalize(n-V*dot(n,V)); alb=vec3(.02,.03,.04); F0=vec3(.62,.70,.78); rough=.10; metal=1.; float ri=1.-max(dot(n,V),0.); em+=mix(edgeA,vec3(.5,.2,1.),.5+.5*n.y)*(pow(ri,2.5)*1.3+.03);
+  } else if(M==11){ // A small star: boiling grains, darker lanes, brighter in the middle (its light: veinCol).
+    vec3 sn=normalize(L); if(dot(sn,V)<0.) sn=-sn; float gr=texture(tN,sn.xy*.9+vec2(T*.05,sn.z*.6)).x*.5+texture(tN,sn.zy*2.6+vec2(-T*.09,sn.x)).y*.35+texture(tN,sn.xz*6.1+vec2(T*.13,sn.y)).z*.15; float li=max(dot(sn,V),0.); alb=vec3(.02); em+=mix(vec3(1.,.22,.03),vec3(1.,.86,.55),smoothstep(.30,.66,gr))*(.35+2.6*pow(gr,2.)*2.2)*(.35+.75*li)*glow;
+  } else if(M==8){
+    // Ship's plating (E: its grey): plates in courses, a seam between them, no two the same shade.
+    vec3 an=abs(normalize(N)); vec2 q=an.x>an.y&&an.x>an.z?L.zy:an.y>an.z?L.xz:L.xy; q*=vec2(9.,13.); q.x+=floor(q.y)*.37; vec2 ce=floor(q),fr=fract(q); float r1=h21(ce+7.); float sm=1.-smoothstep(.0,.05,min(min(fr.x,1.-fr.x)*1.0,min(fr.y,1.-fr.y)*.8));
+    alb=vec3(.92,.96,1.06)*E*(.62+.5*r1)*(.75+.5*g1)*(1.-.6*sm); F0=vec3(.20,.21,.24); rough=.34+.3*g2+.1*r1; metal=.45; em+=hot(heat,heatCol); if(E>1.5){ alb=vec3(.02); em+=(E>2.5?vec3(.35,.75,1.):vec3(1.,.72,.42))*fract(E)*4.; }
   } else if(M==2||M==6){
     // The Omega: black glass-ceramic plates, veined with light.
     float pl=smoothstep(.35,.65,g1); alb=mix(vec3(.013,.012,.022),vec3(.034,.028,.050),pl)*(.75+.5*g3); rough=mix(.16,.38,pl)+.12*g2; F0=vec3(.09,.08,.12);
@@ -93,7 +109,7 @@ void main(){
   } else { alb=vec3(.02); em+=veinCol*glow*4.; }
   if(emerge>0.&&M>=2) em+=mix(veinCol,vec3(1.),.4)*exp(-max(W.y,0.)*13.)*emerge*4.;
   if(scanOn>0.&&M>=2) em+=scanCol*exp(-max(scan.w-dot(L,scan.xyz),0.)*16.)*scanOn*3.5;
-  if(Q.y>0.&&M>=2) em+=mix(heatCol,vec3(1.),.3)*smoothstep(.16,.0,grainAt(L*1.6)-(Q.y*1.08-.04))*3.;
+  if(Q.y>0.&&Q.y<7.5&&M>=2) em+=mix(heatCol,vec3(1.),.3)*smoothstep(.16,.0,grainAt(L*1.6)-(Q.y*1.08-.04))*3.;
   if(frost>0.){ float cr=texture(tN,L.xz*1.7+L.y).z*.5+texture(tN,L.xz*4.3+L.y*3.7).x*.5; float k=clamp(frost*1.5-(1.-cr)*.6,0.,1.); float on=M<=1?.62:.9; k*=on; alb=mix(alb,(M<=1?vec3(.22,.40,.56):vec3(.09,.22,.36))*(.35+1.3*cr*cr),k); F0=mix(F0,vec3(.10),k); rough=mix(rough,.18+.5*cr*cr,k); em*=1.-.8*k; em+=vec3(.03,.17,.36)*k*((M<=1?.10:.25)+pow(1.-abs(dot(n,V)),2.)*1.5)*(.4+cr); metal*=1.-k; }
   float nv=max(dot(n,V),.02); vec3 fr=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);
   vec3 dif=alb*(1.-metal*.7); vec3 c=vec3(0.);
@@ -101,7 +117,7 @@ void main(){
   vec3 up=envAt(vec3(0.,1.,0.),1.)*(.5+.5*n.y)+envAt(n,1.)*.6; c+=dif*up*ao*1.3; c+=envAt(reflect(-V,n),rough)*fr*ao;
   float nl=dot(n,key); if(nl>0.&&real>0.){ float s=shade(W,n); vec3 h=normalize(key+V); float a=rough*rough,a2=a*a; float nh=max(dot(n,h),0.); float dd=nh*nh*(a2-1.)+1.; float sp=a2/(3.14*dd*dd)*.25/max(.1,mix(nl*nv,1.,.35)); c+=keyCol*s*nl*(dif*.9+fr*min(sp,7.)); }
   for(int i=0;i<5;i++){ if(lampP[i].w<=0.) continue; vec3 q=lampP[i].xyz-W; float d2=dot(q,q); vec3 l=q/sqrt(d2+1e-5); float k=max(0.,dot(n,l)*.88+.12); vec3 h=normalize(l+V); float sp=pow(max(dot(n,h),0.),mix(160.,8.,rough))*mix(3.,.4,rough); c+=lampC[i]*(dif*k+fr*sp*step(0.,dot(n,l)))/(d2+lampP[i].w); }
-  c+=veinCol*rimK*pow(1.-nv,4.)*(M>=2?1.:0.);
+  c+=veinCol*rimK*pow(1.-nv,4.)*(M>=2&&M!=11?1.:0.);
   c+=em;
   // At the first and last moment the board is exactly the game's own picture.
   if(M==0&&real<1.) c=mix(alb,c,real);
@@ -166,6 +182,9 @@ void main(){ vec2 q=S.xy; int k=int(P.x+.5); float r=length(q),a=atan(q.y,q.x); 
   else if(k==5){ float n=texture(tN,q*.33+P.w).y,n2=texture(tN,q*.95+P.w*2.).x; float an=abs(fract(a*1.1141+(n-.5)*1.1)-.5); float ln=exp(-an*r*80.)+.8*exp(-abs(n2-.5)*90.)*smoothstep(.05,.3,r); g=ln*smoothstep(P.y,P.y-.35,r+(n-.5)*.3)*(1.2-r*.6); w=vec3(g*.2); }
   else if(k==6){ float n=texture(tN,vec2(q.x*.8+P.w,T*.35)).x; float e=exp(-pow(q.y*3.2,2.)); vec2 gq=abs(fract(q*vec2(11.,11.))-.5); float gr=smoothstep(.44,.5,max(gq.x,gq.y)); float d=smoothstep(1.,.86,hexd(q)); float bd=exp(-pow((hexd(q)-.93)/.018,2.)); g=d*(.10+gr*.35+.25*n)+bd*1.6; w=vec3(bd*.4); }
   else if(k==8){ float h=hexd(q); float n=texture(tN,q*.21+vec2(P.w,T*.13)).x,n2=texture(tN,q*.6+vec2(-T*.21,P.w)).y; float rim=exp(-pow((h-.86)/.045,2.)); float d=smoothstep(.93,.87,h); g=d*(.03+.16*pow(h,4.)+.30*n*n2)+rim*(.35+.5*n)+P.y*d*(.5+1.5*exp(-r*r*3.)+n2)+P.z*exp(-pow(abs(fract(a*.95493+n*.6)-.5)*r/.03,2.))*d; w=vec3(P.y*d*.35); }
+  else if(k==9){ // A curtain of aurora: q.y up, P.y how far along it (it goes on from panel to panel), P.z its half length.
+    float u=P.y+q.x*P.z; float y=q.y*.5+.5; float n=texture(tN,vec2(u*.055+T*.012,.13+P.w)).x,n2=texture(tN,vec2(u*.31-T*.05,.41+P.w)).y,n3=texture(tN,vec2(u*1.35+T*.09,y*.05+P.w)).z; float ray=pow(n2,2.2)*1.9+pow(n3,3.)*1.6; float top=.35+.65*n; float up=smoothstep(0.,.045,y)*pow(max(0.,1.-y/(top+.15)),1.55); float foot=exp(-pow((y-.05)/.035,2.));
+    g=1.; w=vec3(0.); vec3 lo=vec3(.10,.95,.80),mi=vec3(.16,.36,1.),hi=vec3(.62,.12,.85); vec3 col=mix(mix(lo,mi,smoothstep(.02,.42,y)),hi,smoothstep(.35,.85,y)); float wr=clamp((C.r/max(C.g,.01)-1.)*.5,0.,1.); col=mix(col,mix(vec3(1.05,.62,.20),vec3(1.,.30,.16),smoothstep(.05,.8,y)),wr); o=vec4(col*C.g*(up*(.22+ray)*(.4+n)+foot*(.5+1.6*n3)*.8)*near(1./gl_FragCoord.w,.3),1.); return; }
   else { float sp=T*P.z; float an=a+3.4/(r+.12)-sp; float n=texture(tN,vec2(an*.15915*2.,r*1.1)).x,n2=texture(tN,vec2(an*.15915*6.,r*3.1+.4)).y; float b=smoothstep(P.y,P.y+.06,r)*smoothstep(1.,.45,r); g=b*(.12+1.6*pow(n,2.)*(.5+n2))*(.25+pow(P.y/max(r,.01),1.8)*2.2)*(1.+.65*sin(a+.6)); w=vec3(pow(P.y/max(r,.01),4.)*b*(n+.2)*1.2); }
   o=vec4((C*g+w*dot(C,vec3(.34)))*near(1./gl_FragCoord.w,.06),1.); }`;
 

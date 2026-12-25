@@ -45,7 +45,7 @@ import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
 import { type SalvageMark, killOf, oneKillShort, salvageMarkOf } from "./celebrate/detect.js";
 import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
-import { type BoardShot, type KillTarget, sharpen, wreckLabel } from "./celebrate/closeup.js";
+import { type BoardShot, field3d, type KillTarget, sharpen, wreckLabel } from "./celebrate/closeup.js";
 import { warmKills } from "./celebrate/hd/play.js";
 import { killStepFor } from "./celebrate/kills.js";
 import { sfx } from "./sound.js";
@@ -1509,10 +1509,13 @@ export function FieldView(p: FieldProps) {
   }
 
   /** The board's picture for a high-detail kill (celebrate/hd): all of it as it is after the kill, and the unit's tile as before. */
-  function photograph(k: KillTarget, ghost: Container | undefined): BoardShot | undefined {
+  function photograph(k: { sector?: string }, ghost?: Container): BoardShot | undefined {
     const a = app.current;
     const L = layers.current;
-    const n = nodes.current.get(k.sector);
+    // A win has no unit in the middle: the middle of the board itself.
+    const all = [...nodes.current.values()];
+    const mid = (f: (m: (typeof all)[number]) => number) => (Math.min(...all.map(f)) + Math.max(...all.map(f))) / 2;
+    const n = k.sector !== undefined ? nodes.current.get(k.sector) : all.length ? { node: undefined, cx: mid((m) => m.cx), cy: mid((m) => m.cy) } : undefined;
     const box = host.current?.getBoundingClientRect();
     if (!a || !L || !n || !box || box.width < 2) return undefined;
     const size = geo.current.size;
@@ -1531,7 +1534,7 @@ export function FieldView(p: FieldProps) {
       node.position.set(cx, cy);
       node.rotation = 0;
     }
-    const label = wreckLabel(n.node);
+    const label = n.node && wreckLabel(n.node);
     if (label) label.visible = true;
     const board = shot(L.root, 0, 0, w, h, res);
     board.at = [size / w, size / h, n.cx / w, n.cy / h];
@@ -1547,12 +1550,13 @@ export function FieldView(p: FieldProps) {
       ghost.visible = g.v;
       ghost.alpha = g.a;
       ghost.scale.set(g.s);
-    } else {
+    } else if (!n.node) before = board;
+    else {
       if (label) label.visible = false;
       before = shot(n.node, n.cx - size, n.cy - size, 2 * size, 2 * size, near);
       if (label) label.visible = true;
     }
-    before.at = [0.5, 0.5, 0.5, 0.5];
+    if (before !== board) before.at = [0.5, 0.5, 0.5, 0.5];
     for (const x of was) {
       x.node.alpha = x.alpha;
       x.node.scale.set(x.scale, x.sy);
@@ -1561,6 +1565,15 @@ export function FieldView(p: FieldProps) {
     }
     return { board, before, centres: [...nodes.current].map(([key, m]) => [key, m.cx, m.cy] as const), size, cx: n.cx, cy: n.cy, left: box.left, top: box.top };
   }
+
+  // The 3D wins (celebrate/hd/win.ts) take their picture of the board here.
+  useEffect(() => {
+    const me = { take: () => photograph({}), hide: (on: boolean) => void (app.current?.stage && (app.current.stage.renderable = !on)) };
+    field3d.current = me;
+    return () => {
+      if (field3d.current === me) field3d.current = undefined;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** A Salvage milestone's piece on the Field, in the kills' close-up (celebrate/salvageFx.ts). */
   function salvageStep(mark: SalvageMark): Step {
@@ -1655,7 +1668,7 @@ export function FieldView(p: FieldProps) {
           field: () => ({ w: host.current?.clientWidth ?? 0, h: host.current?.clientHeight ?? 0 }),
           badge: badgeTexture,
           ghost,
-          board3d: { take: (k) => photograph(k, ghost), hide: (on) => app.current && (app.current.stage.renderable = !on) },
+          board3d: { take: (k) => photograph(k, ghost), hide: (on) => app.current?.stage && (app.current.stage.renderable = !on) },
           onPlay: (on) => props.current.onCelebrate?.(on),
         },
         { sector: e.sector, unitId: e.unitId, wreck: e.wreck, onBoard, name: kill!.name, count: kill!.count },

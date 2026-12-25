@@ -29,6 +29,8 @@
 # T8_END_01 and batch 13 T13_OUT_01. Checked by tests/unit/outro.test.ts and scripts/ui-loss.mjs.
 # The Omega kills in 3D, 2026-12-25 (T14_KILL_07-11; CHANGED notes on T14_KILL_01-06, T14_ANIM_01 and batch 13 T13_CEL_01,
 # 07, 09, 10, 12, 13, 15). Checked by tests/unit/killhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
+# The mission wins in 3D, 2026-12-25 (T14_WIN_14-16; CHANGED notes on T14_WIN_05-13, T14_KILL_11, T14_ANIM_01 and batch 13
+# T13_CEL_04, 17, 18). Checked by tests/unit/winhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # Two more victory outros, 2026-11-27: Homecoming and Star Chart in System options (T14_WIN_01),
 # Homecoming (T14_WIN_02), Star Chart (T14_WIN_03; CHANGED the same day: longer and bigger). CHANGED note on batch 13 T13_OUT_07. Checked by
 # tests/unit/outro.test.ts and scripts/ui-victory.mjs.
@@ -779,6 +781,8 @@ then: about 5.4 seconds on the Field. Act 1 (0-0.9 s): the Field dims; an arc of
       Act 4 (3.9-5.4 s): the network crumbles into motes that rise; everything fades.
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still banner (1.5 s)
       over the wired Field. A slow machine draws fewer particles and forks, never slower.
+note: CHANGED 2026-12-25: a new 3D film, 7.3 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Chain Surge, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_06
 title: Beacon Spiral
@@ -798,6 +802,8 @@ then: about 5.6 seconds on the Field. Act 1 (0-1.0 s): the Field dims; brackets 
 note: As T14_WIN_05. The pick (I19): one of the five wins at random per mission, the same again if
       the save is reloaded; System options lists Chain Surge and Beacon Spiral for Alpha, Beta, Gamma
       and Salvage (36 buttons).
+note: CHANGED 2026-12-25: a new 3D film, 7.3 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Beacon Spiral, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_07
 title: Resonance
@@ -817,6 +823,8 @@ then: about 5.8 seconds on the Field. Act 1 (0-1.0 s): the Field dims; the Missi
       (4.4-5.8 s): motes rise, everything fades.
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still banner (1.5 s).
       A slow machine draws fewer particles, never slower.
+note: CHANGED 2026-12-25: a new 3D film, 7.2 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Resonance, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_08
 title: Murmuration
@@ -836,6 +844,8 @@ note: As T14_WIN_07. The pick (I19): one of the seven wins at random per mission
       the save is reloaded; System options lists Resonance and Murmuration for Alpha, Beta, Gamma
       and Salvage (44 buttons).
 CHANGED 2026-11-27: one of nine wins now (T14_WIN_09, T14_WIN_10); 68 buttons in System options.
+note: CHANGED 2026-12-25: a new 3D film, 7.6 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Murmuration, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_09
 title: Singularity
@@ -857,6 +867,8 @@ then: about 6.0 seconds on the Field. Act 1 (0-1.2 s): the Field dims; each cell
 note: Screen only, no rule change. The same for every Company (I25). The pick (I19): one of the nine
       wins at random per mission, the same again if the save is reloaded. Reduced motion / Instant: a
       still picture (the board in place, the halo), 1.5 s.
+note: CHANGED 2026-12-25: a new 3D film, 7.6 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Singularity, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_10
 title: Armillary
@@ -875,6 +887,8 @@ then: about 5.8 seconds on the Field. Act 1 (0-1.1 s): the Field dims; three orb
 note: As T14_WIN_09. System options lists Singularity and Armillary for Alpha, Beta, Gamma and
       Salvage (68 buttons).
 CHANGED 2026-11-28: one of eleven wins now (T14_WIN_11, T14_WIN_12); 76 buttons in System options.
+note: CHANGED 2026-12-25: a new 3D film, 7.4 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Armillary, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_11
 title: Aurora
@@ -893,6 +907,8 @@ then: about 6.0 seconds on the Field. Act 1 (0-1.0 s): the Field falls dark like
 note: Screen only, no rule change. The same for every Company (I25). The pick (I19): one of the eleven
       wins at random per mission, the same again if the save is reloaded. Reduced motion / Instant: a
       still picture (the band and its crown), 1.5 s.
+note: CHANGED 2026-12-25: a new 3D film, 7.4 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Aurora, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_12
 title: Circuit Trace
@@ -911,6 +927,8 @@ then: about 5.6 seconds on the Field. Act 1 (0-0.9 s): the Field dims; a faint d
 note: As T14_WIN_11. Sectors that do not touch the rest of the board are reached by a jump. System
       options lists Aurora and Circuit Trace for Alpha, Beta, Gamma and Salvage (76 buttons).
 CHANGED 2026-12-05: one of twelve wins now (T14_WIN_13).
+note: CHANGED 2026-12-25: a new 3D film, 7.3 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Circuit Trace, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_WIN_13
 title: Flyover
@@ -939,6 +957,8 @@ then: two taps skip it; reduced motion or Instant: a still picture of the ship l
 note: the same look for every Company (I25) and every mission won (Eliminate Alpha, Beta, Gamma and
       Salvage). Silent until its sounds are uploaded (audio batch 8 in docs/audio-hooks.md). The
       Animations gallery has its card under Mission wins.
+note: CHANGED 2026-12-25: a new 3D film, 7.5 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Flyover, first version" (Animations gallery; T14_WIN_15).
 
 id: T14_KILL_01
 title: Rail Strike
@@ -1385,6 +1405,7 @@ given: reduced motion
 then: the previews stand still on their middle picture.
 CHANGED (2026-12-25): the Omega kills also list their 12 first versions under a heading of their own, marked
       "Comparison only" (T14_KILL_10).
+CHANGED 2026-12-25: 24 cards under Mission wins, the 12 wins in 3D and their 12 first versions ("Comparison only").
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2105,3 +2126,47 @@ title: The Omega kills have sound
 source: coordinator 2026-12-25 (no new sounds made: sounds already approved in the game and the outros)
 given: any of the 12 kills, first or new version, Effects volume up
 then: the lock, the build-up, the big moment and the count are heard as they happen on screen.
+CHANGED 2026-12-25 (later; designer: "remove the voice target secured from them all. Also add some bass sound"): no voice in
+      any kill, a short lock tone as the count goes up; one or two deep bass notes a kill, at its great moments only.
+
+id: T14_WIN_14
+title: The twelve mission wins in 3D
+source: designer 2026-12-25 ("After that, start with upgrading 12 mission wins animations")
+given: any mission won (Eliminate Alpha, Beta, Gamma, or Salvage), Normal speed, a device with fast graphics
+then: after the answer's animations on the Field (and the kill, if there is one), the board on the screen becomes a real
+      board of thick plates in space, starting from the very view it was seen in. 7.2 to 7.6 seconds, over the whole page.
+      At its great moment everything turns gold (the Mission bar too), then the same banner as always, low on the page:
+      "MISSION COMPLETE", the count, a badge for each unit. The Upgrade sheet opens as it fades.
+then: one of the twelve at random per mission, the same again if the save is reloaded (T13_CEL_07):
+      Mission Complete: a wall of energy rolls over the whole Field, every sector heaves under it.
+      Perimeter Sweep: twelve pylons rise, walls spring up between them, a dome of cells closes over the Field.
+      Sector Flip: every sector is thrown up, turns right over in slow motion and slams home, ring after ring.
+      Chain Surge: lightning strikes, masts rise wherever it leaps, the Field fires its charge back into the sky.
+      Beacon Spiral: beams from orbit nail the sectors one by one, then swing together into one pillar of light.
+      Resonance: two drops of liquid metal fall, the sectors ride the waves until all find one note and lock.
+      Murmuration: four hundred small craft wind through the Field as one flock, then draw a great emblem over it.
+      Singularity: the Field goes down a whirlpool; a breath of dark; it is thrown back up and lays itself out again.
+      Armillary: three great machined rings swing round the Field and a newborn sun, then lock as its halo.
+      Aurora: curtains of light come down between the sectors, draw together into a crown and burst into gold.
+      Circuit Trace: a pulse runs through the gutters, each sector switches on and grows machines, they start the core.
+      Flyover: the capital ship passes low over your head and the Field, then stands on its drives and climbs away.
+then: the same for every Company; two taps skip; the speed setting stretches or shortens it.
+
+id: T14_WIN_15
+title: Where the 3D wins cannot be drawn; the first versions
+source: designer 2026-12-25 (as T14_WIN_14); the first versions kept as for the kills (T14_KILL_10)
+given: a device without fast graphics, or System options > "Intro and outro films" > Light, or the picture fails
+then: the win's first version (as written before 25 December) plays instead; the Upgrade sheet follows as always.
+given: reduced motion or the speed Instant
+then: the still banner as before (T13_CEL_06).
+given: the Animations gallery, Mission wins
+then: the 12 new wins ("Now playing"), and under "First versions" the 12 old ones, marked "Comparison only"; a game never
+      picks those. "Played on" chooses Alpha, Beta, Gamma or Salvage for both.
+
+id: T14_WIN_16
+title: The mission wins have sound
+source: designer 2026-12-25 ("add some bass sound to them where applicable, in tasteful amounts"; "You can generate sound
+        with elevenlabs if needed, or reuse any old ones")
+given: any of the 12 wins, Effects volume up
+then: its great moments are heard as they happen on screen (sounds already approved in the outros, with a deep bass note
+      under the one or two biggest); no voice; the music goes on under it.

@@ -201,6 +201,11 @@ export const LEVELS: Record<string, number> = {
   "signal-glitch": -7,
   "beacon-lost": -2,
   "screen-off": -1,
+  // The mission celebrations (designer 2026-12-25): bass under their blows, and the count in place of the voice.
+  "deep-drop": -8,
+  "deep-boom": -7,
+  "deep-swell": -12,
+  "count-lock": -12,
 };
 const amp = (db: number) => 10 ** (db / 20);
 /** The volume to give `sfx` for one of the films' effects. */

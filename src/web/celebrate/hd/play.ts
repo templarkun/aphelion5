@@ -40,7 +40,7 @@ export function warmKills(): () => void {
 
 function label(film: Film, k: KillTarget): { el: HTMLElement; count: HTMLElement } {
   const el = document.createElement("div");
-  el.className = `cb-kill-label k-${film.omega.toLowerCase()}`;
+  el.className = `cb-kill-label k-${(film.omega ?? "salvage").toLowerCase()}`;
   el.dataset.killLabel = film.id;
   const t = document.createElement("span");
   t.className = "cb-kl-title";

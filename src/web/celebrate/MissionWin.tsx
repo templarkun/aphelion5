@@ -78,7 +78,10 @@ import { trophyFlights } from "../flyers.js";
 import { glyphBadgeUrl } from "../glyphs.js";
 import { isStill, speedFactor } from "../motion.js";
 import type { WinShow } from "./detect.js";
-import { backAt as hdBackAt } from "./hd/play.js";
+import { backAt as hdBackAt, HOLD } from "./hd/play.js";
+import { startWin, type WinPlayer, winStageReady } from "./hd/win.js";
+import { WIN_FILMS } from "./hd/winFilms.js";
+import { readPref } from "../briefing/prefs.js";
 import { FIRST } from "./pieces.js";
 import { type Strike, beaconLook, paintBeacon, spiralOrder } from "./beaconFx.js";
 import { type Leap, paintSurge, surgeLook, surgeTree } from "./chainSurgeFx.js";
@@ -435,14 +438,19 @@ const PIECE_TIMES: Record<string, { total: number; out: readonly [number, number
 };
 
 export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWinProps) {
-  const id = PIECE_TIMES[show.piece.id] ? show.piece.id : "missionComplete";
-  const T = PIECE_TIMES[id]!;
+  const first = show.piece.id.replace(FIRST, "");
+  const id = PIECE_TIMES[first] ? first : "missionComplete";
+  // The high-detail film (hd/win.ts, designer 2026-12-25); `<id>-first`, and any device that cannot draw it, gets the first version.
+  const film = show.piece.id.endsWith(FIRST) ? undefined : WIN_FILMS[id];
+  const player = useRef<WinPlayer | undefined>(undefined);
+  const T0 = PIECE_TIMES[id]!;
   // The speed and motion settings as they were when it began.
   const still = useRef(isStill() || speedFactor() === 0).current;
   const speed = useRef(speedFactor() || 1).current;
   const [phase, setPhase] = useState<"wait" | "fly" | "play">("wait");
   const [act, setAct] = useState(0);
   const [acts, setActs] = useState("");
+  const [hd, setHd] = useState(false);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | undefined>();
   const cv = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -486,6 +494,17 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     let circuit: Circuit | undefined;
     // Flyover: the Flagship's way over the board.
     let fly: FlyPlan | undefined;
+    // The high-detail film's stage gets ready while the Field and the Trophies finish; `undefined`: not this time.
+    let use3d = !!film && !still;
+    let asked = 0;
+    const ready = (now: number): boolean => {
+      if (!use3d) return true;
+      asked ||= now;
+      const r = winStageReady();
+      if (r === undefined || (!r && now - asked > 6000 && readPref("aphelion5.softgl") !== "1")) use3d = false;
+      return r === true || !use3d;
+    };
+    let T = T0;
     const flat = new Set(Object.entries(show.state.field).filter(([, st]) => st.length === 0).map(([k]) => k));
     cbs.current.onHold(still ? 0 : show.fresh);
     // The Mission bar glows gold once the win has gone through it (on <html>: React rewrites the bar's own classes).
@@ -529,6 +548,24 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
       t0 = now;
       setPhase("play");
       geo = measure(show);
+      if (use3d && film) {
+        const p = startWin(film, show.from);
+        try {
+          p?.frame(0);
+          player.current = p;
+        } catch {
+          player.current = undefined;
+        }
+        if (player.current) {
+          setHd(true);
+          setBox({ x: 0, y: 0, w: window.innerWidth, h: window.innerHeight });
+          T = { total: film.total, out: [film.total - 0.3, film.total], act: (t) => 1 + film.acts.filter((a) => t >= a).length };
+          B = { slam: [film.slam - 0.22, film.slam], sub: [film.slam + 0.06, film.slam + 0.36], badgesAt: film.slam + 0.3, badgeStep: 0.1, badgeFall: 0.22 };
+          // Its clock starts after its first picture (the slowest one).
+          t0 = performance.now();
+          return;
+        }
+      }
       if (geo) {
         const r = geo;
         setBox({ x: r.fx, y: r.fy, w: r.fw, h: r.fh });
@@ -614,7 +651,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     const badgeEls = () => (badgeRow.current ? ([...badgeRow.current.children] as HTMLElement[]) : []);
 
     // One banner for every win (designer 2026-11-21: the standard Mission Complete banner), each on its own timing.
-    const B =
+    let B: { slam: readonly [number, number]; sub: readonly [number, number]; badgesAt: number; badgeStep: number; badgeFall: number } =
       id === "perimeterSweep"
         ? { slam: SWEEP.slam, sub: SWEEP.sub, badgesAt: SWEEP.badgesAt, badgeStep: SWEEP.badgeStep, badgeFall: SWEEP.badgeFall }
         : id === "sectorFlip"
@@ -638,6 +675,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
                           : id === "flyover"
                             ? { slam: FLYOVER.slam, sub: FLYOVER.sub, badgesAt: FLYOVER.badgesAt, badgeStep: FLYOVER.badgeStep, badgeFall: FLYOVER.badgeFall }
                             : { slam: WIN.slam, sub: WIN.sub, badgesAt: WIN.badgesAt, badgeStep: WIN.badgeStep, badgeFall: WIN.badgeFall };
+    const B0 = B;
     const styleBanner = (t: number) => {
       const s = still ? 1 : span(t, B.slam);
       if (band.current) {
@@ -669,6 +707,12 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     /** The sounds and the gold bar, as the time crosses their moments. */
     const cues = (t: number) => {
       const crossed = (at: number) => lastT < at && t >= at;
+      if (player.current && film) {
+        if (crossed(film.gold)) won(true);
+        if (crossed(film.slam)) playMissionComplete();
+        if (crossed(film.total - 0.3)) onUpgradeSheetOpen();
+        return;
+      }
       const n = geo?.cells.length ?? 1;
       if (id === "perimeterSweep") {
         for (let i = 0; i < n; i++) if (crossed(cellAt(i, n))) onTrophyCellIgnite(i, n);
@@ -759,13 +803,14 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     };
 
     const loop = (now: number) => {
+      const isReady = stage === "play" || ready(now);
       const busy = document.querySelector(".field")?.getAttribute("data-anim") === "1";
       if (stage === "wait") {
         // The Field's own animations of this answer first. Both in one answer: the Trophy flies as the kill's
         // camera pulls out (most of the way back first: the chip leaves from the sector's place on the whole Field).
         const back = hdBackAt ?? (KILL_TIMES[(show.kill ?? "").replace(FIRST, "")] ?? KILL_TIMES.alphaDown!).back[0];
         const pullOut = killAt.current !== undefined && now >= killAt.current + ((back + 0.5) * 1000) / speed;
-        if (now - born > 120 && (!busy || (pullOut && !still))) {
+        if (now - born > 120 && (!busy || (pullOut && !still)) && (isReady || (!still && show.flights))) {
           if (!still && show.flights) {
             stage = "fly";
             setPhase("fly");
@@ -788,17 +833,31 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
           landed = true;
           playTrophyLand();
         }
-        if (now >= flyEnd && !busy) startPlay(now);
+        if (now >= flyEnd && !busy && isReady) startPlay(now);
       }
       if (stage === "play") {
         q = keepUp(now);
-        const t = ((now - t0) / 1000) * (still ? 1 : speed);
+        const held = player.current ? Number(readPref(HOLD)) || 0 : 0;
+        const t = held > 0 ? held : (Math.max(0, now - t0) / 1000) * (still ? 1 : speed);
         const total = still ? STILL : T.total;
         const fade = still ? Math.min(1, t / 0.15, (total - t) / 0.15) : 1;
         if (frames++ % 30 === 0) geo = measure(show) ?? geo;
         const c = cv.current;
-        const g = c?.getContext("2d");
-        if (c && g && geo) {
+        const g = player.current ? undefined : c?.getContext("2d");
+        if (player.current) {
+          try {
+            player.current.frame(t);
+          } catch {
+            // It failed on the way: the first version from its start.
+            player.current = undefined;
+            use3d = false;
+            setHd(false);
+            T = T0;
+            B = B0;
+            lastT = -1;
+            startPlay(now);
+          }
+        } else if (c && g && geo) {
           const k = Math.min(2, window.devicePixelRatio || 1);
           const w = Math.round(window.innerWidth * k);
           const h = Math.round(window.innerHeight * k);
@@ -839,6 +898,9 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
         }
         if (t >= total) {
           stage = "done";
+          // The film's last view fades away over whatever comes next.
+          player.current?.end(450);
+          player.current = undefined;
           cbs.current.onShake(undefined);
           cbs.current.onDone();
           return;
@@ -849,6 +911,9 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      // Skipped with two taps.
+      player.current?.end(250);
+      player.current = undefined;
       cbs.current.onShake(undefined);
       cbs.current.onHold(0);
       won(false);
@@ -863,7 +928,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
   const urlOf = (u: string) => (urls.has(u) ? urls.get(u) : (urls.set(u, glyphBadgeUrl(u)), urls.get(u)));
   const bandClass = "cb-band";
   return createPortal(
-    <div ref={root} className="cb-win" data-win={show.piece.id} data-kind={show.kind} data-phase={phase} data-act={act} data-acts={acts} data-still={still ? "1" : "0"} data-from={show.from ?? ""} aria-live="polite" style={{ "--cb-acc": ENERGY } as React.CSSProperties}>
+    <div ref={root} className={`cb-win${hd ? " hd" : ""}`} data-win={show.piece.id} data-kind={show.kind} data-phase={phase} data-act={act} data-acts={acts} data-still={still ? "1" : "0"} data-hd={hd ? "1" : "0"} data-from={show.from ?? ""} aria-live="polite" style={{ "--cb-acc": ENERGY } as React.CSSProperties}>
       <canvas ref={cv} className="cb-win-cv" />
       {box && phase === "play" && (
         <div className="cb-over" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
