@@ -22,8 +22,8 @@ import { STYLES } from "./styles/index.js";
 /** What pressing a card plays. */
 export type GalleryPlay =
   | { kind: "intro"; style: string; /** The earlier version of its film. */ first?: true }
-  | { kind: "missionIntro" }
-  | { kind: "gate" }
+  | { kind: "missionIntro"; /** The earlier version. */ first?: true }
+  | { kind: "gate"; /** The earlier version. */ first?: true }
   | { kind: "outro"; outro: string }
   | { kind: "kill"; piece: string; omega: PreviewOmega }
   | { kind: "win"; win: string };
@@ -83,17 +83,35 @@ const intros: GalleryItem[] = [
   {
     id: "mission-intro",
     name: "Mission intro",
-    note: "Before every mission: warp stars, the mission's name, its map drawn sector by sector, the objective and Threat, then the ring opens on the Field.",
+    note: "Before every mission: your Flagship drops out of a jump, lays the mission's Field plate by plate beside its name, objective and Threat, jumps away, and the camera lands on the Field. Three arrivals, from either side, never the same twice in a row.",
     seconds: 5,
     play: { kind: "missionIntro" },
-    shots: [0.9, 2.2, 3.6],
+    shots: [1.7, 2.7, 3.9],
   },
   {
     id: "logo-gate",
     name: "Logo gate",
-    note: "Between screens: blast doors slam shut, the Aphelion mark builds on the join with a shock wave and sparks, and the doors open on the next screen.",
-    seconds: 2.2,
+    note: "Between screens: two armoured doors slam shut and lock their teeth, the plug with the Aphelion mark drops in, turns and locks, then opens like an eye and the doors part on the next screen.",
+    seconds: 2,
     play: { kind: "gate" },
+    shots: [0.3, 0.9, 1.42],
+  },
+  {
+    id: "mission-intro-first",
+    name: "Mission intro, first version",
+    note: "The mission intro as it was before 25 December 2026, kept unchanged to compare with the new one.",
+    seconds: 5,
+    play: { kind: "missionIntro", first: true },
+    tag: "Comparison only",
+    shots: [0.9, 2.2, 3.6],
+  },
+  {
+    id: "logo-gate-first",
+    name: "Logo gate, first version",
+    note: "The logo gate as it was before 25 December 2026, kept unchanged to compare with the new one.",
+    seconds: 2.2,
+    play: { kind: "gate", first: true },
+    tag: "Comparison only",
     shots: [0.45, 0.9, 1.4],
   },
 ];

@@ -2252,3 +2252,54 @@ given: a Mission win, an Omega kill or a Salvage milestone
 then: the board lies down flat first, the animation plays as always, then the board leans back again.
 given: reduced motion or the speed Instant
 then: the board changes its angle at once.
+
+################################################################################
+=== SECTION: THE LOGO GATE AND THE MISSION INTRO IN 3D (designer 2026-12-25, screen only, no rule change) ===
+# T14_GATE_01, T14_DEPLOY_01-03; CHANGED notes on batch 13 T13_R19_01, 02. Checked by tests/unit/deployhd.test.ts and
+# scripts/ui-deploy.mjs (browser group `deploy`).
+
+id: T14_GATE_01
+title: The logo gate in 3D
+source: designer 2026-12-25 ("Upgrade mission intro and logo gate")
+given: a device with fast graphics; press Confirm campaign, Confirm vessel, Launch, or the confirm button of any Mission
+       Preparation screen (when it plays and its words: unchanged, T13_R19_01)
+then: 2.0 seconds (0.2 less than before). Two armoured doors of thick hexagonal plates close from above and below, their
+      zigzag edges lock into each other, a plug of six wedges closes in the middle, a toothed ring turns and bolts drive
+      home, the game's mark lights on it with its two orbits, the words stand under it. Behind the shut doors the next
+      screen is put in place; then the lock opens like an eye, light breaks through and the doors part.
+then: the doors never stay shut: at Normal speed they are gone at the latest 3.5 seconds after the press, also on a slow
+      device. No sound yet.
+given: a device without fast graphics, System options > "Intro and outro films" > Light, or the 3D gate not ready yet
+then: the first version (T13_R19_01) plays at once; nobody waits for the 3D one.
+
+id: T14_DEPLOY_01
+title: Your Flagship before every mission
+source: designer 2026-12-25 ("Upgrade mission intro and logo gate"; "show short animation with flagship every mission")
+given: the last Mission Preparation screen confirmed, a device with fast graphics, Normal speed
+then: as the gate opens, about 5 seconds (as long as before): stars rush by, your Flagship drops out of a jump, the plan of
+      this mission's Field lights up under her and she lays it sector by sector out of her hold, the middle first; then she
+      jumps away and the view swoops down until every sector lies exactly where the game shows it, and the game goes on.
+then: on the page the Campaign, "MISSION 1", the Company; the objective, the Threat, the event and the "Deploying" bar.
+      A Dark sector shows nothing it hides.
+then: the music is the one approved before: its biggest moment falls on her jump away.
+when: tap once
+then: a ring of light opens on the Field at once.
+given: Instant or reduced motion, or a saved game loaded in the middle of a mission
+then: no Mission intro.
+
+id: T14_DEPLOY_02
+title: A different arrival every mission
+source: designer 2026-12-25 (as T14_DEPLOY_01)
+given: two missions one after the other
+then: the Flagship comes in one of three ways, never the same twice running, each from the left or the right:
+      out of the depth, bow first; along the far side of the Field, her whole flank to you; over your shoulder and away.
+
+id: T14_DEPLOY_03
+title: Which ship, and where the film cannot be drawn
+source: designer 2026-12-24 (each Company its own ship) and 2026-12-25
+given: Support Vessel Of Ko and Van
+then: the Capital Ship. A Company that has no 3D ship yet (Kew'n X2) shows the Capital Ship too, until its own is made.
+given: a device without fast graphics, "Light" films, or the picture fails
+then: the first version (T13_R19_02) plays instead.
+given: the Animations gallery, Intros
+then: the Mission intro and the logo gate, and both first versions, marked "Comparison only".

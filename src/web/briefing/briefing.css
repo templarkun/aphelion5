@@ -278,6 +278,15 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .gt-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation-name: gt-flash; }
 @keyframes gt-flash { 0%, 19.5% { opacity: 0; } 20.5% { opacity: 0.45; } 27% { opacity: 0; } 70% { opacity: 0; } 73% { opacity: 0.4; } 82%, 100% { opacity: 0; } }
 
+/* The 3D gate (gate/scene.ts, designer 2026-12-25): its canvas is see-through where there is no door. */
+.gate.g3 * { animation: none; }
+.gt-3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gt-plate { position: absolute; left: 50%; transform: translate(-50%, 10px) scaleX(1.12); text-align: center; padding: 8px 24px; opacity: 0; transition: opacity calc(var(--gt) * 0.05), transform calc(var(--gt) * 0.08) cubic-bezier(0.2, 0.9, 0.2, 1);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); background: linear-gradient(180deg, rgb(8 24 38 / 0.94), rgb(3 10 18 / 0.96)); box-shadow: inset 0 0 0 1px rgb(var(--acc) / 0.65), inset 0 0 26px rgb(var(--acc) / 0.28); }
+.gt-plate.on { opacity: 1; transform: translate(-50%, 0); }
+.gt-plate .t { font-size: clamp(18px, 4.2vmin, 34px); font-weight: 800; letter-spacing: 0.22em; padding-left: 0.22em; text-shadow: 0 0 18px rgb(var(--acc) / 0.9); white-space: nowrap; }
+.gt-plate .s { margin-top: 2px; font-size: clamp(12px, 2.1vmin, 16px); font-weight: 700; letter-spacing: 0.16em; color: rgb(var(--acc)); text-transform: uppercase; white-space: nowrap; max-width: 84vw; overflow: hidden; text-overflow: ellipsis; }
+
 /* The short mission intro before the Field (MissionIntro.tsx, designer 2026-11-16). Every moment is a
    share of var(--mt), the whole intro; var(--mo) is the ring opening on the Field at the end. */
 @property --mr { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
@@ -322,6 +331,33 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .mi-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border-radius: 50%; transform: translate(-50%, -50%); border: 4px solid #fff; box-shadow: 0 0 30px 8px rgb(var(--acc)), inset 0 0 30px 8px rgb(var(--acc)); opacity: 0; }
 .mi-out .mi-ring { animation: mi-ring var(--mo) cubic-bezier(0.6, 0, 0.3, 1) both; }
 @keyframes mi-ring { from { width: 0; height: 0; opacity: 1; } 85% { opacity: 1; } to { width: 118vmax; height: 118vmax; opacity: 0; } }
+
+/* The 3D mission intro (MissionIntro.tsx, designer 2026-12-25): the film fills the page, the words stand
+   at its upper left and lower left (a phone: above and below the board). */
+.mi.mi-3d { display: block; }
+.mi-3d .cb-kill3d { position: absolute; width: 100%; height: 100%; z-index: 0; }
+.mi-3d.mi-land { background: transparent; pointer-events: none; }
+.mi-hud { position: absolute; inset: 0; z-index: 1; opacity: 0; }
+.mi-hud.on { opacity: 1; }
+.mi-hud:not(.on) * { animation: none; }
+.mi-hud::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70vmax 46vmax at 0 0, rgb(2 6 14 / 0.62), transparent 70%), radial-gradient(70vmax 46vmax at 0 100%, rgb(2 6 14 / 0.66), transparent 70%); }
+.mi-head, .mi-foot { position: absolute; left: max(4vw, env(safe-area-inset-left)); text-align: left; max-width: min(92vw, 640px); }
+.mi-head { top: max(5vh, env(safe-area-inset-top)); display: grid; gap: 0.8vmin; }
+.mi-foot { bottom: 7vh; }
+.mi-3d .mi-name { font-size: clamp(38px, 9.5vmin, 96px); padding-left: 0; transform-origin: 0 50%; }
+.mi-3d .mi-top { padding-left: 0; }
+.mi-3d .mi-lines { font-size: clamp(15px, 2.3vmin, 21px); text-shadow: 0 1px 6px rgb(0 0 0 / 0.9); }
+.mi-land .mi-head, .mi-land .mi-foot, .mi-land .mi-hud::before, .mi-land .mi-skip { animation: mi-leave calc(var(--mo) * 0.5) ease-in both; }
+@keyframes mi-leave { to { opacity: 0; transform: translateX(-40px); filter: blur(4px); } }
+.mi-3d.mi-out .mi-head, .mi-3d.mi-out .mi-foot { animation: mi-leave calc(var(--mo) * 0.5) ease-in both; }
+/* On a wide screen the words keep to the left of the plates. */
+@media (min-aspect-ratio: 1/1) { .mi-foot { width: 27vw; min-width: 250px; } .mi-foot .mi-deploy { width: 100%; } }
+@media (max-aspect-ratio: 1/1) {
+  .mi-head, .mi-foot { left: 4vw; right: 4vw; max-width: none; text-align: center; }
+  .mi-3d .mi-name { transform-origin: 50% 50%; }
+  .mi-foot .mi-deploy { margin-left: auto; margin-right: auto; }
+  .mi-hud::before { background: linear-gradient(180deg, rgb(2 6 14 / 0.7), transparent 26% 70%, rgb(2 6 14 / 0.74)); }
+}
 
 /* Module draw text sizes (designer 2026-11-16). Phones: the three to choose from in big type, your
    Modules in middle type, nothing else in between. PCs (1280 px and wider): your Modules as big as

@@ -32,8 +32,9 @@ import { IntroSequence } from "./briefing/IntroSequence.js";
 import { applyLoadout } from "./briefing/launch.js";
 import { type IntroMode, introMode } from "./briefing/prefs.js";
 import { briefStyle, STYLES } from "./briefing/styles/index.js";
+import { warmKills } from "./celebrate/hd/play.js";
 import { GateHost, runGate } from "./briefing/Gate.js";
-import { MissionIntro } from "./briefing/MissionIntro.js";
+import { MissionIntro, MissionIntroPreview } from "./briefing/MissionIntro.js";
 import { hasOutro, OutroPreview, VictoryOutro } from "./outro/VictoryOutro.js";
 import { MissionPrep, prepKind } from "./briefing/MissionPrep.js";
 import { type Game, type SaveFile, canUndo, playAnswer, readSave, replayGame, startGame, toSave, undo } from "../engine/save.js";
@@ -140,7 +141,7 @@ export function App() {
   // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
   const [introPreview, setIntroPreview] = useState<{ style: string; first?: true | undefined } | undefined>();
   filmsByName(!!(outroPreview?.gallery || introPreview));
-  const [missionIntroPreview, setMissionIntroPreview] = useState<GameState | undefined>();
+  const [missionIntroPreview, setMissionIntroPreview] = useState<{ state: GameState; first?: true | undefined } | undefined>();
   // A mission celebration played from the Animations gallery (a made-up Field; no game is touched).
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
   // The browser check plays "a kill, then the win in one answer", which has no gallery card, through this.
@@ -231,7 +232,7 @@ export function App() {
       )}
       {outroPreview && <OutroPreview data={data} campaign={outroPreview.campaign} company={outroPreview.company} outro={outroPreview.outro} returnTo={outroPreview.gallery ? "Gallery" : undefined} onClose={() => setOutroPreview(undefined)} />}
       {introPreview && <IntroSequence key={`preview-${introPreview.style}`} mode="full" styleId={introPreview.style} first={introPreview.first} preview onDone={() => setIntroPreview(undefined)} />}
-      {missionIntroPreview && <MissionIntro data={data} state={missionIntroPreview} onDone={() => setMissionIntroPreview(undefined)} />}
+      {missionIntroPreview && <MissionIntroPreview data={data} state={missionIntroPreview.state} first={missionIntroPreview.first} onClose={() => setMissionIntroPreview(undefined)} />}
       {celebPreview && <CelebrationPreview key={`${celebPreview.what.kind}:${celebPreview.what.omega}:${celebPreview.what.piece}:${celebPreview.company}`} data={data} company={celebPreview.company} what={celebPreview.what} onClose={() => setCelebPreview(undefined)} />}
       <GateHost />
       <FilmFps />
@@ -247,8 +248,8 @@ export function App() {
     else if (pl.kind === "win") setCelebPreview({ company: ch.company, what: { kind: "win", omega: ch.winOn, win: pl.win, label: it.name } });
     else if (pl.kind === "missionIntro") {
       const b = previewBoards(data, ch.company, "Alpha");
-      if (b) setMissionIntroPreview(b.start);
-    } else if (pl.kind === "gate") runGate({ title: "APHELION 5", sub: "Command deck", onMid: () => {} });
+      if (b) setMissionIntroPreview({ state: b.start, first: pl.first });
+    } else if (pl.kind === "gate") runGate({ title: "APHELION 5", sub: "Command deck", first: !!pl.first, onMid: () => {} });
   }
 
   function screen() {
@@ -672,6 +673,8 @@ function GameScreen(p: GameProps) {
   // The short mission intro (designer 2026-11-16): once the last Mission Preparation screen is answered, before the Field.
   const [missionIntro, setMissionIntro] = useState<string | undefined>();
   const hadPrep = useRef(false);
+  // The 3D mission intro gets ready while the preparation screens are answered (deploy/play.ts).
+  useEffect(() => (prepQ && !noFilms() ? warmKills() : undefined), [!prepQ]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (prepQ) hadPrep.current = true;
     else if (hadPrep.current) {

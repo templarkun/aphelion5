@@ -41,6 +41,7 @@ try {
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem("aphelion5.intro", "off");
+      localStorage.setItem("aphelion5.arrivalPick", "overhead-"); // the Mission intro always pictured with the same arrival
       localStorage.setItem("aphelion5.softgl", "1"); // no graphics card here: draw the high-detail films anyway
     } catch {}
   });
@@ -66,7 +67,9 @@ try {
     // The films drawn by the graphics card can be slow here: they are held still at each moment wanted.
     const intro = c.kind === "intro";
     const kill = (c.kind === "kill" || c.kind === "win") && !c.id.endsWith("-first"); // the 3D celebrations
-    const held = intro || kill || HELD.includes(c.id);
+    const doors = c.id === "logo-gate"; // the 3D doors and Mission intro (designer 2026-12-25)
+    const deploy = c.id === "mission-intro";
+    const held = intro || kill || doors || deploy || HELD.includes(c.id);
     const t0 = held ? 0 : await press();
     const lead = LEAD[c.kind] ?? 0;
     for (let i = 0; i < c.shots.length; i++) {
@@ -81,10 +84,10 @@ try {
       const at = (lead + c.shots[i]) * 1000;
       const wait = at - (Date.now() - t0);
       if (held && !intro) {
-        await pg.evaluate(([k, s]) => localStorage.setItem(k, String(s)), [kill ? "aphelion5.killAt" : "aphelion5.outroAt", c.shots[i]]);
+        await pg.evaluate(([k, s]) => localStorage.setItem(k, String(s)), [kill ? "aphelion5.killAt" : doors ? "aphelion5.gateAt" : deploy ? "aphelion5.deployAt" : "aphelion5.outroAt", c.shots[i]]);
         await open();
         await press();
-        await pg.waitForSelector(kill ? ".cb-kill3d[data-held]" : ".ou canvas[data-held]", { timeout: 60000 });
+        await pg.waitForSelector(kill ? ".cb-kill3d[data-held]" : doors ? ".gate[data-held]" : deploy ? ".mi[data-held]" : ".ou canvas[data-held]", { timeout: 60000 });
         await pg.waitForTimeout(kill ? 500 : 1200);
       }
       if (!held && wait > 0) await pg.waitForTimeout(wait);
@@ -93,7 +96,7 @@ try {
       const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=320:200:flags=lanczos", "-quality", "62", join(OUT, `${c.id}-${i + 1}.webp`)]);
       if (r.status !== 0) throw new Error(`ffmpeg failed for ${c.id}: ${r.stderr}`);
     }
-    if (held) await pg.evaluate(() => ["aphelion5.introAt", "aphelion5.outroAt", "aphelion5.killAt"].forEach((k) => localStorage.removeItem(k)));
+    if (held) await pg.evaluate(() => ["aphelion5.introAt", "aphelion5.outroAt", "aphelion5.killAt", "aphelion5.gateAt", "aphelion5.deployAt", "aphelion5.arrivalPick"].forEach((k) => localStorage.removeItem(k)));
     made++;
     console.log(`  ${c.id}: ${c.shots.join(", ")} s`);
   }

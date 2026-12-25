@@ -118,7 +118,7 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
 .log { position: fixed; right: 12px; bottom: 12px; width: min(520px, calc(100vw - 32px)); max-height: 50vh; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2); border-radius: 12px; z-index: 5; }
 .log ol { padding-left: 18px; margin: 0; }
 
-@media (max-width: 900px) {
+@media (max-width: 899.98px) {
   .game {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(320px, 62vh) auto auto;

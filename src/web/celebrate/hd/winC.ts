@@ -446,7 +446,7 @@ const circuitTrace: WinFilm = {
 };
 
 /** The capital ship as one solid of the stage, `k` its size (hull.ts of the intro). */
-function putShip(set: WinSet, k: number): { id: number; nozzles: { p: V3; r: number }[] } {
+export function putShip(set: Pick<WinSet, "b">, k: number): { id: number; nozzles: { p: V3; r: number }[] } {
   const ship = buildHull();
   const id = set.b.pieces.length;
   set.b.pieces.push({ c: [0, 0, 0], r: 9.6 * k, part: 99 });
@@ -461,7 +461,7 @@ function putShip(set: WinSet, k: number): { id: number; nozzles: { p: V3; r: num
   return { id, nozzles: ship.nozzles.map((n) => ({ p: mul(n.p, k), r: n.r * k })) };
 }
 /** A turn that points the ship (its bow along x) along `f`, its deck towards `up`, rolled by `roll`. */
-function headed(f: V3, roll: number): Q4 {
+export function headed(f: V3, roll: number): Q4 {
   const x = unit(f);
   const z = unit(cross(x, [0, 1, 0]));
   const y = cross(z, x);
@@ -471,7 +471,7 @@ function headed(f: V3, roll: number): Q4 {
   return mulQ(spin(x, roll), q);
 }
 /** Through [time, value…] marks without a jerk. */
-const track = (keys: readonly (readonly number[])[]) => (t: number): number[] => {
+export const track = (keys: readonly (readonly number[])[]) => (t: number): number[] => {
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1]![0]!) i++;
   const [a, b] = [keys[i]!, keys[i + 1]!];

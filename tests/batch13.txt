@@ -1046,6 +1046,8 @@ then: the same gate on "Confirm vessel" ("VESSEL LOCKED"), on Launch ("LAUNCH", 
       ACQUIRED"), "Choose this Ally" ("ALLY CONFIRMED") and "Drop this Mecha" ("MECHA DROPPED").
       Back and the step tabs keep the plain slide. Both styles use it in their own colours.
       Slow / Fast in the Menu's settings change its length; Instant or reduced motion: no gate.
+note: CHANGED 2026-12-25 (designer: "Upgrade mission intro and logo gate"): where fast graphics are there the gate is the
+      3D one of T14_GATE_01, 2.0 seconds; what is written here is its first version.
 
 id: T13_R19_02
 title: A short mission intro before the Field
@@ -1060,6 +1062,8 @@ then: once the gate opens, about 5 seconds over the whole screen: stars rush out
       middle and the Field shows through it. "Tap to skip" at the foot: a tap goes straight to the
       ring. Every later mission the same, with its own name, Field and Threat. Loading a saved
       game in the middle of a mission shows no intro. Instant or reduced motion: none.
+note: CHANGED 2026-12-25 (designer, as T13_R19_01): where fast graphics are there the intro is the 3D one with your Flagship,
+      T14_DEPLOY_01; what is written here is its first version.
 
 id: T13_R19_03
 title: Module draw: text sizes
