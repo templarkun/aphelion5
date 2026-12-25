@@ -148,6 +148,8 @@ CHANGED (designer 2026-11-22, round 29): ten cards (new: Overload End button) an
       (T14_R29_03; Energy Gyro reward and Overload edge now 8 choices each).
 CHANGED (designer 2026-11-22, round 30): 76 choices in all (Overload edge 10). Choosing an
       Overload End button look on this page also plays its end animation over its tile (T14_R30_01).
+CHANGED (designer 2026-12-25): fourteen cards (new: Plate texture, Plate border, Plate height, Board tilt) and 94
+      choices in all (T14_PLT_01-02).
 
 id: T14_REST_01
 title: The game rests when nobody touches it
@@ -2223,3 +2225,30 @@ source: designer 2026-12-25 (as T14_WIN_16)
 given: any of the 8 milestones, Effects volume up
 then: its great moments are heard as they happen on screen (sounds already approved, a deep bass note under the one or two
       biggest); no voice; the music goes on under it.
+
+id: T14_PLT_01
+title: Solid plates, each part chosen by itself
+source: designer 2026-12-25 ("I want 3D plates as a option in features. But I want to chose elements separately that's being
+        added ... Texture / 3D look plate high / boarder")
+given: Features (Command Deck page, or the game's Menu)
+then: three rows of their own, freely combined, every one at its plain choice until the player changes it (the Field looks
+      as before): Plate texture (Flat colour, Worn, Brushed, Cells, Glass), Plate border (None, Bevel, Steel, Gunmetal, Lit),
+      Plate height (Flat, Low, High, By stack). The Features page shows each choice drawn as on the Field.
+then: units, Dark and Cleared sectors, a Mecha being dragged and a tile being revealed all use the chosen plate; names,
+      numbers and tokens stay as readable as on the flat tile.
+then: By stack: the more tiles in the sector, the thicker (up to 12). The tile-count dots are white on Gunmetal and Lit.
+      "Stack depth" is not shown while Plate height is on.
+given: a device that cannot draw the plates
+then: the flat tiles as before.
+
+id: T14_PLT_02
+title: The board leans back
+source: designer 2026-12-25 ("can we tilt whole gameplay field slightly to increase the 3D effect? ... maybe several tilts options")
+given: Features > Board tilt: Flat (as before, the default), Slight (12 degrees), Medium (22), Strong (32)
+when: a tilt is chosen
+then: the whole board leans back at once (about a third of a second), its far rows a little smaller, and stays inside the Field.
+then: tapping, dragging, the turning buttons, pop-ups, bubbles, flying chips and all effects are at the sectors as they are seen.
+given: a Mission win, an Omega kill or a Salvage milestone
+then: the board lies down flat first, the animation plays as always, then the board leans back again.
+given: reduced motion or the speed Instant
+then: the board changes its angle at once.

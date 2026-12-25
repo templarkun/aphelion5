@@ -20,7 +20,7 @@
 // PixiJS without eval(): the published page (and app wrappers) may forbid it.
 import { onResting, poke, startResting } from "./idle.js";
 import "pixi.js/unsafe-eval";
-import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
+import { Application, Container, Graphics, Matrix, PerspectiveMesh, Rectangle, RenderTexture, Sprite, Text, Texture } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
 import { type GameEvent, newEvents } from "../engine/events.js";
@@ -34,12 +34,14 @@ import { endOverloadAt, exposureStep } from "./exposureFx.js";
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
+import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
-import { alongOutline, hexOutline, onFeatures, features } from "./features.js";
+import { alongOutline, hexOutline, onFeatures, features, tiltOf } from "./features.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
@@ -361,6 +363,41 @@ function energyTexture(col: "Yellow" | "Red" | "Blue"): Texture | undefined {
   const tex = Texture.from(img);
   energyTextures.set(col, tex);
   return tex;
+}
+
+/** A tile's body round (cx, cy): the solid plate chosen in Features, or undefined = draw the flat hexagon. */
+function plateBody(fill: number, kind: PlateKind, layers: number, cx: number, cy: number, size: number): Sprite | undefined {
+  const texture = plateTexture(fill, kind, layers, size);
+  if (!texture) return undefined;
+  const sp = new Sprite({ texture, anchor: 0.5, x: cx, y: cy });
+  sp.width = sp.height = size * PLATE_HALF * 2;
+  sp.eventMode = "none";
+  sp.label = "plate";
+  return sp;
+}
+
+/**
+ * A celebration that starts from the flat board: the tilted board (a Feature, tilt.ts) lies down before it
+ * and leans back after it. The step itself is changed (a film changes its own `ms` while it runs).
+ */
+function flatFirst(step: Step): Step {
+  if (tiltGoal() === 0 && isFlat()) return step;
+  let free: (() => void) | undefined;
+  const { ready, start, end } = step;
+  step.ready = () => {
+    free ??= holdFlat();
+    return isFlat() && (!ready || ready.call(step));
+  };
+  step.start = () => {
+    free ??= holdFlat();
+    start?.call(step);
+  };
+  step.end = () => {
+    end.call(step);
+    free?.();
+    free = undefined;
+  };
+  return step;
 }
 
 /** A tile's hexagon; its corners follow the feature chosen in the Menu (features.ts). */
@@ -994,6 +1031,12 @@ export function FieldView(p: FieldProps) {
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
   const geo = useRef({ size: 40 });
+  /** The turning buttons of a facing question, board places. */
+  const rotSpots = useRef<{ dir: number; x: number; y: number }[]>([]);
+  /** What can be tapped, board places (written on `.field` as seen, `writePlaces`). */
+  const hitSpots = useRef<{ k: string; id: string; x: number; y: number }[]>([]);
+  /** The board leaning back (a Feature): its layers, drawn as one picture (`target`), laid down by `mesh`. */
+  const lean = useRef<{ world: Container; mesh?: PerspectiveMesh | undefined; target?: RenderTexture | undefined; at: string; last: number; goal: number }>();
   /** Reduced motion: the Barrier field is drawn still. */
   const stillRef = useRef(false);
   const corona = useRef<PlasmaWave | undefined>(undefined);
@@ -1041,6 +1084,7 @@ export function FieldView(p: FieldProps) {
     const offMotion = onMotion(applyMotion);
     let offRest = () => {};
     const stopResting = startResting(() => playing.current);
+    const offTilt = onTiltHold(wake);
     void a.init({ antialias: true, backgroundAlpha: 0, resizeTo: host.current!, autoDensity: true, resolution: window.devicePixelRatio || 1 }).then(() => {
       if (gone) return a.destroy(true);
       host.current!.appendChild(a.canvas);
@@ -1072,6 +1116,7 @@ export function FieldView(p: FieldProps) {
       const celebrate = new Container();
       celebrate.eventMode = "none";
       a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, glow, fx, dl, celebrate);
+      lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
       layers.current = { under, root, aura, edge, glow, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
       draw();
@@ -1121,6 +1166,9 @@ export function FieldView(p: FieldProps) {
       offMotion();
       offRest();
       stopResting();
+      offTilt();
+      setTilt(0);
+      stepTilt(Infinity);
       document.removeEventListener("pointerdown", skip, true);
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointermove", move);
@@ -1157,9 +1205,10 @@ export function FieldView(p: FieldProps) {
   // A press on a draggable unit becomes a drag after 8 px (spec "Touch details"); a short
   // press is a tap; on a touch screen, holding 0.5 s shows the card text instead.
 
+  /** The board place under the pointer (tilt.ts: the board may lean back). */
   const local = (e: { clientX: number; clientY: number }) => {
     const r = host.current!.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return toBoard(e.clientX - r.left, e.clientY - r.top);
   };
   /** The sector under a point of the Field, if any. */
   const sectorAt = (x: number, y: number): string | undefined => {
@@ -1282,7 +1331,7 @@ export function FieldView(p: FieldProps) {
     const P = props.current;
     if (P.rotate) {
       const size = geo.current.size;
-      const rot: { dir: number; x: number; y: number }[] = JSON.parse(host.current.dataset.rotate ?? "[]");
+      const rot = rotSpots.current;
       const b = rot.find((r) => Math.hypot(r.x - x, r.y - y) < Math.max(22, size * 0.2));
       if (b) return P.rotate.onTurn(b.dir as 1 | -1);
     }
@@ -1350,7 +1399,11 @@ export function FieldView(p: FieldProps) {
     const c = new Container();
     const shadow = new Graphics().poly(hexPoints(6, 14, size * 0.9)).fill({ color: 0x000000, alpha: 0.22 });
     shadow.label = "shadow";
-    const body = new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: TYPE_COLOUR.Mecha! }).stroke({ width: 1.5, color: 0xffffff, alpha: 0.85 });
+    const body = new Container();
+    const plate = plateBody(TYPE_COLOUR.Mecha!, "unit", 0, 0, 0, size);
+    if (plate) body.addChild(plate);
+    const rim = new Graphics().poly(hexPoints(0, 0, size * 0.9));
+    body.addChild((plate ? rim : rim.fill({ color: TYPE_COLOUR.Mecha! })).stroke({ width: 1.5, color: 0xffffff, alpha: 0.85 }));
     const crack = new Graphics()
       .moveTo(-size * 0.35, -size * 0.5)
       .lineTo(-size * 0.05, -size * 0.1)
@@ -1373,7 +1426,7 @@ export function FieldView(p: FieldProps) {
   function ghost(type: string, unitId: string): Container {
     const size = geo.current.size;
     const c = new Container();
-    c.addChild(new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: TYPE_COLOUR[type] ?? 0xcccccc }).stroke({ width: 1.5, color: 0x77736b }));
+    c.addChild(plateBody(TYPE_COLOUR[type] ?? 0xcccccc, "unit", 0, 0, 0, size) ?? new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: TYPE_COLOUR[type] ?? 0xcccccc }).stroke({ width: 1.5, color: 0x77736b }));
     const t = new Text({ text: unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
     t.anchor.set(0.5);
     t.y = -size * 0.1;
@@ -1607,7 +1660,7 @@ export function FieldView(p: FieldProps) {
       { sector: mark.sector, unitId: "F_01", wreck: false, onBoard: false, name: mark.kind, count: mark.kind === "nodes" ? SALVAGE_NODES : SALVAGE_CLEARED, others: mark.others },
     );
     const end = step.end;
-    return { ...step, end: () => (end(), g?.destroy({ children: true })) };
+    return flatFirst({ ...step, end: () => (end(), g?.destroy({ children: true })) });
   }
 
   // One Omega (or one Salvage milestone) short: the 3D stage of the celebration gets ready now, a little at a time.
@@ -1652,7 +1705,7 @@ export function FieldView(p: FieldProps) {
       const onBoard = isTop(e.sector, e.tile);
       const ghost = onBoard ? undefined : (standIns.get(e.tile) ?? ghost0(e.type, e.unitId));
       standIns.delete(e.tile);
-      return killStepFor(
+      return flatFirst(killStepFor(
         kill!.piece.id,
         {
           layer: L.celebrate,
@@ -1673,7 +1726,7 @@ export function FieldView(p: FieldProps) {
           onPlay: (on) => props.current.onCelebrate?.(on),
         },
         { sector: e.sector, unitId: e.unitId, wreck: e.wreck, onBoard, name: kill!.name, count: kill!.count },
-      );
+      ));
     }
     function ghost0(type: string, unitId: string): Container {
       const g = ghost(type, unitId);
@@ -1685,7 +1738,8 @@ export function FieldView(p: FieldProps) {
     /** The tile flips; Flares and Omega units charge up first; then each type's own burst (not Bots). */
     function revealSteps(e: GameEvent & { kind: "revealed" }): Step[] {
       const real = isTop(e.sector, e.tile);
-      const back = new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 });
+      const back = new Container();
+      back.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
       const g = real ? undefined : ghost(e.type, e.unitId);
       const flash = new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0xffffff });
       const big = BIG_REVEAL.has(e.type);
@@ -1945,8 +1999,8 @@ export function FieldView(p: FieldProps) {
     const onPage = (k: string) => () => {
       const r = host.current?.getBoundingClientRect();
       if (!r || !nodes.current.has(k)) return undefined;
-      const c0 = centre(k);
-      return { x: r.left + c0.x, y: r.top + c0.y, size: size() };
+      const c0 = place(k) ?? { ...centre(k), s: size() };
+      return { x: r.left + c0.x, y: r.top + c0.y, size: c0.s };
     };
     const from = (rule: string | undefined) => (src && rule === src.rule ? src : undefined);
     const pagePt = (k: string | undefined) => (k ? onPage(k)() : undefined);
@@ -2355,7 +2409,7 @@ export function FieldView(p: FieldProps) {
           start: () => {
             const r = host.current?.getBoundingClientRect();
             const k = e.from !== undefined ? sectorOf(s, e.from) : undefined;
-            const c = k ? centre(k) : { x: (r?.width ?? 0) / 2, y: (r?.height ?? 0) };
+            const c = (k && place(k)) || { x: (r?.width ?? 0) / 2, y: r?.height ?? 0 };
             a = { x: (r?.left ?? 0) + c.x, y: (r?.top ?? 0) + c.y };
             const m = document.querySelector<HTMLElement>(`[data-module="${e.module}"]`)?.getBoundingClientRect();
             b = m ? { x: m.left + 18, y: m.top + m.height / 2 } : a;
@@ -2442,6 +2496,7 @@ export function FieldView(p: FieldProps) {
     const L = layers.current;
     if (!L || !ready.current) return;
     const now = performance.now();
+    const tilting = tiltStep(now);
     const looks = new Map<string, NodeLook>();
     const look = (k: string): NodeLook => {
       let v = looks.get(k);
@@ -2593,6 +2648,7 @@ export function FieldView(p: FieldProps) {
       const still = stillRef.current;
       const fast =
         now < wakeUntil.current ||
+        tilting ||
         player.current.busy ||
         !!d ||
         shook ||
@@ -2605,6 +2661,87 @@ export function FieldView(p: FieldProps) {
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
     }
+    layDown();
+  }
+
+  /** The board eases towards the chosen tilt, or flat for a celebration (tilt.ts). True while it moves. */
+  function tiltStep(now: number): boolean {
+    const v = lean.current;
+    if (!v) return false;
+    setTilt(tiltOf(features().tilt));
+    const dt = v.last && !stillRef.current && speedFactor() > 0 ? Math.min(60, now - v.last) : Infinity;
+    v.last = now;
+    if (v.goal !== tiltGoal()) {
+      v.goal = tiltGoal();
+      writePlaces();
+    }
+    return stepTilt(dt);
+  }
+
+  /** The leaning board: its layers drawn as one flat picture, laid down in perspective. A flat board: as ever. */
+  function layDown(): void {
+    const a = app.current;
+    const L = layers.current;
+    const v = lean.current;
+    const el = host.current;
+    if (!a || !L || !v || !el || !ready.current) return;
+    const own = [L.under, L.root, L.aura, L.glow, L.fx, L.drag];
+    if (isFlat()) {
+      if (v.mesh) {
+        // Back in their order among the edge's layers.
+        a.stage.removeChild(v.mesh);
+        v.mesh.destroy();
+        v.target?.destroy(true);
+        v.mesh = v.target = undefined;
+        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.glow, L.fx, L.drag, L.celebrate);
+      }
+      el.setAttribute("data-tilt", "0");
+      return;
+    }
+    // One picture size for the whole way down and back, so that nothing is made anew while it moves.
+    const most = seenPart(Math.max(tiltAngle(), tiltGoal()));
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const x = Math.min(0, most.x) - 2;
+    const y = Math.min(0, most.y) - 2;
+    const rw = Math.max(w, most.x + most.w) + 2 - x;
+    const rh = Math.max(h, most.y + most.h) + 2 - y;
+    // A little finer than the screen: the near rows are drawn bigger.
+    const res = Math.min(a.renderer.resolution * Math.min(1.25, Math.max(1, toScreen(w / 2, h).k)), 4096 / Math.max(rw, rh));
+    const at = [rw, rh, res.toFixed(3)].join();
+    if (!v.mesh || v.at !== at) {
+      const target = RenderTexture.create({ width: rw, height: rh, resolution: res, antialias: true });
+      if (v.mesh) v.mesh.texture = target;
+      else {
+        v.mesh = new PerspectiveMesh({ texture: target, verticesX: 16, verticesY: 16 });
+        v.mesh.eventMode = "none";
+        v.world.addChild(...own);
+        a.stage.addChildAt(v.mesh, 0);
+      }
+      v.target?.destroy(true);
+      v.target = target;
+      v.at = at;
+    }
+    const c = [toScreen(x, y), toScreen(x + rw, y), toScreen(x + rw, y + rh), toScreen(x, y + rh)] as const;
+    v.mesh.setCorners(c[0].x, c[0].y, c[1].x, c[1].y, c[2].x, c[2].y, c[3].x, c[3].y);
+    a.renderer.render({ container: v.world, target: v.target!, clear: true, clearColor: [0, 0, 0, 0], transform: new Matrix().translate(-x, -y) });
+    el.setAttribute("data-tilt", String(Math.round((tiltAngle() * 180) / Math.PI)));
+  }
+
+  /** On `.field`, for pop-ups, flying chips and the browser check: where things are seen (once the board has settled). */
+  function writePlaces(): void {
+    const el = host.current;
+    if (!el) return;
+    const goal = tiltGoal();
+    const seen = <T extends { x: number; y: number }>(o: T): T => {
+      const p = toScreen(o.x, o.y, goal);
+      return { ...o, x: Math.round(p.x), y: Math.round(p.y) };
+    };
+    el.dataset.choosable = JSON.stringify(hitSpots.current.map(seen));
+    el.dataset.sectors = JSON.stringify(Object.fromEntries([...nodes.current].map(([k, n]) => [k, [seen({ x: n.cx, y: n.cy }).x, seen({ x: n.cx, y: n.cy }).y]])));
+    el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
+    // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
+    el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
   }
 
   function dragFrame(d: DragState, now: number, size: number): void {
@@ -2722,6 +2859,9 @@ export function FieldView(p: FieldProps) {
     const ink = 0xe6e6e6;
     const plate = CLEARED_COLOUR;
     const back = 0x4a6280;
+    setBoard({ w, h, x: w / 2, y: h / 2, bw: (maxX - minX) * size, bh: (maxY - minY) * size, size, sectors: new Map(pos.map((p) => [p.k, [ox + p.x * size, oy + p.y * size]])) });
+    setTilt(tiltOf(features().tilt));
+    const plates = new Set<Texture>();
     const slots = new Graphics();
     slots.eventMode = "none";
     slots.zIndex = -1;
@@ -2752,12 +2892,17 @@ export function FieldView(p: FieldProps) {
       const isSel = selected.includes(p.k) || (unit !== undefined && selected.includes(unit));
       node.label = isChoice && !isSel ? `choice:${p.k}` : `sector:${p.k}`;
       const depthLayers = st === "dark" ? stack(state, p.k).length : st === "occupied" ? stack(state, p.k).length - 1 : 0;
-      addDepth(node, cx, cy, size, depthLayers, fill);
+      if (features().plateHeight === "flat") addDepth(node, cx, cy, size, depthLayers, fill);
       // Selected: a steady thin green rim.
-      g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: fill }).stroke({ width: isSel ? 2.5 : 1.5, color: isSel ? 0x00d39e : 0x000000 });
+      const body = plateBody(fill, st === "cleared" ? "cleared" : st === "dark" ? "dark" : "unit", depthLayers, cx, cy, size);
+      if (body) {
+        plates.add(body.texture);
+        node.addChild(body);
+        if (isSel) g.poly(hexPoints(cx, cy, size * 0.9)).stroke({ width: 2.5, color: 0x00d39e });
+      } else g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: fill }).stroke({ width: isSel ? 2.5 : 1.5, color: isSel ? 0x00d39e : 0x000000 });
       g.eventMode = "none";
       node.addChild(g);
-      addDepthNotches(node, cx, cy, size, depthLayers, st === "dark");
+      addDepthNotches(node, cx, cy, size, depthLayers, st === "dark" || (body !== undefined && lightNotches()));
 
       const label = (text: string, y: number, sz: number, color = 0x1d1d1f, bold = false, dx = 0) => {
         const t = new Text({ text, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, sz), fill: color, fontWeight: bold ? "700" : "400", align: "center" } });
@@ -2873,11 +3018,10 @@ export function FieldView(p: FieldProps) {
         }
       }
     }
-    host.current.dataset.choosable = JSON.stringify(hits);
-    host.current.dataset.sectors = JSON.stringify(Object.fromEntries([...nodes.current].map(([k, n]) => [k, [Math.round(n.cx), Math.round(n.cy)]])));
-    host.current.dataset.rotate = JSON.stringify(rotHits);
-    // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
-    host.current.dataset.tile = String(Math.round(2 * size));
+    hitSpots.current = hits;
+    rotSpots.current = rotHits;
+    writePlaces();
+    if (!player.current.busy && !drag.current) forgetPlates(plates);
 
     // New engine events since the board last shown play now, in order (none after Undo).
     const before = lastState.current;

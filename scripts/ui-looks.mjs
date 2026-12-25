@@ -4,6 +4,7 @@
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { playCelebration } from "./ui-play.mjs";
 
 async function open(browser, url, w, h, init) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -135,8 +136,70 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /tide/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 76 && pressed === "corners:round,depth:stackFine,readyUnit:arcs,readySector:tide,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 94 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:tide,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
+
+  // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
+  //    drawn anew and leans back; every sector is tapped where it is seen; flat again, the picture is the first one.
+  if (existsSync(`${out}/m03-save.json`)) {
+    for (const [w, h, name] of [[1180, 820, ""], [390, 844, "-phone"]]) {
+      const pg = await open(browser, url, w, h);
+      watch(pg);
+      await paste(pg, `${out}/m03-save.json`);
+      const read = () => pg.evaluate(() => { const f = document.querySelector(".field"); return { tilt: f.dataset.tilt, sectors: JSON.parse(f.dataset.sectors), hits: JSON.parse(f.dataset.choosable), h: f.clientHeight, w: f.clientWidth }; });
+      const flat = await read();
+      const menu = async (...ids) => {
+        await pg.getByRole("button", { name: /Menu/ }).click();
+        await pg.locator(".features-menu summary").click();
+        for (const id of ids) await pg.locator(`[data-feature="${id}"]`).click();
+        await pg.waitForTimeout(700);
+        await pg.keyboard.press("Escape");
+        if (await pg.locator(".features-menu").count()) await pg.getByRole("button", { name: /Menu/ }).click();
+        await pg.waitForTimeout(700);
+      };
+      await menu("plateTexture:worn", "plateBorder:dark", "plateHeight:stack", "tilt:strong");
+      const leant = await read();
+      await pg.screenshot({ path: `${out}/ui-tilt${name}.png` });
+      const inside = Object.values(leant.sectors).every(([x, y]) => x > 0 && y > 0 && x < leant.w && y < leant.h);
+      const moved = Object.keys(flat.sectors).filter((k) => Math.hypot(flat.sectors[k][0] - leant.sectors[k][0], flat.sectors[k][1] - leant.sectors[k][1]) > 3).length;
+      let missed = 0;
+      const names = [];
+      for (const hit of leant.hits.filter((o, i, all) => all.findIndex((q) => q.k === o.k) === i)) {
+        const r = await pg.locator(".field").boundingBox();
+        await pg.mouse.click(r.x + hit.x, r.y + hit.y);
+        await pg.waitForTimeout(500);
+        const t = await pg.locator(".popup").first().innerText().catch(() => "");
+        names.push(t.split("\n")[0]);
+        if (!t) missed++;
+        await pg.keyboard.press("Escape");
+        await pg.mouse.click(r.x + 3, r.y + 3);
+        await pg.waitForTimeout(350);
+      }
+      await menu("plateTexture:flat", "plateBorder:none", "plateHeight:flat", "tilt:flat");
+      const back = await read();
+      const same = JSON.stringify(back.sectors) === JSON.stringify(flat.sectors);
+      await pg.close();
+      if (!(flat.tilt === "0" && leant.tilt === "32" && back.tilt === "0" && inside && moved > 2 && leant.hits.length > 0 && missed === 0 && same)) fails.push(`tilt at ${w} px: ${flat.tilt} > ${leant.tilt} > ${back.tilt}, inside ${inside}, moved ${moved}, things to tap ${leant.hits.length}, missed ${missed} (${names.join()}), same as before ${same}`);
+    }
+    // A win starts from the flat board: a tilted Field lies down for it.
+    const pg = await open(browser, url, 1180, 820, JSON.stringify({ tilt: "medium", plateHeight: "high" }));
+    watch(pg);
+    await pg.evaluate(() => {
+      window.__tilts = [];
+      setInterval(() => { const f = document.querySelector(".field"); if (f) window.__tilts.push([!!document.querySelector("[data-celebration]"), Number(f.dataset.tilt)]); }, 40);
+    });
+    await playCelebration(pg, "kill", "Alpha", "alphaDown");
+    await pg.waitForSelector("[data-celebration]", { timeout: 12000 }).catch(() => {});
+    await pg.waitForTimeout(2000);
+    await pg.screenshot({ path: `${out}/ui-tilt-kill.png` });
+    const ended = await pg.waitForSelector("[data-celebration-preview]", { state: "detached", timeout: 30000 }).then(() => true, () => false);
+    const tilts = await pg.evaluate(() => window.__tilts);
+    await pg.close();
+    const leaned = tilts.some(([on, t]) => !on && t === 22);
+    const on = tilts.filter(([c]) => c);
+    const lay = on.slice(20, -20).every(([, t]) => t === 0);
+    if (!(ended && leaned && on.length > 40 && lay)) fails.push(`tilted board and a kill: ended ${ended}, leant before ${leaned}, seen ${on.length}, flat during ${lay} ${[...new Set(on.map(([, t]) => t))].join()}`);
+  } else fails.push("no m03 save");
 
   if (errors.length) fails.push(`page errors: ${errors.join(" | ")}`);
   return fails.length ? `failed (${fails.join(" | ")})` : "ok";

@@ -10,6 +10,7 @@ import { FEATURE_ROWS, onFeatures, setFeatures, features, type Features } from "
 
 const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   depth: "Stack depth (how many tiles are in a sector)",
+  tilt: "Board tilt (the whole board leans back)",
   readyUnit: "Ready to tap: units (animation)",
   readySector: "Ready to tap: Dark and Cleared sectors (animation)",
   names: "Unit names on the tiles",

@@ -7,6 +7,9 @@
  * - corners: how round the hexagons of the units and sector plates are.
  * - depth: how the number of tiles in a sector shows by sight (a few vs many, not the exact number).
  *   The notches along the bottom edge are no longer a choice: they are always drawn (designer 2026-11-21).
+ * - plateTexture / plateBorder / plateHeight (designer 2026-12-25): the solid, lit plates of the 3D films on
+ *   the Field, each part chosen by itself (plates.ts). All off (the default): today's flat tiles.
+ * - tilt (designer 2026-12-25): the whole board leans back a little, its far rows smaller (tilt.ts).
  * - readyUnit / readySector: the animation of units, and of Dark / Cleared sectors, ready to be tapped
  *   (one row each since 2026-11-21).
  * - counts: the "+N beneath" / "alone" and "N tiles" words on the tiles; always hidden since round 25
@@ -41,9 +44,18 @@ export type GyroEnergy = "tokens" | "corner" | "ring" | "orbit" | "pips" | "hone
 export type Exposure = "strike" | "drain" | "chain" | "nova" | "surge";
 export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "forge" | "gate";
 
+export type PlateTexture = "flat" | "worn" | "brushed" | "cells" | "glass";
+export type PlateBorder = "none" | "bevel" | "steel" | "dark" | "lit";
+export type PlateHeight = "flat" | "low" | "high" | "stack";
+export type Tilt = "flat" | "slight" | "medium" | "strong";
+
 export interface Features {
   corners: Corner;
   depth: Depth;
+  plateTexture: PlateTexture;
+  plateBorder: PlateBorder;
+  plateHeight: PlateHeight;
+  tilt: Tilt;
   readyUnit: ReadyUnit;
   readySector: ReadySector;
   counts: Counts;
@@ -62,6 +74,38 @@ export const CORNERS: { id: Corner; label: string; note: string }[] = [
   { id: "pebble", label: "Pebble", note: "very round" },
   { id: "bevel", label: "Bevelled", note: "corners cut flat" },
 ];
+
+export const PLATE_TEXTURES: { id: PlateTexture; label: string; note: string }[] = [
+  { id: "flat", label: "Flat colour", note: "as it was" },
+  { id: "worn", label: "Worn", note: "painted metal, a little stained and scuffed (as in the 3D films)" },
+  { id: "brushed", label: "Brushed", note: "brushed metal, fine lines across the plate" },
+  { id: "cells", label: "Cells", note: "small hexagonal panels let into the plate" },
+  { id: "glass", label: "Glass", note: "polished glass with a soft reflection" },
+];
+
+export const PLATE_BORDERS: { id: PlateBorder; label: string; note: string }[] = [
+  { id: "none", label: "None", note: "the colour runs to the edge, as it was" },
+  { id: "bevel", label: "Bevel", note: "no frame, only a cut edge that catches the light" },
+  { id: "steel", label: "Steel", note: "a light metal frame with a groove" },
+  { id: "dark", label: "Gunmetal", note: "a dark metal frame with a groove (as in the 3D films); the tile-count dots become white" },
+  { id: "lit", label: "Lit", note: "a dark frame with a line of light in the plate's colour; the tile-count dots become white" },
+];
+
+export const PLATE_HEIGHTS: { id: PlateHeight; label: string; note: string }[] = [
+  { id: "flat", label: "Flat", note: "no side to be seen, as it was" },
+  { id: "low", label: "Low", note: "a thin plate" },
+  { id: "high", label: "High", note: "a thick plate" },
+  { id: "stack", label: "By stack", note: "the more tiles in the sector, the thicker, with a lit seam per tile" },
+];
+
+export const TILTS: { id: Tilt; label: string; note: string; deg: number }[] = [
+  { id: "flat", label: "Flat", note: "seen straight from above, as it was", deg: 0 },
+  { id: "slight", label: "Slight", note: "leans back 12 degrees", deg: 12 },
+  { id: "medium", label: "Medium", note: "leans back 22 degrees", deg: 22 },
+  { id: "strong", label: "Strong", note: "leans back 32 degrees", deg: 32 },
+];
+/** The chosen tilt in radians. */
+export const tiltOf = (t: Tilt): number => ((TILTS.find((x) => x.id === t)?.deg ?? 0) * Math.PI) / 180;
 
 export const DEPTHS: { id: Depth; label: string; note: string }[] = [
   { id: "original", label: "Original", note: "flat (the notches only)" },
@@ -180,7 +224,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", readyUnit: "original", readySector: "fill", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun" };
 const subs = new Set<() => void>();
 
 function load(): Features {
@@ -191,6 +235,10 @@ function load(): Features {
     return {
       corners: CORNERS.some((x) => x.id === v.corners) ? v.corners! : DEFAULT.corners,
       depth: DEPTHS.some((x) => x.id === v.depth) ? v.depth! : DEFAULT.depth,
+      plateTexture: PLATE_TEXTURES.some((x) => x.id === v.plateTexture) ? v.plateTexture! : DEFAULT.plateTexture,
+      plateBorder: PLATE_BORDERS.some((x) => x.id === v.plateBorder) ? v.plateBorder! : DEFAULT.plateBorder,
+      plateHeight: PLATE_HEIGHTS.some((x) => x.id === v.plateHeight) ? v.plateHeight! : DEFAULT.plateHeight,
+      tilt: TILTS.some((x) => x.id === v.tilt) ? v.tilt! : DEFAULT.tilt,
       readyUnit: READY_UNITS.some((x) => x.id === v.readyUnit) ? v.readyUnit! : DEFAULT.readyUnit,
       readySector: READY_SECTORS.some((x) => x.id === v.readySector) ? v.readySector! : DEFAULT.readySector,
       counts: "hidden",
@@ -312,7 +360,11 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 
 export const FEATURE_ROWS: FeatureRow[] = [
   { key: "corners", title: "Tile corners", about: "How round the hexagons of units and sectors are.", list: CORNERS },
-  { key: "depth", title: "Stack depth", about: "How deep a sector's stack looks: a few tiles or many, at a glance.", list: DEPTHS },
+  { key: "plateTexture", title: "Plate texture", about: "What the plates of units and sectors are made of.", list: PLATE_TEXTURES },
+  { key: "plateBorder", title: "Plate border", about: "The frame round each plate.", list: PLATE_BORDERS },
+  { key: "plateHeight", title: "Plate height", about: "How thick the plates are: their side shows under the lower edges.", list: PLATE_HEIGHTS },
+  { key: "tilt", title: "Board tilt", about: "The whole board leans back, its far rows a little smaller. It lies flat for the big celebrations, then leans back again.", list: TILTS },
+  { key: "depth", title: "Stack depth", about: "How deep a sector's stack looks: a few tiles or many, at a glance. Not shown while Plate height is on.", list: DEPTHS },
   { key: "readyUnit", title: "Ready to tap: units", about: "The animation on a unit you can use now.", list: READY_UNITS },
   { key: "readySector", title: "Ready to tap: sectors", about: "The animation on a Dark or Cleared sector you can use now.", list: READY_SECTORS },
   { key: "names", title: "Unit names", about: "The unit's name (B_03, S_12 ...) on its tile.", list: NAMES },

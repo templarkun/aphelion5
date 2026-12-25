@@ -9,7 +9,8 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
-import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, type Corner, type Features } from "../features.js";
+import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
+import { PLATE_HALF, platePicture } from "../plates.js";
 import { PageShell } from "./PageShell.js";
 import { playEndBurst } from "../endBurstFx.js";
 import { isStill } from "../motion.js";
@@ -375,11 +376,46 @@ function ExposurePreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** A plate drawn as on the Field (plates.ts), with only the part this row chooses. */
+function PlatePreview({ k, id, corners }: { k: "plateTexture" | "plateBorder" | "plateHeight"; id: string; corners: Corner }) {
+  const [pic, setPic] = useState<string>();
+  useEffect(() => {
+    const f = { plateTexture: "flat", plateBorder: "none", plateHeight: "flat", corners, [k]: id } as Parameters<typeof platePicture>[4];
+    setPic(platePicture(0x9d6ae0, "unit", 6, 240, f)?.toDataURL());
+  }, [k, id, corners]);
+  const half = 38 * PLATE_HALF;
+  return pic ? <image href={pic} x={C - half} y={C - 3 - half} width={2 * half} height={2 * half} /> : <path d={hexPath(C, C - 3, 34, corners)} fill="#9d6ae0" />;
+}
+
+/** Seven sectors leaning back at the row's angle, in perspective. */
+function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
+  const a = tiltOf(id as Tilt);
+  const lay = (x: number, y: number) => {
+    const s = 190 / (190 - y * Math.sin(a) * 1.6);
+    return [C + x * s, C + y * Math.cos(a) * s] as const;
+  };
+  const r = 15;
+  const w = r * Math.sqrt(3);
+  const cells = [[-w / 2, -r * 1.5], [w / 2, -r * 1.5], [-w, 0], [0, 0], [w, 0], [-w / 2, r * 1.5], [w / 2, r * 1.5]] as const;
+  return (
+    <g>
+      {cells.map(([x, y], i) => {
+        const p = hexOutline(x, y, r * 0.9, corners);
+        let d = "";
+        for (let j = 0; j < p.length; j += 2) d += `${j ? "L" : "M"}${lay(p[j]!, p[j + 1]!).map((v) => v.toFixed(1)).join()}`;
+        return <path key={i} d={`${d}Z`} className="fp-tile" />;
+      })}
+    </g>
+  );
+}
+
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const hex = hexPath(C, C, R, k === "corners" ? (id as Corner) : corners);
   const tile = <path d={hex} className="fp-tile" />;
   let body = tile;
   if (k === "corners") body = <path d={hexPath(C, C, R + 10, id as Corner)} className="fp-tile fp-edge" />;
+  else if (k === "plateTexture" || k === "plateBorder" || k === "plateHeight") body = <PlatePreview k={k} id={id} corners={corners} />;
+  else if (k === "tilt") body = <TiltPreview id={id} corners={corners} />;
   else if (k === "gyroEnergy") body = <GyroPreview id={id} hex={hex} corners={corners} />;
   else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
   else if (k === "endButton") body = <EndButtonPreview id={id} />;

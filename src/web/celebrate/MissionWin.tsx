@@ -26,6 +26,7 @@
  * Eliminate Alpha, Beta, Gamma, and Salvage.
  */
 
+import { holdFlat, isFlat } from "../tilt.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { easeOut, easeOutBack } from "../anim.js";
@@ -802,7 +803,10 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
       }
     };
 
+    // The tilted board (a Feature) lies flat for the whole win: every win starts from the flat board.
+    const lean = holdFlat();
     const loop = (now: number) => {
+      const lying = isFlat() || now - born > 3000;
       const isReady = stage === "play" || ready(now);
       const busy = document.querySelector(".field")?.getAttribute("data-anim") === "1";
       if (stage === "wait") {
@@ -810,7 +814,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
         // camera pulls out (most of the way back first: the chip leaves from the sector's place on the whole Field).
         const back = hdBackAt ?? (KILL_TIMES[(show.kill ?? "").replace(FIRST, "")] ?? KILL_TIMES.alphaDown!).back[0];
         const pullOut = killAt.current !== undefined && now >= killAt.current + ((back + 0.5) * 1000) / speed;
-        if (now - born > 120 && (!busy || (pullOut && !still)) && (isReady || (!still && show.flights))) {
+        if (lying && now - born > 120 && (!busy || (pullOut && !still)) && (isReady || (!still && show.flights))) {
           if (!still && show.flights) {
             stage = "fly";
             setPhase("fly");
@@ -910,6 +914,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     };
     raf = requestAnimationFrame(loop);
     return () => {
+      lean();
       cancelAnimationFrame(raf);
       // Skipped with two taps.
       player.current?.end(250);

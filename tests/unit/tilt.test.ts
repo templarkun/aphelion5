@@ -18,7 +18,7 @@ describe("the tilted board", () => {
   });
   it("finds the board place under any tap, at every angle", () => {
     for (const [w, h, bw, bh] of [[700, 600, 690, 500], [360, 290, 300, 284], [700, 300, 300, 294]] as const)
-      for (const deg of [10, 18, 27]) {
+      for (const deg of [12, 22, 32]) {
         lay(w, h, bw, bh);
         lean(deg);
         for (const x of [0, w / 3, w])
@@ -32,7 +32,7 @@ describe("the tilted board", () => {
   });
   it("keeps the whole board inside the Field, its picture covering all of it", () => {
     for (const [w, h, bw, bh] of [[700, 600, 686, 500], [360, 290, 300, 284]] as const)
-      for (const deg of [10, 18, 27]) {
+      for (const deg of [12, 22, 32]) {
         lay(w, h, bw, bh);
         lean(deg);
         for (const sx of [-1, 1])
