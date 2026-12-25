@@ -157,16 +157,21 @@ export async function celebrateCheck(browser, url, out) {
   //     (The checks above play the first versions: what a device without fast graphics shows.)
   for (const [w, h, omega, piece] of [[960, 640, "Alpha", "alphaRail"], [390, 844, "Beta", "betaCryo"], [820, 1100, "Gamma", "gammaShatter"]]) {
     const pg = await open(w, h);
-    await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.softgl", "1"); } catch {} });
+    await pg.addInitScript(() => {
+      try { localStorage.setItem("aphelion5.softgl", "1"); } catch {}
+      // The page itself notes the labels: a picture can take half a second here, too slow to look from outside.
+      window.__labels = [];
+      new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => n.dataset?.killLabel && n.querySelector(".cb-kl-count") && window.__labels.push(n.dataset.killLabel)))).observe(document, { childList: true, subtree: true });
+    });
     await preview(pg, "kill", omega, piece);
     const drawn = await pg.waitForSelector(".cb-kill3d", { timeout: 60000 }).then(() => true, () => false);
     const box = await pg.locator(".cb-kill3d").boundingBox({ timeout: 3000 }).catch(() => null);
-    const label = await pg.waitForSelector(`[data-kill-label=${piece}] .cb-kl-count`, { state: "attached", timeout: 3000 }).then(() => true, () => false);
-    await pg.waitForTimeout(1800);
+    await pg.waitForTimeout(1000);
     await pg.screenshot({ path: `${out}/ui-celebrate-3d-${piece}.png` });
     const gone = await pg.waitForSelector(".cb-kill3d", { state: "detached", timeout: 40000 }).then(() => true, () => false);
     const closed = await pg.waitForSelector("[data-celebration-preview]", { state: "detached", timeout: 15000 }).then(() => true, () => false);
     const left = await pg.locator("[data-kill-label]").count();
+    const label = await pg.evaluate((p) => window.__labels.includes(p), piece);
     const ms = killMs(await log(pg));
     await pg.close();
     // Up to a second and a half less than the film: a picture can take a second here, and the page notes the start only after one.
