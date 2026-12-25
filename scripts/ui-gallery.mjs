@@ -37,7 +37,7 @@ export async function galleryCheck(browser, url, out) {
     await pg.click("[data-action=open-animations]");
     await pg.waitForSelector("[data-page=animations] [data-anim-play]", { timeout: 10000 });
     await pg.waitForTimeout(600);
-    const cards = await pg.$$eval("[data-anim-play]", (els) => els.map((e) => ({ id: e.dataset.animPlay, imgs: [...e.querySelectorAll("img")].filter((i) => i.complete && i.naturalWidth > 0).length })));
+    const cards = await pg.$$eval("[data-anim-play]", (els) => els.map((e) => ({ id: e.dataset.animPlay, imgs: [...e.querySelectorAll(".ag-frame")].filter((i) => getComputedStyle(i).backgroundImage.startsWith("url(")).length })));
     const sections = await pg.$$eval("[data-gallery-section]", (els) => els.map((e) => e.dataset.gallerySection));
     const noPics = cards.filter((c) => c.imgs !== 3).map((c) => c.id);
     if (cards.length < 40 || noPics.length) fails.push(`${w}: ${cards.length} cards, without three pictures: ${noPics.join(",")}`);

@@ -1,0 +1,665 @@
+{
+ "rows": 20,
+ "cards": {
+  "fx-alert-flare": {
+   "row": 0,
+   "print": "f7374e355e90"
+  },
+  "fx-alert-off": {
+   "row": 1,
+   "print": "3579f7f29777"
+  },
+  "fx-alert-omega": {
+   "row": 2,
+   "print": "3161dfd045d1"
+  },
+  "fx-alert-sentinel": {
+   "row": 3,
+   "print": "f240a6e9c2c8"
+  },
+  "fx-alert-sleeper": {
+   "row": 4,
+   "print": "467954030b30"
+  },
+  "fx-alert-wreck": {
+   "row": 5,
+   "print": "42d9a6a187c6"
+  },
+  "fx-ally-drop": {
+   "row": 6,
+   "print": "f58a2bcc3877"
+  },
+  "fx-barrier": {
+   "row": 7,
+   "print": "8be802379371"
+  },
+  "fx-barrier-gone": {
+   "row": 8,
+   "print": "fee3d835a6c0"
+  },
+  "fx-bay-laser": {
+   "row": 9,
+   "print": "d05e68f6d6d5"
+  },
+  "fx-bay-rail": {
+   "row": 10,
+   "print": "6f44a62753ef"
+  },
+  "fx-bioshield": {
+   "row": 11,
+   "print": "75be19ec7872"
+  },
+  "fx-bombing": {
+   "row": 12,
+   "print": "e940036a42b6"
+  },
+  "fx-boost": {
+   "row": 13,
+   "print": "6c8c1870cfc8"
+  },
+  "fx-destroyed-bot": {
+   "row": 14,
+   "print": "f7324a7b06a2"
+  },
+  "fx-destroyed-flare": {
+   "row": 15,
+   "print": "edaaff2d8d41"
+  },
+  "fx-destroyed-gyro": {
+   "row": 16,
+   "print": "e2602c95ec68"
+  },
+  "fx-destroyed-mecha": {
+   "row": 17,
+   "print": "3c83ee5160b4"
+  },
+  "fx-destroyed-sentinel": {
+   "row": 18,
+   "print": "73639f0399e2"
+  },
+  "fx-destroyed-sleeper": {
+   "row": 19,
+   "print": "337ea2b2ff86"
+  },
+  "fx-drain-gyro": {
+   "row": 20,
+   "print": "6e5b90695224"
+  },
+  "fx-energy-flight": {
+   "row": 21,
+   "print": "77ccbf7f88d5"
+  },
+  "fx-exposure-chain": {
+   "row": 22,
+   "print": "7b2bde3bc2b9"
+  },
+  "fx-exposure-drain": {
+   "row": 23,
+   "print": "f0661af051a8"
+  },
+  "fx-exposure-nova": {
+   "row": 24,
+   "print": "0f2b023ee5aa"
+  },
+  "fx-exposure-strike": {
+   "row": 25,
+   "print": "113a8b1c8517"
+  },
+  "fx-exposure-surge": {
+   "row": 26,
+   "print": "b6745746e811"
+  },
+  "fx-fizzle": {
+   "row": 27,
+   "print": "d2eddac6eada"
+  },
+  "fx-flagship-hit": {
+   "row": 28,
+   "print": "47d39c16f995"
+  },
+  "fx-fuse-feedback": {
+   "row": 29,
+   "print": "03306c9b2f7a"
+  },
+  "fx-fuse-mortar": {
+   "row": 30,
+   "print": "d67a6a18fcc1"
+  },
+  "fx-fuse-off": {
+   "row": 31,
+   "print": "073aaf4a2068"
+  },
+  "fx-fuse-on": {
+   "row": 32,
+   "print": "136642b9a0ed"
+  },
+  "fx-fuse-tick": {
+   "row": 33,
+   "print": "1bad5d9e639f"
+  },
+  "fx-heat-gained": {
+   "row": 34,
+   "print": "d0468bd8689f"
+  },
+  "fx-heat-paid": {
+   "row": 35,
+   "print": "dda8b3ddb756"
+  },
+  "fx-heat-wave": {
+   "row": 36,
+   "print": "e633de1403cd"
+  },
+  "fx-hit": {
+   "row": 37,
+   "print": "8ef32c1d9929"
+  },
+  "fx-hit-barrier": {
+   "row": 38,
+   "print": "5b22403bf9d3"
+  },
+  "fx-hit-shield": {
+   "row": 39,
+   "print": "e32ffdd624a1"
+  },
+  "fx-mecha-attack": {
+   "row": 40,
+   "print": "7e0924d26307"
+  },
+  "fx-meltdown": {
+   "row": 41,
+   "print": "abc761a89420"
+  },
+  "fx-module-blue": {
+   "row": 42,
+   "print": "123137673d9b"
+  },
+  "fx-module-red": {
+   "row": 43,
+   "print": "b4b391b505a2"
+  },
+  "fx-module-yellow": {
+   "row": 44,
+   "print": "2ca98a1d4065"
+  },
+  "fx-mortar": {
+   "row": 45,
+   "print": "fd154d1c5ac6"
+  },
+  "fx-move": {
+   "row": 46,
+   "print": "d250ee1245e9"
+  },
+  "fx-order-missiles": {
+   "row": 47,
+   "print": "01e5ceaf8aff"
+  },
+  "fx-overhaul": {
+   "row": 48,
+   "print": "bdc64f73935b"
+  },
+  "fx-overload-end": {
+   "row": 49,
+   "print": "dca23252aaf2"
+  },
+  "fx-overload-start": {
+   "row": 50,
+   "print": "77931513152f"
+  },
+  "fx-repair": {
+   "row": 51,
+   "print": "8eac8ea4a1a9"
+  },
+  "fx-reveal-bot": {
+   "row": 52,
+   "print": "2d42755df4d2"
+  },
+  "fx-reveal-flare": {
+   "row": 53,
+   "print": "0836717f3c1e"
+  },
+  "fx-reveal-gyro": {
+   "row": 54,
+   "print": "49b34091e0d6"
+  },
+  "fx-reveal-mecha": {
+   "row": 55,
+   "print": "029dae174b09"
+  },
+  "fx-reveal-omega": {
+   "row": 56,
+   "print": "994fa8bc10bd"
+  },
+  "fx-reveal-sentinel": {
+   "row": 57,
+   "print": "bc0fe73eb6f9"
+  },
+  "fx-reveal-sleeper": {
+   "row": 58,
+   "print": "828eb621d798"
+  },
+  "fx-shield": {
+   "row": 59,
+   "print": "a7267586d74a"
+  },
+  "fx-shot-flare": {
+   "row": 60,
+   "print": "3537251a8de2"
+  },
+  "fx-shot-gyro": {
+   "row": 61,
+   "print": "2530cd15e37d"
+  },
+  "fx-shot-mecha": {
+   "row": 62,
+   "print": "5028b059c71c"
+  },
+  "fx-shot-omega": {
+   "row": 63,
+   "print": "0a4f91248f48"
+  },
+  "fx-shot-sentinel": {
+   "row": 64,
+   "print": "48a77bcae210"
+  },
+  "fx-shot-sleeper": {
+   "row": 65,
+   "print": "36c3573b9e30"
+  },
+  "fx-swap": {
+   "row": 66,
+   "print": "47dbbccacaba"
+  },
+  "fx-teleport": {
+   "row": 67,
+   "print": "0524cd1c4c33"
+  },
+  "fx-turn": {
+   "row": 68,
+   "print": "18b51217fd8c"
+  },
+  "fx-uncover": {
+   "row": 69,
+   "print": "f32a2cb2ccdb"
+  },
+  "fx-wake-sleeper": {
+   "row": 70,
+   "print": "c7107f17b6c1"
+  },
+  "fx-walk": {
+   "row": 71,
+   "print": "b8107f107d19"
+  },
+  "fx-weapon-scan": {
+   "row": 72,
+   "print": "1ae031829232"
+  },
+  "fx-weapon-tractor": {
+   "row": 73,
+   "print": "1a03ae56cdeb"
+  },
+  "fx-wreck": {
+   "row": 74,
+   "print": "a8d79187c1fa"
+  },
+  "intro-intro1": {
+   "row": 75,
+   "print": "c8a4bf00a80a"
+  },
+  "intro-intro2": {
+   "row": 76,
+   "print": "7f61ff1e76ab"
+  },
+  "intro-intro2-first": {
+   "row": 77,
+   "print": "52e104bbb1ee"
+  },
+  "kill-alphaBurnout": {
+   "row": 78,
+   "print": "06d9c751a59f"
+  },
+  "kill-alphaBurnout-first": {
+   "row": 79,
+   "print": "617b2d13c54f"
+  },
+  "kill-alphaDown": {
+   "row": 80,
+   "print": "d1eecec27bf8"
+  },
+  "kill-alphaDown-first": {
+   "row": 81,
+   "print": "815e431858d0"
+  },
+  "kill-alphaErase": {
+   "row": 82,
+   "print": "dc98fd99a2a1"
+  },
+  "kill-alphaErase-first": {
+   "row": 83,
+   "print": "7660233cd514"
+  },
+  "kill-alphaPurge": {
+   "row": 84,
+   "print": "7beec52ce39f"
+  },
+  "kill-alphaPurge-first": {
+   "row": 85,
+   "print": "b26d7b817bfb"
+  },
+  "kill-alphaRail": {
+   "row": 86,
+   "print": "bf5bedf0f38b"
+  },
+  "kill-alphaRail-first": {
+   "row": 87,
+   "print": "822a870c3202"
+  },
+  "kill-alphaTether": {
+   "row": 88,
+   "print": "e4ea217f33f5"
+  },
+  "kill-alphaTether-first": {
+   "row": 89,
+   "print": "8b949da0bca3"
+  },
+  "kill-betaBarrage": {
+   "row": 90,
+   "print": "e6127c32aa20"
+  },
+  "kill-betaBarrage-first": {
+   "row": 91,
+   "print": "a0155ccaf50a"
+  },
+  "kill-betaBreach": {
+   "row": 92,
+   "print": "fd8ad3ec3b34"
+  },
+  "kill-betaBreach-first": {
+   "row": 93,
+   "print": "5a25740c63cc"
+  },
+  "kill-betaCryo": {
+   "row": 94,
+   "print": "9edec0548d9e"
+  },
+  "kill-betaCryo-first": {
+   "row": 95,
+   "print": "9b760b0fbb0c"
+  },
+  "kill-gammaArray": {
+   "row": 96,
+   "print": "6eb2bd0ee6b3"
+  },
+  "kill-gammaArray-first": {
+   "row": 97,
+   "print": "c71ef7cf969e"
+  },
+  "kill-gammaHorizon": {
+   "row": 98,
+   "print": "4a83d8f8f375"
+  },
+  "kill-gammaHorizon-first": {
+   "row": 99,
+   "print": "b79f96cd994a"
+  },
+  "kill-gammaShatter": {
+   "row": 100,
+   "print": "69567560d41c"
+  },
+  "kill-gammaShatter-first": {
+   "row": 101,
+   "print": "c735795244e2"
+  },
+  "logo-gate": {
+   "row": 102,
+   "print": "4edce4c442ba"
+  },
+  "logo-gate-first": {
+   "row": 103,
+   "print": "f386de1a9010"
+  },
+  "mission-intro": {
+   "row": 104,
+   "print": "5766a20851b8"
+  },
+  "mission-intro-first": {
+   "row": 105,
+   "print": "1e733a49c0af"
+  },
+  "outro-homecoming": {
+   "row": 106,
+   "print": "5f910f5c46af"
+  },
+  "outro-homecoming-first": {
+   "row": 107,
+   "print": "db514f4051b3"
+  },
+  "outro-orbital": {
+   "row": 108,
+   "print": "22340ae472ec"
+  },
+  "outro-orbital-first": {
+   "row": 109,
+   "print": "a99ab272c1b4"
+  },
+  "outro-signal": {
+   "row": 110,
+   "print": "c7d903cee1e4"
+  },
+  "outro-signal-first": {
+   "row": 111,
+   "print": "01369d6cac53"
+  },
+  "outro-starchart": {
+   "row": 112,
+   "print": "e532d52d3bc5"
+  },
+  "outro-starchart-first": {
+   "row": 113,
+   "print": "b543b36e1aca"
+  },
+  "outro-sunforge": {
+   "row": 114,
+   "print": "c6977af8a99a"
+  },
+  "outro-sunforge-first": {
+   "row": 115,
+   "print": "f3232461f424"
+  },
+  "outro-surface": {
+   "row": 116,
+   "print": "8427f3c5a5b5"
+  },
+  "outro-surface-first": {
+   "row": 117,
+   "print": "efa6f0e0732b"
+  },
+  "outro-terraformer": {
+   "row": 118,
+   "print": "9dbe9fd8cd01"
+  },
+  "outro-terraformer2": {
+   "row": 119,
+   "print": "ef0f66f6366d"
+  },
+  "outro-terraformer2-first": {
+   "row": 120,
+   "print": "206741733ac5"
+  },
+  "outro-voidseal": {
+   "row": 121,
+   "print": "fe2b3e16cf47"
+  },
+  "outro-voidseal-first": {
+   "row": 122,
+   "print": "17c971bf29b7"
+  },
+  "outro-withdrawal": {
+   "row": 123,
+   "print": "13c83f2d354f"
+  },
+  "outro-withdrawal-first": {
+   "row": 124,
+   "print": "fca81da525ff"
+  },
+  "salvage-salvageCascade": {
+   "row": 125,
+   "print": "52a2337aa06d"
+  },
+  "salvage-salvageCascade-first": {
+   "row": 126,
+   "print": "f6bf3505e859"
+  },
+  "salvage-salvageClaim": {
+   "row": 127,
+   "print": "b1fc8702b512"
+  },
+  "salvage-salvageClaim-first": {
+   "row": 128,
+   "print": "83839949a257"
+  },
+  "salvage-salvageCleared": {
+   "row": 129,
+   "print": "ef5cca659c08"
+  },
+  "salvage-salvageCleared-first": {
+   "row": 130,
+   "print": "7239e741c68e"
+  },
+  "salvage-salvageFusion": {
+   "row": 131,
+   "print": "8997810d4ec5"
+  },
+  "salvage-salvageFusion-first": {
+   "row": 132,
+   "print": "8698f06fbd27"
+  },
+  "salvage-salvageNodes": {
+   "row": 133,
+   "print": "57543933a860"
+  },
+  "salvage-salvageNodes-first": {
+   "row": 134,
+   "print": "aa31b02596a6"
+  },
+  "salvage-salvagePyramid": {
+   "row": 135,
+   "print": "b22cb2b236b9"
+  },
+  "salvage-salvagePyramid-first": {
+   "row": 136,
+   "print": "2abd16c7b3ea"
+  },
+  "salvage-salvageRelay": {
+   "row": 137,
+   "print": "f3a23ecad83e"
+  },
+  "salvage-salvageRelay-first": {
+   "row": 138,
+   "print": "ed9e37be3b67"
+  },
+  "salvage-salvageSurvey": {
+   "row": 139,
+   "print": "7d51e16357d3"
+  },
+  "salvage-salvageSurvey-first": {
+   "row": 140,
+   "print": "d0d1a77bbdce"
+  },
+  "win-armillary": {
+   "row": 141,
+   "print": "69b7d41a0483"
+  },
+  "win-armillary-first": {
+   "row": 142,
+   "print": "fb87b8584cc5"
+  },
+  "win-aurora": {
+   "row": 143,
+   "print": "ac0684b9b48b"
+  },
+  "win-aurora-first": {
+   "row": 144,
+   "print": "b1b5c671a85a"
+  },
+  "win-beaconSpiral": {
+   "row": 145,
+   "print": "1970fcc3694e"
+  },
+  "win-beaconSpiral-first": {
+   "row": 146,
+   "print": "ca1f9097a507"
+  },
+  "win-chainSurge": {
+   "row": 147,
+   "print": "0a10166ec162"
+  },
+  "win-chainSurge-first": {
+   "row": 148,
+   "print": "031f0b43c849"
+  },
+  "win-circuitTrace": {
+   "row": 149,
+   "print": "c3b4835fccc8"
+  },
+  "win-circuitTrace-first": {
+   "row": 150,
+   "print": "f83a236edcf7"
+  },
+  "win-flyover": {
+   "row": 151,
+   "print": "b1dc180fc337"
+  },
+  "win-flyover-first": {
+   "row": 152,
+   "print": "8c6b5d2a9cde"
+  },
+  "win-missionComplete": {
+   "row": 153,
+   "print": "768d53e1ea64"
+  },
+  "win-missionComplete-first": {
+   "row": 154,
+   "print": "e02fb5a389b6"
+  },
+  "win-murmuration": {
+   "row": 155,
+   "print": "8634dd4db80d"
+  },
+  "win-murmuration-first": {
+   "row": 156,
+   "print": "87732d432384"
+  },
+  "win-perimeterSweep": {
+   "row": 157,
+   "print": "d5eb63cae6b1"
+  },
+  "win-perimeterSweep-first": {
+   "row": 158,
+   "print": "7519a7e71ad9"
+  },
+  "win-resonance": {
+   "row": 159,
+   "print": "9817f13ebfd1"
+  },
+  "win-resonance-first": {
+   "row": 160,
+   "print": "33ea1b337e20"
+  },
+  "win-sectorFlip": {
+   "row": 161,
+   "print": "e9adf3740053"
+  },
+  "win-sectorFlip-first": {
+   "row": 162,
+   "print": "e0a46e7d64a4"
+  },
+  "win-singularity": {
+   "row": 163,
+   "print": "b69584409cf4"
+  },
+  "win-singularity-first": {
+   "row": 164,
+   "print": "ec29a5330379"
+  }
+ }
+}

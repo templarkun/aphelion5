@@ -17,6 +17,7 @@
     "build:artifact": "node scripts/build-artifact.mjs",
     "build:audio": "node scripts/build-audio.mjs",
     "build:packs": "node scripts/build-packs.mjs",
+    "build:sheets": "node scripts/gallery-sheets.mjs",
     "build:gallery": "node scripts/build-gallery.mjs"
   },
   "devDependencies": {
