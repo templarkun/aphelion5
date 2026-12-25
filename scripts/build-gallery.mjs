@@ -1,6 +1,7 @@
 // The Animations gallery's preview pictures (designer 2026-12-01): plays each animation of the
 // gallery (src/web/briefing/gallery.ts) in the built page and takes three pictures of it, at the
-// moments listed on its card (`data-shots`), into art/gallery/<id>-<n>.webp (320 x 200, WebP).
+// moments listed on its card (`data-shots`), into art/gallery/<id>-<n>.webp (320 x 200, WebP), and packs
+// them on the sheets the page carries (gallery-sheets.mjs).
 //
 //   npm run build:gallery            pictures for the cards that have none yet
 //   npm run build:gallery -- --all   every card again
@@ -12,6 +13,7 @@ import { createRequire } from "node:module";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { makeSheets } from "./gallery-sheets.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const args = process.argv.slice(2);
@@ -145,3 +147,4 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 console.log(`Gallery: pictures made for ${made} cards in ${OUT}/.`);
+makeSheets();

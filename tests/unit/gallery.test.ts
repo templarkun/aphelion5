@@ -1,7 +1,10 @@
 // The Animations gallery (designer 2026-12-01): every intro, outro and mission celebration is on it,
 // each with its preview pictures. A new animation not added to src/web/briefing/gallery.ts (and
 // pictured with `npm run build:gallery`) fails here.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import sheets from "../../art/gallery/sheets/sheets.json";
 import { GALLERY, GALLERY_ITEMS, shotsOf } from "../../src/web/briefing/gallery.js";
 import { thumbsOf } from "../../src/web/briefing/galleryThumbs.js";
 import { STYLES } from "../../src/web/briefing/styles/index.js";
@@ -38,5 +41,15 @@ describe("Animations gallery", () => {
   it("has three preview pictures for every card (npm run build:gallery)", () => {
     const missing = GALLERY_ITEMS.filter((i) => thumbsOf(i.id).length !== 3).map((i) => i.id);
     expect(missing, "run npm run build:gallery").toEqual([]);
+  });
+  it("carries the pictures as they are now on its sheets (npm run build:sheets)", () => {
+    const cards = sheets.cards as Record<string, { row: number; print: string }>;
+    for (const i of GALLERY_ITEMS) {
+      const h = createHash("sha1");
+      for (const n of [1, 2, 3]) h.update(readFileSync(`art/gallery/${i.id}-${n}.webp`));
+      expect(cards[i.id]?.print, i.id).toBe(h.digest("hex").slice(0, 12));
+    }
+    const rows = Object.values(cards).map((c) => c.row);
+    expect(new Set(rows).size).toBe(rows.length);
   });
 });

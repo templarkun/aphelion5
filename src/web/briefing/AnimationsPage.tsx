@@ -6,12 +6,12 @@
  * Opened by the clapperboard button in the briefing's top bar, beside Features.
  */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Clapperboard, Clock, Crosshair, Film, Flag, Gem, Play, Trophy, Zap } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
 import { GALLERY, shotsOf, type GalleryItem, type GallerySection } from "./gallery.js";
-import { thumbsOf } from "./galleryThumbs.js";
+import { sheetRules, thumbsOf } from "./galleryThumbs.js";
 import { PageShell } from "./PageShell.js";
 import { playSelect } from "./soundHooks.js";
 
@@ -68,9 +68,12 @@ export function AnimationsPage({
     onPlay(it, { company, winOn });
   };
 
+  // The pictures' sheets: in the page only while the gallery is.
+  const rules = useMemo(sheetRules, []);
   return (
     <PageShell id="animations" title="Animations" sub={`${total} intros, outros, celebrations and gameplay effects · press one to play it`} onBack={onBack}>
       <div ref={scroller} className={`ag mx-auto max-w-6xl ${busy ? "ag-busy" : ""}`} data-busy={busy ? "1" : undefined}>
+        <style>{rules}</style>
         <nav className="ag-nav" aria-label="Animation groups">
           {GALLERY.map((s) => {
             const Icon = ICON[s.id] ?? Film;
@@ -160,7 +163,7 @@ function Card({ it, onPlay }: { it: GalleryItem; onPlay: (it: GalleryItem) => vo
   return (
     <button type="button" className="ag-card" data-anim-play={it.id} data-shots={shotsOf(it).join(",")} data-kind={it.play.kind} onClick={() => onPlay(it)} title={it.note} aria-label={`Play ${it.name}`}>
       <span className="ag-thumb" data-frames={pics.length} style={{ "--ag-delay": `${(-phase * 4.8).toFixed(2)}s` } as CSSProperties}>
-        {pics.length ? pics.map((src, i) => <img key={i} src={src} alt="" draggable={false} className={`ag-frame ag-f${i + 1}`} />) : <span className="ag-empty" aria-hidden="true" />}
+        {pics.length ? pics.map((p, i) => <span key={i} aria-hidden="true" className={`ag-frame ag-f${i + 1} ag-s${p.sheet}`} style={{ backgroundPosition: p.position }} />) : <span className="ag-empty" aria-hidden="true" />}
         <span className="ag-play" aria-hidden="true">
           <Play size={22} fill="currentColor" />
         </span>
