@@ -12,7 +12,8 @@
  */
 
 import { FIRST_OUTROS, LOSS_OUTROS, OUTROS, VICTORY_POOL } from "../outro/index.js";
-import { KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
+import { FIRST, KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "../celebrate/pieces.js";
+import { KILL_FILMS } from "../celebrate/hd/films.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
 import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
 import { STYLES } from "./styles/index.js";
@@ -208,18 +209,18 @@ const wins: GalleryItem[] = WIN_PIECES.map((p) => ({
 }));
 
 const KILL_NOTES: Record<string, string> = {
-  alphaDown: "Zoom on the unit, brackets lock, violet fractures of light, the glyph flares and collapses in a burst of shards.",
-  alphaPurge: "A containment cage of particle walls locks round the Alpha, crushes it, and a pillar of light leaves its Wreck under a scan line.",
-  alphaRail: "A sight line from beyond the Field, seven coils light, the slug crosses in bullet time and strikes in a cone of debris.",
-  alphaErase: "A projected grid and a scan bar turn the unit into a lattice of particles that unravels on a curling wind.",
-  alphaBurnout: "Overloaded from within: veins creep in, three surges, and the core blows out upwards in a fountain of sparks.",
-  alphaTether: "Three harpoons bite into its corners, the tethers pull taut and thrum, and the tile is torn into three pieces.",
-  betaBreach: "Three surges with arcs, molten streams through cracks, implosion, white-out, a fireball and shock fronts off the screen.",
-  betaBarrage: "A kill box round seven sectors, eight shells walk in, the shield breaks and a lance from orbit leaves a ring of fire.",
-  betaCryo: "Six emitters freeze it with frost lines, it struggles slower and slower, cracks, and shatters into ice shards.",
-  gammaHorizon: "The board tilts back, a black sphere sags space into a well, the sectors round it are pulled in, then a jet of light flips them back.",
-  gammaArray: "Every sector's edge lights ring by ring, a dome of shield cells breaks, the Gamma is lifted out as a column and cut into slices.",
-  gammaShatter: "Fractures to every edge, the tile bursts into shards tumbling in bullet time, then a white-gold flash and a distortion wave.",
+  alphaDown: "Brackets close on the ground round the Alpha, its own light cracks it open and draws in, and it bursts in slow motion, its pieces landing on the board.",
+  alphaPurge: "Six pylons rise round it, their walls of energy close and press, and a pillar of light takes the Alpha apart upwards.",
+  alphaRail: "Seven coils hang in line out in the dark; the camera goes with the slug as it crosses them and punches clean through the Alpha.",
+  alphaErase: "A sheet of light sinks through the Alpha; what it has passed is only points of light, and a whirl of wind carries them away.",
+  alphaBurnout: "Nothing touches it: three surges from within turn it white hot, and it blows upwards like a volcano, raining molten pieces on the tiles.",
+  alphaTether: "Three harpoons out of the dark bite into its claws, the cables go taut and thrum, and it is torn into three and dragged away.",
+  betaBreach: "Three surges throw its shields open and strike the sectors round it; it falls into itself, everything goes dark for a breath, and it explodes across the whole Field.",
+  betaBarrage: "The Beta closes a dome of energy cells; eight shells walk in and break it, and a lance of light from orbit burns it into the ground.",
+  betaCryo: "Six emitters freeze the Beta mid-struggle and the board with it; it cracks twice and shatters into ice in slow motion, under falling snow.",
+  gammaHorizon: "A black hole opens over the Gamma and swallows it, then the sectors round it; it shuts, and in a pillar of light the sectors slam back one by one.",
+  gammaArray: "The whole Field becomes a weapon: a lance rises from every sector, their beams break the Gamma's shield, hold it in the air, and four blades cut it into slices.",
+  gammaShatter: "Space itself cracks round the Gamma; its splinters hang in slow motion over a rift, fall into a point, and one wave of light turns every sector over and clean.",
   salvageNodes: "Energy of three colours circles the sector, four streams pour in for the Power Nodes already taken, and it ignites into a column of energy up to the Mission bar.",
   salvageFusion: "Confinement rings spin up like a gyroscope, ignition into a small sun, and the fifth star flies out to close a pentagon.",
   salvageCascade: "Five charge cells in an arc light one by one, the node becomes a crystal of the three colours, and the cells discharge into the sector.",
@@ -232,14 +233,44 @@ const KILL_NOTES: Record<string, string> = {
 
 const omegaOf = (p: { for: readonly string[] }): PreviewOmega => (p.for.includes("Beta") ? "Beta" : p.for.includes("Gamma") ? "Gamma" : p.for.includes("Alpha") ? "Alpha" : "Salvage");
 
-const kills: GalleryItem[] = KILL_PIECES.map((p) => ({
-  id: `kill-${p.id}`,
-  name: p.name,
-  note: KILL_NOTES[p.id] ?? "",
-  seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
-  play: { kind: "kill", piece: p.id, omega: omegaOf(p) } as const,
-  group: `${omegaOf(p)} killed`,
-}));
+/** Picture moments of the high-detail kills, chosen by eye. */
+const KILL_SHOTS: Record<string, readonly number[]> = {
+  alphaDown: [1.2, 2.1, 2.7],
+  alphaPurge: [1.3, 2.2, 2.7],
+  alphaRail: [1.2, 1.7, 2.4],
+  alphaErase: [1.2, 1.75, 2.8],
+  alphaBurnout: [1.5, 2.2, 2.8],
+  alphaTether: [1.3, 1.8, 2.7],
+  betaBreach: [2.3, 3.7, 4.3],
+  betaBarrage: [2.4, 3.15, 4.4],
+  betaCryo: [1.9, 3.1, 4.1],
+  gammaHorizon: [2.2, 4.4, 6.1],
+  gammaArray: [2.6, 4.65, 6.2],
+  gammaShatter: [2.3, 3.6, 5.5],
+};
+
+const kills: GalleryItem[] = [
+  ...KILL_PIECES.map((p) => ({
+    id: `kill-${p.id}`,
+    name: p.name,
+    note: KILL_NOTES[p.id] ?? "",
+    seconds: round1(KILL_FILMS[p.id]?.times.total ?? KILL_TIMES[p.id]?.total ?? 5),
+    play: { kind: "kill", piece: p.id, omega: omegaOf(p) } as const,
+    group: `${omegaOf(p)} killed`,
+    tag: "Random pool",
+    ...(KILL_SHOTS[p.id] ? { shots: KILL_SHOTS[p.id] } : {}),
+  })),
+  // As they were before 25 December 2026; they also play where the 3D ones cannot be drawn.
+  ...KILL_PIECES.filter((p) => KILL_FILMS[p.id]).map((p) => ({
+    id: `kill-${p.id}${FIRST}`,
+    name: `${p.name}, first version`,
+    note: "The animation as it was before 25 December 2026, kept unchanged to compare with the new one.",
+    seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
+    play: { kind: "kill", piece: `${p.id}${FIRST}`, omega: omegaOf(p) } as const,
+    group: "First versions",
+    tag: "Comparison only",
+  })),
+];
 
 const salvage: GalleryItem[] = [...SALVAGE_PIECES]
   .sort((a, b) => (a.for[0] === b.for[0] ? 0 : a.for[0] === "Power Nodes" ? -1 : 1))

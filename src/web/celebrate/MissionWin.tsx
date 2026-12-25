@@ -78,6 +78,8 @@ import { trophyFlights } from "../flyers.js";
 import { glyphBadgeUrl } from "../glyphs.js";
 import { isStill, speedFactor } from "../motion.js";
 import type { WinShow } from "./detect.js";
+import { backAt as hdBackAt } from "./hd/play.js";
+import { FIRST } from "./pieces.js";
 import { type Strike, beaconLook, paintBeacon, spiralOrder } from "./beaconFx.js";
 import { type Leap, paintSurge, surgeLook, surgeTree } from "./chainSurgeFx.js";
 import { type Flight, flightOf, murmurLook, paintMurmuration } from "./murmurationFx.js";
@@ -761,7 +763,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
       if (stage === "wait") {
         // The Field's own animations of this answer first. Both in one answer: the Trophy flies as the kill's
         // camera pulls out (most of the way back first: the chip leaves from the sector's place on the whole Field).
-        const back = (KILL_TIMES[show.kill ?? ""] ?? KILL_TIMES.alphaDown!).back[0];
+        const back = hdBackAt ?? (KILL_TIMES[(show.kill ?? "").replace(FIRST, "")] ?? KILL_TIMES.alphaDown!).back[0];
         const pullOut = killAt.current !== undefined && now >= killAt.current + ((back + 0.5) * 1000) / speed;
         if (now - born > 120 && (!busy || (pullOut && !still))) {
           if (!still && show.flights) {

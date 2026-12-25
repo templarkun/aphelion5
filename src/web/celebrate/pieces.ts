@@ -27,6 +27,9 @@ export interface Piece {
   for: readonly string[];
 }
 
+/** `<id>-first`: a kill's first version, only in the Animations gallery, never picked in a game (designer 2026-12-25). */
+export const FIRST = "-first";
+
 /** Kills: the last required Omega unit destroyed. */
 export const KILL_PIECES: Piece[] = [
   { id: "alphaDown", name: "Alpha Down", for: ["Alpha"] },
@@ -100,8 +103,8 @@ function hash(text: string): number {
  */
 export function pickPiece(list: readonly Piece[], forWhat: string, seed: number, mission: string, kind: "kill" | "win", force?: string): Piece | undefined {
   const fits = list.filter((p) => p.for.includes(forWhat));
-  const forced = force ? fits.find((p) => p.id === force) : undefined;
-  if (forced) return forced;
+  const forced = force ? fits.find((p) => p.id === force.replace(FIRST, "")) : undefined;
+  if (forced) return force!.endsWith(FIRST) ? { ...forced, id: force! } : forced;
   if (fits.length === 0) return undefined;
   return fits[hash(`${kind}|${seed}|${mission}`) % fits.length];
 }

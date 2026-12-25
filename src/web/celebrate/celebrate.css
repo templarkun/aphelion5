@@ -41,3 +41,19 @@ html[data-cb-won] .mission-bar .m-cell.on { background: #ffe9a8; box-shadow: 0 0
 .cb-pv-field .field { position: absolute; inset: 0; }
 .cb-pv-right { display: inline-flex; align-items: center; gap: 8px; }
 .cb-pv-right .bf-btn { padding: 6px 14px; }
+
+/* The high-detail kills (hd/, designer 2026-12-25): the stage over the page and the label on it. */
+.cb-kill3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 42; pointer-events: none; display: block; }
+/* The 3D kills fill the whole page: nothing round the Field darkens over them. */
+body:has(.cb-kill3d) .cb-spot { display: none; }
+.cb-kill-label { position: fixed; z-index: 45; left: 50%; bottom: max(13vh, 84px); transform: translateX(-50%); display: flex; align-items: center; gap: 0.8em; white-space: nowrap; pointer-events: none; opacity: 0; color: #f3eeff; font: 800 clamp(17px, 2.7vmin, 34px) / 1 system-ui, sans-serif; letter-spacing: 0.34em; text-transform: uppercase; text-shadow: 0 0 18px rgb(150 80 255 / 0.9), 0 2px 8px rgb(0 0 0 / 0.8); transition: opacity 0.22s ease-out, letter-spacing 0.55s cubic-bezier(0.15, 0.9, 0.3, 1); }
+.cb-kill-label:not(.on) { letter-spacing: 0.75em; }
+.cb-kill-label.on { opacity: 1; }
+.cb-kill-label::before, .cb-kill-label::after { content: ""; width: clamp(24px, 9vw, 130px); height: 2px; background: linear-gradient(90deg, transparent, #b98cff); box-shadow: 0 0 10px #8b4dff; }
+.cb-kill-label::after { transform: scaleX(-1); }
+.cb-kl-count { letter-spacing: 0.06em; font-size: 1.55em; font-weight: 900; color: #fff; }
+.cb-kill-label.done .cb-kl-count { animation: cb-kl-pop 0.45s cubic-bezier(0.15, 1.5, 0.4, 1) both; }
+@keyframes cb-kl-pop { 0% { transform: scale(1.9); text-shadow: 0 0 40px #fff, 0 0 60px #b98cff; } 100% { transform: scale(1); } }
+.cb-kill-label.k-beta { font-size: clamp(18px, 3vmin, 40px); }
+.cb-kill-label.k-gamma { font-size: clamp(19px, 3.4vmin, 46px); }
+@media (max-width: 600px) { .cb-kill-label { letter-spacing: 0.16em; } }

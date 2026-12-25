@@ -27,6 +27,8 @@
 # The loss outros, 2026-11-24: a lost or conceded game plays one of two loss outros at random
 # (T14_LOSS_01), Signal Lost (T14_LOSS_02), Withdrawal (T14_LOSS_03). CHANGED notes on batch 8
 # T8_END_01 and batch 13 T13_OUT_01. Checked by tests/unit/outro.test.ts and scripts/ui-loss.mjs.
+# The Omega kills in 3D, 2026-12-25 (T14_KILL_07-11; CHANGED notes on T14_KILL_01-06, T14_ANIM_01 and batch 13 T13_CEL_01,
+# 07, 09, 10, 12, 13, 15). Checked by tests/unit/killhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # Two more victory outros, 2026-11-27: Homecoming and Star Chart in System options (T14_WIN_01),
 # Homecoming (T14_WIN_02), Star Chart (T14_WIN_03; CHANGED the same day: longer and bigger). CHANGED note on batch 13 T13_OUT_07. Checked by
 # tests/unit/outro.test.ts and scripts/ui-victory.mjs.
@@ -955,6 +957,8 @@ then: about 4.5 seconds on the Field. Act 1 (0-0.8 s): the zoom; a red sight lin
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s).
       The pick (I19): one of the four Alpha kills at random per mission (Alpha Down, Alpha Purge, Rail
       Strike, Alpha Erased), the same again if the save is reloaded.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (T14_KILL_07). What is written above is now
+      "Rail Strike, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_KILL_02
 title: Alpha Erased
@@ -971,6 +975,8 @@ then: about 4.6 seconds on the Field. Act 1 (0-0.85 s): the zoom; four corner br
 note: As T14_KILL_01. System options lists Rail Strike and Alpha Erased, and each then Mission Complete
       (48 buttons).
 CHANGED 2026-11-28: one of six Alpha kills now (T14_KILL_05, T14_KILL_06); 80 buttons in System options.
+note: CHANGED 2026-12-25: a new 3D film, 5.0 seconds, plays in its place (T14_KILL_07). What is written above is now
+      "Alpha Erased, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_KILL_05
 title: Burnout
@@ -990,6 +996,8 @@ note: The same for every Company. Two taps skip; reduced motion or Instant: the 
       Less than any Beta kill (one unit, no knock-back, shorter). The pick (I19): one of the six Alpha
       kills at random per mission (Alpha Down, Alpha Purge, Rail Strike, Alpha Erased, Burnout, Tether
       Rip), the same again if the save is reloaded.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (T14_KILL_07). What is written above is now
+      "Burnout, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_KILL_06
 title: Tether Rip
@@ -1005,6 +1013,8 @@ then: about 4.6 seconds on the Field. Act 1 (0-1.0 s): the zoom; three harpoons 
       "ALPHA TORN · 5 / 6" turns to "6 / 6". Act 4 (3.7-4.6 s): the zoom eases back.
 note: As T14_KILL_05. System options lists Burnout and Tether Rip, and each then Mission Complete (80
       buttons).
+note: CHANGED 2026-12-25: a new 3D film, 5.0 seconds, plays in its place (T14_KILL_07). What is written above is now
+      "Tether Rip, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_KILL_03
 title: Barrage
@@ -1028,6 +1038,8 @@ then: about 6.8 seconds on the Field (longer than any Alpha kill, at least 1.5 s
 note: The same for every Company. Two taps skip; reduced motion or Instant: the still close-up (1.5 s).
       The pick (I19): one of the three Beta kills at random per mission (Beta Breach, Barrage, Cryo
       Shatter), the same again if the save is reloaded.
+note: CHANGED 2026-12-25: a new 3D film, 7.0 seconds, plays in its place (T14_KILL_08). What is written above is now
+      "Barrage, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_KILL_04
 title: Cryo Shatter
@@ -1045,6 +1057,8 @@ then: about 6.6 seconds on the Field, as wide as Barrage. Act 1 (0-1.0 s): six c
       turns to "3 / 3". Act 5 (5.7-6.6 s): the zoom eases back.
 note: As T14_KILL_03. System options lists Barrage and Cryo Shatter, and each then Mission Complete
       (52 buttons).
+note: CHANGED 2026-12-25: a new 3D film, 6.8 seconds, plays in its place (T14_KILL_08). What is written above is now
+      "Cryo Shatter, first version" (Animations gallery; T14_KILL_10).
 
 id: T14_SALV_01
 title: Fusion Ignition, when the fifth Power Node is taken
@@ -1369,6 +1383,8 @@ given: a phone (390 px)
 then: two cards to a row with the preview, length and name (no line of text), no sideways scroll.
 given: reduced motion
 then: the previews stand still on their middle picture.
+CHANGED (2026-12-25): the Omega kills also list their 12 first versions under a heading of their own, marked
+      "Comparison only" (T14_KILL_10).
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2036,3 +2052,56 @@ then: the page waits for it, up to 15 seconds after the tap ("GETTING READY" sho
       begin" does not count. Only then the first version plays, that once.
 given: a device the older, stricter rule had put on the first versions
 then: it plays the new films again.
+
+id: T14_KILL_07
+title: The six Alpha kills in 3D
+source: designer 2026-12-24 ("upgrading all other animations one step at a time. Start with Omega wins: Alpha killed ... alpha
+        4.5-5s, beta 6-7s, gamma 8-9s ... alpha kills should be cool, beta even better, and gamma even more spectacular")
+given: an Eliminate Alpha mission, the deciding Alpha destroyed, Normal speed
+then: the camera leaves the Field's own view without a jump, the sectors on the screen become solid plates in space with the
+      Alpha standing on its own, and after 4.9 to 5 seconds it is back in exactly the Field's view, the Wreck in its place.
+      "5 / 6" turns to "6 / 6" under the kill's title. One of the six is picked as before (T13_CEL_07):
+      Alpha Down: brackets close on the ground, its own light cracks it open and draws in, it bursts in slow motion and the
+      pieces land on the board. Alpha Purge: six pylons rise, their walls of energy press in, a pillar of light takes it
+      apart upwards. Rail Strike: the camera goes with a slug along seven coils and through the Alpha. Alpha Erased: a
+      sheet of light sinks through it and leaves only points of light, a whirl of wind takes them. Burnout: three surges
+      from within, white hot, it blows upwards and rains molten pieces. Tether Rip: three harpoons bite, the cables go taut,
+      it is torn into three and dragged away.
+then: the same for every Company; two taps skip; the speed setting stretches or shortens it; the board itself has not changed.
+
+id: T14_KILL_08
+title: The three Beta kills in 3D
+source: designer 2026-12-24 (as T14_KILL_07)
+given: an Eliminate Beta mission, the deciding Beta destroyed, Normal speed
+then: as T14_KILL_07, 6.8 to 7 seconds, bigger than any Alpha kill: the sectors round it are hit too. Beta Breach: three
+      surges throw its shields open, it falls into itself, the picture goes dark for a breath, it explodes across the
+      whole Field. Barrage: it closes a dome of energy cells, eight shells walk in and break it, a lance of light from
+      orbit burns it into the ground. Cryo Shatter: six emitters freeze it and the board, it cracks twice and shatters
+      into ice in slow motion, snow falls. What lies beneath shows at the end (a Beta leaves no Wreck).
+
+id: T14_KILL_09
+title: The three Gamma kills in 3D
+source: designer 2026-12-24 (as T14_KILL_07)
+given: an Eliminate Gamma mission, the deciding Gamma destroyed, Normal speed
+then: as T14_KILL_07, 9 seconds, the whole Field takes part. Event Horizon: a black hole opens over the Gamma, bends the
+      stars, swallows it and the sectors round it; it shuts, a pillar of light, the sectors slam back one by one. Field
+      Array: a lance rises from every sector, their beams break its shield and hold it in the air, four blades cut it into
+      slices that slide apart. Dimensional Shatter: space cracks round it, its splinters hang in slow motion over a rift,
+      fall into a point, one wave of light turns every sector over and clean.
+
+id: T14_KILL_10
+title: Where the 3D kills cannot be drawn; the first versions
+source: designer 2026-12-24 (as T14_KILL_07); the first versions kept as for the intros and outros
+given: a device without fast graphics, or System options > "Intro and outro films" > Light, or the picture fails half-way
+then: the kill's first version (batch 13 T13_CEL_01, 09, 10, 12, 13, 15; T14_KILL_01-06) plays instead; the count, the win
+      after it and the game go on as always.
+given: reduced motion or the speed Instant
+then: the still pictures as before (T13_CEL_06, T13_CEL_16).
+given: the Animations gallery, Omega kills
+then: the 12 new kills, and under "First versions" the 12 old ones, marked "Comparison only"; a game never picks those.
+
+id: T14_KILL_11
+title: The Omega kills have sound
+source: coordinator 2026-12-25 (no new sounds made: sounds already approved in the game and the outros)
+given: any of the 12 kills, first or new version, Effects volume up
+then: the lock, the build-up, the big moment and the count are heard as they happen on screen.

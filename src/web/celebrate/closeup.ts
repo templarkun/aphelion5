@@ -36,8 +36,24 @@ export interface KillEnv {
   badge: (unitId: string) => Texture | undefined;
   /** A unit that left the Field (no Wreck): its stand-in, in the board, shown until it breaks. */
   ghost?: Container | undefined;
+  /** The board for a high-detail kill (hd/play.ts): pictures of it, and hiding it while the film covers the page. */
+  board3d?: { take: (k: KillTarget) => BoardShot | undefined; hide: (on: boolean) => void } | undefined;
   /** Told when the kill starts and ends (the screen shows "Tap twice to skip"). */
   onPlay?: ((on: boolean) => void) | undefined;
+}
+
+/** The Field photographed for a high-detail kill, in the Field's own pixels. */
+export interface BoardShot {
+  /** The board as it is after the kill, and the unit's tile as it was before it; where (x, z) in hex sizes from the unit lies on each. */
+  board: { canvas: HTMLCanvasElement; at: [number, number, number, number] };
+  before: { canvas: HTMLCanvasElement; at: [number, number, number, number] };
+  centres: (readonly [string, number, number])[];
+  size: number;
+  cx: number;
+  cy: number;
+  /** The Field's upper left corner on the page. */
+  left: number;
+  top: number;
 }
 
 export interface KillTarget {
@@ -295,14 +311,14 @@ export function around(sector: string): { key: string; dx: number; dy: number }[
 }
 
 /** Make every Text in a tile sharp at the zoom (they are drawn for the Field's normal size). */
-function sharpen(c: Container, res: number): void {
+export function sharpen(c: Container, res: number): void {
   for (const ch of c.children) {
     if (ch instanceof Text) {
       if (ch.resolution < res) ch.resolution = res;
     } else if (ch instanceof Container && ch.children.length) sharpen(ch, res);
   }
 }
-function wreckLabel(c: Container): Text | undefined {
+export function wreckLabel(c: Container): Text | undefined {
   for (const ch of c.children) if (ch instanceof Text && ch.text === "WRECK") return ch;
   return undefined;
 }

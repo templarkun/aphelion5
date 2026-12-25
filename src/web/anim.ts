@@ -29,6 +29,8 @@ export interface Step {
   /** Sectors kept hidden until this step starts (the board already shows the end result). */
   hides?: string[];
   start?: () => void;
+  /** Asked before it starts: false = not yet (a high-detail kill getting ready), the steps wait. */
+  ready?: () => boolean;
   /**
    * Its sound (sound.ts, designer 2026-11-22): played by `start` as the step begins; also played when
    * the speed is Instant or reduced motion is on (steps then end without starting).
@@ -123,10 +125,14 @@ export class Player {
   tick(now: number, look: (key: string) => NodeLook): void {
     for (;;) {
       if (!this.cur) {
-        const next = this.queue.shift();
-        if (!next) return;
+        const next = this.queue[0];
+        if (!next || (next.ready && !next.ready())) return;
+        this.queue.shift();
+        const began = performance.now();
         next.start?.();
-        this.cur = { step: next, t0: now };
+        // A film that had to get ready (its scene built, its first picture drawn): its clock starts after that.
+        if (next.ready) next.frame(0, look);
+        this.cur = { step: next, t0: next.ready ? now + performance.now() - began : now };
       }
       const p = (now - this.cur.t0) / (this.cur.step.fixed ? this.cur.step.ms : this.cur.step.ms / this.speed);
       if (p < 1) {

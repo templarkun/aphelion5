@@ -20,7 +20,7 @@
 // PixiJS without eval(): the published page (and app wrappers) may forbid it.
 import { onResting, poke, startResting } from "./idle.js";
 import "pixi.js/unsafe-eval";
-import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
 import { type GameEvent, newEvents } from "../engine/events.js";
@@ -43,8 +43,10 @@ import { alongOutline, hexOutline, onFeatures, features } from "./features.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
-import { type SalvageMark, killOf, salvageMarkOf } from "./celebrate/detect.js";
+import { type SalvageMark, killOf, oneKillShort, salvageMarkOf } from "./celebrate/detect.js";
 import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
+import { type BoardShot, type KillTarget, sharpen, wreckLabel } from "./celebrate/closeup.js";
+import { warmKills } from "./celebrate/hd/play.js";
 import { killStepFor } from "./celebrate/kills.js";
 import { sfx } from "./sound.js";
 import { musicTrigger, omegaSting } from "./music.js";
@@ -1506,6 +1508,60 @@ export function FieldView(p: FieldProps) {
     return tex;
   }
 
+  /** The board's picture for a high-detail kill (celebrate/hd): all of it as it is after the kill, and the unit's tile as before. */
+  function photograph(k: KillTarget, ghost: Container | undefined): BoardShot | undefined {
+    const a = app.current;
+    const L = layers.current;
+    const n = nodes.current.get(k.sector);
+    const box = host.current?.getBoundingClientRect();
+    if (!a || !L || !n || !box || box.width < 2) return undefined;
+    const size = geo.current.size;
+    const [w, h] = [box.width, box.height];
+    const res = Math.min(4, 2800 / Math.max(w, h));
+    const shot = (target: Container, x: number, y: number, fw: number, fh: number, resolution: number) => ({
+      canvas: a.renderer.extract.canvas({ target, frame: new Rectangle(x, y, fw, fh), resolution, clearColor: "#000000" }) as HTMLCanvasElement,
+      at: [size / fw, size / fh, 0, 0] as [number, number, number, number],
+    });
+    // Every tile as it lies, whatever an animation is doing with it.
+    const was = [...nodes.current.values()].map(({ node }) => ({ node, alpha: node.alpha, scale: node.scale.x, sy: node.scale.y, x: node.x, y: node.y, r: node.rotation }));
+    for (const { node, cx, cy } of nodes.current.values()) {
+      sharpen(node, Math.ceil(res));
+      node.alpha = 1;
+      node.scale.set(1);
+      node.position.set(cx, cy);
+      node.rotation = 0;
+    }
+    const label = wreckLabel(n.node);
+    if (label) label.visible = true;
+    const board = shot(L.root, 0, 0, w, h, res);
+    board.at = [size / w, size / h, n.cx / w, n.cy / h];
+    let before: ReturnType<typeof shot>;
+    const near = Math.min(6, 640 / (2 * size));
+    if (ghost && !ghost.destroyed) {
+      sharpen(ghost, Math.ceil(near));
+      const g = { v: ghost.visible, a: ghost.alpha, s: ghost.scale.x };
+      ghost.visible = true;
+      ghost.alpha = 1;
+      ghost.scale.set(1);
+      before = shot(ghost, -size, -size, 2 * size, 2 * size, near);
+      ghost.visible = g.v;
+      ghost.alpha = g.a;
+      ghost.scale.set(g.s);
+    } else {
+      if (label) label.visible = false;
+      before = shot(n.node, n.cx - size, n.cy - size, 2 * size, 2 * size, near);
+      if (label) label.visible = true;
+    }
+    before.at = [0.5, 0.5, 0.5, 0.5];
+    for (const x of was) {
+      x.node.alpha = x.alpha;
+      x.node.scale.set(x.scale, x.sy);
+      x.node.position.set(x.x, x.y);
+      x.node.rotation = x.r;
+    }
+    return { board, before, centres: [...nodes.current].map(([key, m]) => [key, m.cx, m.cy] as const), size, cx: n.cx, cy: n.cy, left: box.left, top: box.top };
+  }
+
   /** A Salvage milestone's piece on the Field, in the kills' close-up (celebrate/salvageFx.ts). */
   function salvageStep(mark: SalvageMark): Step {
     const L = layers.current!;
@@ -1539,6 +1595,10 @@ export function FieldView(p: FieldProps) {
     const end = step.end;
     return { ...step, end: () => (end(), g?.destroy({ children: true })) };
   }
+
+  // One Omega short of the objective: the 3D stage of the kill gets ready now, a little at a time.
+  const oneShort = oneKillShort(p.data, p.state);
+  useEffect(() => (oneShort && p.seed !== undefined ? warmKills() : undefined), [oneShort, p.seed !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function stepsFor(events: GameEvent[], s: GameState, before?: GameState): Step[] {
     const fx = layers.current!.fx;
@@ -1595,6 +1655,7 @@ export function FieldView(p: FieldProps) {
           field: () => ({ w: host.current?.clientWidth ?? 0, h: host.current?.clientHeight ?? 0 }),
           badge: badgeTexture,
           ghost,
+          board3d: { take: (k) => photograph(k, ghost), hide: (on) => app.current && (app.current.stage.renderable = !on) },
           onPlay: (on) => props.current.onCelebrate?.(on),
         },
         { sector: e.sector, unitId: e.unitId, wreck: e.wreck, onBoard, name: kill!.name, count: kill!.count },

@@ -38,6 +38,12 @@ export function countedSoFar(s: GameState, target: string): number {
   return n;
 }
 
+/** An Eliminate mission that needs only one more kill. */
+export function oneKillShort(data: GameData, s: GameState): boolean {
+  const o = objectiveOf(data, s);
+  return o?.type === "eliminate" && countedSoFar(s, o.target) === o.count - 1;
+}
+
 /** The index (in `events`) of the destroyed event that reaches the Eliminate objective's number; -1 if none. */
 export function decidingKill(data: GameData, before: GameState | undefined, events: readonly GameEvent[]): number {
   if (!before) return -1;

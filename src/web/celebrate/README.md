@@ -32,6 +32,24 @@ objective in the Campaign file (`objectiveOf` in `detect.ts`): a mission needing
 sectors; `SALVAGE_NODES`, `SALVAGE_CLEARED` in the engine) shows "POWER NODES 5 / 5 · CLEARED 3 / 3",
 five Power Node badges and three Cleared sector badges (`WinShow.sub`, `badges`; every win shows them on the one standard banner, designer 2026-11-21).
 
+**The kills are 3D films since 2026-12-25** (`hd/`; designer: Alpha 4.5-5 s, Beta 6-7 s, Gamma 8-9 s, each kind more
+spectacular than the last). What the table below says of the 12 kills is their first version (`<id>-first`: Animations
+gallery, and the fallback). How they work:
+
+- `hd/play.ts` `hdKillStep`: the Field step. `FieldView.tsx` `photograph` takes a picture of the board, the film lays a canvas
+  over the whole page (`.cb-kill3d`), begins and ends exactly on the Field's own view (`cameraPath` in `hd/film.ts`), and hides
+  the Field under it. It falls back to the first version when there is no fast graphics, "Light" films are chosen, it is not
+  ready in 2.5 s, or anything fails. `warmKills` gets the stage ready when a mission is one kill short.
+- `hd/alpha.ts`, `beta.ts`, `gamma.ts`: the films (`Film`: times, camera moments, sounds, `make`). One unit = the Field's hex
+  size, the target at 0, the tiles' tops at y = 0. Everything is worked out from the time alone; falling pieces from paths
+  worked out once (`hd/film.ts`). Slow motion: `clock`.
+- `hd/omega.ts`: the Omega units as solids, broken along Voronoi cells or cut flat (`slices`). Claude's proposal until the
+  designer's unit art. `hd/solid.ts` the triangles, `hd/stage.ts` the WebGL2 stage (pieces, energy panels, volumes of fire and
+  smoke, ribbons, dots, bloom, a last pass with ripples and a black hole's lens), `hd/shaders.ts`.
+- localStorage for tests: `aphelion5.softgl` "1" draws them without a graphics card (slow), `aphelion5.killAt` holds one still.
+- A new kill: a first version is not needed; add a `Film`, its id in `pieces.ts`, its card and pictures in the gallery, and a
+  simple step in `kills.ts` for devices that cannot draw it.
+
 | Piece | Kind | For | What it is |
 | --- | --- | --- | --- |
 | `alphaDown` | kill | Alpha | Alpha Down, about 4.5 s: the Field zooms in on the unit and the rest darkens, brackets lock on; violet light through tapered, branching fractures with motes leaking out (`cracksFx.ts` `fractureLight`), the glyph flares and collapses into a core, then bursts (shards, shock ring, sparks, a small shake); the Wreck smokes with a label "ALPHA DOWN · 5 / 6" turning to "6 / 6"; the zoom eases back. |

@@ -1762,6 +1762,8 @@ note: CHANGED 2026-11-20 (designer: the cracks looked like plain SVG lines): act
       with finer branches and twigs, a dark split edge either side, a pale core, a soft bloom
       along the main ones, a bright point running at each growing tip, motes of light leaking out
       and drifting up.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (batch 14 T14_KILL_07). What is written
+      above is now "Alpha Down, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_02
 title: Several Alphas destroyed by one blow
@@ -1871,6 +1873,7 @@ note: CHANGED 2026-11-21: Gamma has three kills: Event Horizon, Field Array and 
 note: CHANGED 2026-11-21 (designer): wins too: every mission won plays one of three wins (Mission
       Complete, Perimeter Sweep, Sector Flip), picked this way (over many games all three come up,
       for every kind of mission). A game saved during a mission may now get another win on reload.
+note: CHANGED 2026-12-25: the pick is the same; the piece picked plays in 3D (batch 14 T14_KILL_07-10).
 
 id: T13_CEL_08
 title: The Developer tool and the preview
@@ -1937,6 +1940,8 @@ note: CHANGED 2026-11-20 (designer, I24: the panels looked like flat blocks): th
       crushes; each arc strikes with a few sparks. At the purge the walls' particles are flung up
       the pillar of light; the sector's outline flash sheds particles; the motes rising up the
       pillar are particles too.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (batch 14 T14_KILL_07). What is written
+      above is now "Alpha Purge, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_10
 title: Beta Breach, the kill for Beta (more spectacular than Alpha's)
@@ -1976,6 +1981,8 @@ note: CHANGED 2026-11-20 round 5 (designer: the molten fissures felt too static 
       surge and as the core heats); each stream's front is a swelling bulb of white-hot droplets
       with drops running ahead; streams split as they go; a soft charred trail under them; a fully
       grown stream pools glowing at its end; embers spit out of them, arcing, swaying and falling.
+note: CHANGED 2026-12-25: a new 3D film, 6.8 seconds, plays in its place (batch 14 T14_KILL_08). What is written
+      above is now "Beta Breach, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_11
 title: Mission Complete for Beta missions
@@ -2023,6 +2030,8 @@ then: one tap does not skip it, two taps do (T13_CEL_03); the speed and reduced 
       Nothing on the board changes: the sectors only look lifted and flipped.
 note: Silent hooks: playTargetLock, playGammaCollapse, playGammaJet, playSectorLand (each landing),
       playKillConfirmed.
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Event Horizon, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_13
 title: Field Array, the second kill for Gamma (the whole Field is the weapon)
@@ -2047,6 +2056,8 @@ then: about 8.2 s (Normal speed):
       5 (7.2-8.2 s) the zoom eases back.
 then: one tap does not skip it, two taps do; the speed and reduced motion as T13_CEL_06.
 note: Silent hooks: playArrayArm, playTargetLock, playLatticeLock, playGammaCut, playKillConfirmed.
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Field Array, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_14
 title: Mission Complete for Gamma missions
@@ -2106,6 +2117,8 @@ then: the same for every Company (I25): one cleared colour (cyan, Mission Comple
 note: Silent hooks: playBossCoreCritical (0.2 s), playSlowMoShatter (2.2 s), playDimensionalRift
       (2.3 s), playCataclysmShockwave (4.8 s), playKillConfirmed (the count), playSectorPurified
       (6.6 s).
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Dimensional Shatter, first version" (Animations gallery; T14_KILL_10).
 
 id: T13_CEL_16
 title: Dimensional Shatter with reduced motion or the speed Instant
