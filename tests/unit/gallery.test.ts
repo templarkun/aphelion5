@@ -32,7 +32,7 @@ describe("Animations gallery", () => {
       expect(s.length, i.id).toBe(3);
       for (const t of s) expect(t > 0 && t <= i.seconds, `${i.id} at ${t} s`).toBe(true);
     }
-    expect(GALLERY.map((s) => s.id)).toEqual(["intros", "victory", "loss", "wins", "kills", "salvage"]);
+    expect(GALLERY.map((s) => s.id)).toEqual(["intros", "victory", "loss", "wins", "kills", "salvage", "effects"]);
   });
 
   it("has three preview pictures for every card (npm run build:gallery)", () => {

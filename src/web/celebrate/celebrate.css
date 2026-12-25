@@ -68,3 +68,27 @@ body:has(.cb-kill3d) .cb-spot { display: none; }
 .cb-win.hd .cb-flash { background: linear-gradient(90deg, transparent, rgb(255 190 90 / 0.28) 30%, rgb(255 190 90 / 0.28) 70%, transparent); }
 .cb-win.hd .cb-band::before { top: 0; }
 .cb-win.hd .cb-band::after { bottom: 0; }
+/* Gameplay effects from the gallery (battle/EffectPreview.tsx): the words and buttons under the Field. */
+.fx-pv-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 10px max(14px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom)); background: rgb(8 12 20 / 0.92); border-top: 1px solid rgb(140 190 255 / 0.18); }
+.fx-pv-foot p { flex: 1 1 280px; margin: 0; font-size: 14px; line-height: 1.45; color: rgb(224 242 254 / 0.85); }
+.fx-pv-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-pv-buttons .bf-btn { min-height: 44px; padding: 0 16px; }
+
+/* What an attack is fired from, beside the Field (Animations gallery > Attacks). */
+.cb-pv-field:has(.fx-pv-panel) { position: relative; }
+.fx-pv-panel { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); pointer-events: none; }
+.fx-pv-source { display: grid; place-items: center; min-width: 104px; min-height: 64px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #eaf6ff; background: linear-gradient(160deg, rgb(38 56 84 / 0.95), rgb(14 22 38 / 0.95)); border: 1px solid rgb(150 200 255 / 0.35); }
+.fx-pv-panel.in-yellow .fx-pv-source { border-color: #f2c230; }
+.fx-pv-panel.in-red .fx-pv-source { border-color: #ff4d3d; }
+.fx-pv-panel.in-blue .fx-pv-source { border-color: #3d8bff; }
+.fx-pv-panel.at-flagship .fx-pv-source { min-height: 220px; }
+.fx-pv-panel.at-end { left: auto; right: 24px; top: auto; bottom: 20px; transform: none; }
+.fx-pv-panel.at-end .fx-pv-source { width: 104px; height: 104px; min-width: 0; padding: 8px; border-radius: 50%; text-align: center; font-size: 13px; border-color: rgb(255 180 110 / 0.8); background: radial-gradient(circle, rgb(255 190 90 / 0.5), rgb(190 50 0 / 0.35) 70%); }
+.fx-pv-panel.at-heat { top: 14px; left: 50%; transform: translateX(-50%); }
+.fx-pv-panel.at-heat .fx-pv-source { min-height: 40px; border-color: rgb(255 140 70 / 0.6); }
+@media (max-width: 700px) {
+  .fx-pv-panel, .fx-pv-panel.at-flagship { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); }
+  .fx-pv-panel.at-heat { top: 14px; bottom: auto; }
+  .fx-pv-panel.at-end { left: auto; right: 10px; transform: none; }
+  .fx-pv-panel.at-flagship .fx-pv-source { min-height: 64px; min-width: 220px; }
+}

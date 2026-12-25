@@ -1,0 +1,120 @@
+// Browser check of the gameplay effects in 3D and particles (designer 2026-12-25; src/web/battle/), called by
+// ui-smoke.mjs (group `effects`); can also run alone: node scripts/ui-effects.mjs [url] [outDir].
+// Every effect of the gallery is drawn without failing and leaves the page clean; its first version can be
+// shown; in a real game an Omega's Reveal is drawn, the game goes on after it, and a tap ends it at once.
+// The first versions are checked with the films on "Light" (bay3 and fx in ui-smoke.mjs, two looks in ui-round30.mjs).
+import { createRequire } from "node:module";
+import { existsSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const showing = () => {
+  const c = document.querySelector("canvas.battle-fx");
+  return !!c && c.style.display !== "none";
+};
+
+export async function effectsCheck(browser, url, out) {
+  const fails = [];
+  const open = async (w, h) => {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    pg.on("pageerror", (e) => fails.push(`page error: ${e.message}`));
+    pg.on("console", (m) => /cannot be drawn here/.test(m.text()) && fails.push(`gave up: ${m.text().slice(0, 300)}`));
+    await pg.addInitScript(() => {
+      localStorage.setItem("aphelion5.intro", "off");
+      localStorage.setItem("aphelion5.softgl", "1");
+    });
+    await pg.goto(url);
+    await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 15000 });
+    return pg;
+  };
+
+  const gallery = async (w, h, part, of) => {
+    const pg = await open(w, h);
+    await pg.click("[data-action=open-animations]");
+    await pg.waitForSelector("[data-anim-play]", { timeout: 10000 });
+    const ids = (await pg.$$eval('[data-kind="effect"]', (els) => els.map((e) => e.dataset.animPlay.slice(3)))).filter((_, i) => i % of === part);
+    if (ids.length * of < 40) fails.push(`only ${ids.length} effects listed`);
+    // Its clock is moved by hand: the same pictures on any machine.
+    const clock = (ms) => pg.evaluate((now) => new Promise((r) => ((window.__fxClock = now), requestAnimationFrame(() => requestAnimationFrame(r)))), ms);
+    for (const id of ids) {
+      await pg.evaluate(() => (window.__fxClock = 1000));
+      await pg.locator(`[data-anim-play="fx-${id}"]`).evaluate((e) => e.click());
+      if (!(await pg.waitForSelector('.fx-preview .field[data-anim="1"]', { timeout: 20000 }).then(() => true, () => false))) {
+        fails.push(`${id} did not start`);
+        break;
+      }
+      let seen = 0;
+      for (const t of [60, 150, 260, 400, 600, 900]) {
+        await clock(1000 + t);
+        if (await pg.evaluate(showing)) seen++;
+      }
+      // (A clock that jumps loses a picture where one step of an attack hands on to the next.)
+      if (seen < 3) fails.push(`${id} drawn in ${seen} of 6 pictures`);
+      for (let i = 1; i <= 6; i++) await clock(1000 + 6000 * i);
+      const left = await pg.evaluate(() => ({ anim: document.querySelector(".fx-preview .field")?.dataset.anim, tags: document.querySelectorAll(".battle-tag").length }));
+      if (left.anim !== "0" || left.tags || (await pg.evaluate(showing))) fails.push(`${id} leaves something behind (${JSON.stringify(left)})`);
+      await pg.click("[data-action=effect-close]");
+    }
+    if (part === 0) {
+      // Compared with its first version, played again, and on to the next one.
+      await pg.evaluate(() => (window.__fxClock = undefined));
+      await pg.locator('[data-anim-play="fx-reveal-sentinel"]').evaluate((e) => e.click());
+      await pg.waitForSelector(".fx-preview .field[data-sectors] canvas");
+      await pg.click("[data-action=effect-version]");
+      if ((await pg.locator(".fx-preview").getAttribute("data-version")) !== "first") fails.push("no first version");
+      await pg.waitForTimeout(700);
+      if (await pg.evaluate(showing)) fails.push("the first version is drawn on the new stage");
+      await pg.click("[data-action=effect-version]");
+      await pg.click("[data-action=effect-next]");
+      if ((await pg.locator(".fx-preview").getAttribute("data-effect-preview")) !== "reveal-sleeper") fails.push("Next does not go on");
+      await pg.screenshot({ path: `${out}/ui-effects.png` });
+      const wide = await pg.evaluate(() => document.documentElement.scrollWidth);
+      if (wide > w) fails.push(`page ${wide} px wide at ${w}`);
+      await pg.keyboard.press("Escape");
+      if (!(await pg.waitForSelector(".fx-preview", { state: "detached", timeout: 3000 }).then(() => true, () => false))) fails.push("Escape does not go back");
+    }
+    await pg.close();
+  };
+
+  const game = async () => {
+    const file = `${out}/reveal-Omega-save.json`;
+    if (!existsSync(file)) return;
+    const k = JSON.parse(readFileSync(`${file}.plan.json`, "utf8")).shortcut.slice(7);
+    for (const tapped of [false, true]) {
+      const pg = await open(1200, 820);
+      await pg.getByRole("button", { name: "System options" }).click();
+      await pg.getByRole("button", { name: "Paste a save…" }).click();
+      await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
+      await pg.getByRole("button", { name: "Load" }).click();
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForTimeout(2500); // the stage gets ready meanwhile
+      const box = await pg.locator(".field").boundingBox();
+      const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
+      await pg.mouse.click(box.x + s[k][0], box.y + s[k][1]);
+      await pg.waitForTimeout(400);
+      await pg.locator(".popup [role=menuitem]", { hasText: "Reveal" }).click();
+      const drawn = await pg.waitForFunction(showing, null, { timeout: 5000 }).then(() => true, () => false);
+      if (!drawn) fails.push("game: the Reveal is not drawn on the stage");
+      if (await pg.locator(".reveal-flash").count()) fails.push("game: the first version plays as well");
+      if (tapped) {
+        await pg.mouse.click(box.x + 6, box.y + box.height - 6);
+        const gone = await pg.waitForFunction(() => document.querySelector("canvas.battle-fx")?.style.display === "none", null, { timeout: 1500 }).then(() => true, () => false);
+        if (!gone) fails.push("game: a tap does not end the effect");
+      } else await pg.screenshot({ path: `${out}/ui-effects-game.png` });
+      const on = await pg.waitForFunction(() => document.querySelector(".field")?.dataset.anim === "0" && document.querySelector(".game")?.dataset.prompt, null, { timeout: 15000 }).then(() => true, () => false);
+      if (!on) fails.push("game: it does not go on after the Reveal");
+      await pg.close();
+    }
+  };
+
+  await Promise.all([gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game()]);
+  return fails.length ? `failed (${[...new Set(fails)].slice(0, 12).join(" | ")})` : "ok";
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  const browser = await chromium.launch();
+  const r = await effectsCheck(browser, process.argv[2] ?? "http://localhost:4174", process.argv[3] ?? "dist/ui-check");
+  await browser.close();
+  console.log(JSON.stringify({ effectsCheck: r }));
+  process.exit(r === "ok" ? 0 : 1);
+}

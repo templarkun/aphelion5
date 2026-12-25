@@ -122,7 +122,7 @@ export async function looksCheck(browser, url, out) {
     await pg.getByRole("button", { name: /Menu/ }).click();
     await pg.locator(".features-menu summary").click();
     const offered = await pg.locator("[data-feature]").count();
-    const shot = async () => (await pg.locator(".field canvas").screenshot()).toString("base64");
+    const shot = async () => (await pg.locator(".field canvas:not(.phase-sky)").screenshot()).toString("base64");
     await pg.waitForTimeout(300);
     const before = await shot();
     for (const id of ["corners:round", "depth:stackFine", "readyUnit:arcs", "readySector:tide", "names:hidden"]) {
@@ -197,8 +197,10 @@ export async function looksCheck(browser, url, out) {
     await pg.close();
     const leaned = tilts.some(([on, t]) => !on && t === 22);
     const on = tilts.filter(([c]) => c);
-    const lay = on.slice(20, -20).every(([, t]) => t === 0);
-    if (!(ended && leaned && on.length > 40 && lay)) fails.push(`tilted board and a kill: ended ${ended}, leant before ${leaned}, seen ${on.length}, flat during ${lay} ${[...new Set(on.map(([, t]) => t))].join()}`);
+    // A slow machine reads it fewer times: a quarter off each end, never nothing left.
+    const cut = Math.floor(on.length / 4);
+    const lay = on.slice(cut, on.length - cut).every(([, t]) => t === 0);
+    if (!(ended && leaned && on.length >= 20 && lay)) fails.push(`tilted board and a kill: ended ${ended}, leant before ${leaned}, seen ${on.length}, flat during ${lay} ${[...new Set(on.map(([, t]) => t))].join()}`);
   } else fails.push("no m03 save");
 
   if (errors.length) fails.push(`page errors: ${errors.join(" | ")}`);

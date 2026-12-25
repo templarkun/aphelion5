@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Clapperboard, Clock, Crosshair, Film, Flag, Gem, Play, Trophy } from "lucide-react";
+import { Clapperboard, Clock, Crosshair, Film, Flag, Gem, Play, Trophy, Zap } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
 import { GALLERY, shotsOf, type GalleryItem, type GallerySection } from "./gallery.js";
@@ -21,7 +21,7 @@ export interface GalleryChoice {
   winOn: PreviewOmega;
 }
 
-const ICON: Record<string, typeof Film> = { intros: Clapperboard, victory: Trophy, loss: Flag, wins: Gem, kills: Crosshair, salvage: Gem };
+const ICON: Record<string, typeof Film> = { intros: Clapperboard, victory: Trophy, loss: Flag, wins: Gem, kills: Crosshair, salvage: Gem, effects: Zap };
 const WIN_ON: PreviewOmega[] = ["Alpha", "Beta", "Gamma", "Salvage"];
 
 export function AnimationsPage({
@@ -69,7 +69,7 @@ export function AnimationsPage({
   };
 
   return (
-    <PageShell id="animations" title="Animations" sub={`${total} intros, outros and celebrations · press one to play it`} onBack={onBack}>
+    <PageShell id="animations" title="Animations" sub={`${total} intros, outros, celebrations and gameplay effects · press one to play it`} onBack={onBack}>
       <div ref={scroller} className={`ag mx-auto max-w-6xl ${busy ? "ag-busy" : ""}`} data-busy={busy ? "1" : undefined}>
         <nav className="ag-nav" aria-label="Animation groups">
           {GALLERY.map((s) => {

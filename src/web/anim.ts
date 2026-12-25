@@ -21,6 +21,8 @@ export interface NodeLook {
   turn?: number;
   /** Drawing order: higher in front (the Gamma kills' tilted board); 0 when not given. */
   z?: number;
+  /** The tile itself is not drawn (an effect draws it as a plate, battle/); what lies over it stays. */
+  hide?: boolean;
 }
 
 export interface Step {

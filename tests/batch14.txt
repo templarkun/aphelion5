@@ -33,6 +33,9 @@
 # T13_CEL_04, 17, 18). Checked by tests/unit/winhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # The Salvage milestones in 3D, 2026-12-25 (T14_SALV_07-09; CHANGED notes on T14_SALV_01-06, T14_ANIM_01 and batch 13
 # T13_R26_02, 03). Checked by tests/unit/salvagehd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
+# Gameplay effects in 3D, 2026-12-25 (T14_FX_01-05; CHANGED note on T14_ANIM_01). They replace the looks in batch 13
+# T13_FX_04-08 and T13_S5_01-07 and the landing dust of T14_R28 on a device with fast graphics. Checked by
+# tests/unit/battle.test.ts and scripts/ui-effects.mjs (browser group `effects`).
 # Two more victory outros, 2026-11-27: Homecoming and Star Chart in System options (T14_WIN_01),
 # Homecoming (T14_WIN_02), Star Chart (T14_WIN_03; CHANGED the same day: longer and bigger). CHANGED note on batch 13 T13_OUT_07. Checked by
 # tests/unit/outro.test.ts and scripts/ui-victory.mjs.
@@ -1423,6 +1426,9 @@ CHANGED (2026-12-25): the Omega kills also list their 12 first versions under a 
       "Comparison only" (T14_KILL_10).
 CHANGED 2026-12-25: 24 cards under Mission wins, the 12 wins in 3D and their 12 first versions ("Comparison only").
 CHANGED 2026-12-25 (later): 16 cards under Salvage milestones, the 8 in 3D and their 8 first versions ("Comparison only").
+CHANGED (designer 2026-12-25): one more group, Gameplay effects (75: Unit triggers, Unit interaction, Attacks,
+      The Overload, Flagship Heat and energy).
+      These stay open when they end: Play again, Show the first version, Previous, Next, Back (T14_FX_05).
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2252,6 +2258,118 @@ given: a Mission win, an Omega kill or a Salvage milestone
 then: the board lies down flat first, the animation plays as always, then the board leans back again.
 given: reduced motion or the speed Instant
 then: the board changes its angle at once.
+
+id: T14_FX_01
+title: Unit triggers in 3D
+source: designer 2026-12-25 ("Lets continue with gameplay effects. Start with unit triggers, unit interaction, then all
+        available attacks")
+given: a device with fast graphics, Normal speed
+when: a unit is revealed; an Alert is resolved; a Sleeper wakes; a Gyro is drained; a Fuse token goes off; an effect
+      does nothing
+then: the tile is a solid plate that lifts, turns over and lands; each type shows itself in its own way (particles, light,
+      smoke), and the light falls on the tiles round it. What happens and in which order: unchanged.
+then: the game waits less than about a second each; smoke and embers go on while the next thing already happens.
+
+id: T14_FX_02
+title: What happens to units in 3D
+source: designer 2026-12-25 (as T14_FX_01)
+when: a unit moves, walks, teleports, swaps, turns, is uncovered, gains or loses a token, is Boosted, repaired, hit,
+      destroyed or becomes a Wreck
+then: it flies as a solid plate and lands with weight; a hit knocks it back and its plating cracks; destroyed, the tile
+      bursts into solid pieces that fall and burn out, in each type's own way.
+
+id: T14_FX_03
+title: Attacks in 3D
+source: designer 2026-12-25 (as T14_FX_01)
+when: a Bay, Order, Module, Heat Wave, Mortar or a unit's own effect hits something, moves it or looks at tiles; a Mecha
+      Attacks; the Flagship is hit
+then: the shot starts at the thing on the screen that made it (button, card, Heat bar, unit) and the hit comes the moment
+      it lands, in under half a second. Each source keeps its own weapon: Bay 1 of the first Company a laser, other Bays a
+      rail gun, Orders missiles, Yellow lightning, Red a heavy beam, Blue a fold of space, Sentinel plasma, Flare a whip of
+      fire, Sleeper needles of cold, Gyro a thrown ring, Omega a tear in space, Mecha shells.
+then: a Mecha that Attacks draws back, rams the unit and breaks to pieces on it (or is thrown back when it stays).
+then: effects on every unit are bombs from orbit that fall together.
+
+id: T14_FX_04
+title: Tap, tilt, slower devices
+source: designer 2026-12-25 (as T14_FX_01)
+when: tap while effects play
+then: they end at once and nothing is left on the screen, as before.
+given: Board tilt on (T14_PLT_02)
+then: every effect is at its sector as seen, and rings and plates lie on the leaning board.
+given: no fast graphics, or "Intro and outro films" on Light
+then: the first versions play. Reduced motion and Instant: as before.
+
+id: T14_FX_05
+title: Gameplay effects in the gallery
+source: designer 2026-12-01 (standing: every new animation goes into the gallery)
+given: Animations > Gameplay effects
+when: press a card
+then: the effect plays on a small made-up Field, with what it is fired from beside it; it stays open: Play again, Show the
+      first version, Previous, Next; Back or Escape returns to the gallery as it was left.
+
+id: T14_FX_06
+title: The space round the Field in an Overload
+source: designer 2026-12-25 ("I want them to be more filling (of empty space between screen edge and field when available). So
+        that it wouldn't look just another effect outside, but "we right now in a different phase" ... it shouldn't get in a
+        way of gameplay")
+given: a device with a graphics card; an Overload
+then: the whole empty space between the edge of the Field and the sectors is filled, each of the 10 Overload edge looks
+      (Features) in its own way; darkest and calmest right beside the sectors, nothing over a sector or its text.
+then: it rolls in as the Overload begins (1.5 s) and is blown out as it ends (1.1 s). The panels are not tinted.
+given: reduced motion
+then: the same picture, still. No graphics card, or "Intro and outro films" on Light: only the edge look, as before.
+
+id: T14_FX_07
+title: An Overload begins and ends
+source: designer 2026-12-25 ("take everything from you list"; "For big triggers (like overload start / end) add a little more
+        bass")
+when: an Overload begins
+then: the light goes out of the board for a moment, a front of fire runs in from the outer sectors to the middle and beats
+      once; then the Alerts pop in one by one, as before. The sound of before with one deep note on the beat.
+when: it ends
+then: a cold clean front runs from the middle out over the board and takes the fire with it, with one deep note.
+
+id: T14_FX_08
+title: Exposure in 3D
+source: designer 2026-12-25 ("take everything from you list")
+given: End the Overload, units alone on their sector plates
+then: the look chosen in Features (Strike, Drain, Chain, Nova, Plate surge) in particles, never over 1.9 seconds (as before),
+      a deep drop as the damage lands. Each unit bursts once, not twice.
+
+id: T14_FX_09
+title: Heat, the Meltdown, energy, the Flagship, the Allied Drop
+source: designer 2026-12-25 ("take everything from you list")
+when: Heat is paid
+then: fire falls out of the Heat counter and goes cold; Heat gained: embers climb from the Field into the counter.
+when: a Meltdown happens
+then: three beats of red light through the sectors, fire along the foot of the Field, cracks in the Bots; the words stay
+      readable, the time is the same; a swell and a deep drop.
+when: energy moves between Reserve, Modules, Flares and the Supply
+then: a drop of energy in its colour, two strands of sparks behind it; the numbers change at the same moments as before.
+given: energy waiting on a Flare
+then: sparks of its colour circle each token.
+when: your Flagship is hit
+then: the panel shakes as before, small blasts and short circuits run along it. Overhaul: a green line of light reads it
+      from top to bottom and sparks fly at each Bay.
+when: the Allied Drop's Mecha is placed
+then: it falls as a solid tile on braking jets (half a second, as before), lands with dust and a jolt of the board, deep note.
+
+id: T14_FX_10
+title: The light on sectors and units
+source: designer 2026-12-25 ("take everything from you list")
+given: things you can tap
+then: the look chosen in Features, with a faint soft light behind it. Where a Mecha can move: blue-green light with motes
+      running inwards; what it can Attack: red light with sparks; what a Module, Bay or Order would touch: violet light with
+      two currents round it; the tether of a dragged Mecha: two strands of sparks.
+
+id: T14_FX_11
+title: Upgrade points in particles
+source: designer 2026-12-25 ("take everything from you list")
+given: the Upgrade sheet
+when: a point is spent
+then: it flies with a trail of light and sinks into its slot; the last slot: light is drawn in, then a burst, two waves and
+      sparks along the card's edge ("Upgrade online" as before).
 
 ################################################################################
 === SECTION: THE LOGO GATE AND THE MISSION INTRO IN 3D (designer 2026-12-25, screen only, no rule change) ===

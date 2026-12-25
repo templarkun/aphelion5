@@ -17,6 +17,7 @@ import { KILL_FILMS } from "../celebrate/hd/films.js";
 import type { PreviewOmega } from "../celebrate/previewBoards.js";
 import { WIN_FILMS } from "../celebrate/hd/winFilms.js";
 import { ARMILLARY, AURORA, BEACON, CIRCUIT, FLIP, FLYOVER, KILL_TIMES, MURMUR, RESONANCE, SINGULAR, SURGE, SWEEP, WIN } from "../celebrate/timeline.js";
+import { DEMOS } from "../battle/demos.js";
 import { STYLES } from "./styles/index.js";
 
 /** What pressing a card plays. */
@@ -26,7 +27,8 @@ export type GalleryPlay =
   | { kind: "gate"; /** The earlier version. */ first?: true }
   | { kind: "outro"; outro: string }
   | { kind: "kill"; piece: string; omega: PreviewOmega }
-  | { kind: "win"; win: string };
+  | { kind: "win"; win: string }
+  | { kind: "effect"; effect: string };
 
 export interface GalleryItem {
   /** Unique; also the name of its preview pictures (art/gallery/<id>-1.webp ...). */
@@ -352,6 +354,9 @@ const salvage: GalleryItem[] = [
   })),
 ];
 
+/** The gameplay effects (designer 2026-12-25), in the order of battle/demos.ts. */
+const effects: GalleryItem[] = DEMOS.map((d) => ({ id: `fx-${d.id}`, name: d.name, note: d.note, seconds: d.seconds, play: { kind: "effect", effect: d.id } as const, group: d.group, shots: d.shots }));
+
 export const GALLERY: GallerySection[] = [
   { id: "intros", title: "Intros", sub: "When the game opens, before every mission, and between screens.", items: intros },
   { id: "victory", title: "Campaign victory outros", sub: "After the last mission is won: one of the random pool, then the Debrief.", items: victory },
@@ -359,6 +364,7 @@ export const GALLERY: GallerySection[] = [
   { id: "wins", title: "Mission wins", sub: "After every mission won: one of these at random.", items: wins },
   { id: "kills", title: "Omega kills", sub: "When the last Omega unit an Eliminate mission needs is destroyed: one of its type at random.", items: kills },
   { id: "salvage", title: "Salvage milestones", sub: "Salvage missions: the 5th Power Node taken, or the 3rd sector Cleared with five taken.", items: salvage },
+  { id: "effects", title: "Gameplay effects", sub: "What the units, Bays, Orders and Modules do on the Field. Each can be played again and compared with its first version.", items: effects },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = GALLERY.flatMap((s) => s.items);

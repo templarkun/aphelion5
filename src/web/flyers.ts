@@ -7,6 +7,8 @@
 
 import { useSyncExternalStore } from "react";
 import type { GameState } from "../engine/state.js";
+import { ENERGY, GOLDEN, comet } from "./battle/house.js";
+import { battle } from "./battle/stage.js";
 import { noFlying } from "./motion.js";
 
 type Colour = "Yellow" | "Red" | "Blue";
@@ -37,16 +39,25 @@ function pulse(el: Element | null | undefined, colour: Colour): void {
   window.setTimeout(() => el.classList.remove("energy-arrive"), 650);
 }
 
+/** Flights so far: no two look the same. */
+let flown = 0;
+
 /** One chip from a to b along an arc; `fade`: it fades out on the way (into the Supply). */
 export function flyChip(colour: Colour, a: Pt, b: Pt, delay: number, opts: { fade?: boolean; fadeIn?: boolean; onArrive?: () => void; cls?: string; text?: string } = {}): void {
   if (noFlying()) return opts.onArrive?.();
+  const lift = Math.min(120, Math.hypot(b.x - a.x, b.y - a.y) * 0.3);
+  const st = battle();
+  if (st?.warm(false)) {
+    // A drop of energy with its strands of sparks (battle/house.ts); a Trophy keeps its token and trails light.
+    comet(st, { from: a, to: b, c: opts.cls ? GOLDEN : ENERGY[colour]!, s: opts.cls ? 0.9 : 0.65, wait: delay / 1000, lift, seed: ++flown % 977, size: opts.cls ? 30 : 26, born: !!opts.fadeIn, gone: !!opts.fade });
+    if (!opts.cls) return void (opts.onArrive && window.setTimeout(opts.onArrive, delay + 650));
+  }
   const dot = document.createElement("div");
   dot.className = opts.cls ?? "energy-fly";
   if (opts.text) dot.textContent = opts.text;
   dot.style.setProperty("--pop", css(colour));
   dot.style.opacity = "0";
   document.body.appendChild(dot);
-  const lift = Math.min(120, Math.hypot(b.x - a.x, b.y - a.y) * 0.3);
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 10; i++) {
     const p = i / 10;

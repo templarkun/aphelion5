@@ -32,6 +32,9 @@ export interface ExpTarget extends Pt {
 /** Where End the Overload was last seen on the page (EndOverload.tsx writes it): its centre and radius. */
 export const endOverloadAt: { x: number; y: number; r: number } = { x: NaN, y: NaN, r: 0 };
 
+/** The Animations gallery shows one look after another, whatever is chosen in Features. */
+export const shownExposure: { look: Exposure | undefined } = { look: undefined };
+
 const ENERGY = { hot: "255,122,42", core: "255,236,200", violet: "176,124,255" };
 
 const rnd = (n: number) => {

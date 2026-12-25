@@ -6,8 +6,10 @@ import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-async function open(browser, url, w, h) {
+async function open(browser, url, w, h, light = false) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  // "Light" films: the first versions of the gameplay effects.
+  if (light) await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.films", "light"); } catch {} });
   await pg.addInitScript(() => {
     try {
       localStorage.setItem("aphelion5.intro", "off");
@@ -34,22 +36,6 @@ async function choose(pg, ids) {
   await pg.locator(".menu-wrap > button").click();
   await pg.waitForTimeout(400);
 }
-/** Lit pixels on the end's page canvas (sampled small). */
-const burstLit = (pg) =>
-  pg.evaluate(() => {
-    const cv = document.querySelector("canvas.end-burst-fx");
-    if (!cv) return -1;
-    const c = document.createElement("canvas");
-    c.width = 160;
-    c.height = 100;
-    const g = c.getContext("2d");
-    g.drawImage(cv, 0, 0, 160, 100);
-    const d = g.getImageData(0, 0, 160, 100).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++;
-    return n;
-  });
-
 export async function round30Check(browser, url, out) {
   const fails = [];
   const errors = [];
@@ -60,23 +46,41 @@ export async function round30Check(browser, url, out) {
     const bad = [];
     const looks = ["sun", "reactor", "singularity", "orb", "hazard", "forge", "gate"];
     for (const look of looks) {
-      const pg = await open(browser, url, 1400, 900);
+      // CHANGED 2026-12-25: Exposure is drawn on the battle stage; two looks also check its first version.
+      const light = look === "orb" || look === "forge";
+      const pg = await open(browser, url, 1400, 900, light);
       watch(pg);
       await paste(pg, `${out}/exposure-save.json`);
       await choose(pg, [`endButton:${look}`, "exposure:strike"]);
+      // The page itself keeps the brightest picture: a slow machine can miss the whole second from outside.
+      await pg.evaluate(() => {
+        window.__end = { look: null, lit: -1 };
+        const c = document.createElement("canvas");
+        c.width = 160;
+        c.height = 100;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        setInterval(() => {
+          const cv = document.querySelector("canvas.end-burst-fx");
+          if (!cv) return;
+          window.__end.look = cv.getAttribute("data-look");
+          g.clearRect(0, 0, 160, 100);
+          g.drawImage(cv, 0, 0, 160, 100);
+          const d = g.getImageData(0, 0, 160, 100).data;
+          let n = 0;
+          for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++;
+          window.__end.lit = Math.max(window.__end.lit, n);
+        }, 60);
+      });
       await pg.locator(".end-overload").click();
       await pg.waitForTimeout(250);
-      const tag = await pg.locator("canvas.end-burst-fx").getAttribute("data-look").catch(() => null);
-      // The brightest of a few samples: one sample on a slow machine can land on a thin frame.
-      let lit = await burstLit(pg);
-      for (let i = 0; i < 4 && lit <= 60; i++) { await pg.waitForTimeout(80); lit = Math.max(lit, await burstLit(pg)); }
       await pg.screenshot({ path: `${out}/ui-end-${look}.png` });
       // Gone after its time; Exposure's canvas comes after it; the Overload over.
       await pg.waitForFunction(() => !document.querySelector("canvas.end-burst-fx"), null, { timeout: 4000 }).catch(() => {});
       const left = await pg.locator("canvas.end-burst-fx").count();
-      const exp = await pg.waitForSelector("canvas.exposure-fx", { timeout: 2500 }).then(() => 1).catch(() => 0);
+      const exp = await pg.waitForFunction((l) => (l ? !!document.querySelector("canvas.exposure-fx") : document.querySelector("canvas.battle-fx")?.style.display === ""), light, { timeout: 2500 }).then(() => 1).catch(() => 0);
       await pg.waitForTimeout(2200);
       const btn = await pg.locator(".end-overload").count();
+      const { look: tag, lit } = await pg.evaluate(() => window.__end);
       await pg.close();
       if (!(tag === look && lit > 60 && left === 0 && exp === 1 && btn === 0)) bad.push(`${look} (look ${tag}, lit ${lit}, left ${left}, exposure ${exp}, button ${btn})`);
     }

@@ -81,7 +81,8 @@ export async function round29Check(browser, url, out) {
         await pg.locator(".end-overload").click();
         // CHANGED round 30: the Sun's own end (1.25 s) plays first; the stream (now 1.8 s) after it.
         await pg.waitForTimeout(2200);
-        const streaming = await pg.locator("canvas.exposure-fx").count();
+        // CHANGED 2026-12-25: Exposure is drawn on the battle stage (src/web/battle/phase.ts).
+        const streaming = await pg.evaluate(() => (document.querySelector("canvas.battle-fx")?.style.display === "" ? 1 : 0));
         await pg.screenshot({ path: `${out}/ui-exposure-strike-stream.png` });
         if (streaming !== 1) bad.push(`strike not streaming at 2.2 s (${streaming})`);
       }
