@@ -65,9 +65,13 @@ describe("film sound", () => {
     const f = FILM_SOUND.surface;
     const river = f.beds.find((b) => b.file === "ambient-film-river")!;
     expect(river.from).toBeCloseTo(6.6); // the water starts to run (WATER_AT)
-    expect(river.from + river.fadeIn).toBeCloseTo(10.2); // the camera sets off down the river (RIVER.FLIGHT_AT)
+    expect(river.from + river.fadeIn).toBeLessThan(RIVER.FLIGHT_AT); // all there before the camera sets off down the river
     expect(river.to - river.fadeOut).toBeCloseTo(14.8); // the canyon opens on the sea (RIVER.SEA_AT)
     expect(river.db).toBeLessThan(0);
+    // The sea's own sound does not cover the river: it comes up as the canyon opens.
+    const sea = f.beds.find((b) => b.file === "ambient-film-sea")!;
+    expect(sea.from).toBeGreaterThan(RIVER.FLIGHT_AT);
+    expect(sea.from).toBeLessThan(RIVER.SEA_AT);
   });
   it("the short intro has the end of the main intro's score, its big moment on the burn", () => {
     const b = intro2.intro.burn!;

@@ -103,10 +103,11 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
     skipTo: 18,
     beds: [
       { file: "ambient-film-dust-storm", from: 0, to: 7, db: 0, fadeIn: 0.5, fadeOut: 3.5 }, // the storm, until the sky is clear
-      { file: "ambient-film-sea", from: 5.5, to: EVER, db: 0, fadeIn: 3, fadeOut: 3 },
-      // The river, deep and far back (designer 2026-12-24): it grows as the canyon beds fill, is fullest on the
-      // flight down the river (10.2 - 14.8) and is left behind as the camera climbs over the sea.
-      { file: "ambient-film-river", from: 6.6, to: 19.5, db: -3, fadeIn: 3.6, fadeOut: 4.7 },
+      { file: "ambient-film-sea", from: 12.6, to: EVER, db: 0, fadeIn: 3, fadeOut: 3 },
+      // The river: deep, slow swirls and large bubbles (designer 2026-12-25: the first one could not be heard).
+      // It grows as the canyon beds fill, is fullest on the flight down the river (10.2 - 14.8) and is left behind
+      // as the camera climbs over the sea; the sea's own sound waits for the canyon's mouth, so it does not cover it.
+      { file: "ambient-film-river", from: 6.6, to: 19.5, db: -7, fadeIn: 2.4, fadeOut: 4.7 },
     ],
   },
   starchart: {

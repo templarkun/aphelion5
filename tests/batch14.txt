@@ -2009,6 +2009,8 @@ source: designer 2026-12-24 ("add the sound of water - the deep one, not the hig
 given: Surface Terraform, either score
 then: a deep, slow river is heard far back as the canyon beds fill (from 6.6 s), fullest while the camera flies down the
       river (10.2-14.8 s), fading as it climbs over the sea; no splashing, nothing high-pitched, the score stays in front.
+note: CHANGED 2026-12-25 (designer: "I can't hear any water"): moving water now, slow deep swirls and large round bubbles,
+      plainly heard on the flight; it is all there from 9 s; the sea's own sound begins at 12.6 s, not 5.5 s.
 
 id: T14_FILM_06
 title: Automatic keeps the new films unless a device is far too slow for them
