@@ -34,6 +34,7 @@ import { endOverloadAt, exposureStep } from "./exposureFx.js";
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { PLATE_HALF, plateTexture } from "./plates3d.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
@@ -2740,10 +2741,18 @@ export function FieldView(p: FieldProps) {
       const depthLayers = st === "dark" ? stack(state, p.k).length : st === "occupied" ? stack(state, p.k).length - 1 : 0;
       addDepth(node, cx, cy, size, depthLayers, fill);
       // Selected: a steady thin green rim.
+      const plateTex = plateTexture(fill, st === "cleared" ? 1 : st === "dark" ? 2 : 0, depthLayers, size);
+      if (plateTex) {
+        const sp = new Sprite({ texture: plateTex, anchor: 0.5, x: cx, y: cy });
+        sp.width = sp.height = size * PLATE_HALF * 2;
+        sp.eventMode = "none";
+        node.addChild(sp);
+        if (isSel) g.poly(hexPoints(cx, cy, size * 0.9)).stroke({ width: 2.5, color: 0x00d39e });
+      } else
       g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: fill }).stroke({ width: isSel ? 2.5 : 1.5, color: isSel ? 0x00d39e : 0x000000 });
       g.eventMode = "none";
       node.addChild(g);
-      addDepthNotches(node, cx, cy, size, depthLayers, st === "dark");
+      addDepthNotches(node, cx, cy, size, depthLayers, st === "dark" || !!plateTex);
 
       const label = (text: string, y: number, sz: number, color = 0x1d1d1f, bold = false, dx = 0) => {
         const t = new Text({ text, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, sz), fill: color, fontWeight: bold ? "700" : "400", align: "center" } });
