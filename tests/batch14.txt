@@ -2303,3 +2303,24 @@ given: a device without fast graphics, "Light" films, or the picture fails
 then: the first version (T13_R19_02) plays instead.
 given: the Animations gallery, Intros
 then: the Mission intro and the logo gate, and both first versions, marked "Comparison only".
+
+id: T14_GSND_01
+title: Several versions of every gameplay sound
+source: designer 2026-12-25 ("there still would be enough to place them in rotation (about 3-6 played at random)")
+given: the sound effects' volume above 0
+then: every gameplay sound has at least 3 versions; one is picked at random each time, never the same twice in a row.
+      The list of sounds, with where each is used, is src/web/soundList.ts.
+
+id: T14_GSND_02
+title: Sounds of the setup screens and the Upgrade sheet
+source: designer 2026-12-25 ("generate new sound ... in all missing places in gameplay")
+when: confirm a step
+then: the logo gate's sound starts the moment its doors meet, not before.
+when: add, then remove a Threat column
+then: "Threat added" (louder with each Level), then "Threat removed".
+when: switch an expansion module on, then off
+then: "Module plugged in", then "Module pulled out".
+when: put an Upgrade point into a slot
+then: "Upgrade point" as it lands; if the upgrade is full, "Upgrade online" with the shockwave.
+when: a Trophy flies to the Mission bar
+then: "Trophy" as it lands.

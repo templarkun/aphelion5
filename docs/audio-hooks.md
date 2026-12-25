@@ -321,3 +321,11 @@ Homecoming: `sfx-home-crystal` (1-3) now starts with its hit, 0.4 s after the li
 Designer: no "target secured" in the kills; "some bass sound ... in tasteful amounts". Made here (no credits): `sfx-deep-drop` (three versions: a 90 to 40 Hz fall with a rumble), `sfx-deep-boom` (two: the big hit), `sfx-deep-swell` (a slow rise before it), `sfx-count-lock` (the soft two-note tone as a count goes up; `playKillConfirmed`, in place of the voice, which only Orbital Claim keeps). At most one or two of them a celebration, at its great moments. The 3D mission wins name their sounds in their films (`celebrate/hd/winA.ts`, `winB.ts`, `winC.ts`: `sounds`), all of them sounds approved in the outros.
 
 The 8 Salvage milestones in 3D (the same day) use no new files: approved sounds by name (`playCelebrationSound` in `celebrate/hd/salvageA.ts`, `salvageB.ts`), with one or two of the deep notes each.
+
+### The gameplay's sounds (2026-12-25)
+
+Designer: "generate new sounds ... in all missing places in gameplay", "more variants for me to pick from", "about 3-6 played at random". The list of all of them, with where each is used, is `src/web/soundList.ts`. 519 takes made with `eleven_text_to_sound_v3` (about 1,070 credits), measured (start, loudness on a small speaker, shrill top, crackle, clean end), levelled to one loudness; the best 4 to 6 of each are in the game, 184 more are spares on the listening page (https://claude.ai/artifact/RGhWbP17Fvsrvns3oumrxd). Everything in project files `audio/gameplay-batch-25/`: `all-takes.zip`, `takes.json` (take -> its prompt), `map.json` (take -> file in the game), `spare.json` (spare on the page -> take).
+
+What made good prompts: name the thing and the moment first; "warm synth", "mid-range", "close, clear", "deep bass", "starts at once", "no hiss". "Soft", "muted" and "gentle" came out nearly silent or shrill; "low" or "sub-bass" alone came out as rumble a tablet cannot play.
+
+Files: a master `art/sfx-<name>.mp3`, `-2` ...; small copies of the listed sounds go to `art/audio/game/` and travel in packs, one per group of the list (`npm run build:packs`; `npm run build:audio` does both). A pack is one file on the published page, so a changed sound means publishing its pack only.
