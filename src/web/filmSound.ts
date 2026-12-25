@@ -104,6 +104,8 @@ export const FILM_SOUND: Record<FilmSoundId, FilmSound> = {
     beds: [
       { file: "ambient-film-dust-storm", from: 0, to: 7, db: 0, fadeIn: 0.5, fadeOut: 3.5 }, // the storm, until the sky is clear
       { file: "ambient-film-sea", from: 12.6, to: EVER, db: 0, fadeIn: 3, fadeOut: 3 },
+      // The rain, big soft drops (designer 2026-12-25), exactly while it is on screen (RAIN in surface/timeline.ts).
+      { file: "ambient-film-rain", from: 3.7, to: 8, db: -10, fadeIn: 1.2, fadeOut: 1.9 },
       // The river: deep, slow swirls and large bubbles (designer 2026-12-25: the first one could not be heard).
       // It grows as the canyon beds fill, is fullest on the flight down the river (10.2 - 14.8) and is left behind
       // as the camera climbs over the sea; the sea's own sound waits for the canyon's mouth, so it does not cover it.

@@ -8,6 +8,7 @@ import { CLAIM } from "../../src/web/outro/orbital/claim.js";
 import { DAWN } from "../../src/web/outro/terraformer2/dawn.js";
 import { HOMEWARD } from "../../src/web/outro/victory/homecoming/times.js";
 import { RIVER } from "../../src/web/outro/surface/river.js";
+import { RAIN } from "../../src/web/outro/surface/timeline.js";
 import { LEAD, LEAP } from "../../src/web/outro/victory/starchart/leap.js";
 import { SIGNAL, WITHDRAW } from "../../src/web/outro/loss/timeline.js";
 import { CHART, FORGE, VOID } from "../../src/web/outro/victory/timeline.js";
@@ -72,6 +73,13 @@ describe("film sound", () => {
     const sea = f.beds.find((b) => b.file === "ambient-film-sea")!;
     expect(sea.from).toBeGreaterThan(RIVER.FLIGHT_AT);
     expect(sea.from).toBeLessThan(RIVER.SEA_AT);
+  });
+  it("Surface Terraform's rain is heard while it is on screen", () => {
+    const rain = FILM_SOUND.surface.beds.find((b) => b.file === "ambient-film-rain")!;
+    expect(SOUNDS["ambient-film-rain"]).toHaveLength(1);
+    expect(rain.from).toBeCloseTo(RAIN[0]);
+    expect(rain.from + rain.fadeIn).toBeCloseTo(RAIN[1]);
+    expect(rain.to).toBeCloseTo(RAIN[2]);
   });
   it("the short intro has the end of the main intro's score, its big moment on the burn", () => {
     const b = intro2.intro.burn!;

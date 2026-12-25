@@ -2012,6 +2012,13 @@ then: a deep, slow river is heard far back as the canyon beds fill (from 6.6 s),
 note: CHANGED 2026-12-25 (designer: "I can't hear any water"): moving water now, slow deep swirls and large round bubbles,
       plainly heard on the flight; it is all there from 9 s; the sea's own sound begins at 12.6 s, not 5.5 s.
 
+id: T14_FSND_12
+title: Surface Terraform: the rain is heard
+source: designer 2026-12-25 ("we forgot the rain sound. Can you add it")
+given: Surface Terraform, either score
+then: big soft drops are heard while it rains on screen: they come in at 3.7 s, are all there from 4.9 s, and thin out
+      from 6.1 s until 8 s, as the river takes over; no hiss, no crackle; the river (T14_FSND_11, approved) is unchanged.
+
 id: T14_FILM_06
 title: Automatic keeps the new films unless a device is far too slow for them
 source: designer 2026-12-24 ("one time iPad showed me the old intro. You should lower the cutoff threshold ... Even with just
