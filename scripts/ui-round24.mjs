@@ -88,7 +88,7 @@ export async function round24Check(browser, url, out) {
       await paste(pg, `${out}/seen-save.json`);
       await pg.mouse.move(5, 5);
       await pg.waitForTimeout(500);
-      shots[look] = (await pg.locator(".field canvas").screenshot({ path: `${out}/ui-next-${look}.png` })).toString("base64");
+      shots[look] = (await pg.locator(".field canvas:not(.phase-sky)").screenshot({ path: `${out}/ui-next-${look}.png` })).toString("base64");
       await pg.close();
     }
     // Pressed in the Menu and kept.

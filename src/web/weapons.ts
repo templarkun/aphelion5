@@ -50,7 +50,7 @@ export function lookFor(src: Source, kind: "hit" | "move" | "look"): Look {
   return src.colour === "Yellow" ? "bolt" : src.colour === "Red" ? "beam" : "field";
 }
 
-const colourOf = (src: Source, look: Look): string => {
+export const colourOf = (src: Source, look: Look): string => {
   if (src.what === "module") return COLOUR[src.colour ?? ""] ?? "#ffffff";
   if (look === "rail") return "#7af4ff";
   if (look === "missile") return "#ffb347";

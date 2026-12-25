@@ -56,7 +56,49 @@ try {
   const cards = await pg.$$eval("[data-anim-play]", (els) => els.map((e) => ({ id: e.dataset.animPlay, kind: e.dataset.kind, shots: e.dataset.shots.split(",").map(Number) })));
   const todo = cards.filter((c) => (only.length ? only.includes(c.id) : all || !existsSync(join(OUT, `${c.id}-1.webp`))));
   console.log(`Gallery: ${cards.length} cards, ${todo.length} to picture.`);
+  /**
+   * A gameplay effect (battle/): its clock is stepped by hand to each moment, so the picture is the same on
+   * any machine; cut out round the middle of the action (an attack from a button: the whole page).
+   */
+  const effect = async (c) => {
+    await pg.setViewportSize({ width: 1200, height: 860 });
+    await pg.evaluate(() => (window.__fxClock = 1000));
+    await pg.locator(`[data-anim-play="${c.id}"]`).evaluate((e) => e.click());
+    await pg.waitForSelector('.fx-preview .field[data-anim="1"]', { timeout: 30000 });
+    const mid = await pg.evaluate(() => {
+      const f = document.querySelector(".fx-preview .field");
+      const r = f.getBoundingClientRect();
+      const [x, y] = JSON.parse(f.dataset.sectors)["0,1"];
+      return { x: r.left + x, y: r.top + y, s: Number(f.dataset.tile) / 2, all: Boolean(document.querySelector(".fx-pv-panel")) };
+    });
+    const w = Math.min(1200, mid.all ? 1200 : mid.s * 8.6);
+    const h = w / 1.6;
+    const clip = { x: Math.min(1200 - w, Math.max(0, mid.x - w / 2)), y: Math.min(860 - h, Math.max(0, mid.y - h / 2)), width: w, height: h };
+    let t = 0;
+    for (let i = 0; i < c.shots.length; i++) {
+      while (t < c.shots[i] - 1e-6) {
+        t = Math.min(c.shots[i], t + 0.08);
+        await pg.evaluate((now) => new Promise((r) => ((window.__fxClock = now), requestAnimationFrame(() => requestAnimationFrame(r)))), 1000 + t * 1000);
+      }
+      await picture(c.id, i + 1, { clip });
+    }
+    await pg.evaluate(() => (window.__fxClock = undefined));
+    await pg.click("[data-action=effect-close]");
+    await pg.setViewportSize({ width: 960, height: 600 });
+  };
+  const picture = async (id, n, o = {}) => {
+    const png = join(tmp, `${id}-${n}.png`);
+    writeFileSync(png, await pg.screenshot({ type: "png", ...o }));
+    const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=320:200:flags=lanczos", "-quality", "62", join(OUT, `${id}-${n}.webp`)]);
+    if (r.status !== 0) throw new Error(`ffmpeg failed for ${id}: ${r.stderr}`);
+  };
   for (const c of todo) {
+    if (c.kind === "effect") {
+      await effect(c);
+      made++;
+      console.log(`  ${c.id}: ${c.shots.join(", ")} s`);
+      continue;
+    }
     await open();
     const card = pg.locator(`[data-anim-play="${c.id}"]`);
     const press = async () => {
@@ -91,10 +133,7 @@ try {
         await pg.waitForTimeout(kill ? 500 : 1200);
       }
       if (!held && wait > 0) await pg.waitForTimeout(wait);
-      const png = join(tmp, `${c.id}-${i + 1}.png`);
-      writeFileSync(png, await pg.screenshot({ type: "png" }));
-      const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=320:200:flags=lanczos", "-quality", "62", join(OUT, `${c.id}-${i + 1}.webp`)]);
-      if (r.status !== 0) throw new Error(`ffmpeg failed for ${c.id}: ${r.stderr}`);
+      await picture(c.id, i + 1);
     }
     if (held) await pg.evaluate(() => ["aphelion5.introAt", "aphelion5.outroAt", "aphelion5.killAt", "aphelion5.gateAt", "aphelion5.deployAt", "aphelion5.arrivalPick"].forEach((k) => localStorage.removeItem(k)));
     made++;

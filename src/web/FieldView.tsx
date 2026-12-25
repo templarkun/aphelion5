@@ -18,6 +18,9 @@
  */
 
 // PixiJS without eval(): the published page (and app wrappers) may forbid it.
+import { ENERGY, comet, dropScene, heatFlow, meltdown, overhaul, struck } from "./battle/house.js";
+import { exposureScene, overloadScene } from "./battle/phase.js";
+import { Glows } from "./glows.js";
 import { onResting, poke, startResting } from "./idle.js";
 import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Matrix, PerspectiveMesh, Rectangle, RenderTexture, Sprite, Text, Texture } from "pixi.js";
@@ -29,13 +32,13 @@ import type { Answer } from "../engine/questions.js";
 import type { GameState, TileId } from "../engine/state.js";
 import { arrowSides, fromKey } from "../geometry/hex.js";
 import { type NodeLook, Player, type Step, easeInOut, easeOut, parallel } from "./anim.js";
-import { type ShotLook, type Source, type Target, UNIT_SHOT, edgeOf, fireGlow, shotStep, weaponStep } from "./weapons.js";
-import { endOverloadAt, exposureStep } from "./exposureFx.js";
+import { type ShotLook, type Source, type Target, UNIT_SHOT, edgeOf, fireGlow, colourOf, lookFor, shotStep, weaponStep, sourceElement } from "./weapons.js";
+import { type FiredLook, attackScene, shotScene } from "./battle/shots.js";
+import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposureFx.js";
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
-import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
@@ -43,6 +46,7 @@ import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenSte
 import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf } from "./features.js";
 import { PlasmaWave } from "./plasmaFx.js";
+import { PhaseSky } from "./phaseSky.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
 import { type SalvageMark, killOf, oneKillShort, oneMarkShort, salvageMarkOf } from "./celebrate/detect.js";
@@ -50,6 +54,14 @@ import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
 import { type BoardShot, field3d, type KillTarget, sharpen, wreckLabel } from "./celebrate/closeup.js";
 import { warmKills } from "./celebrate/hd/play.js";
 import { killStepFor } from "./celebrate/kills.js";
+import { fxNow } from "./battle/clock.js";
+import type { BattleEnv } from "./battle/fx.js";
+import { TilePictures } from "./battle/pictures.js";
+import type { Actor } from "./battle/scene.js";
+import { type Battle, type Pic, battleNow, giveUpBattle, warmBattle } from "./battle/stage.js";
+import { destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "./battle/acts.js";
+import { alertScene, fizzleScene, fuseScene, revealScene } from "./battle/units.js";
+import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { sfx } from "./sound.js";
 import { musicTrigger, omegaSting } from "./music.js";
 
@@ -1024,10 +1036,12 @@ export function FieldView(p: FieldProps) {
   const [, bumpFeatures] = useState(0);
   useEffect(() => onFeatures(() => bumpFeatures((x) => x + 1)), []);
   const player = useRef(new Player());
+  /** Pictures of this answer's tiles for the gameplay effects (src/web/battle/). */
+  const pics = useRef(new TilePictures());
   /** The empty slots under the sectors are hidden while a Gamma kill tilts the board (it draws its own). */
   const hideSlots = useRef(false);
   const slotsRef = useRef<Graphics | undefined>(undefined);
-  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
+  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
   const geo = useRef({ size: 40 });
@@ -1041,6 +1055,8 @@ export function FieldView(p: FieldProps) {
   const stillRef = useRef(false);
   const corona = useRef<PlasmaWave | undefined>(undefined);
   const partner = useRef<EdgePartner | undefined>(undefined);
+  /** The space round the board while an Overload lasts (phaseSky.ts). */
+  const sky = useRef<PhaseSky | undefined>(undefined);
   const lastState = useRef<GameState | undefined>(undefined);
   const drag = useRef<DragState | undefined>(undefined);
   const press = useRef<{ k: string | undefined; unit: TileId | undefined; x: number; y: number; touch: boolean; held: boolean } | undefined>(undefined);
@@ -1083,6 +1099,7 @@ export function FieldView(p: FieldProps) {
     applyMotion();
     const offMotion = onMotion(applyMotion);
     let offRest = () => {};
+    let offBattle = () => {};
     const stopResting = startResting(() => playing.current);
     const offTilt = onTiltHold(wake);
     void a.init({ antialias: true, backgroundAlpha: 0, resizeTo: host.current!, autoDensity: true, resolution: window.devicePixelRatio || 1 }).then(() => {
@@ -1099,6 +1116,7 @@ export function FieldView(p: FieldProps) {
       edge.eventMode = "none";
       const glow = new Graphics();
       glow.eventMode = "none";
+      const lights = new Glows();
       const fx = new Container();
       fx.eventMode = "none";
       const dl = new Container();
@@ -1115,12 +1133,13 @@ export function FieldView(p: FieldProps) {
       // The mission celebrations draw on top of everything, in screen pixels (designer 2026-11-20).
       const celebrate = new Container();
       celebrate.eventMode = "none";
-      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, glow, fx, dl, celebrate);
+      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, glow, fx, dl, celebrate);
       lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
-      layers.current = { under, root, aura, edge, glow, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
+      layers.current = { under, root, aura, edge, glow, lights, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
       draw();
       a.ticker.add(frame);
+      offBattle = warmBattle();
       // Resting (idle.ts): no touch for a while and nothing playing: draw the Field once more, then stop.
       offRest = onResting((r) => {
         if (!ready.current) return;
@@ -1144,6 +1163,7 @@ export function FieldView(p: FieldProps) {
       wake();
       if (!player.current.busy) return;
       if (!player.current.tap()) return;
+      battleNow()?.clear();
       // Put every tile back in place now, and render, before this same tap is matched to a tile.
       frame();
       if (ready.current) app.current?.render();
@@ -1165,6 +1185,11 @@ export function FieldView(p: FieldProps) {
       gone = true;
       offMotion();
       offRest();
+      offBattle();
+      sky.current?.destroy();
+      sky.current = undefined;
+      battleNow()?.wipe();
+      pics.current.clear();
       stopResting();
       offTilt();
       setTilt(0);
@@ -1186,6 +1211,7 @@ export function FieldView(p: FieldProps) {
     if (p.skipAll === skipped.current) return;
     skipped.current = p.skipAll;
     player.current.skip();
+    battleNow()?.clear();
     frame();
     if (ready.current) app.current?.render();
   }, [p.skipAll]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1510,6 +1536,8 @@ export function FieldView(p: FieldProps) {
         // Kept on screen (a long H7 chip near the right edge).
         const half = chip.offsetWidth / 2 + 6;
         a.x = Math.max(half, Math.min(window.innerWidth - half, a.x));
+        const st = battle3d();
+        if (st) heatFlow(st, { x: el ? el.left + el.width / 2 : a.x, y: a.y - 6 }, amount, gain, amount * 7 + (gain ? 3 : 0) + (performance.now() % 91));
       },
       frame: (p) => {
         if (!chip) return;
@@ -1521,8 +1549,14 @@ export function FieldView(p: FieldProps) {
     };
   }
 
+  /** The gameplay effects' stage where it is ready to draw (battle/stage.ts), and nothing asks for calm. */
+  function battle3d(): Battle | undefined {
+    const st = battleNow();
+    return st && !stillRef.current && player.current.speed !== 0 ? st : undefined;
+  }
+
   /** H7 Meltdown happens: a card over the Field says why and what follows. */
-  function meltdownStep(bots: number): Step {
+  function meltdownStep(bots: number, at: string[] = [], env?: BattleEnv): Step {
     let card: HTMLDivElement | undefined;
     return {
       ms: 3200,
@@ -1531,6 +1565,12 @@ export function FieldView(p: FieldProps) {
         card.className = "meltdown-card";
         card.innerHTML = `<b>Meltdown</b><span>No Heat token left to prevent it (H7).</span><span>1 damage to every Bot (${bots}), then you gain ${bots} Heat and your Flagship takes ${bots + 1} damage.</span>`;
         host.current?.appendChild(card);
+        sfx("deep-swell", { volume: 0.8 });
+        sfx("deep-drop", { delay: 0.35, volume: 0.8 });
+        if (env) {
+          card.classList.add("lit");
+          meltdown(env, { rect: () => host.current?.getBoundingClientRect(), bots: at, seed: bots + 3, s: 3.2, words: () => card?.getBoundingClientRect() });
+        }
       },
       frame: (p) => {
         if (!card) return;
@@ -1545,7 +1585,7 @@ export function FieldView(p: FieldProps) {
   function zoomBoard(z: number, x: number, y: number): void {
     const L = layers.current;
     if (!L) return;
-    for (const c of [L.root, L.aura, L.glow, L.fx]) {
+    for (const c of [L.root, L.aura, L.lights.view, L.glow, L.fx]) {
       c.scale.set(z);
       c.position.set(x, y);
     }
@@ -1559,6 +1599,42 @@ export function FieldView(p: FieldProps) {
       badgeTextures.set(unitId, tex);
     }
     return tex;
+  }
+
+  /** Pictures of tiles as they lie flat, whatever an animation is doing with them (the effects' plates). */
+  function pictureOf(target: string | Container): { canvas: HTMLCanvasElement; half: number } | undefined {
+    const a = app.current;
+    const size = geo.current.size;
+    const n = typeof target === "string" ? nodes.current.get(target) : undefined;
+    const node = typeof target === "string" ? n?.node : target;
+    if (!a || !node || node.destroyed) return undefined;
+    // A little more than the tile: its side wall hangs below it.
+    const half = size * 1.2;
+    const res = Math.min(3, (window.devicePixelRatio || 1) * 1.2);
+    const w = { alpha: node.alpha, sx: node.scale.x, sy: node.scale.y, r: node.rotation, visible: node.visible };
+    sharpen(node, Math.ceil(res));
+    node.alpha = 1;
+    node.scale.set(1);
+    node.rotation = 0;
+    node.visible = true;
+    const canvas = a.renderer.extract.canvas({ target: node, frame: new Rectangle((n?.cx ?? 0) - half, (n?.cy ?? 0) - half, 2 * half, 2 * half), resolution: res, clearColor: "#00000000" }) as HTMLCanvasElement;
+    node.alpha = w.alpha;
+    node.scale.set(w.sx, w.sy);
+    node.rotation = w.r;
+    node.visible = w.visible;
+    return { canvas, half: half / size };
+  }
+  /** What the gameplay effects need of the Field; undefined where their first versions play. */
+  function battleEnv(): BattleEnv | undefined {
+    const st = battleNow();
+    if (!st) return undefined;
+    const spot = (k: string) => {
+      const r = host.current?.getBoundingClientRect();
+      const n = nodes.current.get(k);
+      const at = place(k) ?? { x: n?.cx ?? -9999, y: n?.cy ?? -9999, s: geo.current.size, f: 1 };
+      return { x: (r?.left ?? 0) + at.x, y: (r?.top ?? 0) + at.y, s: at.s, f: at.f };
+    };
+    return { st, at: spot, keys: () => [...nodes.current.keys()], face: (k) => pics.current.now(k, pictureOf), was: (k) => pics.current.was(k) };
   }
 
   /** The board's picture for a high-detail kill (celebrate/hd): all of it as it is after the kill, and the unit's tile as before. */
@@ -1669,6 +1745,8 @@ export function FieldView(p: FieldProps) {
 
   function stepsFor(events: GameEvent[], s: GameState, before?: GameState): Step[] {
     const fx = layers.current!.fx;
+    // The gameplay effects in 3D and particles (src/web/battle/); undefined: their first versions below.
+    const B = battleEnv();
     const size = () => geo.current.size;
     const isTop = (k: string, id: TileId) => topTileId(s, k) === id && sectorState(s, k) === "occupied";
     const out: Step[] = [];
@@ -1678,6 +1756,21 @@ export function FieldView(p: FieldProps) {
      * Not for units that appear or move in these events (their own steps show them).
      */
     const standIns = new Map<TileId, Container>();
+    /** Its own tile as it lay there before this answer, as a stand-in (with the new effects). */
+    const lastSeen = (id: TileId, k: string): Container | undefined => (B && before && topTileId(before, k) === id && sectorState(before, k) === "occupied" ? asBefore(k) : undefined);
+    /** A sector's top tile as it lay there before this answer, face up or down. */
+    const asBefore = (k: string): Container | undefined => {
+      const shot = pics.current.shot(k);
+      if (!shot) return undefined;
+      const c = new Container();
+      const tex = Texture.from(shot.canvas, true);
+      const sp = new Sprite(tex);
+      sp.once("destroyed", () => tex.destroy(true));
+      sp.anchor.set(0.5);
+      sp.width = sp.height = 2 * shot.half * size();
+      c.addChild(sp);
+      return c;
+    };
     // The kill celebration (designer 2026-11-20): the destroyed event that reaches the Eliminate objective's number.
     const P0 = props.current;
     const kill = P0.seed !== undefined ? killOf(P0.data, before, events, P0.seed, P0.killPiece) : undefined;
@@ -1689,7 +1782,7 @@ export function FieldView(p: FieldProps) {
         .slice(0, idx)
         .some((x) => ((x.kind === "revealed" || x.kind === "moved" || x.kind === "attack") && x.tile === e.tile) || (x.kind === "swapped" && (x.a === e.tile || x.b === e.tile)));
       if (shown) return;
-      const g = ghost(e.type, e.unitId);
+      const g = lastSeen(e.tile, e.sector) ?? ghost(e.type, e.unitId);
       const c = centre(e.sector);
       g.position.set(c.x, c.y);
       fx.addChild(g);
@@ -1735,9 +1828,70 @@ export function FieldView(p: FieldProps) {
       return g;
     }
 
+    /** A unit as an effect sees it: its own tile on the board, or its stand-in once it has left. */
+    const actorOf = (id: TileId, sector: string, type: string, unitId: string): Actor & { pic: () => Pic | undefined; here: boolean } => {
+      const here = isTop(sector, id);
+      return {
+        here,
+        move: (look, dx, dy, scale = 1) => {
+          const g = here ? undefined : standIns.get(id);
+          if (g && !g.destroyed) {
+            const c = centre(sector);
+            g.position.set(c.x + dx, c.y + dy);
+            g.scale.set(scale);
+          } else if (here) {
+            const l = look(sector);
+            l.dx += dx;
+            l.dy += dy;
+            l.scale *= scale;
+          }
+        },
+        hide: (look) => {
+          const g = here ? undefined : standIns.get(id);
+          if (g && !g.destroyed) g.visible = false;
+          else if (here) look(sector).hide = true;
+        },
+        pic: () => {
+          if (here) return pics.current.now(sector, pictureOf);
+          if (before && topTileId(before, sector) === id && sectorState(before, sector) === "occupied") {
+            const p = pics.current.was(sector);
+            if (p) return p;
+          }
+          return pics.current.unit(unitId, () => {
+            const g = ghost(type, unitId);
+            const p = pictureOf(g);
+            g.destroy({ children: true });
+            return p;
+          });
+        },
+      };
+    };
+
     /** The tile flips; Flares and Omega units charge up first; then each type's own burst (not Bots). */
     function revealSteps(e: GameEvent & { kind: "revealed" }): Step[] {
       const real = isTop(e.sector, e.tile);
+      if (B) {
+        const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
+        const step = revealScene(B, {
+          type: e.type,
+          sector: e.sector,
+          front: actor.pic,
+          back: () => pics.current.was(e.sector) ?? pics.current.dark(before, [...nodes.current.keys()], pictureOf),
+          more: stack(s, e.sector).length > (real ? 1 : 0),
+          actor,
+          seed: e.seq,
+        });
+        // Its sound falls on the moment the tile comes up.
+        const st = withSfx({ ...step, hides: real ? [e.sector] : [] }, e.type === "Omega" ? "reveal-omega" : "reveal");
+        if (e.type === "Omega" || e.type === "Sentinel") {
+          const f0 = st.start;
+          st.start = () => {
+            musicTrigger(e.type === "Omega" ? "omega-reveal" : "sentinel-reveal");
+            f0?.();
+          };
+        }
+        return [st];
+      }
       const back = new Container();
       back.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
       const g = real ? undefined : ghost(e.type, e.unitId);
@@ -1807,6 +1961,22 @@ export function FieldView(p: FieldProps) {
 
     /** A hit lands: the tile shakes, a flash and the damage number (a Barrier: its field shatters). */
     function hitStep(e: GameEvent & { kind: "hit" }, quick = false): Step {
+      if (B) {
+        const step = hitScene(B, {
+          sector: e.sector,
+          type: e.type,
+          amount: e.amount,
+          damage: e.damage,
+          shields: e.shields,
+          stopped: e.stopped !== undefined,
+          actor: actorOf(e.tile, e.sector, e.type, e.unitId),
+          quick,
+          from: cameFrom(e),
+          shot: shotAt.has(e.tile),
+          seed: e.seq,
+        });
+        return withSfx(step, e.stopped || (e.damage === 0 && e.shields > 0) ? "shield-block" : "hit");
+      }
       return withSfx(hitLook(e, quick), e.stopped || (e.damage === 0 && e.shields > 0) ? "shield-block" : "hit");
     }
     function hitLook(e: GameEvent & { kind: "hit" }, quick: boolean): Step {
@@ -1868,6 +2038,12 @@ export function FieldView(p: FieldProps) {
      */
     function activatedStep(e: GameEvent & { kind: "activated" }): Step | undefined {
       const drain = e.type === "Gyro" && e.how === "drain";
+      if (B) {
+        const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
+        const omega = e.type === "Omega" && !e.wreck;
+        const st = alertScene(B, { type: e.type, sector: e.sector, how: e.how, wreck: e.wreck === true, actor, leaves: drain && !actor.here, pic: actor.pic, seed: e.seq });
+        return omega ? withSfx(st, "deep-drop", { volume: 0.5 }) : st;
+      }
       if (e.type !== "Sleeper" && !drain) return undefined;
       const fxg = new Graphics();
       const real = isTop(e.sector, e.tile);
@@ -1915,6 +2091,11 @@ export function FieldView(p: FieldProps) {
       return st;
     }
     function destroyLook(e: GameEvent & { kind: "destroyed" }): Step {
+      if (B) {
+        const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
+        if (e.wreck) return wreckScene(B, { sector: e.sector, actor, seed: e.seq });
+        return destroyScene(B, { sector: e.sector, type: e.type, pic: actor.pic, seed: e.seq, start: () => dropStandIn(e.tile), end: () => dropStandIn(e.tile) });
+      }
       if (e.wreck) {
         const dim = new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x1d1d1f });
         const stamp = new Text({ text: "WRECK", style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(12, size() * 0.3), fill: 0xffffff, fontWeight: "900", stroke: { color: 0x9b1c1c, width: 4 } } });
@@ -2034,6 +2215,15 @@ export function FieldView(p: FieldProps) {
       const look = type ? UNIT_SHOT[type] : undefined;
       return look && sector ? { ...look, sector } : undefined;
     };
+    /** Where what hit a unit came from, on the page (it is knocked the other way). */
+    const cameFrom = (e: GameEvent & { kind: "hit" }): { x: number; y: number } | undefined => {
+      const to = onPage(e.sector)();
+      const used = from(e.rule);
+      if (used && to) return edgeOf(sourceElement(used), to);
+      const k = unitOfRule(e.rule)?.sector ?? events.find((x) => x.kind === "attack" && x.target === e.tile && x.seq < e.seq && x.seq > e.seq - 6);
+      const at = typeof k === "string" ? k : k?.kind === "attack" ? k.from : undefined;
+      return at && at !== e.sector ? pagePt(at) : undefined;
+    };
     /** The last Fuse token to go off up to event i (a Mortar's hit comes an answer later). */
     const lastFuse = (i: number) => {
       for (let j = i; j >= 0; j--) {
@@ -2047,13 +2237,57 @@ export function FieldView(p: FieldProps) {
     const heatBar = (t: Target) => edgeOf(document.querySelector("[data-heat]"), t);
     /** From high above the target: the shells of a bombing. */
     const sky = (k: number) => (t: Target) => ({ x: t.x + t.size * (0.6 + 0.3 * Math.sin(k * 2.3)), y: Math.max(-20, t.y - window.innerHeight * 0.55) });
+    /** A shot from a place on the page to a sector: the new one, or its first version. Hits that follow one do not burst twice. */
+    const shotAt = new Set<TileId>();
+    type ShotMore = { onStart?: () => void; seed?: number; many?: boolean };
+    function fire(look: ShotLook, colour: string, start: (t: Target) => { x: number; y: number } | undefined, k: string, e?: GameEvent & { kind: "hit" }, o: ShotMore = {}): Step {
+      if (!B || look === "fuse") return shotStep(look, colour, start, onPage(k), o);
+      return fire3d(look, colour, start, k, e, o);
+    }
+    function fire3d(look: FiredLook, colour: string, start: (t: Target) => { x: number; y: number } | undefined, k: string, e?: GameEvent & { kind: "hit" }, o: ShotMore = {}): Step {
+      if (e) shotAt.add(e.tile);
+      return shotScene(B!, look, {
+        from: (t) => start({ x: t.x, y: t.y, size: t.s }),
+        to: () => B!.at(k),
+        seed: (o.seed ?? 0) + (e?.seq ?? events[0]?.seq ?? 1),
+        colour,
+        held: e !== undefined && (e.stopped !== undefined || (e.damage === 0 && e.shields > 0)),
+        ...(o.many ? { many: true } : {}),
+        ...(o.onStart ? { onStart: o.onStart } : {}),
+      });
+    }
+    /** A Bay, Order or Module fires, takes hold or looks. */
+    function weapon(used: Source, kind: "hit" | "move" | "look", k: string, e?: GameEvent & { kind: "hit" }): Step {
+      const look = lookFor(used, kind);
+      if (!B || look === "fuse") return weaponStep(used, kind, onPage(k));
+      return fire3d(look, colourOf(used, look), (t) => edgeOf(sourceElement(used), t), k, e, { onStart: () => fireGlow(used) });
+    }
     const BOMB: Record<string, string> = { bay: "#7af4ff", order: "#ffb347", Yellow: "#f2c230", Red: "#ff4d3d", Blue: "#3d8bff" };
+
+    /** Units about to be moved stay drawn on the sectors they are still on while the step plays (new effects). */
+    function standing(step: Step, units: [TileId, string][], to?: string): Step {
+      const kept = units.flatMap(([id, k]) => {
+        const g = standIns.has(id) ? undefined : lastSeen(id, k);
+        return g ? [{ g, k }] : [];
+      });
+      // Where it will go lies as it did.
+      const there = B && to !== undefined ? asBefore(to) : undefined;
+      if (there) kept.push({ g: there, k: to! });
+      if (!kept.length) return step;
+      const hold: Step = {
+        ms: step.ms,
+        start: () => kept.forEach((x) => fx.addChild(x.g)),
+        frame: () => kept.forEach((x) => x.g.position.set(centre(x.k).x, centre(x.k).y)),
+        end: () => kept.forEach((x) => x.g.destroy({ children: true })),
+      };
+      return parallel([hold, step]);
+    }
 
     /** While shots fly, units they will destroy (already gone from the board) stay shown where they are. */
     function holding(step: Step, hits: (GameEvent & { kind: "hit" })[]): Step {
       const gone = hits.filter((h) => !isTop(h.sector, h.tile) && !standIns.has(h.tile));
       if (!gone.length) return step;
-      const ghosts = gone.map((h) => ({ h, g: ghost(h.type, h.unitId) }));
+      const ghosts = gone.map((h) => ({ h, g: lastSeen(h.tile, h.sector) ?? ghost(h.type, h.unitId) }));
       const hold: Step = {
         ms: step.ms,
         start: () => ghosts.forEach((x) => fx.addChild(x.g)),
@@ -2065,37 +2299,36 @@ export function FieldView(p: FieldProps) {
 
     /** The shot before a single hit, by what dealt it (designer 2026-11-09: each source its own look). */
     function oneShot(e: GameEvent & { kind: "hit" }): Step | undefined {
-      const to = onPage(e.sector);
       const used = from(e.rule);
-      if (used) return withSfx(weaponStep(used, "hit", to), "laser");
+      if (used) return withSfx(weapon(used, "hit", e.sector, e), "laser");
       if (e.rule === "H5") {
-        const ray = shotStep("heat", "#ff7a2f", heatBar, to);
+        const ray = fire("heat", "#ff7a2f", heatBar, e.sector, e);
         const chip = heatChip;
         heatChip = undefined;
         return chip ? parallel([chip, ray]) : ray;
       }
-      if (e.rule === "H7") return shotStep("bomb", "#ff6a2a", sky(0), to);
+      if (e.rule === "H7") return fire("bomb", "#ff6a2a", sky(0), e.sector, e);
       if (e.rule === "6.6") {
         const f = lastFuse(events.indexOf(e));
-        if (f?.fuse === "mortar") return shotStep("lob", "#ff4a3a", () => pagePt(f.sector), to);
-        return shotStep("fuse", "#ff3b2f", (t) => t, to);
+        if (f?.fuse === "mortar") return fire("lob", "#ff4a3a", () => pagePt(f.sector), e.sector, e);
+        // (With the new effects a Tick's blast is its own scene, just before.)
+        return B ? undefined : shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector));
       }
       const u = unitOfRule(e.rule);
-      if (u && u.sector !== e.sector) return shotStep(u.look, u.colour, () => pagePt(u.sector), to);
+      if (u && u.sector !== e.sector) return fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e);
       return undefined;
     }
 
     /** One of the shots of an effect on "all" units: shells from above for Bays, Orders and Modules; a unit's own look from it. */
     function areaShot(e: GameEvent & { kind: "hit" }, k: number): Step | undefined {
-      const to = onPage(e.sector);
       const used = from(e.rule);
       if (used) {
         const colour = BOMB[used.what === "module" ? (used.colour ?? "") : used.what] ?? "#ffffff";
-        return withSfx(shotStep("bomb", used.rule === "V1_BAY1" ? "#ff5a5a" : colour, sky(k), to, k === 0 ? { onStart: () => fireGlow(used) } : {}), "laser");
+        return withSfx(fire("bomb", used.rule === "V1_BAY1" ? "#ff5a5a" : colour, sky(k), e.sector, e, { many: true, ...(k === 0 ? { onStart: () => fireGlow(used) } : {}) }), "laser");
       }
-      if (e.rule === "H7") return shotStep("bomb", "#ff6a2a", sky(k), to);
+      if (e.rule === "H7") return fire("bomb", "#ff6a2a", sky(k), e.sector, e, { many: true });
       const u = unitOfRule(e.rule);
-      if (u && u.sector !== e.sector) return shotStep(u.look, u.colour, () => pagePt(u.sector), to, { seed: k * 7 + 1 });
+      if (u && u.sector !== e.sector) return fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e, { seed: k * 7 + 1, many: true });
       return undefined;
     }
 
@@ -2114,12 +2347,27 @@ export function FieldView(p: FieldProps) {
         void el.offsetWidth;
         el.classList.add("fx-shake");
         window.setTimeout(() => el.classList.remove("fx-shake"), 600);
+        const e0 = events[i];
+        if (B) struck(B.st, el.getBoundingClientRect(), (e0?.seq ?? i) % 997, e0?.kind === "flagship" ? e0.amount : 1);
       };
+      const shot = (look: ShotLook, colour: string, start: (t: Target) => { x: number; y: number } | undefined): Step =>
+        !B || look === "fuse"
+          ? shotStep(look, colour, start, to, { onHit: shake })
+          : shotScene(B, look, {
+              from: (t) => start({ x: t.x, y: t.y, size: t.s }),
+              to: () => {
+                const t = to();
+                return t && { x: t.x, y: t.y, s: Math.max(t.size, B.at(Object.keys(s.field)[0]!).s * 0.8), f: 1 };
+              },
+              seed: events[i]?.seq ?? i,
+              colour,
+              onHit: shake,
+            });
       const f = rule === "6.6" ? lastFuse(i) : undefined;
-      if (f) return shotStep("void", "#ff3b3b", () => pagePt(f.sector), to, { onHit: shake });
-      if (rule === "H7") return shotStep("heat", "#ff7a2f", heatBar, to, { onHit: shake });
+      if (f) return shot("void", "#ff3b3b", () => pagePt(f.sector));
+      if (rule === "H7") return shot("heat", "#ff7a2f", heatBar);
       const u = unitOfRule(rule);
-      if (u) return shotStep(u.look, u.colour, () => pagePt(u.sector), to, { onHit: shake });
+      if (u) return shot(u.look, u.colour, () => pagePt(u.sector));
       return { ms: 300, start: shake, frame: () => {}, end: () => {} };
     }
     const env = { fx, centre, size, keys: () => [...nodes.current.keys()], host: () => host.current };
@@ -2130,6 +2378,8 @@ export function FieldView(p: FieldProps) {
       if (!a || stillRef.current || speedFactor() === 0 || typeOf(unitId) !== "Mecha") return;
       landingDust(env, k, (f) => (a.ticker.add(f), () => a.ticker.remove(f)), speedFactor());
     };
+    /** The same landing where the new effects draw its dust themselves (battle/acts.ts). */
+    const landed = (unitId: string, k: string) => (B ? void (typeOf(unitId) === "Mecha" && sfx("mecha-land")) : dust(unitId, k));
     let sfxNext: string | undefined;
     for (let i = 0; i < events.length; i++) {
       if (sfxNext && out.length) withSfx(out[out.length - 1]!, sfxNext);
@@ -2160,12 +2410,19 @@ export function FieldView(p: FieldProps) {
         // Exposure (9.3 step 2, designer 2026-11-22, round 28): energy between End the Overload and every
         // unit alone on its plate, in the look chosen (exposureFx.ts), then the hits as usual.
         if (e.rule === "9.3") {
-          const look = features().exposure;
-          out.push(
+          const look = shownExposure.look ?? features().exposure;
+          const button = () => (Number.isFinite(endOverloadAt.x) ? endOverloadAt : undefined);
+          if (B) {
+            // Its light bursts out of each of them as the hits land: no second blast.
+            for (const h of hits) shotAt.add(h.tile);
+            const step = exposureScene(B, look, { from: button, keys: hits.map((h) => h.sector), order: chainOrder, seed: e.seq });
+            const s0 = step.ms / 1000;
+            out.push(holding(withSfx(step, "deep-drop", { delay: Math.max(0, s0 - 0.03), volume: 0.6 }), hits));
+          } else out.push(
             holding(
               exposureStep(
                 look,
-                () => (Number.isFinite(endOverloadAt.x) ? endOverloadAt : undefined),
+                button,
                 () => hits.map((h) => onPage(h.sector)()).filter((t): t is Target => t !== undefined),
                 hits.length,
               ),
@@ -2194,6 +2451,10 @@ export function FieldView(p: FieldProps) {
         if (step) out.push(step);
         continue;
       }
+      if (e.kind === "fuse" && B) {
+        out.push(fuseScene(B, { sector: e.sector, kind: e.fuse, actor: actorOf(e.tile, e.sector, typeOf(e.unitId), e.unitId), seed: e.seq }));
+        continue;
+      }
       if (e.kind === "fuse" && e.fuse !== "tick") {
         // A Mortar or Feedback token blows on its unit (a Tick's blast plays with its hit).
         out.push(shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector)));
@@ -2205,7 +2466,7 @@ export function FieldView(p: FieldProps) {
       }
       // Build step 5: turns, tokens, uncovered tiles, Overload start and end, Overhaul.
       if (e.kind === "turned") {
-        out.push(turnStep(e, isTop(e.sector, e.tile)));
+        out.push(B ? turnScene(B, { sector: e.sector, by: e.by, type: typeOf(e.unitId), here: isTop(e.sector, e.tile), seed: e.seq }) : turnStep(e, isTop(e.sector, e.tile)));
         continue;
       }
       if (e.kind === "tokens") {
@@ -2218,21 +2479,28 @@ export function FieldView(p: FieldProps) {
           else break;
         }
         i = j - 1;
-        const steps = group.map((t) => tokenStep(t, env));
+        const steps = group.map((t) => (B ? tokenScene(B, { sector: t.sector, change: t.change, n: t.n, boost: t.boost === true, actor: actorOf(t.tile, t.sector, typeOf(t.unitId), t.unitId), seed: t.seq }) : tokenStep(t, env)));
         if (e.change === "shield" || e.change === "bioShield" || e.change === "repair") withSfx(steps[0]!, "shield-up");
         out.push(steps.length > 1 ? parallel(steps, 40) : steps[0]!);
         continue;
       }
       if (e.kind === "uncovered") {
-        out.push(uncoverStep(e, env));
+        out.push(B ? uncoverScene(B, { sector: e.sector, type: e.type, seed: e.seq }) : uncoverStep(e, env));
         continue;
       }
       if (e.kind === "dropped") {
-        out.push(withSfx(dropStep(e, env), "ally-drop"));
+        out.push(
+          withSfx(
+            B ? dropScene(B, { sector: e.sector, type: typeOf(e.unitId), actor: actorOf(e.tile, e.sector, typeOf(e.unitId), e.unitId), seed: e.seq, onLand: () => sfx("deep-drop", { volume: 0.55 }) }) : dropStep(e, env),
+            "ally-drop",
+          ),
+        );
         continue;
       }
       if (e.kind === "overload") {
-        const step = withSfx(overloadStep(e.how, env), e.how === "start" ? "overload-start" : "overload-end");
+        const step = withSfx(B ? overloadScene(B, e.how, { seed: e.seq }) : overloadStep(e.how, env), e.how === "start" ? "overload-start" : "overload-end");
+        // A little more bass on the great turns (designer 2026-12-25).
+        withSfx(step, "deep-boom", e.how === "start" ? { delay: 0.75, volume: 0.75 } : { delay: 0.02, volume: 0.6 });
         if (e.how === "start") {
           // Then the Alert tokens drop on one by one.
           const end = step.end;
@@ -2247,17 +2515,32 @@ export function FieldView(p: FieldProps) {
         continue;
       }
       if (e.kind === "overhaul") {
-        out.push(overhaulStep());
+        const fix = overhaulStep();
+        if (B) {
+          fix.ms = 850;
+          fix.start = () => {
+            const el = document.querySelector<HTMLElement>(".flagship");
+            const r = el?.getBoundingClientRect();
+            if (!r || !r.width) return;
+            const bays = [...document.querySelectorAll<HTMLElement>("[data-bay]")].map((x) => x.getBoundingClientRect()).filter((b) => b.width > 0);
+            overhaul(B.st, r, bays.map((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 })), e.seq % 997);
+          };
+        }
+        out.push(fix);
         continue;
       }
       if (e.kind === "fizzled") {
-        out.push(fizzleStep(e, env));
+        out.push(B ? fizzleScene(B, { sector: e.sector, type: e.type, seed: e.seq, actor: actorOf(e.tile, e.sector, e.type, e.unitId) }) : fizzleStep(e, env));
         continue;
       }
-      if ((e.kind === "moved" || e.kind === "swapped") && from(e.rule)) out.push(weaponStep(src!, "move", onPage(e.from)));
+      if ((e.kind === "moved" || e.kind === "swapped") && from(e.rule)) {
+        // Until it is taken hold of, each unit still stands where it was.
+        const stood: [TileId, string][] = e.kind === "moved" ? [[e.tile, e.from]] : [[e.a, e.from], [e.b, e.to]];
+        out.push(standing(weapon(src!, "move", e.from), stood, e.kind === "moved" ? e.to : undefined));
+      }
       if (e.kind === "looked" && from(e.rule)) {
         const k = e.tiles.find((t) => t.sector)?.sector;
-        if (k) out.push(weaponStep(src!, "look", onPage(k)));
+        if (k) out.push(weapon(src!, "look", k));
       }
       if (e.kind === "destroyed" && attacked.has(e.tile) && !e.wreck) continue;
       // A walk (M_01 moving several times in a row, designer 2026-11-08): one step along its path.
@@ -2268,6 +2551,13 @@ export function FieldView(p: FieldProps) {
           const n = events[j]!;
           if (n.kind !== "moved" || n.tile !== e.tile || n.how !== "move" || n.from !== path[path.length - 1]) break;
           path.push(n.to);
+        }
+        if (B && path.length > 2) {
+          i = j - 1;
+          const last = path[path.length - 1]!;
+          sfxNext = "move";
+          out.push(moveScene(B, { path, type: typeOf(e.unitId), actor: actorOf(e.tile, last, typeOf(e.unitId), e.unitId), seed: e.seq, onLand: () => landed(e.unitId, last) }));
+          continue;
         }
         if (path.length > 2) {
           i = j - 1;
@@ -2313,6 +2603,12 @@ export function FieldView(p: FieldProps) {
         const dr = dropped.current;
         const fromDrop = dr !== undefined && dr.tile === e.tile && dr.to === e.to;
         if (fromDrop) dropped.current = undefined;
+        if (B) {
+          // What it strikes shows no second blast.
+          shotAt.add(e.target);
+          out.push(withSfx(attackScene(B, { from: e.from, to: e.to, actor: actorOf(e.tile, e.from, "Mecha", e.unitId), dropped: fromDrop, stays, seed: e.seq }), "mecha-attack"));
+          continue;
+        }
         out.push(withSfx(burstStep(e.from, e.to, e.unitId, "Mecha", fromDrop, stays), "mecha-attack"));
         continue;
       }
@@ -2326,7 +2622,13 @@ export function FieldView(p: FieldProps) {
         continue;
       }
       if (e.kind === "meltdown") {
-        out.push(meltdownStep(e.bots));
+        out.push(
+          meltdownStep(
+            e.bots,
+            Object.keys(s.field).filter((k) => sectorState(s, k) === "occupied" && typeOf(tile(s, topTileId(s, k)!).unitId ?? "") === "Bot"),
+            B,
+          ),
+        );
         continue;
       }
       if (e.kind === "moved") {
@@ -2335,7 +2637,20 @@ export function FieldView(p: FieldProps) {
         if (dr && dr.tile === e.tile && dr.to === e.to) {
           // Dropped there by hand: just a small settle.
           dropped.current = undefined;
+          if (B) {
+            out.push(landScene(B, { sector: e.to, type: typeOf(e.unitId), actor: actorOf(e.tile, e.to, typeOf(e.unitId), e.unitId), seed: e.seq, onLand: () => landed(e.unitId, e.to) }));
+            continue;
+          }
           out.push({ ms: 180, start: () => dust(e.unitId, e.to), frame: (p, look) => real && (look(e.to).scale = 1 + 0.06 * Math.sin(Math.PI * p)), end: () => {} });
+          continue;
+        }
+        if (B) {
+          const o = { type: typeOf(e.unitId), actor: actorOf(e.tile, e.to, typeOf(e.unitId), e.unitId), seed: e.seq };
+          if (e.how === "teleport") out.push(teleportScene(B, { ...o, from: e.from, to: e.to }));
+          else {
+            sfxNext = "move";
+            out.push(moveScene(B, { ...o, path: [e.from, e.to], onLand: () => landed(e.unitId, e.to) }));
+          }
           continue;
         }
         const g = real ? undefined : ghost(typeOf(e.unitId), e.unitId);
@@ -2372,6 +2687,12 @@ export function FieldView(p: FieldProps) {
         });
       } else if (e.kind === "swapped") {
         sfxNext = "move";
+        const typeAt = (id: TileId) => typeOf(s.tiles[id]?.unitId ?? "");
+        // Both still stand where they changed to: the new look needs their own tiles.
+        if (B && isTop(e.to, e.a) && isTop(e.from, e.b)) {
+          out.push(swapScene(B, { from: e.from, to: e.to, typeA: typeAt(e.a), typeB: typeAt(e.b), seed: e.seq }));
+          continue;
+        }
         out.push({
           ms: 500,
           hides: [e.from, e.to],
@@ -2413,6 +2734,7 @@ export function FieldView(p: FieldProps) {
             a = { x: (r?.left ?? 0) + c.x, y: (r?.top ?? 0) + c.y };
             const m = document.querySelector<HTMLElement>(`[data-module="${e.module}"]`)?.getBoundingClientRect();
             b = m ? { x: m.left + 18, y: m.top + m.height / 2 } : a;
+            if (B) return comet(B.st, { from: a, to: b, c: ENERGY[e.colour]!, s: (e.auto ? 0.8 : 0.4) / (speedFactor() || 1), lift: Math.min(160, Math.hypot(b.x - a.x, b.y - a.y) * 0.35), seed: e.seq % 997, born: true });
             dot = document.createElement("div");
             dot.className = "energy-fly";
             dot.style.setProperty("--pop", ENERGY_CSS[e.colour] ?? "#888");
@@ -2451,14 +2773,28 @@ export function FieldView(p: FieldProps) {
 
   function drawGlow(g: Graphics, cx: number, cy: number, kind: DragKind | "ready", now: number, strong: boolean, unit = true): void {
     const size = geo.current.size;
+    const L = layers.current!.lights;
+    const e = size * 0.9;
+    const seed = Math.round(cx * 7 + cy * 13);
     if (kind === "ready") {
+      // Under the look chosen (features.ts): soft light round the tile's own edge, slowly breathing.
+      const k = breath(now, 2600);
+      L.halo(cx, cy, e, READY, unit ? 0.16 + 0.24 * k : 0.08 + 0.14 * k);
       drawReady(g, cx, cy, size, now, unit);
       return;
     }
     if (kind === "move") {
       // Calm: a slow breath (1.2 s in, 1.2 s out), chevrons pointing in.
       const k = strong ? 1 : breath(now, 2400);
-      g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: MOVE, alpha: strong ? 0.38 : 0.08 + 0.14 * k });
+      L.halo(cx, cy, e, MOVE, strong ? 1 : 0.42 + 0.4 * k);
+      L.well(cx, cy, e, MOVE, strong ? 0.75 : 0.2 + 0.22 * k);
+      // Motes of light run in from the edge to the middle: here is room.
+      for (let i = 0; i < (strong ? 18 : 10); i++) {
+        const q = (now / (strong ? 620 : 1500) + hash3(seed, i, 1)) % 1;
+        const a = hash3(seed, i, 2) * Math.PI * 2 + 0.5 * q;
+        const r = e * (0.84 - 0.62 * q);
+        L.mote(cx + Math.cos(a) * r, cy + Math.sin(a) * r, size * (0.075 - 0.03 * q), i % 3 ? MOVE : 0xd8fff6, 0.95 * Math.sin(Math.PI * q));
+      }
       g.poly(hexPoints(cx, cy, size * 0.9)).stroke({ width: strong ? 2.5 : 1.5, color: MOVE, alpha: 0.55 + 0.45 * k });
       for (const ang of [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6]) {
         const r = size * (0.62 - 0.05 * k);
@@ -2476,7 +2812,16 @@ export function FieldView(p: FieldProps) {
     }
     // Attack: faster pulse (0.6 s), four corner brackets of a target sight.
     const k = strong ? 1 : breath(now, 600);
-    if (strong) g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: ATTACK, alpha: 0.22 });
+    L.halo(cx, cy, e, ATTACK, strong ? 1 : 0.5 + 0.45 * k);
+    L.well(cx, cy, e, ATTACK, strong ? 0.6 : 0.12 + 0.2 * k);
+    // Sparks burn off its edge.
+    for (let i = 0; i < (strong ? 16 : 9); i++) {
+      const life = 700 + 500 * hash3(seed, i, 3);
+      const n = now / life + hash3(seed, i, 4);
+      const q = n % 1;
+      const a = hash3(seed, i, Math.floor(n)) * Math.PI * 2;
+      L.mote(cx + Math.cos(a) * e * (0.88 + 0.12 * q), cy + Math.sin(a) * e * (0.88 + 0.12 * q) - size * 0.22 * q, size * 0.07 * (1 - 0.6 * q), i % 3 ? 0xff7a3a : 0xffe0c0, 0.95 * Math.sin(Math.PI * Math.min(1, q * 1.2)));
+    }
     g.poly(hexPoints(cx, cy, size * 0.9)).stroke({ width: strong ? 2.5 : 1.5, color: ATTACK, alpha: 0.5 + 0.5 * k });
     const h = size * 0.5 * (1 + 0.06 * k);
     const arm = size * 0.17;
@@ -2495,8 +2840,13 @@ export function FieldView(p: FieldProps) {
   function frame(): void {
     const L = layers.current;
     if (!L || !ready.current) return;
-    const now = performance.now();
+    const now = fxNow();
     const tilting = tiltStep(now);
+    const stage = battleNow();
+    if (stage) {
+      stage.open();
+      stage.tilt = tiltAngle();
+    }
     const looks = new Map<string, NodeLook>();
     const look = (k: string): NodeLook => {
       let v = looks.get(k);
@@ -2539,12 +2889,18 @@ export function FieldView(p: FieldProps) {
       const v = looks.get(k);
       n.node.position.set(n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0));
       n.node.scale.set((v?.scale ?? 1) * (v?.scaleX ?? 1), v?.scale ?? 1);
-      n.node.alpha = v?.alpha ?? 1;
+      n.node.alpha = v?.hide ? 0 : (v?.alpha ?? 1);
       n.node.rotation = v?.turn ?? 0;
       n.node.zIndex = v?.z ?? 0;
       if (n.arrows) n.arrows.rotation = v?.rot ?? 0;
     }
     host.current?.setAttribute("data-anim", player.current.busy ? "1" : "0");
+    if (stage)
+      try {
+        stage.show();
+      } catch (e) {
+        giveUpBattle(e);
+      }
 
     // An Overload: a plasma beam swirls round the Field (designer 2026-11-09, instead of a tinted page).
     L.edge.clear();
@@ -2553,10 +2909,28 @@ export function FieldView(p: FieldProps) {
     const olLook = features().overload;
     corona.current?.update(host.current?.clientWidth ?? 0, host.current?.clientHeight ?? 0, now, olOn && olLook === "inflow");
     partner.current?.update(host.current?.clientWidth ?? 0, host.current?.clientHeight ?? 0, now, olOn && olLook !== "inflow", olLook);
+    const box = host.current;
+    if (box) {
+      sky.current ??= new PhaseSky(box);
+      const inIt = props.current.state.phase === "overload";
+      const shows = sky.current.update({
+        w: box.clientWidth,
+        h: box.clientHeight,
+        t: now / 1000,
+        look: olLook,
+        on: inIt,
+        still: stillRef.current,
+        spots: () => [...nodes.current.keys()].map((k) => place(k)).filter((x) => x !== undefined),
+        mark: `${nodes.current.size}:${geo.current.size.toFixed(1)}:${tiltAngle().toFixed(3)}`,
+      });
+      // While it is blown away the Field keeps its full pace.
+      if (shows && !inIt) wakeUntil.current = Math.max(wakeUntil.current, now + 100);
+    }
 
     // Barriers: a force field round their unit, following the tile as it moves.
     const au = L.aura;
     au.clear();
+    L.lights.begin();
     // Something on the Field that changes over time (a breathing glow, a pulsing Alert): see pace below.
     let ambient = false;
     const st = props.current.state;
@@ -2597,7 +2971,18 @@ export function FieldView(p: FieldProps) {
       const v = looks.get(k);
       const spots = flareEnergySpots(n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size * (v?.scale ?? 1), cols.length, t.tokens.wreck);
       ambient = true;
-      cols.forEach((col, i) => drawEnergyBorder(au, spots.x[i]!, spots.y, spots.r, ENERGY_HEX[col] ?? 0x888888, stillRef.current ? 0 : now, i, v?.alpha ?? 1));
+      cols.forEach((col, i) => {
+        const [x, c, still] = [spots.x[i]!, ENERGY_HEX[col] ?? 0x888888, stillRef.current];
+        const k = v?.alpha ?? 1;
+        drawEnergyBorder(au, x, spots.y, spots.r, c, still ? 0 : now, i, 0.7 * k);
+        // It wants out: soft light round it, and sparks of it on their own small orbits.
+        L.lights.mote(x, spots.y, spots.r * 2.7, c, (0.42 + 0.16 * Math.sin(now / 330 + i * 1.7)) * k);
+        for (let j = 0; !still && j < 6; j++) {
+          const a = (now / (640 + 130 * (j % 3))) * (j % 2 ? 1 : -1) + j * 1.05 + i;
+          const d = spots.r * (1.45 + 0.35 * Math.sin(now / 420 + j * 2.2));
+          L.lights.mote(x + Math.cos(a) * d, spots.y + Math.sin(a) * d * 0.8, spots.r * 0.34, j % 3 ? c : 0xffffff, 0.85 * k);
+        }
+      });
     }
 
     // Glows: the targets only show once the animations before them are done (spec "Timing").
@@ -2624,23 +3009,19 @@ export function FieldView(p: FieldProps) {
         ambient = true;
         const r = size * 0.97;
         const pts = hexPoints(n.cx, n.cy, r);
-        g.poly(pts).stroke({ width: 2, color: AFFECT, alpha: 0.85 });
-        const t = (now / 1800) % 1;
-        for (let i = 0; i < 6; i++) {
-          // A short bright mark sliding along each side.
-          const ax = pts[i * 2]!;
-          const ay = pts[i * 2 + 1]!;
-          const bx = pts[((i + 1) % 6) * 2]!;
-          const by = pts[((i + 1) % 6) * 2 + 1]!;
-          const p0 = t;
-          const p1 = Math.min(1, t + 0.28);
-          g.moveTo(ax + (bx - ax) * p0, ay + (by - ay) * p0)
-            .lineTo(ax + (bx - ax) * p1, ay + (by - ay) * p1)
-            .stroke({ width: 4, color: 0xffffff, alpha: 0.75 });
+        const beat = breath(now, 1800);
+        L.lights.halo(n.cx, n.cy, r, AFFECT, 0.6 + 0.35 * beat);
+        L.lights.well(n.cx, n.cy, size * 0.9, AFFECT, 0.25 + 0.2 * beat);
+        // Two currents of light run round it against each other.
+        for (let i = 0; i < 16; i++) {
+          const at = alongOutline(pts, (i % 2 ? 1 : -1) * (now / 4200) + i / 16);
+          const w = 0.5 + 0.5 * Math.sin(now / 260 + i * 2.4);
+          L.lights.mote(at.x, at.y, size * (0.05 + 0.04 * w), i % 4 ? AFFECT : 0xe9dcff, 0.45 + 0.5 * w);
         }
-        g.poly(hexPoints(n.cx, n.cy, size * 0.9)).fill({ color: AFFECT, alpha: 0.1 + 0.08 * breath(now, 1800) });
+        g.poly(pts).stroke({ width: 1.5, color: AFFECT, alpha: 0.7 });
       }
     if (d) dragFrame(d, now, size);
+    L.lights.end();
 
     // Frame pacing (see wakeUntil).
     const a = app.current;
@@ -2652,11 +3033,12 @@ export function FieldView(p: FieldProps) {
         player.current.busy ||
         !!d ||
         shook ||
+        !!stage?.busy ||
         L.fx.children.length > 0 ||
         L.celebrate.children.length > 0 ||
         L.under.children.length > 0 ||
         (st.phase === "overload" && !still);
-      playing.current = player.current.busy || !!d || shook || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
+      playing.current = player.current.busy || !!d || shook || !!stage?.busy || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
       const fps = fast ? 0 : ambient && !still ? 30 : 10;
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
@@ -2685,7 +3067,7 @@ export function FieldView(p: FieldProps) {
     const v = lean.current;
     const el = host.current;
     if (!a || !L || !v || !el || !ready.current) return;
-    const own = [L.under, L.root, L.aura, L.glow, L.fx, L.drag];
+    const own = [L.under, L.root, L.aura, L.lights.view, L.glow, L.fx, L.drag];
     if (isFlat()) {
       if (v.mesh) {
         // Back in their order among the edge's layers.
@@ -2693,7 +3075,7 @@ export function FieldView(p: FieldProps) {
         v.mesh.destroy();
         v.target?.destroy(true);
         v.mesh = v.target = undefined;
-        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.glow, L.fx, L.drag, L.celebrate);
+        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.glow, L.fx, L.drag, L.celebrate);
       }
       el.setAttribute("data-tilt", "0");
       return;
@@ -2816,14 +3198,17 @@ export function FieldView(p: FieldProps) {
     const cx = anchor.x + dx / 2 + (-dy / len) * len * 0.12;
     const cy = anchor.y + dy / 2 + (dx / len) * len * 0.12 + len * 0.08;
     const colour = TYPE_COLOUR.Mecha!;
-    t.moveTo(anchor.x, anchor.y).quadraticCurveTo(cx, cy, d.x, d.y).stroke({ width: 9, color: colour, alpha: 0.12 * fade });
-    t.moveTo(anchor.x, anchor.y).quadraticCurveTo(cx, cy, d.x, d.y).stroke({ width: 2.5, color: colour, alpha: 0.75 * fade });
-    t.moveTo(anchor.x, anchor.y).quadraticCurveTo(cx, cy, d.x, d.y).stroke({ width: 1, color: 0xffffff, alpha: 0.7 * fade });
-    for (let i = 0; i < 6; i++) {
-      const u = (now / 900 + i / 6) % 1;
-      const x = (1 - u) ** 2 * anchor.x + 2 * (1 - u) * u * cx + u * u * d.x;
-      const y = (1 - u) ** 2 * anchor.y + 2 * (1 - u) * u * cy + u * u * d.y;
-      t.circle(x, y, 2.2).fill({ color: 0xfff4d6, alpha: 0.9 * fade * Math.sin(Math.PI * u) });
+    // A strand of light, two currents of sparks wound round it.
+    t.moveTo(anchor.x, anchor.y).quadraticCurveTo(cx, cy, d.x, d.y).stroke({ width: 1.2, color: colour, alpha: 0.5 * fade });
+    const on = (u: number) => ({ x: (1 - u) ** 2 * anchor.x + 2 * (1 - u) * u * cx + u * u * d.x, y: (1 - u) ** 2 * anchor.y + 2 * (1 - u) * u * cy + u * u * d.y });
+    const n = Math.min(44, Math.max(14, Math.round((len / size) * 11)));
+    for (let i = 0; i < n; i++) {
+      const u = (now / 1500 + i / n) % 1;
+      const at = on(u);
+      const w = Math.sin(u * 13 - now / 210 + (i % 2) * Math.PI) * size * 0.085 * Math.sin(Math.PI * u);
+      const hot = i % 5 === 0;
+      L.lights.mote(at.x - (dy / len) * w, at.y + (dx / len) * w, size * (hot ? 0.085 : 0.055), hot ? 0xfff0d0 : colour, (hot ? 1 : 0.8) * fade);
+      if (i % 3 === 0) L.lights.mote(at.x, at.y, size * 0.17, colour, 0.28 * fade);
     }
   }
 
@@ -2837,6 +3222,9 @@ export function FieldView(p: FieldProps) {
     const { data, state, choosable, selected, onPick, onHover, showHidden, rotate } = props.current;
     wake();
     const c: Ctx = { data, state };
+    // The tiles this answer changes, as they lie now, for the gameplay effects.
+    const before0 = lastState.current;
+    if (before0 && before0 !== state && battleNow() && !stillRef.current && player.current.speed !== 0) pics.current.before(newEvents(before0.events, state.events), pictureOf, player.current.busy);
     L.root.removeChildren().forEach((x) => x.destroy({ children: true }));
     nodes.current = new Map();
     const keys = sectorKeys(state);

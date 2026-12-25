@@ -70,6 +70,7 @@ import { FeaturesMenu } from "./FeaturesMenu.js";
 import { type WinShow, winOf } from "./celebrate/detect.js";
 import { MissionWin, type Shake } from "./celebrate/MissionWin.js";
 import { CelebrationSkip } from "./celebrate/CelebrationSkip.js";
+import { EffectPreview } from "./battle/EffectPreview.js";
 import { CelebrationPreview } from "./celebrate/CelebrationPreview.js";
 import { previewBoards, type PreviewWhat } from "./celebrate/previewBoards.js";
 import type { SessionView } from "../engine/session.js";
@@ -143,6 +144,8 @@ export function App() {
   filmsByName(!!(outroPreview?.gallery || introPreview));
   const [missionIntroPreview, setMissionIntroPreview] = useState<{ state: GameState; first?: true | undefined } | undefined>();
   // A mission celebration played from the Animations gallery (a made-up Field; no game is touched).
+  /** A gameplay effect shown from the Animations gallery (designer 2026-12-25). */
+  const [effectPreview, setEffectPreview] = useState<{ company: string; id: string } | undefined>();
   const [celebPreview, setCelebPreview] = useState<{ company: string; what: PreviewWhat } | undefined>();
   // The browser check plays "a kill, then the win in one answer", which has no gallery card, through this.
   useEffect(() => {
@@ -215,7 +218,7 @@ export function App() {
       {intro !== "off" && <IntroSequence key={intro} mode={intro} onDone={() => setIntro("off")} />}
       {page === "stats" && <StatsPage data={data} profile={profile} onBack={() => setPage(undefined)} />}
       {page === "features" && <FeaturesPage onBack={() => setPage(undefined)} />}
-      {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview)} />}
+      {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview || effectPreview)} />}
       {page === "editor" && !playtest && (
         <CampaignEditor
           data={data}
@@ -234,6 +237,7 @@ export function App() {
       {introPreview && <IntroSequence key={`preview-${introPreview.style}`} mode="full" styleId={introPreview.style} first={introPreview.first} preview onDone={() => setIntroPreview(undefined)} />}
       {missionIntroPreview && <MissionIntroPreview data={data} state={missionIntroPreview.state} first={missionIntroPreview.first} onClose={() => setMissionIntroPreview(undefined)} />}
       {celebPreview && <CelebrationPreview key={`${celebPreview.what.kind}:${celebPreview.what.omega}:${celebPreview.what.piece}:${celebPreview.company}`} data={data} company={celebPreview.company} what={celebPreview.what} onClose={() => setCelebPreview(undefined)} />}
+      {effectPreview && <EffectPreview data={data} company={effectPreview.company} id={effectPreview.id} onClose={() => setEffectPreview(undefined)} />}
       <GateHost />
       <FilmFps />
     </>
@@ -246,6 +250,7 @@ export function App() {
     else if (pl.kind === "outro") setOutroPreview({ campaign: data.campaigns[0]!.prefix, company: ch.company, outro: pl.outro, gallery: true });
     else if (pl.kind === "kill") setCelebPreview({ company: ch.company, what: { kind: "kill", omega: pl.omega, piece: pl.piece, label: it.name } });
     else if (pl.kind === "win") setCelebPreview({ company: ch.company, what: { kind: "win", omega: ch.winOn, win: pl.win, label: it.name } });
+    else if (pl.kind === "effect") setEffectPreview({ company: ch.company, id: pl.effect });
     else if (pl.kind === "missionIntro") {
       const b = previewBoards(data, ch.company, "Alpha");
       if (b) setMissionIntroPreview({ state: b.start, first: pl.first });

@@ -166,8 +166,16 @@ export interface PreviewBoards {
   wonJoined: GameState;
 }
 
-/** The made-up boards: Mission 1 dealt as in a game, then units placed for the picture. */
-export function previewBoards(data: GameData, company: string, omega: PreviewOmega = "Alpha", piece?: string): PreviewBoards | undefined {
+export interface PreviewField {
+  s: GameState;
+  used: Set<TileId>;
+  /** Takes a tile of this unit out of the piles (or the Field). */
+  take: (unitId: string) => TileId | undefined;
+  /** Puts it face up on a sector. */
+  place: (q: number, r: number, unitId: string) => TileId | undefined;
+}
+/** Mission 1 dealt as in a game, at its first Command phase, to put units on for a picture. */
+export function previewField(data: GameData, company: string): PreviewField | undefined {
   let g: Game = startGame(data, { seed: PREVIEW_SEED, date: "2026-11-20", profile: emptyProfile(), developerMode: false, autoAnswer: true });
   g = applyLoadout(data, g, { campaign: "C1", company, freshness: "fresh", expansions: [], developerMode: false, seed: PREVIEW_SEED });
   for (let i = 0; i < 80 && g.view.status === "question" && g.view.state.phase !== "command"; i++) {
@@ -198,6 +206,21 @@ export function previewBoards(data: GameData, company: string, omega: PreviewOme
     s.field[k]!.push(t);
     return t;
   };
+  return { s, used, take, place };
+}
+
+/** Puts events on a board, as if an answer had just made them. */
+export function withEvents(st: GameState, bodies: GameEventBody[]): GameState {
+  let n = (st.events?.at(-1)?.seq ?? 0) + 1;
+  st.events = [...(st.events ?? []), ...bodies.map((b) => ({ ...b, seq: n++ }) as GameEvent)];
+  return st;
+}
+
+/** The made-up boards: Mission 1 dealt as in a game, then units placed for the picture. */
+export function previewBoards(data: GameData, company: string, omega: PreviewOmega = "Alpha", piece?: string): PreviewBoards | undefined {
+  const field = previewField(data, company);
+  if (!field) return undefined;
+  const { s, used, take, place } = field;
   if (omega === "Salvage") return salvageBoards(s, take, !!SALVAGE_PIECES.find((p) => p.id === piece)?.for.includes("Cleared"));
   // Alpha: five Alphas already destroyed this mission. Beta: two Betas. Gamma: one Gamma.
   // Betas and Gammas have no Destroyed effect: no Wreck (4.8).
@@ -228,12 +251,6 @@ export function previewBoards(data: GameData, company: string, omega: PreviewOme
   s.tiles[alpha]!.tokens.damage = omega === "Gamma" ? 23 : beta ? 11 : 1;
   s.seen = [];
   const at = key({ q: 0, r: 1 });
-  const nextSeq = (st: GameState) => (st.events?.at(-1)?.seq ?? 0) + 1;
-  const withEvents = (st: GameState, bodies: GameEventBody[]): GameState => {
-    let n = nextSeq(st);
-    st.events = [...(st.events ?? []), ...bodies.map((b) => ({ ...b, seq: n++ }) as GameEvent)];
-    return st;
-  };
   const hit: GameEventBody = { kind: "hit", tile: alpha, unitId: target, type: "Omega", sector: at, amount: 2, damage: 2, shields: 0, rule: "M_07" };
   const destroyed: GameEventBody = { kind: "destroyed", tile: alpha, unitId: target, type: "Omega", sector: at, wreck: !beta };
   if (beta) {

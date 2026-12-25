@@ -23,6 +23,8 @@ import type { CompanyDef, UpgradeDef } from "../data/company.js";
 import { moduleDef } from "../engine/modules.js";
 import type { Answer, Question } from "../engine/questions.js";
 import type { GameState } from "../engine/state.js";
+import { comet, ofHex, upOnline, upSlot } from "./battle/house.js";
+import { battle } from "./battle/stage.js";
 import { UpgradeGlyph } from "./Upgrade.js";
 import { UpgradeFx } from "./upgradeFx.js";
 import { noFlying } from "./motion.js";
@@ -151,15 +153,20 @@ export function UpgradeSheet(p: { data: GameData; state: GameState; q: Question 
       flyPoint(from, to, colour, () => {
         if (reset) setHeld((h) => ({ ...h, [id!]: u.cost }));
         else setPending((x) => ({ ...x, [id!]: Math.max(0, (x[id!] ?? 0) - 1) }));
-        if (to) fx.current?.spark(to.x, to.y, colour);
         sfx("upgrade", { volume: full ? 0.6 : 1 });
+        const st = noFlying() ? undefined : battle();
+        const lit = st?.warm(false) ? st : undefined;
+        if (to && lit) upSlot(lit, to, colour, Math.floor(performance.now()) % 997);
+        else if (to) fx.current?.spark(to.x, to.y, colour);
         const card = rootRef.current?.querySelector(`[data-upgrade="${id}"]`);
         bump(card, "up-hit");
         if (!full) return;
         const c = centre(card) ?? to;
         window.setTimeout(() => {
           sfx("upgrade-online");
-          if (c) fx.current?.burst(c.x, c.y, colour, true);
+          const box = card?.getBoundingClientRect();
+          if (lit && box && box.width > 0) upOnline(lit, box, colour, Math.floor(performance.now()) % 997);
+          else if (c) fx.current?.burst(c.x, c.y, colour, true);
           bump(card, "up-burst");
           bump(rootRef.current, "up-flash");
           const r = readEffect(u);
@@ -542,6 +549,9 @@ function flyPoint(a: { x: number; y: number } | undefined, b: { x: number; y: nu
   dot.innerHTML = '<svg viewBox="0 0 20 20"><path d="M10 2 18 9.5 15.5 12 10 7 4.5 12 2 9.5z"/><path d="M10 8.5 18 16 15.5 18.5 10 13.5 4.5 18.5 2 16z" opacity="0.65"/></svg>';
   document.body.appendChild(dot);
   const lift = Math.min(160, Math.hypot(b.x - a.x, b.y - a.y) * 0.35);
+  const st = battle();
+  const lit = st?.warm(false) === true;
+  if (lit && st) comet(st, { from: a, to: b, c: ofHex(colour), s: back ? 0.38 : 0.56, lift, seed: Math.floor(performance.now()) % 997, size: 34, gone: back });
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 12; i++) {
     const t = i / 12;
@@ -551,8 +561,8 @@ function flyPoint(a: { x: number; y: number } | undefined, b: { x: number; y: nu
     frames.push({ transform: `translate(${x - 13}px, ${y - 13}px) rotate(${e * 360}deg) scale(${back ? 1 - 0.5 * t : 1 + 0.45 * Math.sin(Math.PI * t) - 0.35 * t})`, opacity: back ? 1 - t * 0.8 : 1 });
   }
   const anim = dot.animate(frames, { duration: back ? 380 : 560, easing: "linear", fill: "both" });
-  // A short trail of fading copies.
-  for (let k = 1; k <= 4; k++) {
+  // A short trail of fading copies (where the stage draws no light behind it).
+  for (let k = 1; !lit && k <= 4; k++) {
     const ghost = dot.cloneNode(true) as HTMLElement;
     ghost.classList.add("trail");
     ghost.style.opacity = String(0.45 - k * 0.09);

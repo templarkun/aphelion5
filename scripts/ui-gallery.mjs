@@ -41,7 +41,7 @@ export async function galleryCheck(browser, url, out) {
     const sections = await pg.$$eval("[data-gallery-section]", (els) => els.map((e) => e.dataset.gallerySection));
     const noPics = cards.filter((c) => c.imgs !== 3).map((c) => c.id);
     if (cards.length < 40 || noPics.length) fails.push(`${w}: ${cards.length} cards, without three pictures: ${noPics.join(",")}`);
-    if (sections.join(",") !== "intros,victory,loss,wins,kills,salvage") fails.push(`${w}: sections ${sections.join(",")}`);
+    if (sections.join(",") !== "intros,victory,loss,wins,kills,salvage,effects") fails.push(`${w}: sections ${sections.join(",")}`);
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     if (sw > w) fails.push(`${w}: page ${sw} px wide`);
     await pg.screenshot({ path: `${out}/ui-gallery${name}.png` });
