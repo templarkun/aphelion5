@@ -40,4 +40,14 @@ describe("the gameplay's sounds", () => {
   it("two versions of each are unpacked ahead, the rest when first played", () => {
     expect(["sfx-hit", "sfx-hit-2", "sfx-hit-3", "music-theme", "ambient-field", "ambient-film-rain"].map(unpackedAhead)).toEqual([true, true, false, false, true, false]);
   });
+  it("every one is played somewhere in the game's screen", () => {
+    const code = (readdirSync("src/web", { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f) && !/soundList|generated/.test(f))
+      .map((f) => readFileSync(`src/web/${f}`, "utf8"))
+      .join("\n");
+    // Named by the unit's type or the Module's colour: `shot-${type}`, `module-${colour}`.
+    expect(code).toContain("`shot-${");
+    expect(code).toContain("`module-${");
+    for (const n of GAME_SOUND_NAMES) if (!/^(shot|module)-/.test(n)) expect(code.includes(`"${n}"`), n).toBe(true);
+  });
 });

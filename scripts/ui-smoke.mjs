@@ -727,8 +727,11 @@ async function dragThing(file, handle, name) {
   await pg.waitForTimeout(1800);
   const log = await logText(pg);
   const used = log !== before && log.split("\n").length > before.split("\n").length;
+  // Each source has its own sound (designer 2026-12-25): never the Bay 1 laser for an Order or a Module.
+  const heard = await pg.evaluate(() => [...(window.__soundLog ?? [])]);
+  const own = heard.some((x) => (name === "order" ? /^(missile|tractor|scan)/ : /^(module-|tractor|scan)/).test(x)) && !heard.some((x) => x.startsWith("laser"));
   await pg.close();
-  return lit === 1 && used ? "ok" : `failed (ghost ${lit}, used ${used})`;
+  return lit === 1 && used && own ? "ok" : `failed (ghost ${lit}, used ${used}, sounds ${heard.join(" ")})`;
 }
 const modDragCheck = await dragThing(`${out}/moddrag-save.json`, (p) => `[data-module="${p.id}"]`, "module");
 const orderDragCheck = await dragThing(`${out}/orderdrag-save.json`, (p) => `[data-order="${p.id}"]`, "order");

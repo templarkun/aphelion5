@@ -236,7 +236,7 @@ export async function soundCheck(browser, url, out) {
     await pg.locator(".end-overload").click();
     await pg.waitForTimeout(4500);
     const log = await pg.evaluate(() => [...window.__soundLog]);
-    for (const want of ["tap", "end-button", "overload-end"]) if (!log.includes(want)) fails.push(`End the Overload: no "${want}" (${log.join(", ")})`);
+    for (const want of ["tap", "end-button", "overload-end", "exposure"]) if (!log.includes(want)) fails.push(`End the Overload: no "${want}" (${log.join(", ")})`);
     const after = await pg.evaluate(() => window.__music());
     if (after.mode === "overload") fails.push(`music after the Overload: ${JSON.stringify(after)}`);
     if (after.bed !== ov.bed) fails.push(`the bed changed after the Overload: ${ov.bed} -> ${after.bed}`);

@@ -16,6 +16,7 @@ import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import type { GameData } from "../data/index.js";
 import { CLEARED_COLOUR, TYPE_COLOUR, unitFrameUrl } from "./glyphs.js";
 import type { Option, Question } from "../engine/questions.js";
+import { sfx } from "./sound.js";
 
 const WORD = /\b(Bots?|Mecha|Sentinels?|Gyros?|Sleepers?|Flares?|Cleared sectors?)\b/g;
 const TYPE_OF: Record<string, string> = { Bot: "bot", Mecha: "mecha", Sentinel: "sentinel", Gyro: "gyro", Sleeper: "sleeper", Flare: "flare", "Cleared sector": "cleared" };
@@ -124,7 +125,7 @@ export function AnomalyStrip({ data, cards, q, onAnswer }: { data: GameData; car
                 {short ? shortForm(a.terms, a.minimum) : longForm(a.text)}
               </button>
               {o && (
-                <button className="claim" onClick={() => onAnswer(o.id)}>
+                <button className="claim" onClick={() => (sfx("claim"), onAnswer(o.id))}>
                   Claim
                 </button>
               )}

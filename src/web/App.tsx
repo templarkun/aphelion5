@@ -43,7 +43,7 @@ import { gameData } from "./data.js";
 import { FieldView } from "./FieldView.js";
 import { type DragKind, type DragPlan, type Affects, abilityTargets, actionAffects, mechaDragPlan, m03TapTargets, m01Targets } from "./drag.js";
 import { newEvents } from "../engine/events.js";
-import { clearReserveHeld, energyFlights, paidShown, reserveFlights, trophyFlights, useReserveHeld } from "./flyers.js";
+import { clearReserveHeld, energyFlights, flagshipRepaired, paidShown, reserveFlights, trophyFlights, useReserveHeld } from "./flyers.js";
 import { type ModPlan, normalise, planAnswer, planInfo } from "./modulePlan.js";
 import { Flame, HeatBar, type ModPop, ModuleCard, ModulePops } from "./Modules.js";
 import { AnomalyStrip } from "./Anomalies.js";
@@ -542,7 +542,7 @@ function GameScreen(p: GameProps) {
   useEffect(() => {
     const onClick = (ev: MouseEvent) => {
       const b = (ev.target as Element | null)?.closest?.("button, [role=button]");
-      if (b && b.closest(".game") && !b.closest(".sound-set")) sfx("tap");
+      if (b && b.closest(".game") && !b.closest(".sound-set") && !b.matches(".claim")) sfx("tap");
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -645,6 +645,7 @@ function GameScreen(p: GameProps) {
     // An answer that won the mission: the board as it was then; its Trophies fly in when the win starts (MissionWin).
     energyFlights(before, win ? win.state : real.state);
     if (!win) trophyFlights(before, real.state);
+    if (flagshipRepaired(before, real.state)) sfx("repair");
     if (!planRef.current) paidShown(undefined);
     const seen = newEvents(before.events, real.state.events).filter((e) => e.kind === "looked");
     setLook(seen.length ? seen.flatMap((e) => (e.kind === "looked" ? e.tiles.map((t) => ({ ...t, rule: e.rule })) : [])) : undefined);

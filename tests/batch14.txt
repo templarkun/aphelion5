@@ -2442,3 +2442,19 @@ when: put an Upgrade point into a slot
 then: "Upgrade point" as it lands; if the upgrade is full, "Upgrade online" with the shockwave.
 when: a Trophy flies to the Mission bar
 then: "Trophy" as it lands.
+
+id: T14_GSND_03
+title: Every event on the Field has its own sound
+source: designer 2026-12-25 ("generate new sound ... in all missing places in gameplay"; "You can implement them directly in the game.")
+when: something hits a unit
+then: the shot is heard by what fired it: the Support Vessel's Bay 1 a laser, every other Bay the Flagship's cannon, an Order
+      a missile, a Module by its colour, a unit's own effect by its type, Heat Wave its heat ray, a Fuse token as it goes off.
+when: a Bay, Order or Module moves a unit, or looks at tiles
+then: the tractor beam, or the scan.
+when: a unit teleports, turns, is Boosted, is repaired, gains a Shield, gets a Barrier or a Fuse token; a Gyro is drained; a
+      Sleeper becomes active; an Alert changes nothing; an Omega unit becomes a Wreck; a tile is uncovered
+then: each has its own sound (before: silence, or the Shield's).
+when: energy reaches a Module, Heat goes up or down, a Meltdown, an Overhaul, damage is removed from your Flagship, Alerts light
+      up at the start of an Overload, Exposure, an Anomaly is claimed
+then: each has its own sound, at the moment it happens. Undo is silent.
+note: replaces the one laser sound that every Bay, Order and Module shared (designer 2026-11-22).

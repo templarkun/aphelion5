@@ -26,7 +26,7 @@ import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Matrix, PerspectiveMesh, Rectangle, RenderTexture, Sprite, Text, Texture } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
-import { type GameEvent, newEvents } from "../engine/events.js";
+import { type GameEvent, newEvents, type TokenChange } from "../engine/events.js";
 import { type Ctx, level, sectorKeys, sectorOf, sectorState, stack, strength, tile, topTileId, unitDef } from "../engine/field.js";
 import type { Answer } from "../engine/questions.js";
 import type { GameState, TileId } from "../engine/state.js";
@@ -60,7 +60,7 @@ import { TilePictures } from "./battle/pictures.js";
 import type { Actor } from "./battle/scene.js";
 import { type Battle, type Pic, battleNow, giveUpBattle, warmBattle } from "./battle/stage.js";
 import { destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "./battle/acts.js";
-import { alertScene, fizzleScene, fuseScene, revealScene } from "./battle/units.js";
+import { alertScene, fizzleScene, FUSE_AT, fuseScene, revealScene } from "./battle/units.js";
 import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { sfx } from "./sound.js";
 import { musicTrigger, omegaSting } from "./music.js";
@@ -1026,6 +1026,24 @@ function withSfx(st: Step, name: string, opts?: { delay?: number; volume?: numbe
   return st;
 }
 
+/** Real seconds from the step's start to a moment of it, at the speed setting. */
+const inStep = (seconds: number): number => seconds / (speedFactor() || 1);
+
+/** What a Bay, Order or Module sounds like as it hits a unit, takes hold of one or looks (soundList.ts). */
+function sourceSound(used: Source, kind: "hit" | "move" | "look"): string {
+  if (kind === "move") return "tractor";
+  if (kind === "look") return "scan";
+  if (used.what === "module") return `module-${(used.colour ?? "Yellow").toLowerCase()}`;
+  if (used.what === "order") return "missile";
+  return used.rule === "V1_BAY1" ? "laser" : "rail";
+}
+
+/** Tokens placed on a unit, or Damage taken off it (a Boost has its own sound). What goes away is silent. */
+const TOKEN_SOUND: Partial<Record<TokenChange, string>> = { shield: "shield-up", bioShield: "shield-up", repair: "repair", barrier: "barrier", tick: "fuse-set", mortar: "fuse-set", feedback: "fuse-set" };
+
+/** What a unit's own effect sounds like as it fires (a Bot has a Mecha's shell). */
+const unitSound = (type: string): string => `shot-${(type === "Bot" ? "Mecha" : type).toLowerCase()}`;
+
 export function FieldView(p: FieldProps) {
   const host = useRef<HTMLDivElement>(null);
   const app = useRef<Application | null>(null);
@@ -1525,7 +1543,10 @@ export function FieldView(p: FieldProps) {
     let a = { x: 0, y: 0 };
     return {
       ms: rule === "H7" && !gain ? 1600 : 900,
+      // (Heat Wave's own ray is heard instead of its payment.)
+      ...(rule === "H5" && !gain ? {} : { sound: () => sfx(gain ? "heat-gain" : "heat-pay") }),
       start: () => {
+        if (rule !== "H5" || gain) sfx(gain ? "heat-gain" : "heat-pay");
         const el = document.querySelector<HTMLElement>("[data-heat]")?.getBoundingClientRect();
         const r = host.current?.getBoundingClientRect();
         a = el ? { x: el.left + el.width / 2, y: el.bottom + 4 } : { x: (r?.left ?? 0) + (r?.width ?? 0) / 2, y: (r?.top ?? 0) + 8 };
@@ -1558,15 +1579,13 @@ export function FieldView(p: FieldProps) {
   /** H7 Meltdown happens: a card over the Field says why and what follows. */
   function meltdownStep(bots: number, at: string[] = [], env?: BattleEnv): Step {
     let card: HTMLDivElement | undefined;
-    return {
+    const st: Step = {
       ms: 3200,
       start: () => {
         card = document.createElement("div");
         card.className = "meltdown-card";
         card.innerHTML = `<b>Meltdown</b><span>No Heat token left to prevent it (H7).</span><span>1 damage to every Bot (${bots}), then you gain ${bots} Heat and your Flagship takes ${bots + 1} damage.</span>`;
         host.current?.appendChild(card);
-        sfx("deep-swell", { volume: 0.8 });
-        sfx("deep-drop", { delay: 0.35, volume: 0.8 });
         if (env) {
           card.classList.add("lit");
           meltdown(env, { rect: () => host.current?.getBoundingClientRect(), bots: at, seed: bots + 3, s: 3.2, words: () => card?.getBoundingClientRect() });
@@ -1579,6 +1598,7 @@ export function FieldView(p: FieldProps) {
       },
       end: () => card?.remove(),
     };
+    return withSfx(st, "meltdown");
   }
 
   /** The board's layers zoomed together (the kill celebration): scale z, then moved by (x, y). */
@@ -2042,13 +2062,14 @@ export function FieldView(p: FieldProps) {
         const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
         const omega = e.type === "Omega" && !e.wreck;
         const st = alertScene(B, { type: e.type, sector: e.sector, how: e.how, wreck: e.wreck === true, actor, leaves: drain && !actor.here, pic: actor.pic, seed: e.seq });
-        return omega ? withSfx(st, "deep-drop", { volume: 0.5 }) : st;
+        if (omega) return withSfx(st, "deep-drop", { volume: 0.5 });
+        return drain ? withSfx(st, "gyro-drain") : e.type === "Sleeper" ? withSfx(st, "sleeper-wake") : st;
       }
       if (e.type !== "Sleeper" && !drain) return undefined;
       const fxg = new Graphics();
       const real = isTop(e.sector, e.tile);
       const g = drain && !real ? ghost(e.type, e.unitId) : undefined;
-      return {
+      const first: Step = {
         ms: drain ? 950 : 750,
         start: () => {
           if (g) fx.addChild(g);
@@ -2076,11 +2097,13 @@ export function FieldView(p: FieldProps) {
           g?.destroy({ children: true });
         },
       };
+      return withSfx(first, drain ? "gyro-drain" : "sleeper-wake");
     }
 
     /** A unit is destroyed: it cracks and bursts (a Wreck: dimmed and stamped). */
     function destroyStep(e: GameEvent & { kind: "destroyed" }): Step {
       const st = withSfx(destroyLook(e), "destroyed", e.wreck ? { volume: 0.6 } : {});
+      if (e.wreck) withSfx(st, "wreck", { delay: inStep(0.1) });
       if (e.type !== "Omega") return st;
       // An Omega destroyed: the music's sting on top (designer 2026-12-19, music.ts).
       const s0 = st.start;
@@ -2205,7 +2228,7 @@ export function FieldView(p: FieldProps) {
       return undefined;
     };
     /** The unit whose own effect a rule names (S_01, M_07, a Mecha upgrade V1_M03_U2 = M_03...). */
-    const unitOfRule = (rule: string | undefined): { look: ShotLook; colour: string; sector: string } | undefined => {
+    const unitOfRule = (rule: string | undefined): { look: ShotLook; colour: string; sector: string; type: string } | undefined => {
       if (!rule) return undefined;
       const up = /^V\d_M(\d\d)_/.exec(rule);
       const id = up ? `M_${up[1]}` : /^[A-Z]_\d+$/.test(rule) ? rule : undefined;
@@ -2213,7 +2236,7 @@ export function FieldView(p: FieldProps) {
       const type = props.current.data.units.byId.get(id)?.type;
       const sector = whereIs(id);
       const look = type ? UNIT_SHOT[type] : undefined;
-      return look && sector ? { ...look, sector } : undefined;
+      return look && sector && type ? { ...look, sector, type } : undefined;
     };
     /** Where what hit a unit came from, on the page (it is knocked the other way). */
     const cameFrom = (e: GameEvent & { kind: "hit" }): { x: number; y: number } | undefined => {
@@ -2300,9 +2323,9 @@ export function FieldView(p: FieldProps) {
     /** The shot before a single hit, by what dealt it (designer 2026-11-09: each source its own look). */
     function oneShot(e: GameEvent & { kind: "hit" }): Step | undefined {
       const used = from(e.rule);
-      if (used) return withSfx(weapon(used, "hit", e.sector, e), "laser");
+      if (used) return withSfx(weapon(used, "hit", e.sector, e), sourceSound(used, "hit"));
       if (e.rule === "H5") {
-        const ray = fire("heat", "#ff7a2f", heatBar, e.sector, e);
+        const ray = withSfx(fire("heat", "#ff7a2f", heatBar, e.sector, e), "heat-ray");
         const chip = heatChip;
         heatChip = undefined;
         return chip ? parallel([chip, ray]) : ray;
@@ -2312,10 +2335,10 @@ export function FieldView(p: FieldProps) {
         const f = lastFuse(events.indexOf(e));
         if (f?.fuse === "mortar") return fire("lob", "#ff4a3a", () => pagePt(f.sector), e.sector, e);
         // (With the new effects a Tick's blast is its own scene, just before.)
-        return B ? undefined : shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector));
+        return B ? undefined : withSfx(shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector)), "fuse-blast");
       }
       const u = unitOfRule(e.rule);
-      if (u && u.sector !== e.sector) return fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e);
+      if (u && u.sector !== e.sector) return withSfx(fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e), unitSound(u.type));
       return undefined;
     }
 
@@ -2324,11 +2347,11 @@ export function FieldView(p: FieldProps) {
       const used = from(e.rule);
       if (used) {
         const colour = BOMB[used.what === "module" ? (used.colour ?? "") : used.what] ?? "#ffffff";
-        return withSfx(fire("bomb", used.rule === "V1_BAY1" ? "#ff5a5a" : colour, sky(k), e.sector, e, { many: true, ...(k === 0 ? { onStart: () => fireGlow(used) } : {}) }), "laser");
+        return withSfx(fire("bomb", used.rule === "V1_BAY1" ? "#ff5a5a" : colour, sky(k), e.sector, e, { many: true, ...(k === 0 ? { onStart: () => fireGlow(used) } : {}) }), sourceSound(used, "hit"));
       }
       if (e.rule === "H7") return fire("bomb", "#ff6a2a", sky(k), e.sector, e, { many: true });
       const u = unitOfRule(e.rule);
-      if (u && u.sector !== e.sector) return fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e, { seed: k * 7 + 1, many: true });
+      if (u && u.sector !== e.sector) return withSfx(fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e, { seed: k * 7 + 1, many: true }), unitSound(u.type));
       return undefined;
     }
 
@@ -2367,7 +2390,7 @@ export function FieldView(p: FieldProps) {
       if (f) return shot("void", "#ff3b3b", () => pagePt(f.sector));
       if (rule === "H7") return shot("heat", "#ff7a2f", heatBar);
       const u = unitOfRule(rule);
-      if (u) return shot(u.look, u.colour, () => pagePt(u.sector));
+      if (u) return withSfx(shot(u.look, u.colour, () => pagePt(u.sector)), unitSound(u.type));
       return { ms: 300, start: shake, frame: () => {}, end: () => {} };
     }
     const env = { fx, centre, size, keys: () => [...nodes.current.keys()], host: () => host.current };
@@ -2417,14 +2440,18 @@ export function FieldView(p: FieldProps) {
             for (const h of hits) shotAt.add(h.tile);
             const step = exposureScene(B, look, { from: button, keys: hits.map((h) => h.sector), order: chainOrder, seed: e.seq });
             const s0 = step.ms / 1000;
+            withSfx(step, "exposure");
             out.push(holding(withSfx(step, "deep-drop", { delay: Math.max(0, s0 - 0.03), volume: 0.6 }), hits));
           } else out.push(
             holding(
-              exposureStep(
-                look,
-                button,
-                () => hits.map((h) => onPage(h.sector)()).filter((t): t is Target => t !== undefined),
-                hits.length,
+              withSfx(
+                exposureStep(
+                  look,
+                  button,
+                  () => hits.map((h) => onPage(h.sector)()).filter((t): t is Target => t !== undefined),
+                  hits.length,
+                ),
+                "exposure",
               ),
               hits,
             ),
@@ -2452,12 +2479,12 @@ export function FieldView(p: FieldProps) {
         continue;
       }
       if (e.kind === "fuse" && B) {
-        out.push(fuseScene(B, { sector: e.sector, kind: e.fuse, actor: actorOf(e.tile, e.sector, typeOf(e.unitId), e.unitId), seed: e.seq }));
+        out.push(withSfx(fuseScene(B, { sector: e.sector, kind: e.fuse, actor: actorOf(e.tile, e.sector, typeOf(e.unitId), e.unitId), seed: e.seq }), "fuse-blast", { delay: inStep(FUSE_AT) }));
         continue;
       }
       if (e.kind === "fuse" && e.fuse !== "tick") {
         // A Mortar or Feedback token blows on its unit (a Tick's blast plays with its hit).
-        out.push(shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector)));
+        out.push(withSfx(shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector)), "fuse-blast"));
         continue;
       }
       if (e.kind === "flagship") {
@@ -2466,7 +2493,7 @@ export function FieldView(p: FieldProps) {
       }
       // Build step 5: turns, tokens, uncovered tiles, Overload start and end, Overhaul.
       if (e.kind === "turned") {
-        out.push(B ? turnScene(B, { sector: e.sector, by: e.by, type: typeOf(e.unitId), here: isTop(e.sector, e.tile), seed: e.seq }) : turnStep(e, isTop(e.sector, e.tile)));
+        out.push(withSfx(B ? turnScene(B, { sector: e.sector, by: e.by, type: typeOf(e.unitId), here: isTop(e.sector, e.tile), seed: e.seq }) : turnStep(e, isTop(e.sector, e.tile)), "turn", { volume: 0.7 }));
         continue;
       }
       if (e.kind === "tokens") {
@@ -2480,12 +2507,13 @@ export function FieldView(p: FieldProps) {
         }
         i = j - 1;
         const steps = group.map((t) => (B ? tokenScene(B, { sector: t.sector, change: t.change, n: t.n, boost: t.boost === true, actor: actorOf(t.tile, t.sector, typeOf(t.unitId), t.unitId), seed: t.seq }) : tokenStep(t, env)));
-        if (e.change === "shield" || e.change === "bioShield" || e.change === "repair") withSfx(steps[0]!, "shield-up");
+        const heard = e.boost ? "boost" : TOKEN_SOUND[e.change];
+        if (heard) withSfx(steps[0]!, heard);
         out.push(steps.length > 1 ? parallel(steps, 40) : steps[0]!);
         continue;
       }
       if (e.kind === "uncovered") {
-        out.push(B ? uncoverScene(B, { sector: e.sector, type: e.type, seed: e.seq }) : uncoverStep(e, env));
+        out.push(withSfx(B ? uncoverScene(B, { sector: e.sector, type: e.type, seed: e.seq }) : uncoverStep(e, env), "uncover", { volume: 0.7 }));
         continue;
       }
       if (e.kind === "dropped") {
@@ -2509,6 +2537,7 @@ export function FieldView(p: FieldProps) {
             const t = performance.now();
             let n = 0;
             for (const [id, born] of alertBorn.current) if (born > t + 50000) alertBorn.current.set(id, t + 90 * n++);
+            if (n) sfx("alert");
           };
         }
         out.push(step);
@@ -2526,21 +2555,22 @@ export function FieldView(p: FieldProps) {
             overhaul(B.st, r, bays.map((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 })), e.seq % 997);
           };
         }
-        out.push(fix);
+        out.push(withSfx(fix, "overhaul"));
         continue;
       }
       if (e.kind === "fizzled") {
-        out.push(B ? fizzleScene(B, { sector: e.sector, type: e.type, seed: e.seq, actor: actorOf(e.tile, e.sector, e.type, e.unitId) }) : fizzleStep(e, env));
+        const spent = B ? fizzleScene(B, { sector: e.sector, type: e.type, seed: e.seq, actor: actorOf(e.tile, e.sector, e.type, e.unitId) }) : fizzleStep(e, env);
+        out.push(withSfx(spent, "fizzle"));
         continue;
       }
       if ((e.kind === "moved" || e.kind === "swapped") && from(e.rule)) {
         // Until it is taken hold of, each unit still stands where it was.
         const stood: [TileId, string][] = e.kind === "moved" ? [[e.tile, e.from]] : [[e.a, e.from], [e.b, e.to]];
-        out.push(standing(weapon(src!, "move", e.from), stood, e.kind === "moved" ? e.to : undefined));
+        out.push(standing(withSfx(weapon(src!, "move", e.from), sourceSound(src!, "move")), stood, e.kind === "moved" ? e.to : undefined));
       }
       if (e.kind === "looked" && from(e.rule)) {
         const k = e.tiles.find((t) => t.sector)?.sector;
-        if (k) out.push(weapon(src!, "look", k));
+        if (k) out.push(withSfx(weapon(src!, "look", k), sourceSound(src!, "look")));
       }
       if (e.kind === "destroyed" && attacked.has(e.tile) && !e.wreck) continue;
       // A walk (M_01 moving several times in a row, designer 2026-11-08): one step along its path.
@@ -2646,7 +2676,7 @@ export function FieldView(p: FieldProps) {
         }
         if (B) {
           const o = { type: typeOf(e.unitId), actor: actorOf(e.tile, e.to, typeOf(e.unitId), e.unitId), seed: e.seq };
-          if (e.how === "teleport") out.push(teleportScene(B, { ...o, from: e.from, to: e.to }));
+          if (e.how === "teleport") out.push(withSfx(teleportScene(B, { ...o, from: e.from, to: e.to }), "teleport"));
           else {
             sfxNext = "move";
             out.push(moveScene(B, { ...o, path: [e.from, e.to], onLand: () => landed(e.unitId, e.to) }));
@@ -2658,7 +2688,7 @@ export function FieldView(p: FieldProps) {
         const b = centre(e.to);
         const sectors = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / (Math.sqrt(3) * size())));
         const tele = e.how === "teleport";
-        if (!tele) sfxNext = "move";
+        sfxNext = tele ? "teleport" : "move";
         out.push({
           ms: tele ? 400 : 350 * sectors,
           hides: real ? [e.to] : [],
@@ -2724,9 +2754,10 @@ export function FieldView(p: FieldProps) {
         let dot: HTMLDivElement | undefined;
         let a = { x: 0, y: 0 };
         let b = { x: 0, y: 0 };
-        sfxNext = "energy";
-        out.push({
-          ms: e.auto ? 800 : 400,
+        // Heard as it lands on the Module.
+        const flight = e.auto ? 800 : 400;
+        const flown: Step = {
+          ms: flight,
           start: () => {
             const r = host.current?.getBoundingClientRect();
             const k = e.from !== undefined ? sectorOf(s, e.from) : undefined;
@@ -2759,7 +2790,8 @@ export function FieldView(p: FieldProps) {
               window.setTimeout(() => m.classList.remove("energy-arrive"), 650);
             }
           },
-        });
+        };
+        out.push(withSfx(flown, "energy", { delay: inStep(flight / 1000 - 0.05) }));
       }
     }
     if (sfxNext && out.length) withSfx(out[out.length - 1]!, sfxNext);

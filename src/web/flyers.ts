@@ -6,6 +6,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { newEvents } from "../engine/events.js";
 import type { GameState } from "../engine/state.js";
 import { ENERGY, GOLDEN, comet } from "./battle/house.js";
 import { battle } from "./battle/stage.js";
@@ -136,7 +137,8 @@ export function reserveFlights(id: number, before: { colour: Colour; fill: strin
         // Out of the Reserve: one less there as the chip leaves it.
         if (noFlying()) bump(col, 1, gen);
         else window.setTimeout(() => bump(col, 1, gen), delay);
-        if (fly) flyChip(col, r, m, delay, { onArrive: () => pulse(el, col) });
+        const first = delay === 0;
+        if (fly) flyChip(col, r, m, delay, { onArrive: () => (pulse(el, col), first && sfx("energy", { volume: 0.7 })) });
       } else {
         // Back into the Reserve: one more there as the chip arrives.
         if (fly) flyChip(col, m, r, delay, { onArrive: () => (bump(col, -1, gen), pulse(res, col)) });
@@ -169,7 +171,8 @@ export function energyFlights(before: GameState, after: GameState): void {
     for (let i = 0; i < Math.min(6, Math.abs(d)); i++) {
       if (d < 0) {
         const to = centre(ranEl) ?? supplyPoint();
-        flyChip(col, r, to, delay, { fade: !ranEl, onArrive: () => pulse(ranEl, col) });
+        const first = ranEl !== undefined && delay === 0;
+        flyChip(col, r, to, delay, { fade: !ranEl, onArrive: () => (pulse(ranEl, col), first && sfx("energy", { volume: 0.7 })) });
       } else flyChip(col, supplyPoint(), r, delay, { fadeIn: true, onArrive: () => pulse(res, col) });
       delay += 90;
     }
@@ -189,6 +192,16 @@ export function energyFlights(before: GameState, after: GameState): void {
       }
     }
   }
+}
+
+/** Damage was removed from your Flagship in play (5.2; an Overhaul has its own sound). */
+export function flagshipRepaired(before: GameState, after: GameState): boolean {
+  const seq = (s: GameState) => s.events?.[s.events.length - 1]?.seq ?? 0;
+  // Undo plays nothing backwards.
+  if (seq(after) < seq(before)) return false;
+  const fresh = newEvents(before.events, after.events);
+  const sum = (s: GameState) => s.flagship.reduce((a, b) => a + b, 0);
+  return before.mission === after.mission && sum(after) > sum(before) && !fresh.some((e) => e.kind === "overhaul" || e.kind === "won");
 }
 
 /**
