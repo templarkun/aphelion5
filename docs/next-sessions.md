@@ -144,3 +144,24 @@ is left for version 1 (spec "Scope", "Acceptance") and after:
    corners and the Corner next tile are the defaults; Original and Peek next-tile looks removed
    (T13_R25_01). Defaults today: Pebble corners, Original stack depth, Original ready (units), Glow
    breath ready (sectors), names shown, Original Overload edge, Corner next tile.
+14. **Sound workbench** (designer 2026-12-25: "Ideally I want a workbench with animations. So prepare UI
+   for it. But ... we can start from Workbench first, so I choose that. Don't start the work now.
+   Save everything, we be doing it later."). NOT STARTED: wait for the designer's word. The designer's
+   request: a "sound booth" screen like the Features / Animations pages, with every sound of the
+   gameplay (not of intros and outros), and where each sound is used, "so that I could know what to
+   change if I don't like it"; for the designer, not for players.
+   **Step 1, the Workbench (about 1 h 15 min):**
+   - A page in the frame of `PageShell.tsx`, shown only with Developer mode ticked: a button beside
+     Animations on the Command Deck, and one in the game's Menu.
+   - Groups with sticky chips: Field, Overload, Heat, buttons and menus, music, ambience.
+   - A card per sound: its name, every version with a play button, every place it is used in plain
+     words (Omega kills, mission wins and Salvage milestones that borrow it too: listed as places).
+   - On each card: louder / quieter, switch one version off, put another sound in its place, a note.
+     Changes are heard in the game at once, on this device only (localStorage); "Copy my changes"
+     gives one text to paste to Claude, who makes them permanent; "Reset".
+   **Step 2, with animations (about 1 h 15 min more):** each card gets a small Field that plays the
+   real effect with the sound on it (the timing can be judged). The step 1 card must leave the place
+   for it now: a picture area at the top of the card (left of the text on wide screens) that shows
+   the sound's group mark until then, and each place in the list already names its effect.
+   Ready for it: `src/web/soundList.ts` (every gameplay sound, its places and loudness) is the list
+   the page reads.
