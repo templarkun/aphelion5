@@ -2642,6 +2642,8 @@ then: on the Field, about 4.6 s (two taps skip it): the Field zooms in on the se
       eases back. Reduced motion or Instant: a still picture.
 given: three sectors were already Cleared (the mission is won by this answer)
 then: Grid Online first, then the mission's win.
+note: CHANGED 2026-12-25: a new 3D film, 5.7 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Grid Online, first version" (Animations gallery; T14_SALV_08).
 
 id: T13_R26_03
 title: Salvage: Sector Lock when the third sector is Cleared, five Power Nodes taken
@@ -2657,6 +2659,8 @@ then: no Sector Lock when the third sector is Cleared (Grid Online plays later, 
       Node comes in).
 given: the fifth Power Node and the third Cleared sector in the same answer
 then: Grid Online only.
+note: CHANGED 2026-12-25: a new 3D film, 5.7 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Sector Lock, first version" (Animations gallery; T14_SALV_08).
 
 id: T13_R26_04
 title: Previews of the Salvage milestones

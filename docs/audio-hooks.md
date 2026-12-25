@@ -319,3 +319,5 @@ Homecoming: `sfx-home-crystal` (1-3) now starts with its hit, 0.4 s after the li
 ### The celebrations: bass, no voice (2026-12-25)
 
 Designer: no "target secured" in the kills; "some bass sound ... in tasteful amounts". Made here (no credits): `sfx-deep-drop` (three versions: a 90 to 40 Hz fall with a rumble), `sfx-deep-boom` (two: the big hit), `sfx-deep-swell` (a slow rise before it), `sfx-count-lock` (the soft two-note tone as a count goes up; `playKillConfirmed`, in place of the voice, which only Orbital Claim keeps). At most one or two of them a celebration, at its great moments. The 3D mission wins name their sounds in their films (`celebrate/hd/winA.ts`, `winB.ts`, `winC.ts`: `sounds`), all of them sounds approved in the outros.
+
+The 8 Salvage milestones in 3D (the same day) use no new files: approved sounds by name (`playCelebrationSound` in `celebrate/hd/salvageA.ts`, `salvageB.ts`), with one or two of the deep notes each.

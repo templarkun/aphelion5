@@ -247,14 +247,14 @@ const KILL_NOTES: Record<string, string> = {
   gammaHorizon: "A black hole opens over the Gamma and swallows it, then the sectors round it; it shuts, and in a pillar of light the sectors slam back one by one.",
   gammaArray: "The whole Field becomes a weapon: a lance rises from every sector, their beams break the Gamma's shield, hold it in the air, and four blades cut it into slices.",
   gammaShatter: "Space itself cracks round the Gamma; its splinters hang in slow motion over a rift, fall into a point, and one wave of light turns every sector over and clean.",
-  salvageNodes: "Energy of three colours circles the sector, four streams pour in for the Power Nodes already taken, and it ignites into a column of energy up to the Mission bar.",
-  salvageFusion: "Confinement rings spin up like a gyroscope, ignition into a small sun, and the fifth star flies out to close a pentagon.",
-  salvageCascade: "Five charge cells in an arc light one by one, the node becomes a crystal of the three colours, and the cells discharge into the sector.",
-  salvageCleared: "A ring of particles scans the sector just cleared, beams leap to the other Cleared sectors, and the three lock with flashing edges.",
-  salvageClaim: "A claim beacon strikes the sector and projects a hologram, streams of energy raise beacons in the other two Cleared sectors, and the three lock.",
-  salvageRelay: "The node folds into a floating crystal, a lance from orbit charges it, and a braided beam bounces through four mirrors to draw a five-pointed star.",
-  salvagePyramid: "A pylon rises from each Cleared sector, beams join their tips into a pyramid of hard light that fires up off the page, then folds flat into a gold triangle.",
-  salvageSurvey: "A ping, range rings and a radar sweep twice round the Field, blips, contour lines, and brackets snap round the three sectors.",
+  salvageNodes: "Three coil masts rise round the Power Node, streams of energy pour in from the four already taken, and it ignites into a column of light that crosses the Field.",
+  salvageFusion: "Three machined rings spin up round the node until it ignites into a small sun; four stars fly in, the fifth leaves the sun, and they close a crown over the Field.",
+  salvageCascade: "Five glass reactor cells rise from the ground and fill one after another with the three energies, then fire all they hold into the sky together.",
+  salvageCleared: "Six armoured clamps close over the sector like a vault, light leaps to the other two Cleared sectors, and all three lock down in gold.",
+  salvageClaim: "A claim tower falls out of the sky and strikes the sector; its streams raise a tower on the other two Cleared sectors, and the three light up in gold.",
+  salvageRelay: "The node folds into a crystal, a lance from orbit charges it, and its beam leaps between four mirror craft until it has drawn a five-pointed star.",
+  salvagePyramid: "A pylon rises on each Cleared sector, beams join their tips and climb to one point, and a pyramid of hard light closes over the three and fires into the sky.",
+  salvageSurvey: "A survey craft hangs over the Field and sweeps it with a curtain of light; hills of light rise from the three Cleared sectors, and posts lock round each.",
 };
 
 const omegaOf = (p: { for: readonly string[] }): PreviewOmega => (p.for.includes("Beta") ? "Beta" : p.for.includes("Gamma") ? "Gamma" : p.for.includes("Alpha") ? "Alpha" : "Salvage");
@@ -298,16 +298,41 @@ const kills: GalleryItem[] = [
   })),
 ];
 
-const salvage: GalleryItem[] = [...SALVAGE_PIECES]
-  .sort((a, b) => (a.for[0] === b.for[0] ? 0 : a.for[0] === "Power Nodes" ? -1 : 1))
-  .map((p) => ({
+const SALVAGE_SHOTS: Record<string, readonly number[]> = {
+  salvageNodes: [1.8, 2.6, 3.2],
+  salvageFusion: [1.8, 2.6, 4.6],
+  salvageCascade: [1.8, 3.2, 3.9],
+  salvageRelay: [1.8, 3.2, 3.9],
+  salvageCleared: [1.6, 2.4, 3.7],
+  salvageClaim: [1.6, 2.4, 3.7],
+  salvageSurvey: [0.9, 1.6, 3.7],
+  salvagePyramid: [1.6, 3.1, 3.7],
+};
+
+const salvagePieces = [...SALVAGE_PIECES].sort((a, b) => (a.for[0] === b.for[0] ? 0 : a.for[0] === "Power Nodes" ? -1 : 1));
+
+const salvage: GalleryItem[] = [
+  ...salvagePieces.map((p) => ({
     id: `salvage-${p.id}`,
     name: p.name,
     note: KILL_NOTES[p.id] ?? "",
-    seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
+    seconds: round1(KILL_FILMS[p.id]?.times.total ?? KILL_TIMES[p.id]?.total ?? 5),
     play: { kind: "kill", piece: p.id, omega: "Salvage" } as const,
     group: p.for.includes("Power Nodes") ? "5th Power Node taken" : "3rd Cleared sector",
-  }));
+    tag: "Random pool",
+    ...(SALVAGE_SHOTS[p.id] ? { shots: SALVAGE_SHOTS[p.id] } : {}),
+  })),
+  // As they were before 25 December 2026; they also play where the 3D ones cannot be drawn.
+  ...salvagePieces.filter((p) => KILL_FILMS[p.id]).map((p) => ({
+    id: `salvage-${p.id}${FIRST}`,
+    name: `${p.name}, first version`,
+    note: "The animation as it was before 25 December 2026, kept unchanged to compare with the new one.",
+    seconds: round1(KILL_TIMES[p.id]?.total ?? 5),
+    play: { kind: "kill", piece: `${p.id}${FIRST}`, omega: "Salvage" } as const,
+    group: "First versions",
+    tag: "Comparison only",
+  })),
+];
 
 export const GALLERY: GallerySection[] = [
   { id: "intros", title: "Intros", sub: "When the game opens, before every mission, and between screens.", items: intros },

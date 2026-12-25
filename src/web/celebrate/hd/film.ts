@@ -57,7 +57,8 @@ export interface Film {
   /** The Omega unit on the tile; none: a Salvage milestone (the board alone). */
   omega?: OmegaKind;
   times: FilmTimes;
-  cam: CamKey[];
+  /** Its moments; a Salvage milestone may work them out from where the other Cleared sectors lie. */
+  cam: CamKey[] | ((set: FilmSet) => CamKey[]);
   /** Flat cuts right through the body. */
   slices?: readonly Slice[];
   /** Sound moments: called with `crossed(at)`. */
@@ -146,6 +147,8 @@ export interface Throw {
 export class FilmSet {
   b = new Build();
   tiles: Tile[] = [];
+  /** Salvage, the third Cleared sector: the other Cleared sectors. */
+  others: Tile[] = [];
   body!: Body;
   R = rng(20261225);
   private hexes: { x: number; z: number }[] = [];

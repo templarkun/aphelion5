@@ -117,11 +117,12 @@ export function hdKillStep(env: KillEnv, k: KillTarget, film: Film, first: () =>
           1,
           film.slices,
         );
+        set.others = set.tiles.filter((x) => k.others?.includes(x.key));
         paint = film.make(set);
         model = stage.model(set.b);
         stage.pictures(pic.board, pic.before);
         const focal = 1.18 * Math.min(h, w * 1.3);
-        path = cameraPath(film.cam, { far: focal / pic.size, focal, cx: pic.left + pic.cx, cy: pic.top + pic.cy }, T, w, h);
+        path = cameraPath(typeof film.cam === "function" ? film.cam(set) : film.cam, { far: focal / pic.size, focal, cx: pic.left + pic.cx, cy: pic.top + pic.cy }, T, w, h);
         stage.start();
         stage.canvas.style.opacity = "0";
         document.body.append(stage.canvas);

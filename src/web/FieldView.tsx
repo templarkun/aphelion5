@@ -43,7 +43,7 @@ import { alongOutline, hexOutline, onFeatures, features } from "./features.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
-import { type SalvageMark, killOf, oneKillShort, salvageMarkOf } from "./celebrate/detect.js";
+import { type SalvageMark, killOf, oneKillShort, oneMarkShort, salvageMarkOf } from "./celebrate/detect.js";
 import { SALVAGE_CLEARED, SALVAGE_NODES } from "../engine/command.js";
 import { type BoardShot, field3d, type KillTarget, sharpen, wreckLabel } from "./celebrate/closeup.js";
 import { warmKills } from "./celebrate/hd/play.js";
@@ -1601,6 +1601,7 @@ export function FieldView(p: FieldProps) {
         field: () => ({ w: host.current?.clientWidth ?? 0, h: host.current?.clientHeight ?? 0 }),
         badge: badgeTexture,
         ghost: g,
+        board3d: { take: (k) => photograph(k, g), hide: (on) => app.current?.stage && (app.current.stage.renderable = !on) },
         onPlay: (on) => props.current.onCelebrate?.(on),
       },
       { sector: mark.sector, unitId: "F_01", wreck: false, onBoard: false, name: mark.kind, count: mark.kind === "nodes" ? SALVAGE_NODES : SALVAGE_CLEARED, others: mark.others },
@@ -1609,8 +1610,8 @@ export function FieldView(p: FieldProps) {
     return { ...step, end: () => (end(), g?.destroy({ children: true })) };
   }
 
-  // One Omega short of the objective: the 3D stage of the kill gets ready now, a little at a time.
-  const oneShort = oneKillShort(p.data, p.state);
+  // One Omega (or one Salvage milestone) short: the 3D stage of the celebration gets ready now, a little at a time.
+  const oneShort = oneKillShort(p.data, p.state) || oneMarkShort(p.data, p.state);
   useEffect(() => (oneShort && p.seed !== undefined ? warmKills() : undefined), [oneShort, p.seed !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function stepsFor(events: GameEvent[], s: GameState, before?: GameState): Step[] {

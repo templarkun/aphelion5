@@ -44,6 +44,13 @@ export function oneKillShort(data: GameData, s: GameState): boolean {
   return o?.type === "eliminate" && countedSoFar(s, o.target) === o.count - 1;
 }
 
+/** One Power Node or one Cleared sector short of a Salvage milestone (`salvageMarkOf`). */
+export function oneMarkShort(data: GameData, s: GameState): boolean {
+  if (objectiveOf(data, s)?.type !== "salvage") return false;
+  const n = nodesIn(s);
+  return n === SALVAGE_NODES - 1 || (n >= SALVAGE_NODES && clearedIn(s).length === SALVAGE_CLEARED - 1);
+}
+
 /** The index (in `events`) of the destroyed event that reaches the Eliminate objective's number; -1 if none. */
 export function decidingKill(data: GameData, before: GameState | undefined, events: readonly GameEvent[]): number {
   if (!before) return -1;

@@ -31,6 +31,8 @@
 # 07, 09, 10, 12, 13, 15). Checked by tests/unit/killhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # The mission wins in 3D, 2026-12-25 (T14_WIN_14-16; CHANGED notes on T14_WIN_05-13, T14_KILL_11, T14_ANIM_01 and batch 13
 # T13_CEL_04, 17, 18). Checked by tests/unit/winhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
+# The Salvage milestones in 3D, 2026-12-25 (T14_SALV_07-09; CHANGED notes on T14_SALV_01-06, T14_ANIM_01 and batch 13
+# T13_R26_02, 03). Checked by tests/unit/salvagehd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # Two more victory outros, 2026-11-27: Homecoming and Star Chart in System options (T14_WIN_01),
 # Homecoming (T14_WIN_02), Star Chart (T14_WIN_03; CHANGED the same day: longer and bigger). CHANGED note on batch 13 T13_OUT_07. Checked by
 # tests/unit/outro.test.ts and scripts/ui-victory.mjs.
@@ -1098,6 +1100,8 @@ note: The same for every Company. Two taps skip; reduced motion or Instant: the 
       The pick (I19): one of the three fifth Power Node pieces at random per mission (Grid Online,
       Fusion Ignition, Charge Cascade), the same again if the save is reloaded. The win waits for it.
 CHANGED (designer 2026-12-06): one of four now, Mirror Relay joins them (T14_SALV_05).
+note: CHANGED 2026-12-25: a new 3D film, 5.9 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Fusion Ignition, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_SALV_02
 title: Charge Cascade, when the fifth Power Node is taken
@@ -1114,6 +1118,8 @@ then: about 4.9 seconds on the Field. Act 1 (0-1.0 s): the zoom, with room above
       flickering gold as it passes; the zoom eases back (4.0-4.9 s).
 note: As T14_SALV_01. System options lists Fusion Ignition and Charge Cascade, and each then Mission
       Complete (56 buttons).
+note: CHANGED 2026-12-25: a new 3D film, 5.9 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Charge Cascade, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_SALV_03
 title: Claim Markers, when the third sector is Cleared
@@ -1148,6 +1154,8 @@ CHANGED (designer 2026-12-06, later: "The markers ... look way too simplistic, t
       and project their own hologram. The hologram cone is soft layers with rising scan rings and motes;
       the lock traces the three sectors' edges with particles and sends rings of particles out. Timing
       unchanged.
+note: CHANGED 2026-12-25: a new 3D film, 5.9 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Claim Markers, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_SALV_04
 title: Terrain Survey, when the third sector is Cleared
@@ -1162,6 +1170,8 @@ then: about 4.8 seconds on the Field, zoomed as T14_SALV_03. Act 1 (0.6 s): a pi
       2 / 3" turns to "3 / 3". The zoom eases back (3.9-4.8 s).
 note: As T14_SALV_03. System options lists Claim Markers and Terrain Survey, and each then Mission
       Complete (60 buttons).
+note: CHANGED 2026-12-25: a new 3D film, 5.9 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Terrain Survey, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_SALV_05
 title: Mirror Relay, when the fifth Power Node is taken
@@ -1190,6 +1200,8 @@ note: The same for every Company. Two taps skip; reduced motion or Instant: the 
       at random per mission (Grid Online, Fusion Ignition, Charge Cascade, Mirror Relay), the same again
       if the save is reloaded. The win waits for it. Its sounds are silent until audio batch 9 is
       uploaded.
+note: CHANGED 2026-12-25: a new 3D film, 6.0 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Mirror Relay, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_SALV_06
 title: Hardlight Pyramid, when the third sector is Cleared
@@ -1215,6 +1227,8 @@ note: The same for every Company. Two taps skip; reduced motion or Instant: the 
       The pick (I19): one of the four third Cleared sector pieces at random per mission (Sector Lock,
       Claim Markers, Terrain Survey, Hardlight Pyramid), the same again if the save is reloaded. The win
       waits for it. Its sounds are silent until audio batch 9 is uploaded.
+note: CHANGED 2026-12-25: a new 3D film, 6.1 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Hardlight Pyramid, first version" (Animations gallery; T14_SALV_08).
 
 id: T14_ED_01
 title: G_00's dev price
@@ -1406,6 +1420,7 @@ then: the previews stand still on their middle picture.
 CHANGED (2026-12-25): the Omega kills also list their 12 first versions under a heading of their own, marked
       "Comparison only" (T14_KILL_10).
 CHANGED 2026-12-25: 24 cards under Mission wins, the 12 wins in 3D and their 12 first versions ("Comparison only").
+CHANGED 2026-12-25 (later): 16 cards under Salvage milestones, the 8 in 3D and their 8 first versions ("Comparison only").
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2170,3 +2185,41 @@ source: designer 2026-12-25 ("add some bass sound to them where applicable, in t
 given: any of the 12 wins, Effects volume up
 then: its great moments are heard as they happen on screen (sounds already approved in the outros, with a deep bass note
       under the one or two biggest); no voice; the music goes on under it.
+
+id: T14_SALV_07
+title: The eight Salvage milestones in 3D
+source: designer 2026-12-25 ("And after that 8 Salvage milestones")
+given: a Salvage mission (8.2), the fifth Power Node reaches the Trophy pile, or the third sector is Cleared with five
+       Power Nodes taken (when each plays: unchanged, T13_R26_02, T13_R26_03), Normal speed, a device with fast graphics
+then: the board on the screen becomes a real board of thick plates in space, starting from the very view it was seen in and
+      ending on it again. 5.7 to 6.1 seconds, over the whole page. Everything turns gold at its great moment, as the count
+      goes from "4 / 5" to "5 / 5" (or "2 / 3" to "3 / 3").
+then: the fifth Power Node, one of four at random per mission, the same again if the save is reloaded:
+      Grid Online: three coil masts rise, streams of the four nodes already taken pour in, a column of light goes up.
+      Fusion Ignition: three machined rings spin up, the node ignites into a small sun, five stars close a crown.
+      Charge Cascade: five glass reactor cells rise, fill one after another, and fire into the sky together.
+      Mirror Relay: the node becomes a crystal, its beam leaps between four mirror craft and draws a five-pointed star.
+then: the third Cleared sector, one of four at random per mission:
+      Sector Lock: armoured clamps close over the sector, light leaps to the other two, all three lock down.
+      Claim Markers: a claim tower strikes the sector out of the sky, streams raise one on each of the other two.
+      Terrain Survey: a survey craft sweeps the Field with a curtain of light, hills of light rise from the three.
+      Hardlight Pyramid: a pylon on each, beams join their tips, a pyramid of hard light closes and fires upwards.
+then: the same for every Company; two taps skip; the speed setting stretches or shortens it; a win in the same answer
+      waits for it.
+
+id: T14_SALV_08
+title: Where the 3D milestones cannot be drawn; the first versions
+source: designer 2026-12-25 (as T14_SALV_07); the first versions kept as for the kills (T14_KILL_10)
+given: a device without fast graphics, or System options > "Intro and outro films" > Light, or the picture fails
+then: the milestone's first version (as written before 25 December) plays instead.
+given: reduced motion or the speed Instant
+then: the still pictures as before.
+given: the Animations gallery, Salvage milestones
+then: the 8 new ones, and under "First versions" the 8 old ones, marked "Comparison only"; a game never picks those.
+
+id: T14_SALV_09
+title: The Salvage milestones have sound
+source: designer 2026-12-25 (as T14_WIN_16)
+given: any of the 8 milestones, Effects volume up
+then: its great moments are heard as they happen on screen (sounds already approved, a deep bass note under the one or two
+      biggest); no voice; the music goes on under it.

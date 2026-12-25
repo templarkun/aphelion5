@@ -65,7 +65,7 @@ try {
     };
     // The films drawn by the graphics card can be slow here: they are held still at each moment wanted.
     const intro = c.kind === "intro";
-    const kill = (c.kind === "kill" ? c.id.startsWith("kill-") : c.kind === "win") && !c.id.endsWith("-first"); // the 3D celebrations
+    const kill = (c.kind === "kill" || c.kind === "win") && !c.id.endsWith("-first"); // the 3D celebrations
     const held = intro || kill || HELD.includes(c.id);
     const t0 = held ? 0 : await press();
     const lead = LEAD[c.kind] ?? 0;

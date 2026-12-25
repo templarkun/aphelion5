@@ -157,6 +157,11 @@ previewBoards.ts       that Field (Mission 1 for Alpha, 3 for Beta, 7 for Gamma,
 celebrate.css          their looks (prefix cb-)
 ```
 
+**The Salvage milestones are 3D films too since 2026-12-25** (`hd/salvageA.ts` the fifth Power Node, `hd/salvageB.ts` the
+third Cleared sector, shared steps in `hd/salvageKit.ts`; in `KILL_FILMS`, played like the kills, label class `k-salvage`).
+A film may work out its camera from the set (`cam: (set) => …`): the Cleared ones do, to hold all three sectors
+(`set.others`). Sounds by name with `playCelebrationSound`. The first versions below are `<id>-first`.
+
 Salvage milestones (designer 2026-11-22): `salvageFx.ts` holds Grid Online (the fifth Power Node taken)
 and Sector Lock (the third Cleared sector, five Power Nodes taken), close-up Field steps like the kills,
 found by `salvageMarkOf` (detect.ts) from the board before and after an answer (no event needed);

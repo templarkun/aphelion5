@@ -56,6 +56,9 @@ body:has(.cb-kill3d) .cb-spot { display: none; }
 @keyframes cb-kl-pop { 0% { transform: scale(1.9); text-shadow: 0 0 40px #fff, 0 0 60px #b98cff; } 100% { transform: scale(1); } }
 .cb-kill-label.k-beta { font-size: clamp(18px, 3vmin, 40px); }
 .cb-kill-label.k-gamma { font-size: clamp(19px, 3.4vmin, 46px); }
+.cb-kill-label.k-salvage { color: #eefaff; text-shadow: 0 0 18px rgb(60 180 255 / 0.9), 0 2px 8px rgb(0 0 0 / 0.8); }
+.cb-kill-label.k-salvage::before, .cb-kill-label.k-salvage::after { background: linear-gradient(90deg, transparent, #7fd8ff); box-shadow: 0 0 10px #2f9dff; }
+.cb-kill-label.k-salvage.done::before, .cb-kill-label.k-salvage.done::after { background: linear-gradient(90deg, transparent, #ffd88a); box-shadow: 0 0 10px #ffb53a; }
 @media (max-width: 600px) { .cb-kill-label { letter-spacing: 0.16em; } }
 
 /* The high-detail wins (hd/win.ts, designer 2026-12-25): the banner stands low, the film's view free above it. */

@@ -11,7 +11,7 @@ import { away, finale, thud } from "./winA.js";
 import { gilded, type WinFilm, type WinSet } from "./win.js";
 
 /** A length of a machined ring from angle `a0` to `a1`: `r` its middle, `w` across, `h` thick. */
-const arc = (r: number, w: number, h: number, a0: number, a1: number, mat: number, y = 0): Solid => {
+export const arc = (r: number, w: number, h: number, a0: number, a1: number, mat: number, y = 0): Solid => {
   const end = (a: number): V3[] => [at(a, r - w / 2, y - h / 2), at(a, r + w / 2, y - h / 2), at(a, r + w / 2, y + h / 2), at(a, r - w / 2, y + h / 2)];
   return hullOf(end(a0), end(a1), mat);
 };

@@ -81,7 +81,7 @@ export async function celebrateCheck(browser, url, out) {
     const l = await log(pg);
     const ms = killMs(l);
     await pg.close();
-    if (!(listed === 56 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
+    if (!(listed === 64 && shown && armed === "armed" && goesOn && ended && closed && ms > 3500 && ms < 9000)) fails.push(`kill: listed ${listed}, shown ${shown}, one tap ${armed}/${goesOn}, ended ${ended}, closed ${closed}, ${ms} ms`);
   }
 
   // 1b. Alpha Purge (1100 px), the second Alpha kill (I21), Rail Strike (1400 px) and Alpha Erased (390 px), the third and
@@ -153,29 +153,36 @@ export async function celebrateCheck(browser, url, out) {
   }
 
   // 1e. The high-detail kills (designer 2026-12-24): drawn here without a graphics card (`aphelion5.softgl`), one of each
-  //     Omega type, over the whole page with their label and count; the canvas goes and the preview closes by itself.
+  //     Omega type and two Salvage milestones (2026-12-25), over the whole page with their label and count; the canvas goes and the preview closes by itself.
   //     (The checks above play the first versions: what a device without fast graphics shows.)
-  for (const [w, h, omega, piece] of [[960, 640, "Alpha", "alphaRail"], [390, 844, "Beta", "betaCryo"], [820, 1100, "Gamma", "gammaShatter"]]) {
+  for (const [w, h, omega, piece] of [[960, 640, "Alpha", "alphaRail"], [390, 844, "Beta", "betaCryo"], [820, 1100, "Gamma", "gammaShatter"], [390, 844, "Salvage", "salvageFusion"], [960, 640, "Salvage", "salvageClaim"]]) {
     const pg = await open(w, h);
     await pg.addInitScript(() => {
       try { localStorage.setItem("aphelion5.softgl", "1"); } catch {}
       // The page itself notes the labels: a picture can take half a second here, too slow to look from outside.
       window.__labels = [];
       new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => n.dataset?.killLabel && n.querySelector(".cb-kl-count") && window.__labels.push(n.dataset.killLabel)))).observe(document, { childList: true, subtree: true });
+      // And the size of the film's canvas, for the same reason.
+      const look = () => {
+        const r = document.querySelector(".cb-kill3d")?.getBoundingClientRect();
+        if (r?.width) window.__box = { width: r.width, height: r.height };
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
     });
     await preview(pg, "kill", omega, piece);
     const drawn = await pg.waitForSelector(".cb-kill3d", { timeout: 60000 }).then(() => true, () => false);
-    const box = await pg.locator(".cb-kill3d").boundingBox({ timeout: 3000 }).catch(() => null);
     await pg.waitForTimeout(1000);
     await pg.screenshot({ path: `${out}/ui-celebrate-3d-${piece}.png` });
     const gone = await pg.waitForSelector(".cb-kill3d", { state: "detached", timeout: 40000 }).then(() => true, () => false);
     const closed = await pg.waitForSelector("[data-celebration-preview]", { state: "detached", timeout: 15000 }).then(() => true, () => false);
     const left = await pg.locator("[data-kill-label]").count();
     const label = await pg.evaluate((p) => window.__labels.includes(p), piece);
+    const box = await pg.evaluate(() => window.__box ?? null);
     const ms = killMs(await log(pg));
     await pg.close();
     // Up to a second and a half less than the film: a picture can take a second here, and the page notes the start only after one.
-    const least = { Alpha: 3400, Beta: 5300, Gamma: 7500 }[omega];
+    const least = { Alpha: 3400, Beta: 5300, Gamma: 7500, Salvage: 4300 }[omega];
     if (!(drawn && label && box && Math.abs(box.width - w) < 2 && Math.abs(box.height - h) < 2 && gone && closed && left === 0 && ms > least)) fails.push(`3D ${piece}: drawn ${drawn}, label ${label}, box ${JSON.stringify(box)}, gone ${gone}, closed ${closed}, labels left ${left}, ${ms} ms`);
   }
 
