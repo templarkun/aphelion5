@@ -9,6 +9,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
 import type { UnitDef } from "../data/units.js";
 import { UnitTile } from "./briefing/UnitTile.js";
+import { features } from "./features.js";
+import { MouseInfo } from "./unitInfo.js";
 import { isWide } from "./wide.js";
 
 /** The Mecha an Allied Drop question is about, from its prompt; undefined for any other question. */
@@ -50,10 +52,16 @@ export function AllyDrop({ data, unitId }: { data: GameData; unitId: string }) {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [unitId]);
-  // Round 29 (designer 2026-11-22): its card text as in the game, on mouse hover or a 0.5 s touch hold.
+  // Round 29 (designer 2026-11-22): its card text as in the game, on a 0.5 s touch hold; with the mouse as the player chose (unitInfo.ts).
   const [info, setInfo] = useState(false);
   const hold = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(hold.current), []);
+  const mouse = useRef<MouseInfo | undefined>(undefined);
+  useEffect(() => {
+    const m = new MouseInfo({ mode: () => features().unitInfo, show: (k) => setInfo(k !== undefined) });
+    mouse.current = m;
+    const off = m.listen((e) => (e.target instanceof Element && e.target.closest(".ally-drop-unit") ? { k: "ally" } : undefined));
+    return () => (off(), window.clearTimeout(hold.current));
+  }, []);
   if (!unit || !place) return null;
   const field = document.querySelector<HTMLElement>(".field");
   const fw = field?.clientWidth ?? 400;
@@ -73,8 +81,8 @@ export function AllyDrop({ data, unitId }: { data: GameData; unitId: string }) {
       <div
         className="ally-drop-unit"
         data-ally-info={info ? "1" : "0"}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setInfo(true)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && setInfo(false)}
+        onPointerMove={(e) => e.pointerType === "mouse" && mouse.current?.over("ally", e.clientX, e.clientY, e.shiftKey)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && mouse.current?.over(undefined, e.clientX, e.clientY, e.shiftKey)}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
           window.clearTimeout(hold.current);

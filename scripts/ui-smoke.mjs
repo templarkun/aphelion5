@@ -5,6 +5,7 @@ import { pagesCheck as runPagesCheck } from "./ui-pages.mjs";
 import { playtestCheck as runPlaytestCheck } from "./ui-playtest.mjs";
 import { celebrateCheck as runCelebrateCheck } from "./ui-celebrate.mjs";
 import { looksCheck as runLooksCheck } from "./ui-looks.mjs";
+import { infoCheck as runInfoCheck } from "./ui-info.mjs";
 import { round23Check as runRound23Check } from "./ui-round23.mjs";
 import { round24Check as runRound24Check } from "./ui-round24.mjs";
 import { round25Check as runRound25Check } from "./ui-round25.mjs";
@@ -28,7 +29,7 @@ const browser = await chromium.launch();
 // UI_ONLY=game,intro,outro,pages,celebrate,looks,round23,round24,round25,round26,round29,round30,sound,gallery,vessel,deploy,effects (any of them, comma-separated).
 // "outro" is three parts that can also run side by side: outro-planet (Terraformer, Surface, Orbital), outro-loss, outro-victory.
 // Not set: every group runs. A group not run counts as passed.
-const GROUPS = ["game", "intro", "outro", "outro-planet", "outro-loss", "outro-victory", "pages", "celebrate", "looks", "round23", "round24", "round25", "round26", "round29", "round30", "sound", "gallery", "vessel", "deploy", "effects"];
+const GROUPS = ["game", "intro", "outro", "outro-planet", "outro-loss", "outro-victory", "pages", "celebrate", "looks", "info", "round23", "round24", "round25", "round26", "round29", "round30", "sound", "gallery", "vessel", "deploy", "effects"];
 const ONLY = (process.env.UI_ONLY ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const unknown = ONLY.filter((g) => !GROUPS.includes(g));
 if (unknown.length) { console.error(`UI_ONLY: unknown group(s) ${unknown.join(", ")}; known: ${GROUPS.join(", ")}`); process.exit(2); }
@@ -1591,6 +1592,8 @@ const playtestCheck = runs("pages") ? await runPlaytestCheck(browser, url, out) 
 const celebrateCheck = runs("celebrate") ? await runCelebrateCheck(browser, url, out) : "skipped (not asked for)";
 // Big PC screen, Allied Drop, features (were "trial looks") (designer 2026-11-20): scripts/ui-looks.mjs.
 const looksCheck = runs("looks") ? await runLooksCheck(browser, url, out) : "skipped (not asked for)";
+// How a unit's card opens (designer 2026-12-26): scripts/ui-info.mjs.
+const infoCheck = runs("info") ? await runInfoCheck(browser, url, out) : "skipped (not asked for)";
 const round23Check = runs("round23") ? await runRound23Check(browser, url, out) : "skipped (not asked for)";
 const round24Check = runs("round24") ? await runRound24Check(browser, url, out) : "skipped (not asked for)";
 const round25Check = runs("round25") ? await runRound25Check(browser, url, out) : "skipped (not asked for)";
@@ -1604,12 +1607,12 @@ const soundCheck = runs("sound") ? await runSoundCheck(browser, url, out) : "ski
 const galleryCheck = runs("gallery") ? await runGalleryCheck(browser, url, out) : "skipped (not asked for)";
 // The gameplay effects in 3D (designer 2026-12-25): scripts/ui-effects.mjs.
 const effectsCheck = runs("effects") ? await runEffectsCheck(browser, url, out) : "skipped (not asked for)";
-console.log(JSON.stringify({ effectsCheck, introCheck, styleCheck, outroCheck, lossCheck, victoryCheck, vesselCheck, pagesCheck, playtestCheck, celebrateCheck, looksCheck, round23Check, round24Check, round25Check, round26Check, round29Check, round30Check, soundCheck, deployCheck, galleryCheck, phoneScrollWidth: scrollW, noMenu, popupTitle, closedByOutside, canModules, overhaulConfirm, afterReveal, rotateShown, facingKept, rowCheck, energyCheck, bubbles, raised, tapThrough, breathing, dragCheck, drag2Check, m03Check, bay3Check, stackCheck, damagePickCheck, bayDragCheck, takeCheck, anomalyCheck, moduleCheck, m01Check, nodeCheck, fillCheck, greyCheck, modDragCheck, orderDragCheck, flareChipCheck, fxCheck, damageCheck, pickCheck, repairCheck, upgradeCheck, motionCheck, askCheck, restCheck }));
+console.log(JSON.stringify({ infoCheck, effectsCheck, introCheck, styleCheck, outroCheck, lossCheck, victoryCheck, vesselCheck, pagesCheck, playtestCheck, celebrateCheck, looksCheck, round23Check, round24Check, round25Check, round26Check, round29Check, round30Check, soundCheck, deployCheck, galleryCheck, phoneScrollWidth: scrollW, noMenu, popupTitle, closedByOutside, canModules, overhaulConfirm, afterReveal, rotateShown, facingKept, rowCheck, energyCheck, bubbles, raised, tapThrough, breathing, dragCheck, drag2Check, m03Check, bay3Check, stackCheck, damagePickCheck, bayDragCheck, takeCheck, anomalyCheck, moduleCheck, m01Check, nodeCheck, fillCheck, greyCheck, modDragCheck, orderDragCheck, flareChipCheck, fxCheck, damageCheck, pickCheck, repairCheck, upgradeCheck, motionCheck, askCheck, restCheck }));
 console.log(JSON.stringify({ errors }));
 await browser.close();
 // A group not asked for passes; its checks keep their "skipped" value in the report above.
 const game = runs("game");
 const gameChecks = [rowCheck, energyCheck, dragCheck, drag2Check, m03Check, bay3Check, stackCheck, damagePickCheck, bayDragCheck, takeCheck, anomalyCheck, moduleCheck, m01Check, nodeCheck, fillCheck, greyCheck, modDragCheck, orderDragCheck, flareChipCheck, fxCheck, damageCheck, pickCheck, repairCheck, upgradeCheck, motionCheck, askCheck, restCheck];
 const gameOk = !game || (gameChecks.every((x) => x === "ok") && noMenu && rotateShown && !!facingKept && closedByOutside && bubbles && raised && breathing && (tapThrough === "ok" || tapThrough === "only one Dark sector") && !!popupTitle?.startsWith("Dark sector") && scrollW <= 390);
-const groupOk = [["intro", introCheck], ["intro", styleCheck], ["outro", outroCheck], ["outro", lossCheck], ["outro", victoryCheck], ["outro-planet", outroCheck], ["outro-loss", lossCheck], ["outro-victory", victoryCheck], ["pages", pagesCheck], ["pages", playtestCheck], ["celebrate", celebrateCheck], ["looks", looksCheck], ["round23", round23Check], ["round24", round24Check], ["round25", round25Check], ["round26", round26Check], ["round29", round29Check], ["round30", round30Check], ["sound", soundCheck], ["gallery", galleryCheck], ["vessel", vesselCheck], ["deploy", deployCheck], ["effects", effectsCheck]].every(([g, x]) => !runs(g) || x === "ok");
+const groupOk = [["intro", introCheck], ["intro", styleCheck], ["outro", outroCheck], ["outro", lossCheck], ["outro", victoryCheck], ["outro-planet", outroCheck], ["outro-loss", lossCheck], ["outro-victory", victoryCheck], ["pages", pagesCheck], ["pages", playtestCheck], ["celebrate", celebrateCheck], ["looks", looksCheck], ["info", infoCheck], ["round23", round23Check], ["round24", round24Check], ["round25", round25Check], ["round26", round26Check], ["round29", round29Check], ["round30", round30Check], ["sound", soundCheck], ["gallery", galleryCheck], ["vessel", vesselCheck], ["deploy", deployCheck], ["effects", effectsCheck]].every(([g, x]) => !runs(g) || x === "ok");
 if (errors.length || !gameOk || !groupOk) process.exit(1);

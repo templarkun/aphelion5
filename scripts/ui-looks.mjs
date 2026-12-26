@@ -87,12 +87,12 @@ export async function looksCheck(browser, url, out) {
       return Object.values(s).every(([x, y]) => !(r.left + x > card.left && r.left + x < card.right && r.top + y > card.top && r.top + y < card.bottom));
     });
     await pg.screenshot({ path: `${out}/ui-allied-drop.png` });
-    // Round 29: the mouse over the Ally's Mecha shows its card text (as units in the game); away, it goes.
-    await pg.locator("[data-ally-drop] .ally-drop-unit").hover();
+    // Round 29, 2026-12-26: a right-click on the Ally's Mecha shows its card text (as units in the game); the next press closes it.
+    await pg.locator("[data-ally-drop] .ally-drop-unit").click({ button: "right" });
     await pg.waitForTimeout(300);
     const cardText = (await pg.locator("[data-ally-card]").innerText().catch(() => "")) ?? "";
     await pg.screenshot({ path: `${out}/ui-allied-drop-card.png` });
-    await pg.mouse.move(5, 5);
+    await pg.locator("[data-ally-drop] .ally-drop-unit").click({ button: "right" });
     await pg.waitForTimeout(200);
     const cardGone = (await pg.locator("[data-ally-card]").count()) === 0;
     const prompt0 = await pg.locator(".game").getAttribute("data-prompt");
@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /tide/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 94 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:tide,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 97 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:tide,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is

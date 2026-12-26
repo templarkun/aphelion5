@@ -457,6 +457,12 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-gyrobadge { fill: #55b36b; stroke: #d1fae5; }
 .fp-svg circle.fp-energy { fill: #ffec6e; stroke: #fff; stroke-width: 0.8; }
 .fp-svg circle.fp-faintfill { fill-opacity: 0.22; stroke-opacity: 0.3; }
+.fp-infocard rect { fill: #0e1a2c; stroke: #7dd3fc; stroke-width: 1.2; }
+.fp-infocard line { stroke: #cbd5e1; stroke-width: 2; stroke-linecap: round; }
+.fp-key, .fp-svg circle.fp-key { fill: #1e293b; stroke: #cbd5e1; stroke-width: 1.4; }
+.fp-key.fp-keyon, .fp-keylit { fill: #0e7490; stroke: #a5f3fc; stroke-width: 1.4; }
+.fp-hand { stroke: #a5f3fc; stroke-width: 2; stroke-linecap: round; }
+.fp-keytext { font: 700 12px/1 system-ui, sans-serif; fill: #fff; }
 .fp-gyrotext { font: 800 13px/1 system-ui, sans-serif; fill: #fff; stroke: #0b0f17; stroke-width: 2; paint-order: stroke; }
 .fp-barbg { fill: #0b0f17; fill-opacity: 0.6; }
 .fp-energyrect { fill: #ffec6e; }

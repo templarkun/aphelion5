@@ -2492,6 +2492,7 @@ CHANGED (designer 2026-11-21, round 25): with the mouse, a Dark or Cleared secto
 CHANGED (designer 2026-11-22, round 26): on a Dark sector with tiles looked at, only the second
       bubble shows (no "Dark sector. N tiles."); every second bubble ends with "N tiles total"
       (T13_R26_01).
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (T14_INFO_01-04); touch as before.
 
 id: T13_R24_02
 title: The sector's next tile on the Field (trial look)
@@ -2545,6 +2546,7 @@ then: the bubbles as before (T13_R24_01).
 given: tiles are in the hand (V1 Bay 3 putting tiles back, "Put them back" after a look at the top
        tiles of a sector, or a look card on the Field)
 then: no hover bubble at all, so nothing covers the tiles or "Put them back".
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (batch 14 T14_INFO_01-04): with Slower hover and Shift + hover a plain Dark or Cleared sector still shows nothing; a right-click on one shows its card.
 
 id: T13_R25_03
 title: Overhaul is a small wrench beside the Flagship heading

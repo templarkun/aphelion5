@@ -49,7 +49,7 @@ export async function round24Check(browser, url, out) {
   const errors = [];
   const watch = (pg) => pg.on("pageerror", (e) => errors.push(e.message));
 
-  // 1. Hover a sector holding tiles looked at: the card text and, beside it, "Looked at in this sector".
+  // 1. Right-click (2026-12-26; was hover) a sector holding tiles looked at: the card text and, beside it, "Looked at in this sector".
   if (existsSync(`${out}/seen-save.json.plan.json`)) {
     const plan = JSON.parse(readFileSync(`${out}/seen-save.json.plan.json`, "utf8"));
     const want = plan.rows.filter((r) => r.unitId).length;
@@ -62,7 +62,7 @@ export async function round24Check(browser, url, out) {
       await paste(pg, `${out}/seen-save.json`);
       const p = await at(pg, plan.sector);
       await pg.mouse.move(p.x - 3, p.y);
-      await pg.mouse.move(p.x, p.y);
+      await pg.mouse.click(p.x, p.y, { button: "right" });
       await pg.waitForSelector(".seen-bubble", { timeout: 3000 }).catch(() => {});
       const seen = Number((await pg.locator(".seen-bubble").getAttribute("data-seen", { timeout: 1000 }).catch(() => "0")) ?? 0);
       const rows = await pg.locator(".seen-bubble .seen-row").count();

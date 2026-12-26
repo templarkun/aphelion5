@@ -146,24 +146,28 @@ export async function round25Check(browser, url, out) {
     if (!(ok && wrench === 1 && bigGone && litAfter === 0)) fails.push(`Reserve / Overhaul: ${JSON.stringify(results)}, wrench ${wrench}, big button gone ${bigGone}, lit after closing ${litAfter}`);
   } else fails.push("no overclock save");
 
-  // 4. The mouse over a plain Dark sector shows nothing; over the sector with tiles looked at, both bubbles.
+  // 4. With "Slower hover" (2026-12-26): the mouse over a plain Dark sector shows nothing; over the sector with tiles looked at, both bubbles.
   if (existsSync(`${out}/seen-save.json.plan.json`)) {
     const plan = JSON.parse(readFileSync(`${out}/seen-save.json.plan.json`, "utf8"));
     const pg = await open(browser, url, 1400, 900);
     watch(pg);
     await paste(pg, `${out}/seen-save.json`);
+    await pg.locator(".menu-wrap > button").click();
+    await pg.locator(".features-menu summary").click();
+    await pg.locator('[data-feature="unitInfo:slow"]').click();
+    await pg.locator(".menu-wrap > button").click();
     let plainShown = 0;
     for (const k of plan.plain.slice(0, 3)) {
       const p = await at(pg, k);
       await pg.mouse.move(p.x - 3, p.y);
       await pg.mouse.move(p.x, p.y);
-      await pg.waitForTimeout(300);
+      await pg.waitForTimeout(1000);
       plainShown += await pg.locator(".info-pair").count();
     }
     const p = await at(pg, plan.sector);
     await pg.mouse.move(p.x - 3, p.y);
     await pg.mouse.move(p.x, p.y);
-    await pg.waitForTimeout(400);
+    await pg.waitForTimeout(1000);
     const seenShown = await pg.locator(".info-pair .seen-bubble").count();
     await pg.close();
     if (!(plan.plain.length > 0 && plainShown === 0 && seenShown === 1)) fails.push(`hover: plain sectors ${plan.plain.length}, card shown on them ${plainShown}, looked-at sector card ${seenShown}`);

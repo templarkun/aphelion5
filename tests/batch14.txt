@@ -153,6 +153,7 @@ CHANGED (designer 2026-11-22, round 30): 76 choices in all (Overload edge 10). C
       Overload End button look on this page also plays its end animation over its tile (T14_R30_01).
 CHANGED (designer 2026-12-25): fourteen cards (new: Plate texture, Plate border, Plate height, Board tilt) and 94
       choices in all (T14_PLT_01-02).
+CHANGED 2026-12-26: one Feature more, "Unit info on PC" (3 choices): 15 cards, 97 choices in all (T14_INFO_01-04).
 
 id: T14_REST_01
 title: The game rests when nobody touches it
@@ -276,6 +277,7 @@ then: the card text bubble, and right under it a small rounded bubble in one row
       (Dark sector) or "under" (a unit's sector), the tiles from the top down with an arrow "›"
       between each ("?" for one not looked at), then a small hexagon with the sector's number of
       tiles. On a Dark sector only this small bubble. Both inside the window at 390 px.
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (T14_INFO_01-04); touch as before.
 
 id: T14_R28_08
 title: The Overhaul wrench on tablets
@@ -359,6 +361,7 @@ when: the mouse over it, or a touch held 0.5 s
 then: a card beside it (above or below it on a narrow Field) as units have in the game: "Mecha.
       Level N." in bold, then its ability; it goes when the mouse leaves or the finger lifts.
       "Put here" on the sectors works as before.
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (T14_INFO_01-04); touch as before.
 
 id: T14_R29_03
 title: Features: the Overload End button
@@ -2470,3 +2473,56 @@ then: its own sound plays; the music stays as it is (Waves: still quiet).
 when: a Beta or a Gamma unit is revealed
 then: Overload music for about 90 s, as before.
 then: an Alpha unit destroyed still plays its sting, as before.
+
+# Unit info on PC, 2026-12-26 (designer: "constant bombardment with pop-ups is very annoying"; "Build in 1, 2, 3 for
+# shift"): T14_INFO_01-04. Screen only, no rule change.
+
+id: T14_INFO_01
+title: Right-click a unit to read its card (the default)
+source: designer 2026-12-26 (variant 1)
+given: a game played with a mouse, Features > "Unit info on PC" at Right-click
+when: the mouse moves over units and sectors, or rests on them
+then: no card opens.
+when: a right-click on a unit
+then: its card opens and stays while the mouse moves. No action is taken and the browser's own menu does not open.
+when: a right-click on another unit
+then: that unit's card, in place of the first.
+when: a right-click on the same unit, any other click, Escape, or the next answer
+then: the card closes; a left click also does what it always does.
+given: a unit's actions (its pop-up) are open
+when: a right-click on that unit
+then: the actions close and its card opens.
+given: a Dark sector
+when: a right-click on it
+then: its card ("Dark sector. N tiles.", or the tiles looked at), as with a long tap.
+
+id: T14_INFO_02
+title: Slower hover
+source: designer 2026-12-26 (variant 2)
+given: "Unit info on PC" at Slower hover
+when: the mouse rests on a unit for 0.7 seconds
+then: its card opens; it closes as the mouse leaves the unit, and the next unit waits 0.7 seconds again.
+when: the mouse only passes over units
+then: no card opens.
+
+id: T14_INFO_03
+title: Shift + hover
+source: designer 2026-12-26 (variant 3, "3 for shift")
+given: "Unit info on PC" at Shift + hover
+when: Shift is held with the mouse on a unit
+then: its card shows at once and follows the mouse from unit to unit; it goes as Shift is let go.
+when: Shift is not held
+then: no card opens.
+
+id: T14_INFO_04
+title: Where it is chosen, the hint, and touch
+source: designer 2026-12-26
+given: Features (Command Deck page, or the game's Menu)
+then: a row "Unit info on PC": Right-click, Slower hover, Shift + hover, kept in this browser.
+given: Right-click chosen, and no card ever opened by a right-click in this browser
+when: the mouse first rests on a unit
+then: once only, a short line at the foot of the Field: "Right-click a unit to read its card."
+given: a touch screen
+then: a long tap (0.5 s) opens the card, whatever is chosen here.
+note: the Ally's Mecha in an Allied Drop follows the same choice. Tiles in the hand (V1 Bay 3) and the Campaign
+      editor still show their card on hover.
