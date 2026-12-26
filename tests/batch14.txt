@@ -2611,9 +2611,37 @@ then: every other unit keeps today's tile.
 given: None
 then: the Field is exactly as before.
 note: screen only, no rule change. Pictures made with ElevenLabs from art/units/prompts.md.
+CHANGED 2026-12-26 (later, designer): the ElevenLabs pictures were replaced by ChatGPT ones (prompts in
+      art/units/prompts.md). Miniatures are now seen from straight above and turn with the unit's arrows (60 degrees
+      per facing step); Insignia and Painted stay upright.
 
 id: T14_ART_02
 title: Unit art on a phone
 source: designer 2026-12-26
 given: a phone (390 px wide), a style chosen
 then: the same units show the same pictures as on a PC, inside their tiles, still readable.
+
+id: T14_ART_03
+title: Token place: Strength, Shields and Damage in a bottom row
+source: designer 2026-12-26 ("Move Shields and Boosts away from the center of a unit")
+given: Features, "Token place" (Bottom row, the default; Middle = as before)
+given: Bottom row, a unit with Strength and Shields, Bio-shields or Damage
+then: all its Strength pieces and tokens sit in one row along the bottom of the tile, above the Alert's corner and
+      inside the lower arrows; the middle of the unit's picture is clear.
+then: at most five pieces in the row; with more, a kind with several becomes one piece with its number, the
+      biggest kind first (Strength 4 + 2 Shields: one Strength piece "4" and two Shields).
+given: Middle
+then: Strength across the middle and Shields or Damage below it, exactly as before.
+note: screen only, no rule change.
+
+id: T14_ART_04
+title: Token looks: four ChatGPT pictures each for Strength, Shields, Damage and Alert
+source: designer 2026-12-26 ("Ask ChatGPT to generate 4 different samples ... Put them all in Features")
+given: Features rows "Strength (Boosts)", "Shields", "Damage", "Alert": Original (default) and four pictures each
+then: Original draws today's piece; a picture look draws that picture instead, in either Token place; a piece that
+      stands for several shows its number on a small dark plate at its lower right.
+then: a Bio-shield uses the Shield picture in green.
+then: the Alert picture sits in the tile's bottom corner, pops in as before, and the rim still pulses; on a Wreck it
+      is dimmer.
+then: the Features page shows each picture on a tile; the Menu lists the same choices.
+note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units/prompts.md ("Tokens").

@@ -21,6 +21,7 @@ import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { unitArtUrl } from "../unitArt.js";
+import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
 
 const S = 100; // preview box
@@ -400,6 +401,46 @@ function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+const TOKEN_KIND: Partial<Record<keyof Features, TokenKind>> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
+
+/** Today's drawing of a token, sketched: amber cell, cyan hexagon, red burst, warning triangle. */
+function TokenSketch({ kind, x, y, r }: { kind: TokenKind; x: number; y: number; r: number }) {
+  const pts = (n: number, rr: (i: number) => number, a0: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = a0 + (i * 2 * Math.PI) / n;
+      return `${x + Math.cos(a) * rr(i)},${y + Math.sin(a) * rr(i)}`;
+    }).join(" ");
+  if (kind === "boost") return <g><rect x={x - r * 0.55} y={y - r} width={r * 1.1} height={r * 2} rx={r * 0.3} fill="#101216" /><rect x={x - r * 0.38} y={y - r * 0.8} width={r * 0.76} height={r * 1.6} rx={r * 0.2} fill="#f2b630" /><rect x={x - r * 0.1} y={y - r * 0.6} width={r * 0.2} height={r * 1.2} fill="#fffbe6" /></g>;
+  if (kind === "shield") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(6, () => r, -Math.PI / 2)} fill="#0b2a4a" stroke="#6fe0ff" strokeWidth={r * 0.18} /></g>;
+  if (kind === "damage") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(14, (i) => (i % 2 ? r * 0.62 : r), -Math.PI / 2)} fill="#d8352a" stroke="#4d0d08" strokeWidth={r * 0.12} /></g>;
+  return <g><polygon points={`${x},${y - r * 1.1} ${x + r * 1.05},${y + r * 0.8} ${x - r * 1.05},${y + r * 0.8}`} fill="#15161a" /><polygon points={`${x},${y - r * 0.8} ${x + r * 0.78},${y + r * 0.6} ${x - r * 0.78},${y + r * 0.6}`} fill="#ffd21f" /><rect x={x - r * 0.08} y={y - r * 0.4} width={r * 0.16} height={r * 0.6} fill="#15161a" /></g>;
+}
+
+/** A token look (test batch): the picture big on a tile, or today's drawing sketched. */
+function TokenPreview({ kind, id, corners }: { kind: TokenKind; id: string; corners: Corner }) {
+  const url = tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
+  const tile = kind === "damage" || kind === "alert" ? "fp-tile fp-sentinel-tile" : "fp-tile fp-art-tile";
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className={tile} />
+      {url ? <image href={url} x={C - 30} y={C - 30} width={60} height={60} /> : <TokenSketch kind={kind} x={C} y={C} r={20} />}
+    </g>
+  );
+}
+
+/** Token place: the M_04 painting with three Strength cells and a Shield, in a row at the bottom or across the middle. */
+function PlacePreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = unitArtUrl("painted", "M_04");
+  const y = id === "bottom" ? C + 26 : C;
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url && <image href={url} x={C - 30} y={C - 26} width={60} height={60} />}
+      {[0, 1, 2, 3].map((i) => <TokenSketch key={i} kind={i < 3 ? "boost" : "shield"} x={C + (i - 1.5) * 15} y={y} r={6} />)}
+    </g>
+  );
+}
+
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const [live] = useState(() => liveOf(k, id));
   if (live) return <LivePreview {...live} />;
@@ -425,6 +466,8 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
+  else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "tokenPlace") body = <PlacePreview id={id} corners={corners} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
     const gap = id === "stack" ? 4 : 2.6;

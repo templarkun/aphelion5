@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
 import { unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
+import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
+import { piecesOf } from "../../src/web/unitMarks.js";
 
 const STYLES = ["miniature", "insignia", "painted"] as const;
 const UNITS = ["B_03", "M_01", "M_02", "M_04", "O_01", "S_08", "S_12"];
@@ -29,9 +31,44 @@ describe("unit art test batch", () => {
     expect(existsSync("art/units/prompts.md")).toBe(true);
   });
 
-  it("sits inside the tile, a little low, clear of the Level badge", () => {
+  it("sits inside the tile, a little low, clear of the Level badge; Miniatures turn on the centre", () => {
     const b = unitArtBox(50);
     expect(b.side / 2 + Math.abs(b.dy)).toBeLessThan(50 * 0.9 * 1.05);
     expect(b.dy).toBeGreaterThan(0);
+    expect(b.turns).toBe(false);
+    const m = unitArtBox(50, "miniature");
+    expect(m.turns).toBe(true);
+    expect(m.dy).toBe(0);
+    expect(m.side).toBeLessThan(b.side);
+  });
+});
+
+// Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
+describe("token looks and place", () => {
+  it("offers Original plus four pictures for each token, Original the default; the bottom row by default", () => {
+    for (const k of ["boostLook", "shieldLook", "damageLook", "alertLook"] as const) {
+      const row = FEATURE_ROWS.find((r) => r.key === k)!;
+      expect(row.list.map((x) => x.id)).toEqual(["original", "1", "2", "3", "4"]);
+      expect(features()[k]).toBe("original");
+    }
+    expect(features().tokenPlace).toBe("bottom");
+  });
+
+  it("has every picture, and none for Original", () => {
+    const keys = ["alert", "boost", "damage", "shield"].flatMap((k) => [1, 2, 3, 4].map((i) => `${k}_${i}`));
+    expect(tokenArtKeys()).toEqual(keys);
+    for (const k of keys) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
+    expect(tokenArtUrl("shield", "original")).toBeUndefined();
+    expect(tokenArtUrl("alert", "4")).toBeTruthy();
+  });
+
+  it("keeps the bottom row to five pieces: a kind with several becomes one numbered piece, biggest first", () => {
+    const n = (g: { kind: "boost" | "shield" | "bio" | "damage"; n: number }[]) => piecesOf(g, 5);
+    expect(n([{ kind: "boost", n: 3 }, { kind: "shield", n: 2 }]).length).toBe(5);
+    const many = n([{ kind: "boost", n: 4 }, { kind: "shield", n: 2 }]);
+    expect(many.map((p) => [p.kind, p.n, p.big])).toEqual([["boost", 4, true], ["shield", 1, false], ["shield", 1, false]]);
+    const lots = n([{ kind: "boost", n: 7 }, { kind: "damage", n: 5 }]);
+    expect(lots.map((p) => p.n)).toEqual([7, 5]);
+    expect(n([{ kind: "boost", n: 1 }]).length).toBe(1);
   });
 });

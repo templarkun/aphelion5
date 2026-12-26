@@ -406,6 +406,7 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-live { width: 104px; height: 104px; margin: -16px; pointer-events: none; }
 .fp-tile { fill: #2a3346; stroke: #5b6b86; stroke-width: 1.2; }
 .fp-tile.fp-dark { fill: #121826; }
+.fp-tile.fp-sentinel-tile { fill: #d9575c; stroke: #6e2226; }
 .fp-tile.fp-art-tile { fill: #f0913a; stroke: #7a4a1e; }
 .fp-edge { stroke: #fcd34d; stroke-width: 2; }
 .fp-layer { fill: #1b2232; stroke: #6b7c99; stroke-width: 1; }

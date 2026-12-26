@@ -38,6 +38,7 @@ import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposu
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { TokenSprites, tokenTexture } from "./tokenArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
 import { unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
@@ -128,7 +129,7 @@ const artTextures = new Map<string, Texture>();
  * Feature "Unit art" (designer 2026-12-26, test batch): the unit's picture in the chosen style, upright
  * whatever its facing, under the name, marks and badges (unitArt.ts). Nothing for a unit with no picture.
  */
-function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy: number, size: number): boolean {
+function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy: number, size: number, facing: number): boolean {
   const style = features().unitArt;
   const img = unitArtImage(style, unitId);
   if (!img) return false;
@@ -138,11 +139,13 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
     tex = Texture.from(img);
     artTextures.set(key, tex);
   }
-  const box = unitArtBox(size);
+  const box = unitArtBox(size, style);
   const sp = new Sprite({ texture: tex, anchor: 0.5 });
   sp.width = box.side;
   sp.height = box.side;
   sp.position.set(cx + box.dx, cy + box.dy);
+  // Miniatures are seen from straight above: they turn with the unit's arrows (each step 60 degrees clockwise).
+  if (box.turns) sp.rotation = (facing * Math.PI) / 3;
   sp.eventMode = "none";
   sp.label = "unit-art";
   node.addChild(sp);
@@ -885,6 +888,8 @@ export function FieldView(p: FieldProps) {
   /** The empty slots under the sectors are hidden while a Gamma kill tilts the board (it draws its own). */
   const hideSlots = useRef(false);
   const slotsRef = useRef<Graphics | undefined>(undefined);
+  // Alert pictures (Feature alertLook, tokenArt.ts), redrawn every frame like the Alert itself.
+  const [alertPics] = useState(() => new TokenSprites());
   const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; auras: Auras; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
@@ -963,6 +968,10 @@ export function FieldView(p: FieldProps) {
       glow.eventMode = "none";
       const lights = new Glows();
       const auras = new Auras();
+      // Alert pictures (Feature alertLook) above the Barriers' fields, in the same layer.
+      auras.layer.sortableChildren = true;
+      alertPics.layer.zIndex = 10;
+      auras.layer.addChild(alertPics.layer);
       const fx = new Container();
       fx.eventMode = "none";
       const dl = new Container();
@@ -2846,6 +2855,7 @@ export function FieldView(p: FieldProps) {
     au.clear();
     L.lights.begin();
     L.auras.begin();
+    alertPics.begin();
     // Something on the Field that changes over time (a breathing glow, a pulsing Alert): see pace below.
     let ambient = false;
     const st = props.current.state;
@@ -2873,8 +2883,14 @@ export function FieldView(p: FieldProps) {
       if (born > now) continue; // placed by an animation still playing: shown when it ends
       const v = looks.get(k);
       ambient = true;
-      drawAlert(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, born, v?.alpha ?? 1, v?.scale ?? 1, tk.wreck);
+      const pic = tokenTexture("alert", features().alertLook);
+      const at = drawAlert(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, born, v?.alpha ?? 1, v?.scale ?? 1, tk.wreck, !!pic);
+      // A Wreck's Alert is dimmer, as the drawn triangle's darker yellow.
+      if (pic && at.r > 0) alertPics.put(pic, at.x, at.y - at.r * 0.15, at.r * 3.2, v?.alpha ?? 1, tk.wreck ? 0xa08a60 : 0xffffff);
     }
+    alertPics.end();
+    const hostEl = host.current;
+    if (hostEl && hostEl.dataset.alertPics !== String(alertPics.shown)) hostEl.dataset.alertPics = String(alertPics.shown);
     for (const id of alertBorn.current.keys()) if (!seenNow.has(id)) alertBorn.current.delete(id);
     // Energy waiting on a Flare: a border of energy sparks round each token (designer 2026-11-16).
     for (const [k, n] of nodes.current) {
@@ -3041,6 +3057,8 @@ export function FieldView(p: FieldProps) {
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
+    // Token pictures drawn (Features boostLook, shieldLook, damageLook), for the browser check.
+    el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
   }
@@ -3230,7 +3248,7 @@ export function FieldView(p: FieldProps) {
         const t = tile(state, unit!);
         const str = strength(c, unit!);
         // With a picture the unit's name is not written over it (the glyph badge still names it).
-        const art = addUnitArt(node, t.unitId ?? undefined, cx, cy, size);
+        const art = addUnitArt(node, t.unitId ?? undefined, cx, cy, size, rotate && rotate.tile === unit ? rotate.facing : t.facing);
         // A little left of centre, clear of the glyph badge in the upper right corner.
         if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).

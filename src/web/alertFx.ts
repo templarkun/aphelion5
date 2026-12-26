@@ -25,8 +25,13 @@ const easeBack = (t: number) => {
   return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
 };
 
-export function drawAlert(g: Graphics, cx: number, cy: number, size: number, now: number, born: number, alpha: number, scale: number, wreck: boolean): void {
-  if (alpha <= 0.01) return;
+/**
+ * `picture` (Feature alertLook, designer 2026-12-26): the token is a picture drawn by the caller; only
+ * the rim is drawn here. Returns where the token sits and its radius (0 while it has not popped in).
+ */
+export function drawAlert(g: Graphics, cx: number, cy: number, size: number, now: number, born: number, alpha: number, scale: number, wreck: boolean, picture = false): { x: number; y: number; r: number } {
+  const none = { x: cx, y: cy, r: 0 };
+  if (alpha <= 0.01) return none;
   const S = size * scale;
   // The rim pulses amber-red (1.6 s).
   const k = now ? 0.5 - 0.5 * Math.cos(((now % 1600) / 1600) * Math.PI * 2) : 0.6;
@@ -37,7 +42,8 @@ export function drawAlert(g: Graphics, cx: number, cy: number, size: number, now
   const ay = cy + S * 0.77;
   const t = now ? Math.min(1, (now - born) / 400) : 1;
   const r = S * 0.12 * (t < 1 ? Math.max(0, easeBack(t)) : 1);
-  if (r <= 0.5) return;
+  if (r <= 0.5) return none;
+  if (picture) return { x: ax, y: ay, r };
   const tri = (rr: number, dy = 0) => [ax, ay - rr + dy, ax + rr * 0.95, ay + rr * 0.72 + dy, ax - rr * 0.95, ay + rr * 0.72 + dy];
   g.poly(tri(r * 1.18, r * 0.12)).fill({ color: 0x000000, alpha: 0.4 * alpha });
   g.poly(tri(r * 1.12)).fill({ color: 0x15161a, alpha });
@@ -45,6 +51,7 @@ export function drawAlert(g: Graphics, cx: number, cy: number, size: number, now
   // The "!".
   g.roundRect(ax - r * 0.1, ay - r * 0.42, r * 0.2, r * 0.66, r * 0.08).fill({ color: 0x15161a, alpha });
   g.circle(ax, ay + r * 0.44, r * 0.11).fill({ color: 0x15161a, alpha });
+  return { x: ax, y: ay, r };
 }
 
 /**

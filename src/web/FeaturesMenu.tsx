@@ -22,6 +22,11 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   endButton: "Overload End: the button's look",
   unitInfo: "Unit info on PC (touch: always a long tap)",
   unitArt: "Unit art, test batch (M_01, M_02, M_04, S_08, S_12, Alpha, B_03)",
+  tokenPlace: "Where Strength, Shields and Damage sit on a unit",
+  boostLook: "Strength (Boosts): look, test batch",
+  shieldLook: "Shields: look, test batch",
+  damageLook: "Damage: look, test batch",
+  alertLook: "Alert: look, test batch",
 };
 
 export function FeaturesMenu() {

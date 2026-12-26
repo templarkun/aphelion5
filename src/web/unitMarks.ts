@@ -13,9 +13,13 @@
  *   with a dark ring and the number.
  * Shields and Damage never sit on a unit together (3.3), so they share one row.
  * Placeholder looks; the designer's art can replace them later.
+ * Designer 2026-12-26: four ChatGPT pictures for each kind are tried in Features (tokenArt.ts), and the
+ * pieces sit in one row along the tile's bottom by default (Feature tokenPlace, `addUnitMarks`).
  */
 
-import { type Container, Graphics, Text } from "pixi.js";
+import { type Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { features } from "./features.js";
+import { tokenTexture } from "./tokenArt.js";
 import type { Tokens } from "../engine/state.js";
 
 const GOLD = { fill: 0xf2b630, rim: 0x6b4a05, light: 0xfff0b8 };
@@ -149,50 +153,119 @@ function drawDamage(g: Graphics, x: number, y: number, r: number, big: boolean):
     .stroke({ width: Math.max(1, r * 0.17), color: 0x2a0503 });
 }
 
+type Kind = "boost" | "shield" | "bio" | "damage";
+interface Piece {
+  kind: Kind;
+  n: number;
+  big: boolean;
+}
+
+/** Picture of a kind in the chosen look (Features), or undefined: today's drawing. */
+function picture(kind: Kind): Texture | undefined {
+  const f = features();
+  if (kind === "boost") return tokenTexture("boost", f.boostLook);
+  if (kind === "damage") return tokenTexture("damage", f.damageLook);
+  return tokenTexture("shield", f.shieldLook);
+}
+
 /**
- * The marks of one unit on its tile at (cx, cy): Strength pips (row at `strengthY`), then Shields
- * or Damage (row at `tokenY`). `strength` undefined (Flares, Wrecks): no pips.
+ * One piece at (x, y). `r` is the drawn piece's radius (the old drawings' inner size). A picture fills a
+ * circle of about 1.3 r, as the drawings with their dark base; a Bio-shield picture is the Shield one in green.
+ */
+function drawPiece(node: Container, g: Graphics, p: Piece, x: number, y: number, r: number): void {
+  const tex = picture(p.kind);
+  if (tex) {
+    const sp = new Sprite({ texture: tex, anchor: 0.5 });
+    const side = r * (p.big ? 3.0 : 2.7);
+    sp.width = side;
+    sp.height = side;
+    sp.position.set(x, y);
+    if (p.kind === "bio") sp.tint = 0x8dffae;
+    sp.eventMode = "none";
+    sp.label = `token-${p.kind}`;
+    node.addChild(sp);
+    if (p.big) {
+      // The number on a small dark plate at the picture's lower right, so the picture still shows.
+      const nx = x + r * 0.95;
+      const ny = y + r * 0.8;
+      g.circle(nx, ny, r * 0.62).fill({ color: 0x101216, alpha: 0.92 }).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
+      number(node, p.n, nx, ny, r * 0.82, 0xffffff);
+    }
+    return;
+  }
+  if (p.kind === "boost") drawStrength(g, x, y, r, p.big);
+  else if (p.kind === "damage") drawDamage(g, x, y, r, p.big);
+  else drawShield(g, x, y, r, p.kind === "bio", p.big);
+  if (p.big) {
+    if (p.kind === "boost") number(node, p.n, x, y, r, GOLD.light);
+    else number(node, p.n, x, y + (p.kind === "damage" ? 0 : r * 0.02), r * (p.kind === "damage" ? 0.85 : 1.05), p.kind === "damage" ? DAMAGE.rim : 0xffffff);
+  }
+}
+
+/** One piece per token while `most` allows; else a kind with more than one becomes one numbered piece, biggest first. */
+export function piecesOf(groups: { kind: Kind; n: number }[], most: number): Piece[] {
+  const big = new Set<Kind>();
+  const count = () => groups.reduce((a, g) => a + (big.has(g.kind) ? 1 : g.n), 0);
+  for (const g of [...groups].sort((a, b) => b.n - a.n)) {
+    if (count() <= most) break;
+    if (g.n > 1) big.add(g.kind);
+  }
+  return groups.flatMap((g): Piece[] => (big.has(g.kind) ? [{ kind: g.kind, n: g.n, big: true }] : Array.from({ length: g.n }, () => ({ kind: g.kind, n: 1, big: false }))));
+}
+
+/**
+ * The marks of one unit on its tile at (cx, cy), placed by the Feature tokenPlace (designer 2026-12-26):
+ * - "bottom" (default): Strength, Shields, Bio-shields and Damage in one row along the bottom of the
+ *   tile, inside the lower arrows and above the Alert's corner, so the middle of the unit's picture stays
+ *   clear. At most five pieces fit on a phone-size tile; more: a kind with several becomes one piece
+ *   with its number (biggest first).
+ * - "middle": as before: Strength pips across the middle, Shields or Damage on a row below.
+ * `strength` undefined (Flares, Wrecks): no Strength.
  */
 export function addUnitMarks(node: Container, strength: number | undefined, t: Tokens, cx: number, cy: number, size: number): void {
   const g = new Graphics();
   g.eventMode = "none";
   g.label = "unit-marks";
   node.addChild(g);
+  const tokens: { kind: Kind; n: number }[] = [];
+  if (t.shield) tokens.push({ kind: "shield", n: t.shield });
+  if (t.bioShield) tokens.push({ kind: "bio", n: t.bioShield });
+  if (t.damage) tokens.push({ kind: "damage", n: t.damage });
+  const str = strength !== undefined && strength > 0 ? strength : 0;
 
-  if (strength !== undefined && strength > 0) {
-    const y = cy - size * 0.01;
-    if (strength <= 4) {
-      const r = size * 0.11;
-      const gap = r * 1.75;
-      for (let i = 0; i < strength; i++) drawStrength(g, cx + (i - (strength - 1) / 2) * gap, y, r, false);
-    } else {
-      const r = size * 0.13;
-      drawStrength(g, cx, y, r, true);
-      number(node, strength, cx, y, r * 1.0, GOLD.light);
-    }
+  if (features().tokenPlace === "bottom") {
+    const all = [...(str ? [{ kind: "boost" as Kind, n: str }] : []), ...tokens];
+    if (!all.length) return;
+    const pieces = piecesOf(all, 5);
+    const r = size * 0.092;
+    const step = size * 0.25;
+    const y = cy + size * 0.46;
+    pieces.forEach((p, i) => drawPiece(node, g, p, cx + (i - (pieces.length - 1) / 2) * step, y, r));
+    return;
   }
 
+  if (str) {
+    const y = cy - size * 0.01;
+    if (str <= 4) {
+      const r = size * 0.11;
+      const gap = r * 1.75;
+      for (let i = 0; i < str; i++) drawPiece(node, g, { kind: "boost", n: 1, big: false }, cx + (i - (str - 1) / 2) * gap, y, r);
+    } else drawPiece(node, g, { kind: "boost", n: str, big: true }, cx, y, size * 0.13);
+  }
   // Shields (blue, then green Bio-shields) or Damage, on one row below the pips.
-  const y = cy + size * 0.29;
-  const items: { kind: "shield" | "bio" | "damage"; n: number }[] = [];
-  if (t.shield) items.push({ kind: "shield", n: t.shield });
-  if (t.bioShield) items.push({ kind: "bio", n: t.bioShield });
-  if (t.damage) items.push({ kind: "damage", n: t.damage });
-  const total = items.reduce((a, b) => a + b.n, 0);
+  const total = tokens.reduce((a, b) => a + b.n, 0);
   if (total === 0) return;
+  const y = cy + size * 0.29;
   const small = size * 0.105;
   const bigR = size * 0.125;
   // Up to four small tokens in all; more: one big token per kind with its number.
-  const pieces = total <= 4 ? items.flatMap((it) => Array.from({ length: it.n }, () => ({ kind: it.kind, n: 1, big: false }))) : items.map((it) => ({ kind: it.kind, n: it.n, big: it.n > 1 }));
+  const pieces = total <= 4 ? piecesOf(tokens, 4) : tokens.map((it) => ({ kind: it.kind, n: it.n, big: it.n > 1 }));
   const widths = pieces.map((p) => (p.big ? bigR * 3.1 : small * 2.75));
   let x = cx - widths.reduce((a, b) => a + b, 0) / 2;
   pieces.forEach((p, i) => {
     const px = x + widths[i]! / 2;
     x += widths[i]!;
-    const r = p.big ? bigR : small;
-    if (p.kind === "damage") drawDamage(g, px, y, r, p.big);
-    else drawShield(g, px, y, r, p.kind === "bio", p.big);
-    if (p.big) number(node, p.n, px, y + (p.kind === "damage" ? 0 : r * 0.02), r * (p.kind === "damage" ? 0.85 : 1.05), p.kind === "damage" ? DAMAGE.rim : 0xffffff);
+    drawPiece(node, g, p, px, y, p.big ? bigR : small);
   });
 }
 

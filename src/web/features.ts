@@ -35,6 +35,10 @@
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
+ *   Remade with ChatGPT the same day (the ElevenLabs batch rejected); Miniatures from straight above.
+ * - tokenPlace, boostLook, shieldLook, damageLook, alertLook (designer 2026-12-26): Strength / Shields / Damage
+ *   moved off the unit's middle into one bottom row (default; "middle" = as before), and four ChatGPT
+ *   pictures to try for each kind of token besides today's drawing (tokenArt.ts, unitMarks.ts, alertFx.ts).
  */
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
@@ -57,6 +61,9 @@ export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
 export type UnitArt = "none" | "miniature" | "insignia" | "painted";
+/** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
+export type TokenLook = "original" | "1" | "2" | "3" | "4";
+export type TokenPlace = "bottom" | "middle";
 
 export interface Features {
   corners: Corner;
@@ -77,6 +84,11 @@ export interface Features {
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   unitArt: UnitArt;
+  tokenPlace: TokenPlace;
+  shieldLook: TokenLook;
+  boostLook: TokenLook;
+  damageLook: TokenLook;
+  alertLook: TokenLook;
 }
 
 export const CORNERS: { id: Corner; label: string; note: string }[] = [
@@ -247,9 +259,42 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
 
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
-  { id: "miniature", label: "Miniatures", note: "a painted tabletop miniature, seen from a little above" },
+  { id: "miniature", label: "Miniatures", note: "a painted tabletop miniature seen from straight above; it turns with the unit's arrows" },
   { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch" },
   { id: "painted", label: "Painted", note: "hand-painted concept art with brush strokes and haze" },
+];
+
+const looks = (what: string, names: [string, string][]): { id: TokenLook; label: string; note: string }[] => [
+  { id: "original", label: "Original", note: `today's ${what}, drawn by the game` },
+  ...names.map(([label, note], i) => ({ id: String(i + 1) as TokenLook, label, note })),
+];
+export const SHIELD_LOOKS = looks("cyan deflector", [
+  ["Deflector", "a hexagonal energy bubble over a small emitter"],
+  ["Armour plate", "a curved armour plate with glowing edges"],
+  ["Light ring", "three panels of light forming a ring"],
+  ["Crystal dome", "a faceted crystal barrier dome"],
+]);
+export const BOOST_LOOKS = looks("amber power cells", [
+  ["Chevrons", "three glowing upward chevrons"],
+  ["Power cell", "a power cell with a glowing plus"],
+  ["Energy arrow", "a rising arrow of energy"],
+  ["Starburst", "a starburst core with a plus in its centre"],
+]);
+export const DAMAGE_LOOKS = looks("red burst", [
+  ["Cracked shard", "a cracked metal shard with a glowing fracture"],
+  ["Impact", "an impact burst"],
+  ["Broken plate", "a broken, scorched armour plate"],
+  ["Slashes", "three glowing slash marks"],
+]);
+export const ALERT_LOOKS = looks("warning triangle", [
+  ["Beacon", "a triangular warning beacon"],
+  ["Light pillar", "an exclamation mark of light"],
+  ["Siren", "a siren light with pulse rings"],
+  ["Lock-on", "a targeting reticle closing in"],
+]);
+export const TOKEN_PLACES: { id: TokenPlace; label: string; note: string }[] = [
+  { id: "bottom", label: "Bottom row", note: "Strength, Shields and Damage in one row along the bottom of the tile, the picture's middle left clear" },
+  { id: "middle", label: "Middle", note: "as before: Strength across the middle, Shields and Damage below it" },
 ];
 
 const KEY = "aphelion5.features";
@@ -257,7 +302,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
 const subs = new Set<() => void>();
 
 function load(): Features {
@@ -284,6 +329,11 @@ function load(): Features {
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : DEFAULT.unitArt,
+      tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
+      shieldLook: SHIELD_LOOKS.some((x) => x.id === v.shieldLook) ? v.shieldLook! : DEFAULT.shieldLook,
+      boostLook: BOOST_LOOKS.some((x) => x.id === v.boostLook) ? v.boostLook! : DEFAULT.boostLook,
+      damageLook: DAMAGE_LOOKS.some((x) => x.id === v.damageLook) ? v.damageLook! : DEFAULT.damageLook,
+      alertLook: ALERT_LOOKS.some((x) => x.id === v.alertLook) ? v.alertLook! : DEFAULT.alertLook,
     };
   } catch {
     return DEFAULT;
@@ -396,6 +446,11 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 
 export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of three styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
+  { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
+  { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces (test batch).", list: BOOST_LOOKS },
+  { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green (test batch).", list: SHIELD_LOOKS },
+  { key: "damageLook", title: "Damage", about: "The look of Damage tokens (test batch).", list: DAMAGE_LOOKS },
+  { key: "alertLook", title: "Alert", about: "The look of the Alert marker in the tile's bottom corner (test batch).", list: ALERT_LOOKS },
   { key: "corners", title: "Tile corners", about: "How round the hexagons of units and sectors are.", list: CORNERS },
   { key: "plateTexture", title: "Plate texture", about: "What the plates of units and sectors are made of.", list: PLATE_TEXTURES },
   { key: "plateBorder", title: "Plate border", about: "The frame round each plate.", list: PLATE_BORDERS },

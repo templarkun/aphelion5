@@ -9,9 +9,10 @@ import "./outro/outro.css"; // the outros and the Campaign Debrief (after the st
 import "./celebrate/celebrate.css"; // the mission celebrations
 import { loadGlyphs } from "./glyphs.js";
 import { loadUnitArt } from "./unitArt.js";
+import { loadTokenArt } from "./tokenArt.js";
 
 // The art pictures are inside the page; load them before the first drawing.
-void Promise.all([loadGlyphs(), loadUnitArt()]).then(() =>
+void Promise.all([loadGlyphs(), loadUnitArt(), loadTokenArt()]).then(() =>
   createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

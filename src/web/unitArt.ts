@@ -3,12 +3,12 @@
  * styles from the Unit art style guide, chosen in Features ("unitArt"). Screen only, no rule.
  *
  * Files: `art/units/<style>/<ID>.webp` (style = miniature, insignia, painted), the unit cut out on a
- * transparent background, square. Made with ElevenLabs (gpt-image-2.5) from the prompts in
- * `art/units/prompts.md`, then trimmed and centred by `scripts/build-unit-art.py`.
- * A unit with no picture in the chosen style keeps today's tile.
+ * transparent background, square. Made with ChatGPT on the designer's PC (the first ElevenLabs batch
+ * was rejected the same day) from the prompts in `art/units/prompts.md`, then trimmed and centred by
+ * `scripts/build-unit-art.py`. A unit with no picture in the chosen style keeps today's tile.
  *
- * The picture is drawn upright whatever the unit's facing: the arrows turn, the picture does not
- * (the board never turns on screen, so a piece can always face the player, as on the table).
+ * Insignia and Painted are drawn upright whatever the unit's facing. Miniatures are seen from straight
+ * above, front to the top of the picture, so they turn with the unit's arrows (`unitArtBox().turns`).
  */
 
 import type { UnitArt } from "./features.js";
@@ -60,6 +60,8 @@ export function unitArtIds(style: UnitArt): string[] {
  * Where the picture sits on a tile of hexagon size `size` (the plate's radius is 0.9 size): centred a
  * little low, so the Level badge (top) and glyph badge (upper right) stay clear; a square of `side`.
  */
-export function unitArtBox(size: number): { dx: number; dy: number; side: number } {
-  return { dx: 0, dy: size * 0.08, side: size * 1.32 };
+export function unitArtBox(size: number, style: UnitArt = "painted"): { dx: number; dy: number; side: number; turns: boolean } {
+  // A turning picture stays on the tile's centre (and a little smaller: its corners swing out).
+  if (style === "miniature") return { dx: 0, dy: 0, side: size * 1.22, turns: true };
+  return { dx: 0, dy: size * 0.08, side: size * 1.32, turns: false };
 }
