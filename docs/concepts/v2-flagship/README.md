@@ -4,7 +4,7 @@ V2 is Kew'n X2: 5 Bays with 6, 5, 4, 3 and 2 integrity, 2 Overhaul slots, no tra
 
 **The designer's wish:** "I don't want Capital Ship lookalike clones. I was thinking of a very different, non-stereotypical futuristic type of ship with different forms, materials, and ideas." The Capital Ship is now the official V1 ship.
 
-**Pictures:** 1 to 6 painted by ChatGPT on 24 December 2026 (`<name>.webp` here, full-size PNG only on the designer's PC); `sheet.jpg` shows all six. The Descending Chambers came out with six chambers instead of five. 7 and 8 are prompts only. Nothing is chosen yet. To paint more: `bash paint.sh <name>`.
+**Pictures:** 1 to 6 painted by ChatGPT on 24 December 2026 (`<name>.webp` here, full-size PNG only on the designer's PC); `sheet.jpg` shows all six. The Descending Chambers came out with six chambers instead of five. 7 and 8 are prompts only. Nothing is chosen yet. **Saved candidates (26 December 2026): The Raised Armour and The Jump Ship**, both from the second round. To paint more: `bash paint.sh <name>`.
 
 **Rules used in every prompt:** a different idea of what a ship is (not only another outline), its own material, five things you can count (the five Bays), rich colours with violet leading, serious and heavy, nothing toy-like, readable as a black shape.
 
@@ -126,7 +126,7 @@ Picture: `v2s1_scaleship`
 
 The armour stands up towards the stern, as if she were about to strike.
 
-Picture: `v2s2_openwing`
+Picture: `v2s2_openwing` **(saved candidate, 26 December 2026)**
 
 > A predatory, arrow-shaped warship. The front half is a solid, sharp, tightly armoured hull of hexagonal slabs. From the middle to the stern the slabs lift off the hull in ordered rows on strong bronze arms, like raised armour plates, forming two swept-back shoulders. Beneath the raised plates you see the dark inner hull with machinery and five bright violet reactor cores, three on this side and two along the spine. A slim bridge sits between the shoulders. Four engines glow at the stern. Every slab is visibly attached to the ship.
 
@@ -158,7 +158,7 @@ Picture: `v2n5_drums`
 
 Sharp folded armour and a drive that tears space open; fits M_05, the jumper.
 
-Picture: `v2n6_jumpship`
+Picture: `v2n6_jumpship` **(saved candidate, 26 December 2026)**
 
 > A fast, angular jump ship like a faceted arrowhead, its hull made of large, sharply creased armour plates in heat-coloured titanium that flows from deep violet to bronze and steel blue. The centre line is open from the bow to amidships, a long slot holding the jump drive: five violet crystal coils in a row, with light spilling along the inner walls. Two broad, short wings angled slightly downwards carry the outer engines; two bigger engines sit at the stern. The bridge is a slim wedge with a band of lit windows behind the slot. Compact, balanced, aggressive, elegant.
 
@@ -173,3 +173,77 @@ Picture: `v2n6_jumpship`
 For the three Shoal ships also:
 
 > The attached picture is the starting design. Keep what makes it good: the armour of dark slate and worn bronze hexagonal slabs that overlap like scales, the streamlined leaning body, the thin mint and violet light between the slabs, the glowing violet cores inside, its materials and its mood. Make it less strange and much more a ship, as described below. Same painting style, new ship.
+
+# Third round (26 December 2026)
+
+The designer: "Save those two. I want to keep looking for new." So **The Raised Armour** (`v2s2_openwing`) and **The Jump Ship** (`v2n6_jumpship`) are saved candidates, not chosen. This round has six fresh ideas, not variations of anything above. New in the prompts: about sixteen flat docking plates (Modules will probably dock on the hull later), and engine light that is never pure red, yellow or blue.
+
+Pictures: `<name>.webp`, all six on `sheet3.jpg`. All painted at the first try; the small tail engines of The Ring Drive came out bluish.
+
+## The Standing Keel
+
+A tall, narrow ship, like a racing yacht hull without a sail: far higher than she is wide.
+
+Picture: `v2r1_keel`
+
+> A tall, narrow ship, much higher than it is wide, like the hull and deep keel of a racing yacht scaled up to a warship. The knife-thin bow is a single vertical cutting edge from top to bottom. The high flanks are smooth, gently curved walls of satin aubergine ceramic, crossed by three long horizontal galleries where machinery and lit decks show. A deep ballast keel of dark forged bronze hangs below on a massive neck. The bridge is a slim glazed crest on the top edge. The engines are one tall vertical stack of five nozzles down the whole stern.
+>
+> Colours: aubergine ceramic and dark bronze lead, with ivory edges and moss green machinery; the engine and gallery light is a pale mint green.
+
+## The Puller
+
+Her engines are in front, on two great arms, and draw the ship behind them.
+
+Picture: `v2r2_puller`
+
+> A ship that is pulled, not pushed. Two enormous engine nacelles sit far forward on both sides of the bow, on thick curved arms, each angled slightly outwards so that its long exhaust passes clear beside the hull. Between and behind them hangs the long, slender main hull like a sledge behind two strong horses: a blunt rounded bow with the bridge as a wide wraparound band of windows, then a straight, flat-sided body of stepped armoured modules, ending in a narrow tail with two long steering fins. Heavy tension braces run from the arms to the middle of the hull.
+>
+> Colours: burnished copper nacelles and a hull of deep plum and graphite, with cream marking bands and teal service hatches; the exhaust is a soft magenta violet.
+
+## The Ring Drive
+
+A long hull that runs through one heavy drive ring.
+
+Picture: `v2r3_ringdrive`
+
+> A long, slim, strong hull that passes straight through one single, very heavy open drive ring placed behind the middle. The ring is thick, angular and mechanical, made of twelve separate magnet blocks in a forged frame, held to the hull by four broad struts, and it is clearly an engine, not a space station. In the narrow gap between ring and hull burns a thin sheet of light. In front of the ring the hull is a long flat-topped foredeck with a chisel bow; behind it the hull tapers to a tail with a cluster of small steering engines. The bridge stands low on the foredeck just before the ring.
+>
+> Colours: smoked titanium and dark violet enamel on the hull, the ring in antique gold and black iron, with oxide green pipework; the drive light is a warm rose violet.
+
+## The Trimaran
+
+Three hulls side by side, joined by bridges you can count.
+
+Picture: `v2r4_trimaran`
+
+> A trimaran in space: a long central hull with a sharp raised bow and two shorter, slimmer outrigger hulls lying lower and further back on both sides, each joined to the centre by three broad, arched wing bridges with open space between them. The upper decks are flat and clean, the undersides are deep and full of machinery. Each hull has its own large engine at the stern. The bridge is a long, low, streamlined cabin set into the central deck. Inside the arches lit hangar mouths face forward.
+>
+> Colours: pearl grey and warm ivory ceramic decks over deep violet flanks, with brushed brass edges and rust orange lines; the engine light is turquoise green.
+
+## The Frame Ship
+
+A smooth inner hull carried inside a strong outer frame.
+
+Picture: `v2r5_exoframe`
+
+> A smooth, dark, streamlined inner hull like a long polished torpedo with a glazed bow, carried inside a strong open outer frame of thick, angular ribs and long rails. The ribs are large and few, eight of them, wide enough apart to see the inner hull clearly, and they sit on four heavy rails running from bow to stern, which close into a pointed cage at the front. The frame carries the docking plates; heavy shock absorbers join it to the hull. The bridge is the glazed nose behind the closed tip of the frame. At the stern the four rails end in four big engines round one central nozzle.
+>
+> Colours: the inner hull is black violet glass-like alloy with slow oil-film reflections, the frame is warm bone white composite with scuffed copper joints and olive green dampers; the light inside is soft lilac, the engines pale mint.
+
+## The Offset
+
+A deliberately lopsided ship: a big hull on one side, the bridge on an arm on the other.
+
+Picture: `v2r6_offset`
+
+> A deliberately asymmetrical ship. On one side one massive, long, slab-sided main hull with softly rounded edges and a broad open bow full of sensor machinery. On the other side, much smaller, a slender command hull reaches further forward than the main hull, carried on two strong curved arms, with the bridge as its glazed front end. Across the gap between them runs a heavy crane rail with one moving gantry. One huge main engine sits behind the main hull and one small, long engine behind the command hull, so the ship is visibly balanced. Its outline is unmistakable but calm and well proportioned.
+>
+> Colours: weathered violet lacquer worn down to steel at the edges, dark walnut brown heat shields, pale sage green command hull and bronze arms; the light is warm amber pink in the windows and violet in the engines.
+
+## Text shared by the third round's prompts
+
+> The picture: concept art of one large flagship for a serious science fiction strategy game, about 600 metres long. At first glance everyone must say: that is a spaceship. It has a clear front (bow) and back, a direction of flight, one strong connected body, a command bridge with lit windows, and powerful engines. Futuristic, advanced and elegant, a design of its own, but believable.
+> Engineering: along the hull there are about sixteen flat, solid, slightly recessed docking plates of similar size with clamps at their corners, empty and ready for equipment, laid out in a clear order. They belong to the design and do not look stuck on.
+> Not wanted: a simple arrowhead or wedge-shaped warship; hexagonal scale armour; an animal, fish, eye, insect, seed or shell; a building, station or sculpture; loose parts floating without a connection; a plain grey brick ship; a flying saucer; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, wear, scorch marks, fine surface detail, tiny lit windows, one tiny shuttle near it to show the size.
+> Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
