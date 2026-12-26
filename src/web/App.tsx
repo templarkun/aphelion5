@@ -64,6 +64,7 @@ import { MotionSettings } from "./MotionSettings.js";
 import { SoundSettings } from "./SoundSettings.js";
 import { NowPlaying } from "./NowPlaying.js";
 import { isStill, speedFactor } from "./motion.js";
+import { isRightPress } from "./unitInfo.js";
 import { holdMusic, setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
 import { FeaturesMenu } from "./FeaturesMenu.js";
@@ -1825,7 +1826,7 @@ function PopupMenu({ popup, onPick, onClose, tapThrough, bubbleW }: { popup: Pop
   }, [onClose, leaving]);
   const items = [...popup.options.map((o) => ({ id: o.id, label: popLabel(o.id, o.label), chips: o.chips, go: () => leave(() => onPick(o.id)), main: popup.commit || o.chips !== undefined })), ...(popup.next ? [{ id: "next", label: popup.next.label, go: popup.next.go, main: false }] : [])];
   return (
-    <div className="popup-back" onPointerDown={(e) => e.target === e.currentTarget && !leaving && !tapThrough(e.clientX, e.clientY) && leave(onClose)}>
+    <div className="popup-back" onPointerDown={(e) => (isRightPress(e) ? leave(onClose) : e.target === e.currentTarget && !leaving && !tapThrough(e.clientX, e.clientY) && leave(onClose))}>
       <div ref={box} className={`popup bubbles ${leaving ? "leaving" : ""}`} role="menu" aria-label={popup.title} style={{ ...pos, ["--bw" as string]: `${bubbleW}px`, ["--bs" as string]: String(bubbleW < 120 ? 0.92 : bubbleW / 120) }}>
         <div className="popup-title">{popup.title}</div>
         <div className="bubble-row">

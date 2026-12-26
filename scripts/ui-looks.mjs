@@ -87,12 +87,12 @@ export async function looksCheck(browser, url, out) {
       return Object.values(s).every(([x, y]) => !(r.left + x > card.left && r.left + x < card.right && r.top + y > card.top && r.top + y < card.bottom));
     });
     await pg.screenshot({ path: `${out}/ui-allied-drop.png` });
-    // Round 29: the mouse over the Ally's Mecha shows its card text (as units in the game); away, it goes.
-    await pg.locator("[data-ally-drop] .ally-drop-unit").hover();
+    // Round 29, 2026-12-26: a right-click on the Ally's Mecha shows its card text (as units in the game); the next press closes it.
+    await pg.locator("[data-ally-drop] .ally-drop-unit").click({ button: "right" });
     await pg.waitForTimeout(300);
     const cardText = (await pg.locator("[data-ally-card]").innerText().catch(() => "")) ?? "";
     await pg.screenshot({ path: `${out}/ui-allied-drop-card.png` });
-    await pg.mouse.move(5, 5);
+    await pg.locator("[data-ally-drop] .ally-drop-unit").click({ button: "right" });
     await pg.waitForTimeout(200);
     const cardGone = (await pg.locator("[data-ally-card]").count()) === 0;
     const prompt0 = await pg.locator(".game").getAttribute("data-prompt");
@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 96 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 103 && pressed === "unitArt:none,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
@@ -202,6 +202,29 @@ export async function looksCheck(browser, url, out) {
     const lay = on.slice(cut, on.length - cut).every(([, t]) => t === 0);
     if (!(ended && leaned && on.length >= 20 && lay)) fails.push(`tilted board and a kill: ended ${ended}, leant before ${leaned}, seen ${on.length}, flat during ${lay} ${[...new Set(on.map(([, t]) => t))].join()}`);
   } else fails.push("no m03 save");
+
+  // 6. Unit art, test batch (designer 2026-12-26): each style puts pictures on the units that have one (M_01 ... B_03),
+  //    the Field looks different in each, and None (the default) draws none.
+  if (existsSync(`${out}/m03-save.json`)) {
+    const seen = {};
+    for (const style of ["none", "miniature", "insignia", "painted"]) {
+      for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
+        const pg = await open(browser, url, w, h, JSON.stringify({ unitArt: style }));
+        watch(pg);
+        await paste(pg, `${out}/m03-save.json`);
+        await pg.waitForTimeout(500);
+        const art = Number(await pg.locator(".field").getAttribute("data-art"));
+        const pic = (await pg.locator(".field canvas:not(.phase-sky)").screenshot()).toString("base64");
+        await pg.screenshot({ path: `${out}/ui-unit-art-${style}${name}.png` });
+        await pg.close();
+        seen[style + name] = { art, pic };
+      }
+    }
+    const differ = new Set(["none", "miniature", "insignia", "painted"].map((s) => seen[s].pic)).size === 4;
+    const counts = Object.entries(seen).map(([k, v]) => `${k} ${v.art}`).join(", ");
+    const ok = seen.none.art === 0 && seen["none-phone"].art === 0 && ["miniature", "insignia", "painted"].every((s) => seen[s].art > 0 && seen[s].art === seen[s + "-phone"].art);
+    if (!(ok && differ)) fails.push(`unit art: ${counts}, pictures differ ${differ}`);
+  } else fails.push("no m03 save for unit art");
 
   if (errors.length) fails.push(`page errors: ${errors.join(" | ")}`);
   return fails.length ? `failed (${fails.join(" | ")})` : "ok";

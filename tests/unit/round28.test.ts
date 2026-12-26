@@ -26,9 +26,9 @@ describe("round 28", () => {
     const keys = FEATURE_ROWS.map((r) => r.key);
     // CHANGED 2026-12-26: "Barrier on a unit" added.
     // Round 29: "Overload End button" added; Overload edge 8 looks, Energy Gyro reward 8.
-    expect(keys).toEqual(["corners", "plateTexture", "plateBorder", "plateHeight", "tilt", "depth", "readyUnit", "readySector", "barrier", "names", "overload", "next", "gyroEnergy", "exposure", "endButton"]);
+    expect(keys).toEqual(["unitArt", "corners", "plateTexture", "plateBorder", "plateHeight", "tilt", "depth", "readyUnit", "readySector", "barrier", "names", "overload", "next", "gyroEnergy", "exposure", "endButton", "unitInfo"]);
     const n = Object.fromEntries(FEATURE_ROWS.map((r) => [r.key, r.list.length]));
-    expect(n).toEqual({ corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, readyUnit: 15, readySector: 15, barrier: 2, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7 }); // CHANGED round 30: overload 10
+    expect(n).toEqual({ unitArt: 4, corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, readyUnit: 15, readySector: 15, barrier: 2, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7, unitInfo: 3 }); // CHANGED round 30: overload 10
     for (const r of FEATURE_ROWS) expect(new Set(r.list.map((x) => x.id)).size).toBe(r.list.length);
     expect(features().gyroEnergy).toBe("tokens");
     expect(features().exposure).toBe("strike");

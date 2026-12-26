@@ -247,3 +247,77 @@ Picture: `v2r6_offset`
 > Not wanted: a simple arrowhead or wedge-shaped warship; hexagonal scale armour; an animal, fish, eye, insect, seed or shell; a building, station or sculpture; loose parts floating without a connection; a plain grey brick ship; a flying saucer; toy, cartoon or glossy plastic looks.
 > Really built and heavy: believable joints and thickness, wear, scorch marks, fine surface detail, tiny lit windows, one tiny shuttle near it to show the size.
 > Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+# Fourth round (26 December 2026)
+
+The designer about the third round's docking plates: "I don't want to see them in regular view, they are too distracting. Do another new 6. But I don't want to see plates". So these prompts ask for clean hulls with large calm surfaces and no repeating pads, panels or sockets. Where Modules dock can be added later as separate 3D parts, shown in the hangar and hidden elsewhere. Six fresh ideas, not variations of anything above.
+
+Pictures: `<name>.webp`, all six on `sheet4.jpg`.
+
+## The Forward Sweep
+
+Two great wings that reach forward past the bow, like open arms.
+
+Picture: `v2t1_forwardsweep`
+
+> A slim central hull with two very large, thick wings that sweep FORWARD instead of back. They grow out of the stern in one smooth curve and reach ahead of the bow on both sides, so that seen from above the ship is a wide open crescent with the hull as a spear in its middle. The wing tips end in tapered sensor prows. The bridge is a low, smooth canopy with a band of lit windows on the central hull. Three wide, flat engines lie side by side where wings and hull meet at the stern.
+>
+> Colours: deep violet satin metal on the wings that fades to dark petrol at the tips, a central hull of warm pearl, copper along the leading edges; the engine light is a pale mint green.
+
+## The Long Neck
+
+The bridge far in front, the heavy drive far behind, one long bare neck between them.
+
+Picture: `v2t2_longneck`
+
+> Three clear parts in one line. In front a compact, smooth, rounded command hull, taller than wide, with a deep curved band of lit windows. Behind it a very long, slender, gently arched neck, a single solid beam of polished alloy with one long open slot in its side where a transit line glows. At the back a massive, broad-shouldered drive hull, smooth like a river stone cut by two deep grooves, with one huge round main engine and two smaller ones beside it. Two long, slim fins reach forward from the drive hull along the neck.
+>
+> Colours: the command hull and drive hull in dark plum with an ivory belly, the neck in brushed champagne metal, moss green machinery in the grooves; the engine light is a soft rose violet.
+
+## The Quarter Turn
+
+A hull that turns a quarter on its way back: flat and wide in front, tall and narrow behind.
+
+Picture: `v2t3_quarterturn`
+
+> One long, powerful hull that twists by exactly a quarter turn along its length, like a broad steel blade twisted once. The bow is wide, flat and thin, a horizontal cutting edge; amidships the body rolls smoothly over; the stern stands tall and narrow. The twist makes two long, sweeping, uninterrupted surfaces that catch the light, one bright and one in shadow, meeting along a single sharp edge that spirals from bow to stern. The bridge is a slim glazed blister on the upper surface before the twist. Four engines stand one above the other in the tall stern.
+>
+> Colours: one surface in blue-violet heat-tinted titanium, the other in dark bronze, the spiralling edge in bright brass; warm amber windows; the engine light is turquoise green.
+
+## The Through-Ship
+
+She is hollow from bow to stern: the drive burns inside her.
+
+Picture: `v2t4_throughship`
+
+> A long ship that is open from end to end, a sleek, slightly flattened tunnel hull. The bow is one great open mouth with a thick, smooth, slanted lip, longer at the top than at the bottom; inside it you look down a deep channel where a stream of light is drawn through the whole ship and leaves in one wide, powerful exhaust at the stern. The outside is a smooth, tapered, muscular shell that narrows at the waist and widens again. One long gill-like cut on the flank shows the light inside. The bridge is a streamlined ridge with lit windows on top of the upper lip, and two short, thick stabiliser wings sit at the stern.
+>
+> Colours: outer shell in dark aubergine with a warm smoky copper lip, inner channel in pale ceramic and gold; the light inside is lilac turning to mint green at the exhaust.
+
+## The Shield Bearer
+
+A slender ship travelling behind one huge curved shield.
+
+Picture: `v2t5_shieldbearer`
+
+> A slender, elegant ship behind one enormous bow shield. The shield is a single, thick, gently domed and slightly pointed piece of armour, taller and wider than the hull behind it, scorched and polished by dust on its front, swept back at its rim like a cloak over the ship's shoulders. It is carried on four massive curved struts. Behind it, clearly visible from the side, runs the long smooth hull with a bridge tower that looks over the top edge of the shield, a slim waist and a flared stern with three large engines.
+>
+> Colours: the shield in smoked ivory ceramic darkening to burnt orange and violet at the rim, struts in black iron and brass, the hull in deep violet with olive green recesses; the engine light is a soft magenta violet.
+
+## The Sail Carrier
+
+Three tall curved heat sails on a low, fast hull.
+
+Picture: `v2t6_sailcarrier`
+
+> A long, low, fast hull with a fine raised clipper bow and three tall heat sails standing on its back in line, the middle one the highest. Each sail is one single, smooth, thick curved blade that leans backwards, glowing faintly along its trailing edge where it sheds the heat of the engines, joined to the hull by a strong forged foot. The hull below is smooth and boat-shaped with a deep, clean belly and one long recessed gallery of lights along the flank. The bridge is a low streamlined cabin in front of the first sail. Two big oval engines sit side by side at the stern.
+>
+> Colours: the hull in dark ink violet with a wine red belly, the sails in brushed silver-lilac metal with glowing amber trailing edges, brass feet and a cream line along the gallery; the engine light is mint green.
+
+## Text shared by the fourth round's prompts
+
+> The picture: concept art of one large flagship for a serious science fiction strategy game, about 600 metres long. At first glance everyone must say: that is a spaceship. It has a clear front (bow) and back, a direction of flight, one strong connected body, a command bridge with lit windows, and powerful engines. Futuristic, advanced and elegant, a design of its own, but believable.
+> Surface: a clean hull. Large, calm, unbroken sweeps of armour with only a few long, flowing seams that follow the shape; fine machinery detail is gathered in a few recesses, at the joints and round the engines, and the big surfaces between them stay smooth and quiet. No repeating square or rectangular pads, panels, hatches, tiles or sockets anywhere on the hull, no rows of identical parts, no grid pattern.
+> Not wanted: a simple arrowhead or wedge-shaped warship; hexagonal scale armour; an animal, fish, eye, insect, seed or shell; a building, station or sculpture; loose parts floating without a connection; a plain grey brick ship; a flying saucer; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, soft wear, scorch marks near the engines, tiny lit windows, one tiny shuttle near it to show the size.
+> Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.

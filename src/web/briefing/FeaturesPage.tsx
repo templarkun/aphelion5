@@ -20,6 +20,8 @@ import { buttonGl } from "../endButtonGl.js";
 import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
+import { unitArtUrl } from "../unitArt.js";
+import type { UnitArt } from "../features.js";
 
 const S = 100; // preview box
 const C = 50;
@@ -351,6 +353,53 @@ function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** Unit info on PC: a unit, its card, and what opens it (right mouse button, a moment's rest, Shift). */
+function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
+  return (
+    <g>
+      <path d={hexPath(30, 34, 20, corners)} className="fp-tile" />
+      <g className="fp-infocard">
+        <rect x={54} y={16} width={38} height={32} rx={4} />
+        {[24, 31, 38].map((y, i) => (
+          <line key={y} x1={59} x2={i === 2 ? 78 : 87} y1={y} y2={y} />
+        ))}
+      </g>
+      {id === "right" && (
+        <g>
+          <rect x={20} y={60} width={22} height={32} rx={11} className="fp-key" />
+          <path d="M31,60 A11,11 0 0 1 42,71 L42,74 L31,74 Z" className="fp-keylit" />
+        </g>
+      )}
+      {id === "slow" && (
+        <g>
+          <circle cx={31} cy={76} r={14} className="fp-key" />
+          <line x1={31} y1={76} x2={31} y2={66} className="fp-hand fp-spin" style={{ transformOrigin: "31px 76px" }} />
+        </g>
+      )}
+      {id === "shift" && (
+        <g>
+          <rect x={10} y={64} width={42} height={24} rx={5} className="fp-key fp-keyon" />
+          <text x={31} y={80} textAnchor="middle" className="fp-keytext">
+            Shift
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** Unit art (test batch): M_04 on its orange tile in the chosen style; None = today's tile with its glyph badge. */
+function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = unitArtUrl(id as UnitArt, "M_04");
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">M_04</text>}
+      <path d={hexPath(C + 22, C - 24, 8, corners)} className="fp-badge" />
+    </g>
+  );
+}
+
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const [live] = useState(() => liveOf(k, id));
   if (live) return <LivePreview {...live} />;
@@ -374,6 +423,8 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
       </g>
     );
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
+  else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
+  else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
     const gap = id === "stack" ? 4 : 2.6;

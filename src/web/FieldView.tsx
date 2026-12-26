@@ -39,6 +39,7 @@ import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
+import { unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
@@ -63,6 +64,7 @@ import { type Battle, type Pic, battleNow, giveUpBattle, warmBattle } from "./ba
 import { destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "./battle/acts.js";
 import { alertScene, fizzleScene, FUSE_AT, fuseScene, revealScene } from "./battle/units.js";
 import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
+import { INFO_HINT, isRightPress, MouseInfo, takeInfoHint } from "./unitInfo.js";
 import { sfx } from "./sound.js";
 import { musicTrigger, revealTrigger, omegaSting } from "./music.js";
 
@@ -120,6 +122,32 @@ const AFFECT = 0x9b6bff;
 
 /** Screen angle of each side (1 left, then clockwise), in radians; y grows downwards. */
 const SIDE_ANGLE: Record<number, number> = { 1: Math.PI, 2: (2 * Math.PI) / 3, 3: Math.PI / 3, 4: 0, 5: -Math.PI / 3, 6: (-2 * Math.PI) / 3 };
+
+const artTextures = new Map<string, Texture>();
+/**
+ * Feature "Unit art" (designer 2026-12-26, test batch): the unit's picture in the chosen style, upright
+ * whatever its facing, under the name, marks and badges (unitArt.ts). Nothing for a unit with no picture.
+ */
+function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy: number, size: number): boolean {
+  const style = features().unitArt;
+  const img = unitArtImage(style, unitId);
+  if (!img) return false;
+  const key = `${style}/${unitId}`;
+  let tex = artTextures.get(key);
+  if (!tex) {
+    tex = Texture.from(img);
+    artTextures.set(key, tex);
+  }
+  const box = unitArtBox(size);
+  const sp = new Sprite({ texture: tex, anchor: 0.5 });
+  sp.width = box.side;
+  sp.height = box.side;
+  sp.position.set(cx + box.dx, cy + box.dy);
+  sp.eventMode = "none";
+  sp.label = "unit-art";
+  node.addChild(sp);
+  return true;
+}
 
 const badgeTextures = new Map<string, Texture>();
 /** A unit's three-layer glyph badge (glyphs.ts) at the tile's upper right corner. */
@@ -877,7 +905,8 @@ export function FieldView(p: FieldProps) {
   const drag = useRef<DragState | undefined>(undefined);
   const press = useRef<{ k: string | undefined; unit: TileId | undefined; x: number; y: number; touch: boolean; held: boolean } | undefined>(undefined);
   const holdTimer = useRef<number | undefined>(undefined);
-  const hovered = useRef<string | undefined>(undefined);
+  /** How the mouse opens a unit's card text (unitInfo.ts); made with the listeners below. */
+  const info = useRef<MouseInfo | undefined>(undefined);
   const drawn = useRef<{ state: GameState | undefined; sig: string }>({ state: undefined, sig: "" });
   /** A Mecha dropped on a move target already sits there: its move plays no glide. */
   const dropped = useRef<{ tile: TileId; to: string } | undefined>(undefined);
@@ -990,6 +1019,25 @@ export function FieldView(p: FieldProps) {
       if (e.key === "Escape" && drag.current && (drag.current.stage === "drag" || drag.current.stage === "carry")) startReturn(false);
     };
     window.addEventListener("keydown", key);
+    const mouseInfo = new MouseInfo({
+      mode: () => features().unitInfo,
+      show: (k, asked) => {
+        if (asked) takeInfoHint(); // found it: no hint needed any more
+        props.current.onHover(k, asked);
+      },
+      rest: (k) => {
+        if (sectorState(props.current.state, k) === "occupied" && !press.current && !drag.current && takeInfoHint()) props.current.onNote?.(INFO_HINT, false);
+      },
+    });
+    info.current = mouseInfo;
+    // Also through what lies over the Field: a unit's pop-up, the bubbles of a question.
+    const offInfo = mouseInfo.listen((e) => {
+      const t = e.target instanceof Element ? e.target : undefined;
+      if (!t || !host.current || drag.current || t.closest("[data-ally-drop]")) return undefined;
+      if (!host.current.closest(".field-area")?.contains(t) && !t.closest(".popup-back")) return undefined;
+      const { x, y } = local(e);
+      return { k: sectorAt(x, y) };
+    });
     const move = (e: PointerEvent) => {
       if (drag.current) wake();
       onMove(e);
@@ -1007,6 +1055,7 @@ export function FieldView(p: FieldProps) {
       sky.current = undefined;
       battleNow()?.wipe();
       pics.current.clear();
+      offInfo();
       stopResting();
       offTilt();
       setTilt(0);
@@ -1021,6 +1070,9 @@ export function FieldView(p: FieldProps) {
       ready.current = false;
     };
   }, []);
+
+  // The board changed: a card opened by a right-click goes.
+  useEffect(() => info.current?.changed(), [p.state]);
 
   // Two taps on a celebration: everything finishes now.
   const skipped = useRef(p.skipAll);
@@ -1075,6 +1127,7 @@ export function FieldView(p: FieldProps) {
 
   function onDown(e: PointerEvent): void {
     wake();
+    if (e.pointerType === "mouse" && (e.button !== 0 || isRightPress(e))) return; // a right-click only opens a unit's card (unitInfo.ts)
     if (e.pointerType === "mouse") e.preventDefault(); // no text selection from presses on the Field
     const { x, y } = local(e);
     const d = drag.current;
@@ -1119,17 +1172,8 @@ export function FieldView(p: FieldProps) {
     }
     const pr = press.current;
     if (!pr) {
-      // Mouse hover: the card text of the sector under the pointer.
-      if (e.pointerType === "mouse" && e.target instanceof Node && host.current.contains(e.target)) {
-        const k = sectorAt(x, y);
-        if (k !== hovered.current) {
-          hovered.current = k;
-          props.current.onHover(k);
-        }
-      } else if (hovered.current !== undefined) {
-        hovered.current = undefined;
-        props.current.onHover(undefined);
-      }
+      // The mouse over a sector: its card text, as the player chose (unitInfo.ts).
+      if (e.pointerType === "mouse") info.current?.over(e.target instanceof Node && host.current.contains(e.target) ? sectorAt(x, y) : undefined, x, y, e.shiftKey);
       return;
     }
     if (pr.held || Math.hypot(x - pr.x, y - pr.y) < 8) return;
@@ -1144,8 +1188,7 @@ export function FieldView(p: FieldProps) {
     const n = nodes.current.get(plan.from)!;
     drag.current = { plan, home: plan.from, anchor: plan.from, stage: "drag", x: n.cx, y: n.cy, wantX: x, wantY: y - (pr.touch ? 40 : 0), tilt: 0, touch: pr.touch, t0: performance.now() };
     makePiece(plan);
-    hovered.current = undefined;
-    P.onHover(undefined);
+    info.current?.close();
   }
 
   function onUp(e: PointerEvent): void {
@@ -2996,6 +3039,8 @@ export function FieldView(p: FieldProps) {
     el.dataset.choosable = JSON.stringify(hitSpots.current.map(seen));
     el.dataset.sectors = JSON.stringify(Object.fromEntries([...nodes.current].map(([k, n]) => [k, [seen({ x: n.cx, y: n.cy }).x, seen({ x: n.cx, y: n.cy }).y]])));
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
+    // Units drawn with a picture (Feature "Unit art"), for the browser check.
+    el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
   }
@@ -3184,8 +3229,10 @@ export function FieldView(p: FieldProps) {
       } else {
         const t = tile(state, unit!);
         const str = strength(c, unit!);
+        // With a picture the unit's name is not written over it (the glyph badge still names it).
+        const art = addUnitArt(node, t.unitId ?? undefined, cx, cy, size);
         // A little left of centre, clear of the glyph badge in the upper right corner.
-        if (features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
+        if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).
         addUnitMarks(node, str, t.tokens, cx, cy, size);
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).

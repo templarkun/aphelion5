@@ -31,6 +31,10 @@
  * - exposure (designer 2026-11-22, round 28): the look of Exposure (9.3 step 2: every unit alone on its sector
  *   plate takes 1 damage) after End the Overload is pressed: energy from the button to those units, or drawn
  *   out of them into it, and three more (exposureFx.ts).
+ * - unitInfo (designer 2026-12-26): how the mouse opens a unit's card text (unitInfo.ts). Touch: always a long tap.
+ * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
+ *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
+ *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
  */
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
@@ -51,6 +55,9 @@ export type PlateBorder = "none" | "bevel" | "steel" | "dark" | "lit";
 export type PlateHeight = "flat" | "low" | "high" | "stack";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
+export type UnitInfoMode = "right" | "slow" | "shift";
+export type UnitArt = "none" | "miniature" | "insignia" | "painted";
+
 export interface Features {
   corners: Corner;
   depth: Depth;
@@ -68,6 +75,8 @@ export interface Features {
   gyroEnergy: GyroEnergy;
   exposure: Exposure;
   endButton: EndButton;
+  unitInfo: UnitInfoMode;
+  unitArt: UnitArt;
 }
 
 export const CORNERS: { id: Corner; label: string; note: string }[] = [
@@ -230,12 +239,25 @@ export const END_BUTTONS: { id: EndButton; label: string; note: string }[] = [
   { id: "gate", label: "Star gate", note: "a ring with a swirling portal in it; marks light one by one round its rim" },
 ];
 
+export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
+  { id: "right", label: "Right-click", note: "right-click a unit to open its card; any click closes it" },
+  { id: "slow", label: "Slower hover", note: "the card opens once the mouse has rested on a unit for 0.7 seconds" },
+  { id: "shift", label: "Shift + hover", note: "hold Shift: the card of the unit under the mouse shows until you let go" },
+];
+
+export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
+  { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
+  { id: "miniature", label: "Miniatures", note: "a painted tabletop miniature, seen from a little above" },
+  { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch" },
+  { id: "painted", label: "Painted", note: "hand-painted concept art with brush strokes and haze" },
+];
+
 const KEY = "aphelion5.features";
 /** Where the choices were kept while they were called "trial looks" (until 2026-11-22); read once. */
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none" };
 const subs = new Set<() => void>();
 
 function load(): Features {
@@ -260,6 +282,8 @@ function load(): Features {
       gyroEnergy: GYRO_ENERGY.some((x) => x.id === v.gyroEnergy) ? v.gyroEnergy! : DEFAULT.gyroEnergy,
       exposure: EXPOSURES.some((x) => x.id === v.exposure) ? v.exposure! : DEFAULT.exposure,
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
+      unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
+      unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : DEFAULT.unitArt,
     };
   } catch {
     return DEFAULT;
@@ -371,6 +395,7 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 }
 
 export const FEATURE_ROWS: FeatureRow[] = [
+  { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of three styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
   { key: "corners", title: "Tile corners", about: "How round the hexagons of units and sectors are.", list: CORNERS },
   { key: "plateTexture", title: "Plate texture", about: "What the plates of units and sectors are made of.", list: PLATE_TEXTURES },
   { key: "plateBorder", title: "Plate border", about: "The frame round each plate.", list: PLATE_BORDERS },
@@ -386,4 +411,5 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "gyroEnergy", title: "Energy Gyro reward", about: "How an Energy Gyro shows the energy you gain by destroying it.", list: GYRO_ENERGY },
   { key: "exposure", title: "Overload End: Exposure", about: "When the Overload ends, every unit alone on its sector plate takes 1 damage (9.3). How that is shown.", list: EXPOSURES },
   { key: "endButton", title: "Overload End button", about: "The look of the End the Overload button: its shape, colour, and the effects inside and round it.", list: END_BUTTONS },
+  { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
 ] as FeatureRow[];

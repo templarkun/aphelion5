@@ -20,6 +20,8 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   gyroEnergy: "Energy Gyros: the energy you gain by destroying one",
   exposure: "Overload End: Exposure damage (animation)",
   endButton: "Overload End: the button's look",
+  unitInfo: "Unit info on PC (touch: always a long tap)",
+  unitArt: "Unit art, test batch (M_01, M_02, M_04, S_08, S_12, Alpha, B_03)",
 };
 
 export function FeaturesMenu() {
