@@ -398,3 +398,105 @@ Picture: `v2m6_openjump`
 > Not wanted: an animal, fish, eye, insect or teeth; a building or station; loose parts floating without a connection; a plain grey brick ship; toy, cartoon or glossy plastic looks.
 > Really built and heavy: believable joints and thickness, wear, scorch marks near the engines, one tiny shuttle near it to show the size.
 > Framing: the whole ship in view, seen from the front quarter, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+# Sixth round: the three finalists reimagined (27 December 2026)
+
+**V2 finalists (designer 2026-12-26): The Jump Arch (`v2m2_jumparch`), The Raised Armour (`v2s2_openwing`), The Split Gem (`v2m4_splitgem`).** "Don't mix them. Instead, generate alternative versions; let them reimagine them." The Jump Arch "has exactly 5 bays that V2 uses", so every version asks for exactly five reactors. (The Split Gem's original picture shows six.)
+
+Each version was painted by ChatGPT with its original attached (`REF=<original>.png bash paint.sh <name>`): only the one idea is kept, two versions get a short direction, the third is a free hand. Pictures: `<name>.webp`, all beside their originals on `sheet6.jpg`.
+
+## The Jump Arch: The Drawn Bow
+
+Picture: `v2x1_jumparch_a`
+
+> The one idea to keep: the whole ship is one great arch, and her five reactors hang in the open space under it, joined by one taut line of energy.
+> Direction: Lean and tense: a very long, thin, shallow arch under tension, like a weapon about to be released.
+>
+> Colours: pale, scorched silver metal with deep teal shadows and burnt gold inner faces.
+
+## The Jump Arch: The Heavy Vault
+
+Picture: `v2x2_jumparch_b`
+
+> The one idea to keep: the whole ship is one great arch, and her five reactors hang in the open space under it, joined by one taut line of energy.
+> Direction: Massive and broad: a wide, thick vault of a ship, as deep as a cathedral roof, sheltering the reactors in a great dark hollow open at the bow.
+>
+> Colours: dark oxblood red and blackened bronze, with worn copper edges.
+
+## The Jump Arch: Free hand
+
+Picture: `v2x3_jumparch_c`
+
+> The one idea to keep: the whole ship is one great arch, and her five reactors hang in the open space under it, joined by one taut line of energy.
+> Direction: No further direction. Surprise us with the boldest arch ship you can imagine that could still really fly.
+>
+> Colours: your choice; rich, with at least three different colours.
+
+## The Raised Armour: The Unfolding
+
+Picture: `v2x4_raisedarmour_a`
+
+> The one idea to keep: the ship's armour stands up from her hull on strong arms and shows the reactors burning beneath it. Use only a few very large armour sections, never rows of small plates.
+> Direction: Three enormous curved armour blades on each side, opening from the bow backwards, each larger than the one before, round a slender dark inner hull.
+>
+> Colours: dark slate and worn bronze, thin mint green light at the joints.
+
+## The Raised Armour: The Lifted Mantle
+
+Picture: `v2x5_raisedarmour_b`
+
+> The one idea to keep: the ship's armour stands up from her hull on strong arms and shows the reactors burning beneath it. Use only a few very large armour sections, never rows of small plates.
+> Direction: One single gigantic armour shield covers the ship from bow to stern and is raised high off the hull on massive arms, so that you look into the glowing gap beneath it.
+>
+> Colours: deep blue green metal with a burnt orange underside and brass arms.
+
+## The Raised Armour: Free hand
+
+Picture: `v2x6_raisedarmour_c`
+
+> The one idea to keep: the ship's armour stands up from her hull on strong arms and shows the reactors burning beneath it. Use only a few very large armour sections, never rows of small plates.
+> Direction: No further direction. Surprise us with the boldest raised armour you can imagine that could still really work in battle.
+>
+> Colours: your choice; rich, with at least three different colours.
+
+## The Split Gem: The Twisted Break
+
+Picture: `v2x7_splitgem_a`
+
+> The one idea to keep: the ship is one dark crystal that has been broken open along its length, and her reactors burn in the jagged break.
+> Direction: The break does not run straight: it winds round the long crystal from bow to stern, and the halves have turned against each other.
+>
+> Colours: black stone metal with cold silver edges, molten amber and copper inside.
+
+## The Split Gem: The Cleft Wedge
+
+Picture: `v2x8_splitgem_b`
+
+> The one idea to keep: the ship is one dark crystal that has been broken open along its length, and her reactors burn in the jagged break.
+> Direction: Broad and brutal: a wide, low wedge of crystal, split from above by one deep canyon that forks the bow into two uneven points.
+>
+> Colours: smoky dark green crystal metal with bright brass machinery in the canyon.
+
+## The Split Gem: Free hand
+
+Picture: `v2x9_splitgem_c`
+
+> The one idea to keep: the ship is one dark crystal that has been broken open along its length, and her reactors burn in the jagged break.
+> Direction: No further direction. Surprise us with the boldest broken crystal ship you can imagine that could still really fly.
+>
+> Colours: your choice; dark outside and rich inside, with at least three different colours.
+
+## Corrections in the sixth round
+
+`v2x4`, `v2x6` and `v2x8` first came back with six reactors. ChatGPT corrected its own pictures with `prompts/<name>_five.txt` (own picture attached, only the smallest core removed); the saved pictures are the corrected ones.
+
+## Text shared by the sixth round's prompts
+
+> The picture: concept art of one large flagship for a serious science fiction strategy game, about 600 metres long. The attached picture shows an earlier design of her. REIMAGINE her: imagine a different master ship designer was given only the one idea below and drew the ship again from nothing. Do not copy or retouch the attached ship. Outline, proportions, engines and materials are yours to invent, and the new outline must be clearly different at first glance.
+> She is a strange, unusual, slightly unsettling ship, clearly more advanced than an ordinary warship, but at first glance still a spaceship: a clear bow and stern, a direction of flight, one strong connected body, powerful engines at the stern.
+> Reactors: exactly five glowing violet reactor cores are visible, no more and no fewer, count them: one, two, three, four, five. Each is clearly smaller than the one before, the largest nearest the bow. They are the heart of the ship and are held in heavy machinery. Nothing else on the ship looks like a sixth core.
+> Bridge: built INTO the hull, only a narrow, flush band of lit windows that follows the hull's own line. Nothing stands on top of the ship: no superstructure, no deck house, no tower, no dome, no antenna mast, nothing that looks like a boat or a smaller ship sitting on the hull.
+> Surface: large, calm, solid surfaces with only a few long seams; fine machinery is gathered inside the openings, at the joints and round the engines. No repeating pads, small plates, scales, hatches, tiles or grid patterns.
+> Not wanted: an animal, fish, eye, insect or teeth; a building or station; loose parts floating without a connection; a plain grey brick ship; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, wear, scorch marks near the engines, one tiny shuttle near it to show the size.
+> Framing: the whole ship in view, seen from the front quarter, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
