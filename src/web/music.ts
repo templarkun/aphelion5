@@ -30,6 +30,12 @@ export type MusicMode = "off" | "menu" | "play" | "overload";
 export type MusicStyle = "continuous" | "waves";
 export type MusicTrigger = "omega-reveal" | "sentinel-reveal";
 
+/** What a revealed unit does to the music: a Beta, a Gamma or a Sentinel; not an Alpha (designer 2026-12-26). `role`: the unit list's ("Alpha unit"). */
+export function revealTrigger(type: string, role: string | undefined): MusicTrigger | undefined {
+  if (type === "Omega") return role === "Alpha unit" ? undefined : "omega-reveal";
+  return type === "Sentinel" ? "sentinel-reveal" : undefined;
+}
+
 /** The names the player sees (and copies) for each file. */
 const NAMES: Record<string, string> = {
   "music-theme": "Main theme",

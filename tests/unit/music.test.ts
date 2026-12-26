@@ -1,7 +1,8 @@
 // Music (designer 2026-12-19, src/web/music.ts): the files reach the game and the shuffle never repeats.
 import { describe, expect, it } from "vitest";
-import { AMBIENT, BEDS, LIFTS, ONESHOTS, OVERLOAD_ONESHOTS, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, trackName } from "../../src/web/music.js";
+import { AMBIENT, BEDS, LIFTS, ONESHOTS, OVERLOAD_ONESHOTS, LOOPS, OVERLOADS, STINGS, THEME, TIMING, WAVES, pick, revealTrigger, trackName } from "../../src/web/music.js";
 import { SOUNDS } from "../../src/web/sound.js";
+import { gameData } from "../../src/web/data.js";
 
 describe("music", () => {
   it("has the theme, the waves, the Overload pool, the sting and the ambient bed", () => {
@@ -48,5 +49,11 @@ describe("music", () => {
     expect(ONESHOTS()).toEqual(["ambient-oneshot-airlock-cycle", "ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-hull-settle", "ambient-oneshot-power-shift", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
     for (const f of OVERLOAD_ONESHOTS.filter((x) => ONESHOTS().includes(x))) expect(ONESHOTS()).toContain(f);
     expect(TIMING.shotQuiet[0]).toBeLessThan(TIMING.shotFull[0]);
+  });
+  it("an Alpha revealed leaves the music as it is; a Beta, a Gamma and a Sentinel do not (designer 2026-12-26)", () => {
+    const role = (id: string) => gameData().units.byId.get(id)?.role;
+    expect(["O_01", "O_02", "O_03"].map((id) => revealTrigger("Omega", role(id)))).toEqual([undefined, "omega-reveal", "omega-reveal"]);
+    expect(revealTrigger("Sentinel", undefined)).toBe("sentinel-reveal");
+    expect(revealTrigger("Bot", undefined)).toBeUndefined();
   });
 });

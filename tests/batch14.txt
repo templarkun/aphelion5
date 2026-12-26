@@ -1531,6 +1531,7 @@ note: CHANGED 2026-12-19 (later): the sting is one of five at random, see T14_MU
 note: CHANGED 2026-12-19 (later): no Sleeper trigger; the next piece follows the sting at once, see T14_MUS_07.
 note: CHANGED 2026-12-19 (later): with Waves the triggers lift the music for about 75 s, see T14_MUS_08.
 note: CHANGED 2026-12-19 (later): the end of an Overload crossfades back fast (2 s, was 12 s), see T14_MUS_10.
+note: CHANGED 2026-12-26: an Alpha unit revealed no longer changes the music, see T14_MUS_12.
 
 id: T14_MUS_06
 title: More gameplay pieces and several Omega stings
@@ -1574,6 +1575,7 @@ then: the gameplay pool is Drift, Vigil, Orbit; an Omega destroyed plays the fir
       fanfare, impact, taiko removed); Horizon, Lattice, Signal, Cartographer, Tidewater, Bastion removed.
 note: CHANGED T14_MUS_04, T14_MUS_05, T14_MUS_06 above. New samples (batch 7) wait for the designer.
 note: CHANGED 2026-12-19 (later): batch 7 added, see T14_MUS_09.
+note: CHANGED 2026-12-26: an Alpha unit revealed no longer changes the music, see T14_MUS_12.
 
 id: T14_MUS_09
 title: Batch 7 in the game: three pieces, two short stings, one lift
@@ -2458,3 +2460,13 @@ when: energy reaches a Module, Heat goes up or down, a Meltdown, an Overhaul, da
       up at the start of an Overload, Exposure, an Anomaly is claimed
 then: each has its own sound, at the moment it happens. Undo is silent.
 note: replaces the one laser sound that every Bay, Order and Module shared (designer 2026-11-22).
+
+id: T14_MUS_12
+title: An Alpha unit revealed leaves the music alone
+source: designer 2026-12-26 ("Remove the trigger that would change music on the Alpha unit reveal (leave beta and gamma for now).")
+given: sound on, music volume above 0, a game in play, either music style
+when: an Alpha unit is revealed
+then: its own sound plays; the music stays as it is (Waves: still quiet).
+when: a Beta or a Gamma unit is revealed
+then: Overload music for about 90 s, as before.
+then: an Alpha unit destroyed still plays its sting, as before.

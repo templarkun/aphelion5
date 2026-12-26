@@ -63,7 +63,7 @@ import { destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene,
 import { alertScene, fizzleScene, FUSE_AT, fuseScene, revealScene } from "./battle/units.js";
 import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { sfx } from "./sound.js";
-import { musicTrigger, omegaSting } from "./music.js";
+import { musicTrigger, revealTrigger, omegaSting } from "./music.js";
 
 export interface FieldProps {
   data: GameData;
@@ -1889,6 +1889,7 @@ export function FieldView(p: FieldProps) {
 
     /** The tile flips; Flares and Omega units charge up first; then each type's own burst (not Bots). */
     function revealSteps(e: GameEvent & { kind: "revealed" }): Step[] {
+      const music = revealTrigger(e.type, props.current.data.units.byId.get(e.unitId)?.role);
       const real = isTop(e.sector, e.tile);
       if (B) {
         const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
@@ -1903,10 +1904,10 @@ export function FieldView(p: FieldProps) {
         });
         // Its sound falls on the moment the tile comes up.
         const st = withSfx({ ...step, hides: real ? [e.sector] : [] }, e.type === "Omega" ? "reveal-omega" : "reveal");
-        if (e.type === "Omega" || e.type === "Sentinel") {
+        if (music) {
           const f0 = st.start;
           st.start = () => {
-            musicTrigger(e.type === "Omega" ? "omega-reveal" : "sentinel-reveal");
+            musicTrigger(music);
             f0?.();
           };
         }
@@ -1968,11 +1969,10 @@ export function FieldView(p: FieldProps) {
       };
       const burst = revealFxStep(e.type, e.sector, { fx, centre, size, keys: () => [...nodes.current.keys()], host: () => host.current });
       withSfx(flip, e.type === "Omega" ? "reveal-omega" : "reveal");
-      // Music triggers (designer 2026-12-19, music.ts): an Omega revealed, a Sentinel revealed.
-      if (e.type === "Omega" || e.type === "Sentinel") {
+      if (music) {
         const f0 = flip.start;
         flip.start = () => {
-          musicTrigger(e.type === "Omega" ? "omega-reveal" : "sentinel-reveal");
+          musicTrigger(music);
           f0?.();
         };
       }
