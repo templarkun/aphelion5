@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: 50099d8
-date: 2026-12-25
-result: every group passed, the game group on its second run (the first stopped on a slow screen change beside another group; groups run two at a time) (npm run check: 655 tests passing)
+commit: 5f7f357
+date: 2026-12-26
+result: every group passed on the first run (groups run two at a time) (npm run check: 703 tests passing)
