@@ -60,7 +60,7 @@ export type PlateHeight = "flat" | "low" | "high" | "stack";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
-export type UnitArt = "none" | "miniature" | "insignia" | "painted";
+export type UnitArt = "none" | "miniature" | "insignia" | "painted" | "insignia2" | "painted2";
 /** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
 export type TokenLook = "original" | "1" | "2" | "3" | "4";
 export type TokenPlace = "bottom" | "middle";
@@ -262,6 +262,8 @@ export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "miniature", label: "Miniatures", note: "a painted tabletop miniature seen from straight above; it turns with the unit's arrows" },
   { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch" },
   { id: "painted", label: "Painted", note: "hand-painted concept art with brush strokes and haze" },
+  { id: "insignia2", label: "Insignia 2", note: "a flat military-patch emblem on its own muted colour, filling the tile (after the designer's examples)" },
+  { id: "painted2", label: "Painted 2", note: "cinematic painted concept art on its own muted colour, filling the tile (after the designer's examples)" },
 ];
 
 const looks = (what: string, names: [string, string][]): { id: TokenLook; label: string; note: string }[] => [
@@ -445,7 +447,7 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 }
 
 export const FEATURE_ROWS: FeatureRow[] = [
-  { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of three styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
+  { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of five styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
   { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces (test batch).", list: BOOST_LOOKS },
   { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green (test batch).", list: SHIELD_LOOKS },

@@ -6,7 +6,7 @@ import { unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
-const STYLES = ["miniature", "insignia", "painted"] as const;
+const STYLES = ["miniature", "insignia", "painted", "insignia2", "painted2"] as const;
 const UNITS = ["B_03", "M_01", "M_02", "M_04", "O_01", "S_08", "S_12"];
 
 describe("unit art test batch", () => {
@@ -40,6 +40,17 @@ describe("unit art test batch", () => {
     expect(m.turns).toBe(true);
     expect(m.dy).toBe(0);
     expect(m.side).toBeLessThan(b.side);
+    expect(b.clip || m.clip).toBe(false);
+  });
+
+  it("Insignia 2 and Painted 2 cover the whole plate and are cut to it", () => {
+    for (const s of ["insignia2", "painted2"] as const) {
+      const c = unitArtBox(50, s);
+      expect(c.clip).toBe(true);
+      expect(c.turns).toBe(false);
+      // the square's half side reaches past the plate's corners (radius 0.9 size)
+      expect(c.side / 2).toBeGreaterThanOrEqual(50 * 0.9);
+    }
   });
 });
 

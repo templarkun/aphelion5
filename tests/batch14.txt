@@ -2645,3 +2645,17 @@ then: the Alert picture sits in the tile's bottom corner, pops in as before, and
       is dimmer.
 then: the Features page shows each picture on a tile; the Menu lists the same choices.
 note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units/prompts.md ("Tokens").
+
+id: T14_ART_05
+title: Unit art: Insignia 2 and Painted 2, after the designer's own example pictures
+source: designer 2026-12-26 ("Generate new illustrations for the same units according to the given examples, and add them as two additional variants")
+given: Features, "Unit art (test batch)": None, Miniatures, Insignia, Painted, Insignia 2, Painted 2
+given: Insignia 2 or Painted 2, a Field with M_01, M_02, M_04, S_08, S_12, O_01 or B_03
+then: the unit's picture, with its own flat muted background (orange Mecha, red Sentinels, violet Alpha, light grey
+      Bot), fills the whole tile and is cut to the tile's hexagon; the Level badge, glyph badge, tokens and Alert
+      sit on top as with the other styles.
+then: the picture stays upright whatever the unit's facing; its arrows still show the facing.
+then: Insignia, Painted and Miniatures are unchanged.
+then: the Features page shows M_04 in each new style filling its tile.
+note: screen only, no rule change. Made with ChatGPT one picture per request with the designer's example attached,
+      prompts word for word (art/units/prompts-batch3.md).

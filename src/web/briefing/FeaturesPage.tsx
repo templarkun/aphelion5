@@ -395,7 +395,12 @@ function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
   return (
     <g>
       <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
-      {url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">M_04</text>}
+      {url && (id === "insignia2" || id === "painted2") ? (
+        <>
+          <clipPath id={`fp-art-${id}`}><path d={hexPath(C, C, R + 8, corners)} /></clipPath>
+          <image href={url} x={C - R - 14} y={C - R - 14} width={2 * R + 28} height={2 * R + 28} clipPath={`url(#fp-art-${id})`} />
+        </>
+      ) : url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">M_04</text>}
       <path d={hexPath(C + 22, C - 24, 8, corners)} className="fp-badge" />
     </g>
   );

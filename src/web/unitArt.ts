@@ -7,6 +7,10 @@
  * was rejected the same day) from the prompts in `art/units/prompts.md`, then trimmed and centred by
  * `scripts/build-unit-art.py`. A unit with no picture in the chosen style keeps today's tile.
  *
+ * Insignia 2 and Painted 2 (designer 2026-12-26, later: made after the designer's own example pictures) keep
+ * the picture's flat muted background, square; on the Field they are clipped to the tile's hexagon, so the
+ * background becomes the tile (`unitArtBox().clip`).
+ *
  * Insignia and Painted are drawn upright whatever the unit's facing. Miniatures are seen from straight
  * above, front to the top of the picture, so they turn with the unit's arrows (`unitArtBox().turns`).
  */
@@ -17,7 +21,7 @@ const files = import.meta.glob("../../art/units/*/*.webp", { eager: true, query:
 
 const URLS = new Map<string, string>();
 for (const [path, url] of Object.entries(files)) {
-  const m = /\/art\/units\/([a-z]+)\/([A-Z]_\d\d)\.webp$/.exec(path);
+  const m = /\/art\/units\/([a-z0-9]+)\/([A-Z]_\d\d)\.webp$/.exec(path);
   if (m) URLS.set(`${m[1]}/${m[2]}`, url);
 }
 
@@ -60,8 +64,10 @@ export function unitArtIds(style: UnitArt): string[] {
  * Where the picture sits on a tile of hexagon size `size` (the plate's radius is 0.9 size): centred a
  * little low, so the Level badge (top) and glyph badge (upper right) stay clear; a square of `side`.
  */
-export function unitArtBox(size: number, style: UnitArt = "painted"): { dx: number; dy: number; side: number; turns: boolean } {
+export function unitArtBox(size: number, style: UnitArt = "painted"): { dx: number; dy: number; side: number; turns: boolean; clip: boolean } {
   // A turning picture stays on the tile's centre (and a little smaller: its corners swing out).
-  if (style === "miniature") return { dx: 0, dy: 0, side: size * 1.22, turns: true };
-  return { dx: 0, dy: size * 0.08, side: size * 1.32, turns: false };
+  if (style === "miniature") return { dx: 0, dy: 0, side: size * 1.22, turns: true, clip: false };
+  // A picture with its own background covers the whole plate (radius 0.9 size) and is cut to it.
+  if (style === "insignia2" || style === "painted2") return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
+  return { dx: 0, dy: size * 0.08, side: size * 1.32, turns: false, clip: false };
 }

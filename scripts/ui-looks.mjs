@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 125 && pressed === "unitArt:none,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 127 && pressed === "unitArt:none,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
@@ -207,7 +207,7 @@ export async function looksCheck(browser, url, out) {
   //    the Field looks different in each, and None (the default) draws none.
   if (existsSync(`${out}/m03-save.json`)) {
     const seen = {};
-    for (const style of ["none", "miniature", "insignia", "painted"]) {
+    for (const style of ["none", "miniature", "insignia", "painted", "insignia2", "painted2"]) {
       for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
         const pg = await open(browser, url, w, h, JSON.stringify({ unitArt: style }));
         watch(pg);
@@ -220,9 +220,9 @@ export async function looksCheck(browser, url, out) {
         seen[style + name] = { art, pic };
       }
     }
-    const differ = new Set(["none", "miniature", "insignia", "painted"].map((s) => seen[s].pic)).size === 4;
+    const differ = new Set(["none", "miniature", "insignia", "painted", "insignia2", "painted2"].map((s) => seen[s].pic)).size === 6;
     const counts = Object.entries(seen).map(([k, v]) => `${k} ${v.art}`).join(", ");
-    const ok = seen.none.art === 0 && seen["none-phone"].art === 0 && ["miniature", "insignia", "painted"].every((s) => seen[s].art > 0 && seen[s].art === seen[s + "-phone"].art);
+    const ok = seen.none.art === 0 && seen["none-phone"].art === 0 && ["miniature", "insignia", "painted", "insignia2", "painted2"].every((s) => seen[s].art > 0 && seen[s].art === seen[s + "-phone"].art);
     if (!(ok && differ)) fails.push(`unit art: ${counts}, pictures differ ${differ}`);
   } else fails.push("no m03 save for unit art");
 

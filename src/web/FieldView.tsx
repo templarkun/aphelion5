@@ -149,6 +149,13 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
   sp.eventMode = "none";
   sp.label = "unit-art";
   node.addChild(sp);
+  // Insignia 2 / Painted 2: the picture's own background is cut to the tile's plate.
+  if (box.clip) {
+    const mask = new Graphics().poly(hexPoints(cx, cy, size * 0.9)).fill({ color: 0xffffff });
+    mask.eventMode = "none";
+    node.addChild(mask);
+    sp.mask = mask;
+  }
   return true;
 }
 
