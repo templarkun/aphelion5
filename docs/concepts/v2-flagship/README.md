@@ -321,3 +321,80 @@ Picture: `v2t6_sailcarrier`
 > Not wanted: a simple arrowhead or wedge-shaped warship; hexagonal scale armour; an animal, fish, eye, insect, seed or shell; a building, station or sculpture; loose parts floating without a connection; a plain grey brick ship; a flying saucer; toy, cartoon or glossy plastic looks.
 > Really built and heavy: believable joints and thickness, soft wear, scorch marks near the engines, tiny lit windows, one tiny shuttle near it to show the size.
 > Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+# Fifth round: mixes of the V2 favourites (26 December 2026)
+
+The designer: "I feel like V2 should be a stranger ship, that is not as simple as V1." **V2 favourites, none chosen: The Raised Armour, The Jump Ship, The Closed Shell (`v2u1_shell`), The Arch (`v2u3_arch`), The Black Gem (`v2u5_gem`)**; the last three were painted with ElevenLabs the same day in another thread. The Raised Armour's flaw: "it has what seems to be a water ship on top of the space ship", so the bridge is built into the hull from now on. **The Forward Sweep and The Quarter Turn are kept for consideration, but not for V2.** The designer's own Gemini pictures (a twisted ship and a crescent, project files `twist.jpeg` and `crescent.jpeg`) are "nice as ships" and for reference only.
+
+Each mix was painted by ChatGPT with its two parents' pictures attached (`REF=a.png,b.png bash paint.sh <name>`). Pictures: `<name>.webp`, all six on `sheet5.jpg`, painted at the first try (The Opened Blade has more than five coils, in uneven sizes); parents `v2u*.webp`.
+
+## The Parted Arch (The Arch + The Closed Shell)
+
+One great arch made of two shells that part, with the reactors in the gap.
+
+Picture: `v2m1_partedarch`
+
+> From the first picture take the great downward arch of the whole ship and its long hooked bow. From the second take the two heavy shells with the reactors between them. The new ship is one long, bold arch split along its whole length into an outer shell and an inner shell, one nested inside the other. They are pressed together at the stern and open more and more towards the bow, so that the ship ends in two curved points, the upper one reaching further. In the widening gap sit the five cores, joined to both shells.
+>
+> Colours: outer shell in warm bone ivory with soft wear, inner shell in deep violet, copper along the edges of the gap; the engine light is violet.
+
+## The Jump Arch (The Arch + The Jump Ship)
+
+The arch, forged from the Jump Ship's heat-coloured metal.
+
+Picture: `v2m2_jumparch`
+
+> From the first picture take the great arch and the reactors hanging below it. From the second take the sharply creased, folded metal and the energy coils. The new ship is one long arch folded from a few huge, sharply creased sheets of heat-coloured titanium, with a hard ridge running along its back from the pointed bow to the stern. Under the arch the five cores hang as spinning ring coils on strong angular arms, and a thin taut line of violet energy runs through all five from bow to stern like the string of a drawn bow. Two short, downward-angled engine wings sit at the stern.
+>
+> Colours: titanium flowing from deep violet through steel blue to burnt bronze and gold, dark gunmetal arms; the engine light is a clean blue violet.
+
+## The Rising Shell (The Closed Shell + The Raised Armour)
+
+The upper shell lifts in four huge sections and shows what burns inside.
+
+Picture: `v2m3_risingshell`
+
+> From the first picture take the smooth, long, two-shelled hull with its double pointed bow. From the second take the idea of armour that stands up from the hull on strong bronze arms, but NOT its hexagonal plates and NOT its deck house. The upper shell of the new ship is divided into only four very large, smooth, curved sections, one behind the other. Each is raised a little higher than the one in front of it, like a cloak opening towards the stern, on thick bronze arms. Under the raised sections the five cores burn along the dark inner hull. The lower shell stays one closed, unbroken piece.
+>
+> Colours: upper sections in dark plum metal with worn copper rims, lower shell in smoked slate, arms in bronze, thin mint green light at the joints; the engine light is violet.
+
+## The Split Gem (The Closed Shell + The Black Gem)
+
+One black crystal broken lengthwise, its halves held apart by what burns between them.
+
+Picture: `v2m4_splitgem`
+
+> From the first picture take the two long shells held apart, with the double pointed bow. From the second take the black faceted stone, its huge flat facets and its jagged glowing break. The new ship is one long black crystal, broken lengthwise into an upper and a lower half that no longer touch at the bow. The two broken faces are jagged and match each other like a broken stone; they are lined with copper machinery, and strong clamps join them near the stern. In the jagged split burn the five cores, and thin violet light runs along the broken edges. The outside has only a few enormous, sharp, flat facets.
+>
+> Colours: black obsidian metal with cold silver edges and faint deep violet reflections, raw copper and amber inside the break; the engine light is violet.
+
+## The Black Arch (The Arch + The Black Gem)
+
+A black faceted arch with a glowing crack along its inner curve.
+
+Picture: `v2m5_gemarch`
+
+> From the first picture take the great downward arch with its long hooked bow. From the second take the black faceted stone and the jagged crack with reactors in it. The new ship is one mighty arch cut from black stone-like metal in a few enormous, sharp facets, thick at the stern and running out to a long blade-like point at the bow. A single deep, jagged crack runs along its inner, lower curve and up the visible flank, torn open and lined with copper machinery; the five cores sit in this crack and light the inside of the arch from below. The view is a little from the side, so that arch and crack are both clear.
+>
+> Colours: black obsidian metal with pale silver edges and violet reflections, glowing copper inside the crack; the engine light is a pale lilac.
+
+## The Opened Blade (The Jump Ship + The Raised Armour)
+
+The Jump Ship with its armour raised along the drive.
+
+Picture: `v2m6_openjump`
+
+> From the first picture take the creased heat-coloured titanium and the open centre line with the energy coils. From the second take the idea of armour that stands up from the hull on strong bronze arms, but NOT its hexagonal plates and NOT its deck house. The new ship is a long, slim blade without wings. On each side of its open centre line three very large, sharply creased armour sections, only six in all, are raised and folded outwards on bronze arms, the rear ones higher than the front ones, like a blade unfolding along its back. Between them the five cores lie open in the centre line. At the stern the last pair of sections frames three big engines.
+>
+> Colours: titanium flowing from deep violet to bronze, ember orange and steel blue, dark inner hull with mint green lines of light; the engine light is blue violet.
+
+## Text shared by the fifth round's prompts
+
+> The picture: concept art of one large flagship for a serious science fiction strategy game, about 600 metres long. It is a NEW ship that merges the two attached ships into one coherent design. It must not be a copy of either one, nor one ship with pieces of the other stuck on.
+> She is a strange, unusual, slightly unsettling ship, clearly more advanced than an ordinary warship, but at first glance still a spaceship: a clear bow and stern, a direction of flight, one strong connected body, powerful engines at the stern.
+> Reactors: exactly five glowing violet reactor cores, count them, in one line, each clearly smaller than the one before, the largest nearest the bow. They are the heart of the ship and are held in heavy machinery.
+> Bridge: the command bridge is built INTO the hull, only a narrow, flush band of lit windows that follows the hull's own line. Nothing stands on top of the ship: no superstructure, no deck house, no tower, no dome, nothing that looks like a boat or a smaller ship sitting on the hull. The upper outline is one clean, unbroken line.
+> Surface: large, calm, solid surfaces with only a few long seams; fine machinery is gathered inside the openings, at the joints and round the engines. No repeating pads, small plates, scales, hatches, tiles or grid patterns.
+> Not wanted: an animal, fish, eye, insect or teeth; a building or station; loose parts floating without a connection; a plain grey brick ship; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, wear, scorch marks near the engines, one tiny shuttle near it to show the size.
+> Framing: the whole ship in view, seen from the front quarter, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
