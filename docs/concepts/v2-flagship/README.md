@@ -500,3 +500,73 @@ Picture: `v2x9_splitgem_c`
 > Not wanted: an animal, fish, eye, insect or teeth; a building or station; loose parts floating without a connection; a plain grey brick ship; toy, cartoon or glossy plastic looks.
 > Really built and heavy: believable joints and thickness, wear, scorch marks near the engines, one tiny shuttle near it to show the size.
 > Framing: the whole ship in view, seen from the front quarter, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+# Seventh round: The Raised Armour with alien shell plates (27 December 2026)
+
+The designer (2026-12-26): "try to do again, but only with Raised Armor. I want to see his plates more with textures. They're like shells on an organic creature, but instead, this one is an unnatural alien spaceship." So layered, overlapping plates are wanted on this ship; they vary in size and shape and carry a rich texture (the earlier "no repeating plates" was about identical docking pads for Modules).
+
+Six versions by ChatGPT, each with its own kind of shell, the original attached (`REF=v2s2_openwing.png bash paint.sh <name>`). Pictures: `<name>.webp`, all with the original on `sheet7.jpg`.
+
+## Growth Rings
+
+Picture: `v2y1_growthrings`
+
+> This version's plates: Broad fan-shaped plates with fine, uneven growth rings, line after line from the root to the edge, like the years in an old shell, but the rings are cut metal and some of them glow faintly. Edges chipped and layered like slate.
+>
+> Colours: dark slate and worn bronze plates, amber in the rings, mint green light between the layers.
+
+## Black Pearl
+
+Picture: `v2y2_blackpearl`
+
+> This version's plates: Smooth-edged, softly curved plates with the deep shifting sheen of black mother-of-pearl: petrol, violet, rose and green slide over them with the light. Under the sheen a fine pattern of flowing, wave-like lines; where the edges are broken, thin pearly layers show like pages.
+>
+> Colours: near-black petrol plates with violet, rose and green sheen, tarnished silver edges, pale gold light between the layers.
+
+## Ridged Horn
+
+Picture: `v2y3_ridgedhorn`
+
+> This version's plates: Long, heavy, pointed plates of something like horn and metal, with deep lengthwise ridges and furrows, twisted slightly, polished on the ridges and dark in the furrows, splintered at the tips. They sweep back like a mane of blades.
+>
+> Colours: warm horn brown, smoked amber and bone at the worn tips, blackened copper roots, deep orange light between the layers.
+
+## Whorled Armour
+
+Picture: `v2y4_spiralwhorl`
+
+> This version's plates: Plates that wind round the ship in long slanting bands, each band a chain of plates growing in size, like a great shell turned round an axis from bow to stern. Each plate is ribbed across and carries strange raised, branching lines like a script nobody can read.
+>
+> Colours: oxidised green-blue copper, dark plum and worn brass ribs, turquoise light between the layers.
+
+## Pitted Carapace
+
+Picture: `v2y5_porousbone`
+
+> This version's plates: Thick, uneven plates with a pitted, porous, coral-like surface: thousands of tiny pores and craters, gathered in flowing patterns, with smooth polished rims. Inside the deeper pores a faint light. Like armour that was grown under huge pressure.
+>
+> Colours: pale ash and bone ivory plates with rust red depths, dark gunmetal rims, violet light between the layers and in the pores.
+
+## Obsidian Flakes
+
+Picture: `v2y6_glassscale`
+
+> This version's plates: Sharp, thin-edged, irregular plates like flakes struck from volcanic glass, with curved shell-shaped fracture ripples across their faces, layered three and four deep; the thin edges let light through, the thick middles are opaque metal.
+>
+> Colours: black and deep wine red glass-like metal, smoky gold where the edges are translucent, crimson violet light between the layers.
+
+## Corrections in the seventh round
+
+`v2y4`, `v2y5` and `v2y6` first came back with six reactors; corrected with `prompts/<name>_five.txt`. The wording that works best is the "tiny retouch" in `v2y4_spiralwhorl_five.txt` (only the last one goes dark, the other five stay where they are).
+
+## Text shared by the seventh round's prompts
+
+> The picture: concept art of one large flagship for a serious science fiction strategy game, about 600 metres long. The attached picture is the original design. Keep what makes it great: a long, streamlined, predatory ship whose whole body is covered in layered, overlapping armour plates, with rows of plates lifted off the hull on strong arms to show the reactors burning beneath. Make a NEW version of her with far richer plates, as described below; do not copy the outline exactly.
+> The plates are the star of the picture. They lie over one another like the shell of some living thing, but this is an unnatural alien spaceship: grown and engineered by an unknown intelligence, cold, precise and wrong. Every plate is different in size and shape; they follow the flow of the body, small and tight at the bow, huge over the shoulders, long and narrow towards the stern. Never identical tiles, never a regular grid, no plain hexagons. Each plate is thick, with a visible edge, a deep shadow under it and thin light escaping from the gap between the layers. Their surface texture is rich and can be read clearly from this distance.
+> Raised armour: from the middle to the stern the plates stand up from the hull on heavy mechanical arms, higher and higher, like a shell opening, and show the dark machinery and the reactors beneath.
+> Reactors: exactly five glowing violet reactor cores are visible, no more and no fewer, count them: one, two, three, four, five, all in one line along the visible side under the raised plates. Each is clearly smaller than the one before, the largest nearest the bow. Nothing else on the ship looks like a sixth core.
+> Bridge: built INTO the hull, only a narrow, flush slit of lit windows between two plates. Nothing stands on top of the ship: no superstructure, no deck house, no tower, no dome, no antenna mast, nothing that looks like a boat or a smaller ship sitting on the hull.
+> She is clearly a spaceship: a pointed bow, a stern with powerful engines, a direction of flight, one strong connected body.
+> Not wanted: an actual animal, no head, eyes, mouth, teeth, legs, claws, tail or fins; a fish, beetle, crab or snail; a building or station; loose parts floating without a connection; plain smooth shields without texture; a plain grey brick ship; toy, cartoon or glossy plastic looks.
+> Really built and heavy: believable joints and thickness, chips, scars and wear on the plate edges, scorch marks near the engines, one tiny shuttle near it to show the size.
+> Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left raking across the plates so that every ridge casts a small shadow, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
