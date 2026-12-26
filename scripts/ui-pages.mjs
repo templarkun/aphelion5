@@ -98,7 +98,7 @@ export async function pagesCheck(browser, url, out) {
       await pg.waitForSelector("[data-page=features]", { timeout: 4000 });
       const cards = await pg.locator("[data-feature-card]").count();
       const picks = await pg.locator("[data-feature-pick]").count();
-      const svgs = await pg.locator("[data-feature-pick] svg").count();
+      const svgs = await pg.locator("[data-feature-pick] svg, [data-feature-pick] canvas").count();
       await pg.locator('[data-feature-pick="corners:round"]').click();
       const pressed = await pg.locator('[data-feature-pick="corners:round"]').getAttribute("aria-pressed");
       const kept = await pg.evaluate(() => JSON.parse(localStorage.getItem("aphelion5.features") ?? "{}").corners);
@@ -107,7 +107,7 @@ export async function pagesCheck(browser, url, out) {
       await pg.locator('[data-feature-pick="corners:pebble"]').click();
       await pg.locator("[data-action=page-back]").click();
       const back = (await pg.locator("[data-page=features]").count()) === 0;
-      if (!(cards === 14 && picks === 94 && svgs === 94 && pressed === "true" && kept === "round" && back && sw <= w + 2))
+      if (!(cards === 15 && picks === 96 && svgs === 96 && pressed === "true" && kept === "round" && back && sw <= w + 2))
         fails.push(`features at ${w} px: cards ${cards}, picks ${picks}, previews ${svgs}, pressed ${pressed}, kept ${kept}, back ${back}, width ${sw}`);
     }
 

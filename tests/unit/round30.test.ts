@@ -10,7 +10,7 @@ const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) =
 describe("round 30", () => {
   it("replaces the ready looks the designer named, and makes Inflow the default Overload edge", () => {
     for (const gone of ["comet", "fountain", "sparkle", "motes"]) expect(ids("readyUnit")).not.toContain(gone);
-    expect(ids("readyUnit")).toEqual(expect.arrayContaining(["helix", "radar", "fieldlines", "constellation"]));
+    // CHANGED 2026-12-26: the four of round 30 removed again (tests/unit/auras.test.ts).
     for (const gone of ["embers", "rain"]) expect(ids("readySector")).not.toContain(gone);
     expect(ids("readySector")).toEqual(expect.arrayContaining(["warp", "nebula"]));
     expect(ids("readyUnit").length).toBe(15);

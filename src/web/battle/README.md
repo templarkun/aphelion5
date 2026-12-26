@@ -21,6 +21,11 @@ What units, Bays, Orders and Modules do on the Field (designer 2026-12-25). Look
   darkest beside the tiles) and `../glows.ts` (the soft light on sectors that can be chosen: small sprites in the Field).
 - `demos.ts` a made-up board per effect, for the Animations gallery and the tests. `EffectPreview.tsx` plays them.
 
+- `endBurst.ts` the splash of each End the Overload look (`endSplash`; the button itself: `../endButtonGl.ts`). It answers
+  in how many seconds the Overload ends; `EndOverload.tsx` waits for that.
+- `../auras.ts` lights that belong to a tile for as long as something lasts (the Barrier, most ready looks): one small
+  mesh each in the Field's own layers, so they move and lean with the board; `paintAura` draws one for a preview.
+
 **Places** come from `env.at(sector)`, asked every frame: page px, the tile's size there and how much the board leans
 (`f`), so an effect is right on a tilted board too. Look at every new effect also with
 `aphelion5.features` = `{"tilt":"strong","plateHeight":"stack"}`.

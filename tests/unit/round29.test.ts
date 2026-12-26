@@ -27,8 +27,8 @@ describe("round 29", () => {
     expect(ids("gyroEnergy")).toEqual(["tokens", "corner", "ring", "orbit", "pips", "honeycomb", "chain", "string"]);
     expect(ids("readyUnit")).not.toContain("corona");
     expect(ids("readyUnit")).not.toContain("chase");
-    // CHANGED round 30: Comet and Fountain removed again; Inflow first; Pulsar and Plasma swarm added.
-    expect(ids("readyUnit")).toEqual(expect.arrayContaining(["gyroscope"]));
+    // CHANGED 2026-12-26: Gyroscope removed. CHANGED round 30: Comet and Fountain removed again; Inflow first; Pulsar and Plasma swarm added.
+    expect(ids("readyUnit")).not.toContain("gyroscope");
     expect(ids("overload")).toEqual(["inflow", "original", "loops", "tempest", "torrent", "breath", "embers", "rift", "pulsar", "swarm"]);
     expect(ids("endButton")).toEqual(["sun", "reactor", "singularity", "orb", "hazard", "forge", "gate"]);
     expect(features().endButton).toBe("sun");

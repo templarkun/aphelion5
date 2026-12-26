@@ -13,6 +13,7 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   tilt: "Board tilt (the whole board leans back)",
   readyUnit: "Ready to tap: units (animation)",
   readySector: "Ready to tap: Dark and Cleared sectors (animation)",
+  barrier: "Barrier on a unit",
   names: "Unit names on the tiles",
   overload: "Overload: the Field's edge (animation)",
   next: "A sector's next tile, once you have looked at it",

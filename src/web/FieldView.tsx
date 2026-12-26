@@ -45,6 +45,7 @@ import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf } from "./features.js";
+import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { PhaseSky } from "./phaseSky.js";
 import { EdgePartner } from "./overloadPartner.js";
@@ -98,6 +99,12 @@ export interface FieldProps {
   skipAll?: number | undefined;
   /** A kill celebration starts or ends (the screen shows "Tap twice to skip"). */
   onCelebrate?: ((on: boolean) => void) | undefined;
+  /**
+   * Your Flagship is asked which Bay takes the damage (5.2, designer 2026-12-26): the shot that deals it
+   * waits, and each press of a "−1 Bay n" bubble (`n` counted up) sends it into that Bay.
+   */
+  damageAsked?: boolean | undefined;
+  strike?: { n: number; bay: number; rule: string } | undefined;
   /** The win celebration's shine makes the units shiver (offset in pixels for a sector now). */
   shake?: ((key: string, now: number) => { dx: number; dy: number; scale?: number; sy?: number; alpha?: number; z?: number } | undefined) | undefined;
 }
@@ -554,19 +561,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.45 + 0.4 * k });
     return;
   }
-  if (how === "sparkle") {
-    // The edge made of points of light, each twinkling on its own beat.
-    const k = breath(now, 3200);
-    g.poly(edge).stroke({ width: 0.8, color: READY, alpha: 0.18 + 0.15 * k });
-    const n = 42;
-    for (let i = 0; i < n; i++) {
-      const pt = alongOutline(edge, i / n);
-      const w = Math.sin(now / (380 + 300 * hash3(seed, i, 6)) + hash3(seed, i, 7) * 6.28);
-      const tw = Math.max(0, w) ** 3;
-      g.circle(pt.x, pt.y, size * (0.007 + 0.014 * tw)).fill({ color: tw > 0.6 ? 0xfff6dd : READY, alpha: 0.25 + 0.7 * tw });
-    }
-    return;
-  }
   if (how === "converge") {
     // Draw in: faint rings close in from the edge towards the middle, fading as they go.
     const k = breath(now, 2700);
@@ -592,20 +586,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
       if (f <= 0 || t > 0.78) continue;
       const d = size * 0.28 * (1 - f) ** 1.6;
       g.circle(at.x + ox * d, at.y + oy * d, size * 0.009).fill({ color: f > 0.8 ? 0xfff6dd : READY, alpha: 0.85 * Math.min(1, f * 3) });
-    }
-    return;
-  }
-  if (how === "aura") {
-    // A slow swirl of fine particles in a band just outside the edge.
-    const k = breath(now, 3000);
-    g.poly(edge).stroke({ width: 1, color: READY, alpha: 0.35 + 0.25 * k });
-    for (let i = 0; i < 40; i++) {
-      const sp = 0.6 + 0.8 * hash3(seed, i, 13);
-      const u = hash3(seed, i, 14) + (now / 14000) * sp * (i % 3 === 0 ? -1 : 1);
-      const at = alongOutline(edge, u);
-      const out = 1.03 + 0.09 * hash3(seed, i, 15) + 0.02 * Math.sin(now / 900 + i);
-      const tw = 0.4 + 0.6 * Math.max(0, Math.sin(now / (500 + 200 * hash3(seed, i, 16)) + i));
-      g.circle(cx + (at.x - cx) * out, cy + (at.y - cy) * out, size * (0.005 + 0.006 * hash3(seed, i, 17))).fill({ color: 0xffd27a, alpha: (0.25 + 0.5 * k) * tw });
     }
     return;
   }
@@ -665,22 +645,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     }
     return;
   }
-  if (how === "tide") {
-    // A broad wave of light rolls slowly round the edge.
-    g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.3 });
-    const head = (now % 4200) / 4200;
-    const n = 60;
-    for (let i = 0; i < n; i++) {
-      const u = i / n;
-      const d = Math.min(Math.abs(u - head), 1 - Math.abs(u - head));
-      const k = Math.exp(-((d / 0.13) ** 2));
-      if (k < 0.04) continue;
-      const a = alongOutline(edge, u);
-      const b = alongOutline(edge, u + 1 / n);
-      g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1.5 + 2.5 * k, color: k > 0.7 ? 0xffe2a0 : READY, alpha: 0.85 * k });
-    }
-    return;
-  }
   if (how === "core") {
     // A soft light breathes in the middle of the plate.
     const k = breath(now, 2900);
@@ -726,47 +690,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     }
     return;
   }
-  if (how === "ripple") {
-    // Now and then a ring of fine particles leaves the edge and fades outwards.
-    const k = breath(now, 2400);
-    g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.35 + 0.3 * k });
-    const P = 2400;
-    const t = ((now + hash3(seed, 0, 43) * P) % P) / P;
-    if (t < 0.7) {
-      const q = t / 0.7;
-      const out = 1 + 0.22 * (1 - (1 - q) ** 2);
-      for (let i = 0; i < 30; i++) {
-        const at = alongOutline(edge, i / 30 + hash3(seed, i, 44) * 0.02);
-        g.circle(cx + (at.x - cx) * out, cy + (at.y - cy) * out, size * 0.008 * (1 - 0.5 * q)).fill({ color: 0xffd27a, alpha: 0.8 * (1 - q) });
-      }
-    }
-    return;
-  }
-  if (how === "gyroscope") {
-    // Round 29: two rings of fine particles turn round the tile, tilted like a gyroscope's rings; the
-    // part of each ring behind the tile is dimmer.
-    g.poly(edge).stroke({ width: 1, color: READY, alpha: 0.3 });
-    const rings = [
-      { tilt: 0.32, turn: now / 2600, spin: 0.6 },
-      { tilt: 0.32, turn: -now / 3400 + Math.PI / 2, spin: -0.9 },
-    ];
-    for (const [ri, ring] of rings.entries()) {
-      const ca = Math.cos(ring.turn * 0.25 + ri * 1.2);
-      const sa = Math.sin(ring.turn * 0.25 + ri * 1.2);
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * Math.PI * 2 + now / 1000 * ring.spin;
-        const ex = Math.cos(a) * r * 1.08;
-        const ey = Math.sin(a) * r * 1.08 * ring.tilt;
-        const x = cx + ex * ca - ey * sa;
-        const y = cy + ex * sa + ey * ca;
-        const front = Math.sin(a) > 0;
-        const head = ((((a - now / 1000 * ring.spin * 2.2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
-        const glow = Math.exp(-((Math.min(head, 1 - head) / 0.12) ** 2));
-        g.circle(x, y, size * (0.006 + 0.012 * glow)).fill({ color: glow > 0.6 ? 0xfff6dd : READY, alpha: (front ? 0.75 : 0.25) * (0.35 + 0.65 * glow) });
-      }
-    }
-    return;
-  }
   if (how === "pond") {
     // Slow rings of light spread from the middle of the plate, as on still water.
     g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.4 });
@@ -803,21 +726,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     }
     return;
   }
-  if (how === "beacon") {
-    // A soft light in each corner in turn, as a slow beacon.
-    g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.38 });
-    const pts = hexPoints(cx, cy, r * 0.78);
-    const n = pts.length / 2;
-    const head = (now / 700) % 6;
-    for (let i = 0; i < 6; i++) {
-      const d = Math.min(Math.abs(head - i), 6 - Math.abs(head - i));
-      const k = Math.exp(-((d / 0.7) ** 2));
-      if (k < 0.05) continue;
-      const at = alongOutline(pts, (Math.floor((i * n) / 6) + (n / 6) / 2) / n);
-      for (let j = 3; j >= 1; j--) g.circle(at.x, at.y, size * 0.06 * j).fill({ color: 0xffd27a, alpha: 0.07 * k });
-    }
-    return;
-  }
   if (how === "aurora") {
     // A soft curtain of light motes waves gently across the plate (particles, no drawn bands).
     g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.38 });
@@ -834,104 +742,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     return;
   }
   // Round 30 (designer 2026-11-22): Helix, Radar, Field lines, Constellation (units), Warp, Nebula (sectors).
-  if (how === "helix") {
-    // Two strands of particles twist round the edge, crossing over and under each other.
-    g.poly(edge).stroke({ width: 0.9, color: READY, alpha: 0.22 });
-    const n = 34;
-    for (let strand = 0; strand < 2; strand++)
-      for (let i = 0; i < n; i++) {
-        const u = i / n;
-        const ph = u * Math.PI * 2 * 5 + now / 520 + strand * Math.PI;
-        const out = 1 + 0.075 * Math.sin(ph);
-        const depth = Math.cos(ph);
-        const at = alongOutline(edge, u + now / 24000);
-        const x = cx + (at.x - cx) * out;
-        const y = cy + (at.y - cy) * out;
-        const front = depth > 0;
-        g.circle(x, y, size * (front ? 0.011 + 0.006 * depth : 0.007)).fill({ color: front && depth > 0.7 ? 0xfff1c9 : READY, alpha: front ? 0.45 + 0.5 * depth : 0.18 });
-      }
-    return;
-  }
-  if (how === "radar") {
-    // A beam sweeps round inside the tile; the edge lights where it passes and fades behind it.
-    const a = ((now / 1700) % 1) * Math.PI * 2 - Math.PI / 2;
-    g.poly(edge).stroke({ width: 0.9, color: READY, alpha: 0.2 });
-    for (let k = 0; k < 7; k++) {
-      const b = a - k * 0.07;
-      g.moveTo(cx, cy).lineTo(cx + Math.cos(b) * r * 0.86, cy + Math.sin(b) * r * 0.86).stroke({ width: k ? 2.2 : 1.3, color: k ? READY : 0xfff1c9, alpha: k ? 0.16 * (1 - k / 7) : 0.75 });
-    }
-    const n = 36;
-    for (let i = 0; i < n; i++) {
-      const pt = alongOutline(edge, i / n);
-      const th = Math.atan2(pt.y - cy, pt.x - cx);
-      const behind = (((a - th) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      const k = Math.exp(-behind / 1.1);
-      g.circle(pt.x, pt.y, size * (0.007 + 0.014 * k)).fill({ color: k > 0.7 ? 0xfff6dd : READY, alpha: 0.12 + 0.8 * k });
-    }
-    // A blip inside, lit as the beam passes it.
-    const bt = hash3(seed, Math.floor(now / 1700), 60) * Math.PI * 2;
-    const bd = r * (0.3 + 0.35 * hash3(seed, Math.floor(now / 1700), 61));
-    const behind = (((a - bt) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    const kb = Math.exp(-behind / 1.6);
-    g.circle(cx + Math.cos(bt) * bd, cy + Math.sin(bt) * bd, size * 0.04 * kb + 0.5).fill({ color: READY, alpha: 0.3 * kb });
-    g.circle(cx + Math.cos(bt) * bd, cy + Math.sin(bt) * bd, size * 0.015).fill({ color: 0xfff6dd, alpha: 0.9 * kb });
-    g.circle(cx, cy, size * 0.02).fill({ color: 0xfff1c9, alpha: 0.6 });
-    return;
-  }
-  if (how === "fieldlines") {
-    // Particles flow out of the top corner and curve down both sides into the bottom one, as round a magnet.
-    g.poly(edge).stroke({ width: 0.9, color: READY, alpha: 0.22 });
-    const top = { x: cx, y: cy - r };
-    const bot = { x: cx, y: cy + r };
-    const k = breath(now, 2400);
-    g.circle(top.x, top.y, size * (0.05 + 0.02 * k)).fill({ color: READY, alpha: 0.22 });
-    g.circle(bot.x, bot.y, size * (0.05 + 0.02 * (1 - k))).fill({ color: READY, alpha: 0.22 });
-    for (let side = -1; side <= 1; side += 2)
-      for (let lane = 0; lane < 3; lane++) {
-        const bulge = r * (0.5 + 0.38 * lane);
-        for (let j = 0; j < 4; j++) {
-          const q = (((now / (2000 + 300 * lane) + j / 4 + lane * 0.13 + (side > 0 ? 0.5 : 0)) % 1) + 1) % 1;
-          const x = cx + side * bulge * Math.sin(Math.PI * q);
-          const y = top.y + (bot.y - top.y) * (0.5 - 0.5 * Math.cos(Math.PI * q));
-          const f = Math.sin(Math.PI * q);
-          g.circle(x, y, size * (0.007 + 0.009 * f)).fill({ color: f > 0.85 && lane === 0 ? 0xfff1c9 : READY, alpha: (0.25 + 0.6 * f) * (1 - lane * 0.22) });
-        }
-      }
-    return;
-  }
-  if (how === "constellation") {
-    // The six corners are stars joined by faint lines; two sparks run from star to star, each star flaring.
-    const stars = [...Array(6).keys()].map((i) => {
-      const ang = (Math.PI / 180) * (60 * i - 30);
-      return { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
-    });
-    for (let i = 0; i < 6; i++) {
-      const a = stars[i]!;
-      const b = stars[(i + 1) % 6]!;
-      g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 0.8, color: READY, alpha: 0.22 });
-    }
-    g.moveTo(stars[0]!.x, stars[0]!.y).lineTo(stars[3]!.x, stars[3]!.y).stroke({ width: 0.6, color: READY, alpha: 0.1 });
-    const flare = [0, 0, 0, 0, 0, 0];
-    for (let s2 = 0; s2 < 2; s2++) {
-      const pos = now / 520 + s2 * 3 + hash3(seed, s2, 62) * 6;
-      const i = Math.floor(pos) % 6;
-      const f = pos - Math.floor(pos);
-      const a = stars[i]!;
-      const b = stars[(i + 1) % 6]!;
-      flare[(i + 1) % 6] = Math.max(flare[(i + 1) % 6]!, Math.exp(-(((1 - f) / 0.12) ** 2)));
-      flare[i] = Math.max(flare[i]!, Math.exp(-((f / 0.2) ** 2)));
-      for (let j = 5; j >= 0; j--) {
-        const q = Math.max(0, f - j * 0.05);
-        g.circle(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q, size * (0.008 + 0.012 * (1 - j / 6))).fill({ color: j ? READY : 0xfff6dd, alpha: 0.85 * (1 - j / 6) });
-      }
-    }
-    stars.forEach((p, i) => {
-      const tw = 0.55 + 0.45 * Math.sin(now / (330 + 70 * i) + i * 2);
-      g.circle(p.x, p.y, size * (0.03 + 0.07 * flare[i]!)).fill({ color: READY, alpha: 0.12 + 0.3 * flare[i]! });
-      g.circle(p.x, p.y, size * (0.014 + 0.01 * flare[i]!)).fill({ color: 0xfff6dd, alpha: 0.45 + 0.5 * Math.max(tw * 0.6, flare[i]!) });
-    });
-    return;
-  }
   if (how === "warp") {
     // Stars stream out from the middle of the plate towards its edge, faster as they go, as in a jump.
     g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.38 });
@@ -965,18 +775,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
       g.circle(cx + px, cy + py, size * (0.006 + 0.01 * tw)).fill({ color: 0xfff6dd, alpha: 0.2 + 0.7 * tw });
     }
     return;
-  }
-  // Haze: fine particles seep out a short way from the whole edge and fade.
-  const k = breath(now, 3000);
-  g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.35 + 0.35 * k });
-  for (let i = 0; i < 30; i++) {
-    const P = 1800 + 1200 * hash3(seed, i, 26);
-    const t0 = now / P + hash3(seed, i, 27);
-    const c = Math.floor(t0);
-    const t = t0 - c;
-    const at = alongOutline(edge, hash3(seed, i, c + 30));
-    const d = size * 0.16 * t;
-    g.circle(at.x + ((at.x - cx) / r) * d, at.y + ((at.y - cy) / r) * d, size * (0.006 + 0.01 * t)).fill({ color: 0xffd27a, alpha: 0.5 * Math.sin(Math.PI * t) });
   }
 }
 
@@ -1059,7 +857,7 @@ export function FieldView(p: FieldProps) {
   /** The empty slots under the sectors are hidden while a Gamma kill tilts the board (it draws its own). */
   const hideSlots = useRef(false);
   const slotsRef = useRef<Graphics | undefined>(undefined);
-  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
+  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; auras: Auras; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
   const geo = useRef({ size: 40 });
@@ -1135,6 +933,7 @@ export function FieldView(p: FieldProps) {
       const glow = new Graphics();
       glow.eventMode = "none";
       const lights = new Glows();
+      const auras = new Auras();
       const fx = new Container();
       fx.eventMode = "none";
       const dl = new Container();
@@ -1151,9 +950,9 @@ export function FieldView(p: FieldProps) {
       // The mission celebrations draw on top of everything, in screen pixels (designer 2026-11-20).
       const celebrate = new Container();
       celebrate.eventMode = "none";
-      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, glow, fx, dl, celebrate);
+      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, auras.layer, glow, fx, dl, celebrate);
       lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
-      layers.current = { under, root, aura, edge, glow, lights, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
+      layers.current = { under, root, aura, edge, glow, lights, auras, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
       draw();
       a.ticker.add(frame);
@@ -1605,7 +1404,7 @@ export function FieldView(p: FieldProps) {
   function zoomBoard(z: number, x: number, y: number): void {
     const L = layers.current;
     if (!L) return;
-    for (const c of [L.root, L.aura, L.lights.view, L.glow, L.fx]) {
+    for (const c of [L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.fx]) {
       c.scale.set(z);
       c.position.set(x, y);
     }
@@ -1762,6 +1561,26 @@ export function FieldView(p: FieldProps) {
   // One Omega (or one Salvage milestone) short: the 3D stage of the celebration gets ready now, a little at a time.
   const oneShort = oneKillShort(p.data, p.state) || oneMarkShort(p.data, p.state);
   useEffect(() => (oneShort && p.seed !== undefined ? warmKills() : undefined), [oneShort, p.seed !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** The blow at your Flagship that waits for its Bays, and those on their way now: they play beside the steps. */
+  const blow = useRef<{ rule: string; shot: (bay: number, times: number) => Step } | undefined>(undefined);
+  const asides = useRef<{ step: Step; t0: number }[]>([]);
+  const strikeNow = p.strike;
+  useEffect(() => {
+    if (!strikeNow) return;
+    const step = blow.current?.rule === strikeNow.rule ? blow.current.shot(strikeNow.bay, strikeNow.n) : undefined;
+    // A game loaded at this very question: no source is known any more, only the hit is heard.
+    if (!step) return sfx("flagship-hit");
+    if (stillRef.current || speedFactor() === 0) {
+      step.sound?.();
+      return step.end();
+    }
+    step.start?.();
+    const now = fxNow();
+    asides.current.push({ step, t0: now });
+    wakeUntil.current = Math.max(wakeUntil.current, performance.now() + 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [strikeNow?.n]);
 
   function stepsFor(events: GameEvent[], s: GameState, before?: GameState): Step[] {
     const fx = layers.current!.fx;
@@ -2355,11 +2174,12 @@ export function FieldView(p: FieldProps) {
       return undefined;
     }
 
-    /** Damage coming at your Flagship (5.2): a shot from its source to the Flagship panel, which shakes. */
-    function flagshipShot(rule: string, i: number): Step {
+    /** Damage coming at your Flagship (5.2): a shot from its source to the Flagship panel (or one Bay), which shakes. */
+    function flagshipShot(rule: string, i: number, bay?: number, times = 0): Step {
       const panel = () => document.querySelector<HTMLElement>(".flagship");
+      const bayBox = () => (bay === undefined ? undefined : [...document.querySelectorAll<HTMLElement>(`[data-bay="${bay}"]`)].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0));
       const to = (): Target | undefined => {
-        const r = panel()?.getBoundingClientRect();
+        const r = bayBox() ?? panel()?.getBoundingClientRect();
         return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.max(20, Math.min(r.width, r.height) / 3) } : undefined;
       };
       const shake = () => {
@@ -2371,7 +2191,7 @@ export function FieldView(p: FieldProps) {
         el.classList.add("fx-shake");
         window.setTimeout(() => el.classList.remove("fx-shake"), 600);
         const e0 = events[i];
-        if (B) struck(B.st, el.getBoundingClientRect(), (e0?.seq ?? i) % 997, e0?.kind === "flagship" ? e0.amount : 1);
+        if (B) struck(B.st, bayBox() ?? el.getBoundingClientRect(), ((e0?.seq ?? i) + times * 31) % 997, bay === undefined && e0?.kind === "flagship" ? e0.amount : 1);
       };
       const shot = (look: ShotLook, colour: string, start: (t: Target) => { x: number; y: number } | undefined): Step =>
         !B || look === "fuse"
@@ -2382,7 +2202,7 @@ export function FieldView(p: FieldProps) {
                 const t = to();
                 return t && { x: t.x, y: t.y, s: Math.max(t.size, B.at(Object.keys(s.field)[0]!).s * 0.8), f: 1 };
               },
-              seed: events[i]?.seq ?? i,
+              seed: (events[i]?.seq ?? i) + times * 7,
               colour,
               onHit: shake,
             });
@@ -2488,7 +2308,9 @@ export function FieldView(p: FieldProps) {
         continue;
       }
       if (e.kind === "flagship") {
-        out.push(flagshipShot(e.rule, i));
+        // Which Bay takes it is being asked: it plays as each point is placed (`strike`).
+        if (props.current.damageAsked && !events.slice(i + 1).some((x) => x.kind === "flagship")) blow.current = { rule: e.rule, shot: (bay, times) => flagshipShot(e.rule, i, bay, times) };
+        else out.push(flagshipShot(e.rule, i));
         continue;
       }
       // Build step 5: turns, tokens, uncovered tiles, Overload start and end, Overhaul.
@@ -2811,6 +2633,12 @@ export function FieldView(p: FieldProps) {
     if (kind === "ready") {
       // Under the look chosen (features.ts): soft light round the tile's own edge, slowly breathing.
       const k = breath(now, 2600);
+      const how = unit ? features().readyUnit : features().readySector;
+      if (isAura(how)) {
+        L.halo(cx, cy, e, READY, unit ? 0.1 + 0.1 * k : 0.06 + 0.06 * k);
+        layers.current!.auras.put(how, cx, cy, size, now / 1000, unit ? { seed, veil: VEIL.ready } : { seed, veil: VEIL.sector, colour: SECTOR_LIGHT });
+        return;
+      }
       L.halo(cx, cy, e, READY, unit ? 0.16 + 0.24 * k : 0.08 + 0.14 * k);
       drawReady(g, cx, cy, size, now, unit);
       return;
@@ -2887,6 +2715,12 @@ export function FieldView(p: FieldProps) {
     };
     for (const k of player.current.hidden()) look(k).alpha = 0;
     player.current.tick(now, look);
+    asides.current = asides.current.filter(({ step, t0 }) => {
+      const p = (now - t0) / (step.ms / (player.current.speed || 1));
+      step.frame(Math.max(0, Math.min(1, p)), look);
+      if (p >= 1) step.end();
+      return p < 1;
+    });
     // The win celebration's shock wave: the units shiver as it passes (designer 2026-11-20).
     const shake = props.current.shake;
     let shook = false;
@@ -2934,13 +2768,9 @@ export function FieldView(p: FieldProps) {
         giveUpBattle(e);
       }
 
-    // An Overload: a plasma beam swirls round the Field (designer 2026-11-09, instead of a tinted page).
-    L.edge.clear();
-    if (props.current.state.phase === "overload" && host.current) drawOverloadRing(L.edge, host.current.clientWidth, host.current.clientHeight, stillRef.current ? 0 : now, features().overload);
-    const olOn = props.current.state.phase === "overload" && !stillRef.current;
+    // An Overload fills the space round the board and burns along the Field's edge (phaseSky.ts).
     const olLook = features().overload;
-    corona.current?.update(host.current?.clientWidth ?? 0, host.current?.clientHeight ?? 0, now, olOn && olLook === "inflow");
-    partner.current?.update(host.current?.clientWidth ?? 0, host.current?.clientHeight ?? 0, now, olOn && olLook !== "inflow", olLook);
+    let skyShows = false;
     const box = host.current;
     if (box) {
       sky.current ??= new PhaseSky(box);
@@ -2957,12 +2787,22 @@ export function FieldView(p: FieldProps) {
       });
       // While it is blown away the Field keeps its full pace.
       if (shows && !inIt) wakeUntil.current = Math.max(wakeUntil.current, now + 100);
+      skyShows = shows;
     }
+    // Where that cannot be drawn: the edge's older look, two effects one over the other (designer 2026-11-09,
+    // round 30; until 2026-12-26 they ran over the sky as well).
+    L.edge.clear();
+    const oldEdge = props.current.state.phase === "overload" && !skyShows;
+    if (oldEdge && box) drawOverloadRing(L.edge, box.clientWidth, box.clientHeight, stillRef.current ? 0 : now, olLook);
+    const olOn = oldEdge && !stillRef.current;
+    corona.current?.update(box?.clientWidth ?? 0, box?.clientHeight ?? 0, now, olOn && olLook === "inflow");
+    partner.current?.update(box?.clientWidth ?? 0, box?.clientHeight ?? 0, now, olOn && olLook !== "inflow", olLook);
 
     // Barriers: a force field round their unit, following the tile as it moves.
     const au = L.aura;
     au.clear();
     L.lights.begin();
+    L.auras.begin();
     // Something on the Field that changes over time (a breathing glow, a pulsing Alert): see pace below.
     let ambient = false;
     const st = props.current.state;
@@ -2972,7 +2812,8 @@ export function FieldView(p: FieldProps) {
       if (!top || !tile(st, top).tokens.barrier) continue;
       const v = looks.get(k);
       ambient = true;
-      drawBarrier(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, v?.alpha ?? 1, v?.scale ?? 1);
+      if (features().barrier === "shield") L.auras.put("barrier", n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size * (v?.scale ?? 1), stillRef.current ? 4 : now / 1000, { alpha: v?.alpha ?? 1, colour: BARRIER_LIGHT, seed: Math.round(n.cx * 7 + n.cy * 13), veil: VEIL.barrier });
+      else drawBarrier(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, v?.alpha ?? 1, v?.scale ?? 1);
     }
     // Ready Alerts: a token at the bottom corner and a pulsing rim (alertFx.ts).
     const seenNow = new Set<string>();
@@ -3054,6 +2895,7 @@ export function FieldView(p: FieldProps) {
       }
     if (d) dragFrame(d, now, size);
     L.lights.end();
+    L.auras.end();
 
     // Frame pacing (see wakeUntil).
     const a = app.current;
@@ -3099,7 +2941,7 @@ export function FieldView(p: FieldProps) {
     const v = lean.current;
     const el = host.current;
     if (!a || !L || !v || !el || !ready.current) return;
-    const own = [L.under, L.root, L.aura, L.lights.view, L.glow, L.fx, L.drag];
+    const own = [L.under, L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.fx, L.drag];
     if (isFlat()) {
       if (v.mesh) {
         // Back in their order among the edge's layers.
@@ -3107,7 +2949,7 @@ export function FieldView(p: FieldProps) {
         v.mesh.destroy();
         v.target?.destroy(true);
         v.mesh = v.target = undefined;
-        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.glow, L.fx, L.drag, L.celebrate);
+        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.auras.layer, L.glow, L.fx, L.drag, L.celebrate);
       }
       el.setAttribute("data-tilt", "0");
       return;

@@ -31,11 +31,11 @@
   },
   "fx-barrier": {
    "row": 7,
-   "print": "8be802379371"
+   "print": "b8ce7872913d"
   },
   "fx-barrier-gone": {
    "row": 8,
-   "print": "fee3d835a6c0"
+   "print": "c32784ed2e3c"
   },
   "fx-bay-laser": {
    "row": 9,
@@ -84,6 +84,34 @@
   "fx-drain-gyro": {
    "row": 20,
    "print": "6e5b90695224"
+  },
+  "fx-end-forge": {
+   "row": 165,
+   "print": "ed0f8ac8b612"
+  },
+  "fx-end-gate": {
+   "row": 166,
+   "print": "e3b34806d389"
+  },
+  "fx-end-hazard": {
+   "row": 167,
+   "print": "e9f16e728de6"
+  },
+  "fx-end-orb": {
+   "row": 168,
+   "print": "ead0f5eaea56"
+  },
+  "fx-end-reactor": {
+   "row": 169,
+   "print": "0d523320d431"
+  },
+  "fx-end-singularity": {
+   "row": 170,
+   "print": "89b3aa29e1c6"
+  },
+  "fx-end-sun": {
+   "row": 171,
+   "print": "2fba9f7344bd"
   },
   "fx-energy-flight": {
    "row": 21,
@@ -155,7 +183,7 @@
   },
   "fx-hit-barrier": {
    "row": 38,
-   "print": "5b22403bf9d3"
+   "print": "b9eeb1152a6a"
   },
   "fx-hit-shield": {
    "row": 39,
@@ -199,11 +227,11 @@
   },
   "fx-overload-end": {
    "row": 49,
-   "print": "dca23252aaf2"
+   "print": "ce47d505fde2"
   },
   "fx-overload-start": {
    "row": 50,
-   "print": "77931513152f"
+   "print": "b4cf9bbdebca"
   },
   "fx-repair": {
    "row": 51,

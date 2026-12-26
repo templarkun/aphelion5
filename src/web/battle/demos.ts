@@ -7,7 +7,7 @@
 import type { GameData } from "../../data/index.js";
 import type { GameEventBody } from "../../engine/events.js";
 import { type GameState, type SectorKey, type TileId, noTokens } from "../../engine/state.js";
-import type { Exposure } from "../features.js";
+import type { EndButton, Exposure } from "../features.js";
 import { previewField, withEvents } from "../celebrate/previewBoards.js";
 
 export type DemoGroup = "Unit triggers" | "Unit interaction" | "Attacks" | "The Overload" | "Flagship, Heat and energy";
@@ -33,6 +33,8 @@ export interface Demo {
   panel?: Panel;
   /** Exposure's look, where the demo shows one (else the Feature chosen). */
   exposure?: Exposure;
+  /** The End the Overload button itself, in this look: it is pressed, and the Overload ends as it lets go. */
+  button?: EndButton;
   /** The board before it, where that is not the Dark tile. */
   set?: (b: DemoBoard) => void;
   /** Changes the board and says what happened. */
@@ -316,6 +318,17 @@ const exposed = (look: Exposure, name: string, note: string, seconds: number, sh
   },
   play: (b) => EXPOSED.filter((k) => b.s.field[k]).map((k) => b.hit(k, 1, "9.3")),
 });
+const pressed = (look: EndButton, name: string, note: string): Demo => ({
+  id: `end-${look}`,
+  group: "The Overload",
+  name: `End button: ${name}`,
+  note,
+  seconds: 2.4,
+  shots: [0.08, 0.42, 0.7],
+  button: look,
+  set: (b) => ((b.s.phase = "overload"), void b.put(HERE, "S_12")),
+  play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]),
+});
 DEMOS.push(
   { id: "overload-start", group: "The Overload", name: "An Overload begins", note: "The light goes out of the board; then a front of fire runs in over it, sector after sector, and beats once in the middle. The space round the board turns with it.", seconds: 2.4, shots: [0.42, 0.72, 1.0], set: (b) => void b.put(HERE, "S_12"), play: (b) => ((b.s.phase = "overload"), [{ kind: "overload", how: "start" }]) },
   { id: "overload-end", group: "The Overload", name: "An Overload ends", note: "Let go from the middle: a cold clean front runs out over the board and takes the fire with it.", seconds: 2.2, shots: [0.16, 0.34, 0.6], set: (b) => ((b.s.phase = "overload"), void b.put(HERE, "S_12")), play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]) },
@@ -324,6 +337,13 @@ DEMOS.push(
   exposed("chain", "Chain", "Lightning leaps from one unit to the next.", 2.4, [0.5, 0.95, 1.4]),
   exposed("nova", "Nova", "A wave of energy rolls out over the Field.", 2, [0.3, 0.65, 1.05]),
   exposed("surge", "Plate surge", "The sector plates themselves flare up under them.", 2.1, [0.4, 0.85, 1.15]),
+  pressed("sun", "Sun", "Its flares fall back in; then it throws its fire over the board and the Overload ends."),
+  pressed("reactor", "Reactor", "The core draws its light in; the casing opens and a clean cold front runs out."),
+  pressed("singularity", "Singularity", "Everything round it is swallowed; then the light it held is let go."),
+  pressed("orb", "Plasma orb", "The lightning inside gathers and breaks out through the glass."),
+  pressed("hazard", "Hazard", "The lock lets go and the pressure behind it rushes out."),
+  pressed("forge", "Forge", "The melt glows white, then sprays over the board and cools as it falls."),
+  pressed("gate", "Star gate", "The marks light, the portal opens and light pours through."),
   { id: "ally-drop", group: "Flagship, Heat and energy", name: "Allied Drop", note: "Your Ally's Mecha falls out of the sky on braking jets and lands with all its weight.", seconds: 2.4, shots: [0.3, 0.47, 0.66], set: () => {}, play: (b) => (b.put(HERE, "M_07"), [{ kind: "dropped", ...b.who(HERE) } as GameEventBody]) },
   { id: "overhaul", group: "Flagship, Heat and energy", name: "Overhaul", note: "A line of light reads your Flagship from end to end; sparks fly at each Bay.", seconds: 1.9, shots: [0.3, 0.6, 0.95], panel: { what: "flagship", label: "Flagship" }, set: () => {}, play: () => [{ kind: "overhaul" }] },
   { id: "heat-paid", group: "Flagship, Heat and energy", name: "Heat paid", note: "It pours out of the Heat counter, falls and goes cold.", seconds: 1.3, shots: [0.2, 0.4, 0.62], panel: { what: "heat", label: "Heat" }, set: () => {}, play: () => [{ kind: "heat", amount: 2, rule: "H6" }] },

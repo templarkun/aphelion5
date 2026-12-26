@@ -12,6 +12,7 @@
  * - tilt (designer 2026-12-25): the whole board leans back a little, its far rows smaller (tilt.ts).
  * - readyUnit / readySector: the animation of units, and of Dark / Cleared sectors, ready to be tapped
  *   (one row each since 2026-11-21).
+ * - barrier (designer 2026-12-26): the look of a Barrier on its unit (auras.ts; tokensFx.ts has the first).
  * - counts: the "+N beneath" / "alone" and "N tiles" words on the tiles; always hidden since round 25
  *   (designer 2026-11-21), no longer in the Menu.
  * - names: the unit's name (B_03, S_12 ...) on its tile shown or hidden.
@@ -34,8 +35,9 @@
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
 export type Depth = "original" | "stack" | "stackFine" | "stackHint" | "glass";
-export type ReadyUnit = "original" | "embers" | "heartbeat" | "gather" | "aura" | "current" | "arcs" | "scan" | "brackets" | "ripple" | "gyroscope" | "helix" | "radar" | "fieldlines" | "constellation";
-export type ReadySector = "fill" | "inner" | "sparkle" | "converge" | "drift" | "tide" | "core" | "haze" | "pond" | "lattice" | "vortex" | "beacon" | "aurora" | "warp" | "nebula";
+export type ReadyUnit = "original" | "embers" | "heartbeat" | "gather" | "current" | "arcs" | "scan" | "brackets" | "thrusters" | "plasma" | "cells" | "charge" | "phase" | "mist" | "cutter";
+export type ReadySector = "fill" | "inner" | "converge" | "drift" | "core" | "pond" | "lattice" | "vortex" | "aurora" | "warp" | "nebula" | "well" | "circuit" | "pools" | "landing";
+export type BarrierLook = "shield" | "original";
 export type Ready = ReadyUnit | ReadySector;
 export type Counts = "shown" | "hidden";
 export type OverloadLook = "original" | "inflow" | "loops" | "tempest" | "torrent" | "breath" | "embers" | "rift" | "pulsar" | "swarm";
@@ -58,6 +60,7 @@ export interface Features {
   tilt: Tilt;
   readyUnit: ReadyUnit;
   readySector: ReadySector;
+  barrier: BarrierLook;
   counts: Counts;
   names: Counts;
   overload: OverloadLook;
@@ -115,6 +118,8 @@ export const DEPTHS: { id: Depth; label: string; note: string }[] = [
   { id: "glass", label: "Glass stack", note: "a thin line of cool light per tile, like stacked glass plates" },
 ];
 
+// Designer 2026-12-26: Aura, Ripple, Gyroscope, Helix, Radar, Field lines and Constellation removed, seven new ones
+// (Thrusters ... Cutter) drawn by a shader (auras.ts); of the sectors' looks Tide, Haze, Beacon and Glitter edge, four new.
 // Round 30 (designer 2026-11-22): Comet, Fountain, Glitter edge and Fireflies removed; Helix, Radar, Field
 // lines and Constellation added.
 export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
@@ -122,36 +127,42 @@ export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
   { id: "embers", label: "Embers", note: "tiny sparks rise from the edge and fade" },
   { id: "heartbeat", label: "Heartbeat", note: "the edge beats twice, then rests" },
   { id: "gather", label: "Gather", note: "specks of light are drawn in to the edge, which flares" },
-  { id: "aura", label: "Aura", note: "a slow swirl of fine particles just outside the edge" },
   { id: "current", label: "Current", note: "fine particles flow round the edge like a current" },
   { id: "arcs", label: "Arcs", note: "small sparks of electricity jump along the edge now and then" },
   { id: "scan", label: "Scan", note: "a thin line of light sweeps slowly down the tile, shedding a few motes" },
   { id: "brackets", label: "Lock-on", note: "six corner marks breathe in and out, like a target held" },
-  { id: "ripple", label: "Ripple", note: "a ring of fine particles leaves the edge now and then and fades outwards" },
-  { id: "gyroscope", label: "Gyroscope", note: "two rings of fine particles turn round the tile, tilted like a gyroscope" },
-  { id: "helix", label: "Helix", note: "two strands of particles twist round the edge, crossing over and under each other" },
-  { id: "radar", label: "Radar", note: "a beam sweeps round inside the tile; the edge lights where it passes and slowly fades" },
-  { id: "fieldlines", label: "Field lines", note: "particles flow out of the top corner and curve down both sides into the bottom one, like a magnet's field" },
-  { id: "constellation", label: "Constellation", note: "the six corners are stars joined by faint lines; sparks run from star to star" },
+  { id: "thrusters", label: "Thrusters", note: "ion jets burn under the lower edges and hold the tile up" },
+  { id: "plasma", label: "Plasma edge", note: "threads of plasma writhe round the edge" },
+  { id: "cells", label: "Cells", note: "a rim of small energy cells switches on and off in waves" },
+  { id: "charge", label: "Charge", note: "light climbs both sides from the foot and meets at the top in a flash" },
+  { id: "phase", label: "Phase shift", note: "the edge slips into two ghosts, trembles, and snaps back whole" },
+  { id: "mist", label: "Energy mist", note: "glowing mist rolls out from under the tile" },
+  { id: "cutter", label: "Cutter", note: "a white-hot point cuts its way round the edge; the cut cools behind it and sparks fly" },
 ];
 
 // Round 30 (designer 2026-11-22): Embers and Light rain removed; Warp and Nebula added.
 export const READY_SECTORS: { id: ReadySector; label: string; note: string }[] = [
   { id: "fill", label: "Glow breath", note: "the whole plate glows in and out" },
   { id: "inner", label: "Inner glow", note: "a soft light breathes inside the edge" },
-  { id: "sparkle", label: "Glitter edge", note: "the edge made of points of light that twinkle" },
   { id: "converge", label: "Draw in", note: "faint rings close in from the edge to the middle" },
   { id: "drift", label: "Dust in light", note: "lit specks drift slowly over the plate" },
-  { id: "tide", label: "Tide", note: "a wave of light rolls slowly round the edge" },
   { id: "core", label: "Core", note: "a soft light breathes in the middle of the plate" },
-  { id: "haze", label: "Haze", note: "fine particles seep out a little way from the edge" },
   { id: "pond", label: "Pond", note: "slow rings of light spread from the middle, as on still water" },
   { id: "lattice", label: "Lattice", note: "a faint grid of points on the plate, a wave of light passing over it" },
   { id: "vortex", label: "Vortex", note: "specks swirl slowly in towards the middle" },
-  { id: "beacon", label: "Beacon", note: "a soft light in each corner in turn, as a slow beacon" },
   { id: "aurora", label: "Aurora", note: "a soft curtain of light waves gently across the plate" },
   { id: "warp", label: "Warp", note: "stars stream out from the middle of the plate towards the edge, as if flying through it" },
   { id: "nebula", label: "Nebula", note: "soft clouds of glowing dust churn slowly inside the plate, a few stars in them" },
+  { id: "well", label: "Well", note: "a shaft of light opens in the plate and points of light sink into it" },
+  { id: "circuit", label: "Circuit", note: "packets of energy run along fine traces from the edge to the middle" },
+  { id: "pools", label: "Plasma pools", note: "slow drops of plasma melt into each other on the plate" },
+  { id: "landing", label: "Landing lights", note: "rows of lights run in from the six corners" },
+];
+
+// The Barrier on a unit (6.4; designer 2026-12-26: "It looks ok, save it just in case. Create an upgrade").
+export const BARRIERS: { id: BarrierLook; label: string; note: string }[] = [
+  { id: "shield", label: "Energy shell", note: "a shell of hexagonal energy cells, waves of light running over it" },
+  { id: "original", label: "Original", note: "a round field with arcs and specks circling in it, as it was" },
 ];
 
 export const COUNTS: { id: Counts; label: string; note: string }[] = [
@@ -210,7 +221,7 @@ export const EXPOSURES: { id: Exposure; label: string; note: string }[] = [
 // Round 29 (designer 2026-11-22): a Feature for the End the Overload button itself (EndOverload.tsx,
 // endButtonFx.ts): its shape, colour, and the effects inside and round it.
 export const END_BUTTONS: { id: EndButton; label: string; note: string }[] = [
-  { id: "sun", label: "Sun", note: "a round, see-through small sun with coronal waves round it (as before)" },
+  { id: "sun", label: "Sun", note: "a small burning sun with flares standing on its edge" },
   { id: "reactor", label: "Reactor", note: "a cyan hexagon: rings of particles spin round a beating core; sparks jump from its corners" },
   { id: "singularity", label: "Singularity", note: "a black hole: a disc of glowing matter whirls round it; motes spiral in from afar" },
   { id: "orb", label: "Plasma orb", note: "a violet glass sphere: plasma threads wander inside; tendrils crackle out from it" },
@@ -224,7 +235,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun" };
 const subs = new Set<() => void>();
 
 function load(): Features {
@@ -241,6 +252,7 @@ function load(): Features {
       tilt: TILTS.some((x) => x.id === v.tilt) ? v.tilt! : DEFAULT.tilt,
       readyUnit: READY_UNITS.some((x) => x.id === v.readyUnit) ? v.readyUnit! : DEFAULT.readyUnit,
       readySector: READY_SECTORS.some((x) => x.id === v.readySector) ? v.readySector! : DEFAULT.readySector,
+      barrier: BARRIERS.some((x) => x.id === v.barrier) ? v.barrier! : DEFAULT.barrier,
       counts: "hidden",
       names: NAMES.some((x) => x.id === v.names) ? v.names! : DEFAULT.names,
       overload: OVERLOADS.some((x) => x.id === v.overload) ? v.overload! : DEFAULT.overload,
@@ -367,6 +379,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "depth", title: "Stack depth", about: "How deep a sector's stack looks: a few tiles or many, at a glance. Not shown while Plate height is on.", list: DEPTHS },
   { key: "readyUnit", title: "Ready to tap: units", about: "The animation on a unit you can use now.", list: READY_UNITS },
   { key: "readySector", title: "Ready to tap: sectors", about: "The animation on a Dark or Cleared sector you can use now.", list: READY_SECTORS },
+  { key: "barrier", title: "Barrier", about: "The field round a unit that has a Barrier.", list: BARRIERS },
   { key: "names", title: "Unit names", about: "The unit's name (B_03, S_12 ...) on its tile.", list: NAMES },
   { key: "overload", title: "Overload edge", about: "The energy round the Field's edge during an Overload.", list: OVERLOADS },
   { key: "next", title: "Next tile", about: "Where a sector's next tile shows once you have looked at it.", list: NEXTS },

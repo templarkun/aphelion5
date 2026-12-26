@@ -100,7 +100,7 @@ export async function round29Check(browser, url, out) {
       await choose(pg, [`gyroEnergy:${look}`]);
       await pg.locator(".field").screenshot({ path: `${out}/ui-gyro-${look}.png` });
     }
-    for (const look of ["gyroscope"]) { // CHANGED round 30: Comet and Fountain removed
+    for (const look of ["thrusters"]) { // CHANGED 2026-12-26: Gyroscope removed
       await choose(pg, [`readyUnit:${look}`]);
       await pg.waitForTimeout(600);
       await pg.locator(".field").screenshot({ path: `${out}/ui-ready-${look}.png` });

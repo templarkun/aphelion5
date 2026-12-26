@@ -33,6 +33,10 @@
 # T13_CEL_04, 17, 18). Checked by tests/unit/winhd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
 # The Salvage milestones in 3D, 2026-12-25 (T14_SALV_07-09; CHANGED notes on T14_SALV_01-06, T14_ANIM_01 and batch 13
 # T13_R26_02, 03). Checked by tests/unit/salvagehd.test.ts, tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
+# Play-test fixes, 2026-12-26 (T14_PT_01-06; CHANGED notes on T14_R27_04, T14_R28_02, T14_R28_03, T14_R29_03,
+# T14_R30_01, T14_R30_02, T14_R30_04 and batch 13's T13_R9_06). Checked by tests/unit/auras.test.ts and the groups
+# game, looks, pages, round29, round30, effects.
+#
 # Gameplay effects in 3D, 2026-12-25 (T14_FX_01-05; CHANGED note on T14_ANIM_01). They replace the looks in batch 13
 # T13_FX_04-08 and T13_S5_01-07 and the landing dust of T14_R28 on a device with fast graphics. Checked by
 # tests/unit/battle.test.ts and scripts/ui-effects.mjs (browser group `effects`).
@@ -153,6 +157,8 @@ CHANGED (designer 2026-11-22, round 30): 76 choices in all (Overload edge 10). C
       Overload End button look on this page also plays its end animation over its tile (T14_R30_01).
 CHANGED (designer 2026-12-25): fourteen cards (new: Plate texture, Plate border, Plate height, Board tilt) and 94
       choices in all (T14_PLT_01-02).
+CHANGED 2026-12-26 (designer, play-test): one Feature more, "Barrier on a unit" (T14_PT_01): 15 cards, 96 choices.
+      The new looks and the End buttons on this page move as they do in the game (T14_PT_03, T14_PT_04).
 
 id: T14_REST_01
 title: The game rests when nobody touches it
@@ -196,6 +202,7 @@ CHANGED (designer 2026-11-22, round 29): Corona and Chase removed, replaced by
 CHANGED (designer 2026-11-22, round 30): Comet and Fountain removed (and from round 21-22's set
       Glitter edge and Fireflies, for units only); four new looks instead (T14_R30_02). Games with a
       removed look chosen show Original.
+CHANGED 2026-12-26 (designer, play-test): Aura, Ripple and Gyroscope removed; new looks instead (T14_PT_03).
 
 id: T14_R28_03
 title: Features: six more ready-to-tap looks for Dark and Cleared sectors
@@ -210,6 +217,7 @@ then: six new choices:
       Aurora: a soft curtain of light waves gently across the plate.
 CHANGED (designer 2026-11-22, round 30): Light rain removed (and round 22's Embers, for sectors
       only); Warp and Nebula instead (T14_R30_03). Games with a removed look show Glow breath.
+CHANGED 2026-12-26 (designer, play-test): Beacon removed (with Tide, Haze and Glitter edge); new looks instead (T14_PT_04).
 
 id: T14_R28_04
 title: Features: three more Overload edges
@@ -383,6 +391,7 @@ then: the button stays where it was (never over a sector), the same size, "End t
       Field's edge. It stands still while the game rests (20 s untouched) and with reduced motion.
 CHANGED (designer 2026-11-22, round 30): pressing it plays the look's own end animation instead of
       the shared burst (T14_R30_01).
+CHANGED 2026-12-26 (designer, play-test): all seven buttons drawn anew (T14_PT_02).
 
 id: T14_R29_04
 title: The route picked is selected in the road of missions
@@ -471,6 +480,8 @@ then: twice as long / half as long. Instant or reduced motion: nothing plays, th
 given: Command Deck > Features > Overload End button
 when: tap a choice
 then: its end animation plays over its tile (a preview).
+CHANGED 2026-12-26 (designer, play-test): every splash drawn anew and shorter; the Overload ends 0.44 s after
+      the press (T14_PT_02). The ends described here are the first versions.
 
 id: T14_R30_02
 title: Ready to tap units: four new looks
@@ -487,6 +498,8 @@ then: Comet, Fountain, Glitter edge and Fireflies are no longer offered; four ne
       star, each star flaring as one arrives.
 then: still 15 choices; each light (a few dozen points of light).
 note: Glitter edge stays a choice for sectors (only the units' one was named).
+CHANGED 2026-12-26 (designer, play-test): Helix, Radar, Field lines and Constellation removed; new looks instead
+      (T14_PT_03).
 
 id: T14_R30_03
 title: Ready to tap Dark sectors: two new looks
@@ -523,6 +536,8 @@ then: every other look no longer has the plasma wave; its second part instead:
       stretching as they go.
 then: it fades in with the Overload and out at its end; it stops while the game rests (20 s
       untouched); none with reduced motion.
+CHANGED 2026-12-26 (designer, play-test): these second parts and the first ones show only where the space round
+      the board cannot be drawn (no graphics card, Light films); else T14_PT_05.
 
 id: T14_R30_05
 title: Overload edge: two new looks
@@ -2470,3 +2485,58 @@ then: its own sound plays; the music stays as it is (Waves: still quiet).
 when: a Beta or a Gamma unit is revealed
 then: Overload music for about 90 s, as before.
 then: an Alpha unit destroyed still plays its sting, as before.
+
+id: T14_PT_01
+title: The Barrier is a shell of energy cells
+source: designer 2026-12-26 ("Unit -> Sentinel -> Barrier: left the old one. It looks ok, save it just in case. Create an upgrade.")
+given: a unit with a Barrier
+then: a round shell of hexagonal energy cells stands over it, brighter towards its rim; waves of light run over it, motes
+      drift round it. The unit's name, Strength and tokens can be read through it. It moves with the unit and leans with a
+      tilted board.
+given: Features > Barrier on a unit > Original
+then: the old Barrier.
+
+id: T14_PT_02
+title: End the Overload: buttons and splashes drawn anew
+source: designer 2026-12-26 ("Overload End button look: all buttons from the feature list left original. Upgrade them all.";
+        "Should we remove the splash or upgrade it too?")
+given: an Overload, no Alerts left; Features > Overload End button: any of the seven
+then: the button is drawn by the graphics card in that look (Sun, Reactor, Singularity, Plasma orb, Hazard, Forge, Star
+      gate), in the same place and size as before, "End the Overload" on it.
+when: press it
+then: it gathers for 0.3 s, lets go in its own way, and 0.44 s after the press the Overload ends; its last light runs out
+      over the board ahead of the Overload's own end. Instant speed or reduced motion: the Overload ends at once.
+given: Animations > Gameplay effects > The Overload
+then: a card for each of the seven, "End button: Sun" and so on, also with the first version.
+
+id: T14_PT_03
+title: New ready looks for units
+source: designer 2026-12-26 ("Remove and replace with something else: Aura, Ripple, Gyroscope, Helix, Radar, Field lines, Constellation.")
+given: Features > Ready to tap: units
+then: those seven are gone; new: Thrusters, Plasma edge, Cells, Charge, Phase shift, Energy mist, Cutter. 15 choices.
+      A game with a removed look chosen shows Original.
+
+id: T14_PT_04
+title: New ready looks for sectors
+source: designer 2026-12-26 ("Remove and replace with something else: Tide, Haze, Beacon, Glitter edge")
+given: Features > Ready to tap: sectors
+then: those four are gone; new: Well, Circuit, Plasma pools, Landing lights. 15 choices. The "?" can still be read.
+      A game with a removed look chosen shows Glow breath.
+
+id: T14_PT_05
+title: An Overload's edge is one piece
+source: designer 2026-12-26 ("The second was left as it was ... Analyze the visuals and do what you think would look best.")
+given: an Overload, any Overload edge look
+then: the old second animation round the Field's edge no longer runs over the new one. Its part is taken over by the space
+      round the board itself: tongues of plasma along the edge, loops standing on it (Inflow, Original, Solar loops),
+      lightning along it (Ion tempest). It stays darkest beside the tiles.
+
+id: T14_PT_06
+title: Your Flagship is struck when you press the Bay
+source: designer 2026-12-26 ("I want that animation ... to be played as soon as actual damage is dealt: when I actually press "-1 Bay n" red button.")
+given: an effect deals damage to your Flagship and the red "−1" bubbles stand by the Bays
+then: nothing has been fired yet.
+when: press a Bay's "−1"
+then: the shot flies from the unit (or the token) into that Bay and your Flagship shakes; again for each "−1".
+given: only one Bay can take the damage
+then: nothing is asked: the shot flies into your Flagship by itself, as before.

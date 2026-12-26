@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 async function open(browser, url, w, h, light = false) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   // "Light" films: the first versions of the gameplay effects.
-  if (light) await pg.addInitScript(() => { try { localStorage.setItem("aphelion5.films", "light"); } catch {} });
+  await pg.addInitScript((l) => { try { l ? localStorage.setItem("aphelion5.films", "light") : localStorage.setItem("aphelion5.softgl", "1"); } catch {} }, light);
   await pg.addInitScript(() => {
     try {
       localStorage.setItem("aphelion5.intro", "off");
@@ -55,6 +55,12 @@ export async function round30Check(browser, url, out) {
       // The page itself keeps the brightest picture: a slow machine can miss the whole second from outside.
       await pg.evaluate(() => {
         window.__end = { look: null, lit: -1 };
+        // CHANGED 2026-12-26: the button and its splash by the graphics card.
+        setInterval(() => {
+          const b = document.querySelector(".end-overload.going");
+          const fx = document.querySelector("canvas.battle-fx");
+          if (b?.querySelector("canvas.eo-gl") && fx && fx.style.display !== "none") window.__end = { look: b.dataset.eoLook, lit: 1000 };
+        }, 20);
         const c = document.createElement("canvas");
         c.width = 160;
         c.height = 100;
@@ -111,17 +117,17 @@ export async function round30Check(browser, url, out) {
     const pg = await open(browser, url, 1400, 900);
     watch(pg);
     await paste(pg, `${out}/gyro-save.json`);
-    for (const look of ["helix", "radar", "fieldlines", "constellation"]) {
+    for (const look of ["thrusters", "plasma", "cells", "charge", "phase", "mist", "cutter"]) {
       await choose(pg, [`readyUnit:${look}`]);
       await pg.waitForTimeout(500);
       await pg.locator(".field").screenshot({ path: `${out}/ui-ready-${look}.png` });
     }
-    for (const look of ["warp", "nebula"]) {
+    for (const look of ["warp", "nebula", "well", "circuit", "pools", "landing"]) {
       await choose(pg, [`readySector:${look}`]);
       await pg.waitForTimeout(500);
       await pg.locator(".field").screenshot({ path: `${out}/ui-ready-${look}.png` });
     }
-    const gone = await pg.locator('[data-feature="readyUnit:comet"], [data-feature="readyUnit:fountain"], [data-feature="readyUnit:sparkle"], [data-feature="readyUnit:motes"], [data-feature="readySector:embers"], [data-feature="readySector:rain"]').count();
+    const gone = await pg.locator('[data-feature="readyUnit:comet"], [data-feature="readyUnit:fountain"], [data-feature="readyUnit:sparkle"], [data-feature="readyUnit:motes"], [data-feature="readySector:embers"], [data-feature="readySector:rain"], [data-feature="readyUnit:helix"], [data-feature="readyUnit:radar"], [data-feature="readySector:tide"], [data-feature="readySector:beacon"]').count();
     await pg.close();
     if (gone) fails.push(`removed ready looks still offered (${gone})`);
   } else fails.push("no gyro save");

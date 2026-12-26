@@ -125,7 +125,7 @@ export async function looksCheck(browser, url, out) {
     const shot = async () => (await pg.locator(".field canvas:not(.phase-sky)").screenshot()).toString("base64");
     await pg.waitForTimeout(300);
     const before = await shot();
-    for (const id of ["corners:round", "depth:stackFine", "readyUnit:arcs", "readySector:tide", "names:hidden"]) {
+    for (const id of ["corners:round", "depth:stackFine", "readyUnit:arcs", "readySector:pools", "names:hidden"]) {
       await pg.locator(`[data-feature="${id}"]`).click();
       await pg.waitForTimeout(150);
     }
@@ -135,8 +135,8 @@ export async function looksCheck(browser, url, out) {
     const kept = await pg.evaluate(() => localStorage.getItem("aphelion5.features"));
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
-    const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /tide/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 94 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:tide,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
+    if (!(offered === 96 && pressed === "corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is

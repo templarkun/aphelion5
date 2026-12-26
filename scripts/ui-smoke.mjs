@@ -857,6 +857,12 @@ if (has(`${out}/flagship-save.json`)) {
   pg.on("pageerror", (e) => errors.push(e.message));
   await pasteSave(pg, `${out}/flagship-save.json`);
   const tile = JSON.parse(readFileSync(`${out}/flagship-save.json.plan.json`, "utf8")).shortcut.slice("alert:".length);
+  // Every shake of the Flagship panel, counted: none before a Bay is chosen, one a press (designer 2026-12-26).
+  await pg.evaluate(() => {
+    window.__shakes = 0;
+    const el = document.querySelector(".flagship");
+    new MutationObserver((ms) => ms.forEach((m) => !(m.oldValue ?? "").includes("fx-shake") && el.classList.contains("fx-shake") && window.__shakes++)).observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
+  });
   const field = pg.locator(".field");
   const box = await field.boundingBox();
   const h = JSON.parse((await field.getAttribute("data-choosable")) ?? "[]").find((x) => x.id === tile);
@@ -868,13 +874,17 @@ if (has(`${out}/flagship-save.json`)) {
   const card = await pg.locator(Q).count();
   const pointers = await pg.locator(".bay-hit-bubble").count();
   const before = await promptOf(pg);
+  await pg.waitForTimeout(1800);
+  const early = await pg.evaluate(() => window.__shakes);
   for (let i = 0; i < 12 && (await pg.locator(".bay-hit-bubble:not(:disabled)").count()); i++) {
     await pg.locator(".bay-hit-bubble:not(:disabled)").first().click();
     await pg.waitForTimeout(150);
   }
   await pg.screenshot({ path: `${out}/ui-damage.png` });
   const after = await promptOf(pg);
-  damageCheck = big === 1 && card === 0 && pointers >= 1 && after !== before ? "ok" : `failed (bubble ${big}, card ${card}, Bay bubbles ${pointers}, prompt still "${after}")`;
+  await pg.waitForFunction(() => window.__shakes > 0, undefined, { timeout: 5000 }).catch(() => {});
+  const shakes = await pg.evaluate(() => window.__shakes);
+  damageCheck = big === 1 && card === 0 && pointers >= 1 && after !== before && early === 0 && shakes >= 1 ? "ok" : `failed (shakes before a press ${early}, after ${shakes}, bubble ${big}, card ${card}, Bay bubbles ${pointers}, prompt still "${after}")`;
   await pg.close();
 }
 // Units chosen on bubbles on the units (designer 2026-11-09): no banner; several units: select, then Confirm.

@@ -4,15 +4,19 @@
  * in use pressed. Opened by the sparkles button in the briefing's top bar, beside Statistics. The
  * game's Menu keeps a short list (FeaturesMenu.tsx). Later each Feature is hidden until the player
  * earns its achievement (`unlock` on the row: the card shows a lock and the achievement's name); for
- * now every Feature is open. The previews are small sketches of each look, not the Field's drawing.
+ * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
  */
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
 import { PLATE_HALF, platePicture } from "../plates.js";
 import { PageShell } from "./PageShell.js";
 import { playEndBurst } from "../endBurstFx.js";
+import { battleNow, warmBattle } from "../battle/stage.js";
+import { endSplash } from "../battle/endBurst.js";
+import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, isAura, paintAura } from "../auras.js";
+import { buttonGl } from "../endButtonGl.js";
 import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
@@ -29,13 +33,15 @@ function hexPath(cx: number, cy: number, r: number, corners: Corner): string {
 }
 
 /** Which moving pattern sketches each ready-to-tap look. */
-type Kind = "breath" | "rise" | "orbit" | "twinkle" | "beat" | "inward" | "glow" | "core" | "arcs" | "tide" | "scan" | "brackets" | "outward" | "rays" | "chase" | "gyroscope" | "pond" | "lattice" | "vortex" | "beacon" | "aurora" | "helix" | "radar" | "fieldlines" | "constellation" | "warp" | "nebula";
+type Kind = // (the looks of auras.ts are painted by their own shader, LivePreview; these stand in without a graphics card)
+  "breath" | "rise" | "orbit" | "beat" | "inward" | "glow" | "core" | "arcs" | "scan" | "brackets" | "outward" | "chase" | "pond" | "lattice" | "vortex" | "aurora"  | "warp" | "nebula";
 const READY_KIND: Record<string, Kind> = {
-  original: "breath", embers: "rise", heartbeat: "beat", sparkle: "twinkle", gather: "inward", aura: "orbit", current: "orbit", arcs: "arcs",
-  fill: "glow", inner: "glow", converge: "inward", drift: "rise", tide: "tide", core: "core", haze: "rise",
-  scan: "scan", brackets: "brackets", ripple: "outward", gyroscope: "gyroscope",
-  pond: "pond", lattice: "lattice", vortex: "vortex", beacon: "beacon", aurora: "aurora",
-  helix: "helix", radar: "radar", fieldlines: "fieldlines", constellation: "constellation", warp: "warp", nebula: "nebula",
+  original: "breath", embers: "rise", heartbeat: "beat", gather: "inward", current: "orbit", arcs: "arcs",
+  fill: "glow", inner: "glow", converge: "inward", drift: "rise", core: "core",
+  scan: "scan", brackets: "brackets",
+  pond: "pond", lattice: "lattice", vortex: "vortex", aurora: "aurora", warp: "warp", nebula: "nebula",
+  thrusters: "rise", plasma: "arcs", cells: "chase", charge: "beat", phase: "outward", mist: "rise", cutter: "orbit",
+  well: "inward", circuit: "lattice", pools: "glow", landing: "chase",
 };
 /** The six corners of the preview hexagon (pointy top), radius r. */
 const corners6 = (r: number) => [...Array(6).keys()].map((i) => ({ x: C + r * Math.cos((Math.PI / 3) * i - Math.PI / 2), y: C + r * Math.sin((Math.PI / 3) * i - Math.PI / 2) }));
@@ -51,25 +57,14 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
         ))}
       </g>
     );
-  if (kind === "orbit" || kind === "tide")
+  if (kind === "orbit")
     return (
-      <g className={kind === "tide" ? "fp-spin fp-slow" : "fp-spin"} style={{ transformOrigin: `${C}px ${C}px` }}>
-        {(kind === "tide" ? [0, 1, 2, 3, 4] : [0, 2, 4]).map((i) => (
-          <circle key={i} cx={C + Math.cos(i * 0.4 + (kind === "tide" ? 0 : i)) * (R + 3)} cy={C + Math.sin(i * 0.4 + (kind === "tide" ? 0 : i)) * (R + 3)} r={kind === "tide" ? 2.6 - i * 0.35 : 2} />
+      <g className="fp-spin" style={{ transformOrigin: `${C}px ${C}px` }}>
+        {[0, 2, 4].map((i) => (
+          <circle key={i} cx={C + Math.cos(i * 1.4) * (R + 3)} cy={C + Math.sin(i * 1.4) * (R + 3)} r={2} />
         ))}
       </g>
     );
-  if (kind === "twinkle") {
-    const pts = hexOutline(C, C, R, "pebble");
-    return (
-      <g>
-        {[...Array(12).keys()].map((i) => {
-          const k = Math.floor((i * pts.length) / 24) * 2;
-          return <circle key={i} className="fp-twinkle" cx={pts[k]} cy={pts[k + 1]} r={1.7} style={{ animationDelay: `${(i * 0.29) % 1.4}s` }} />;
-        })}
-      </g>
-    );
-  }
   if (kind === "inward")
     return (
       <g>
@@ -79,16 +74,6 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
       </g>
     );
   if (kind === "arcs") return <path d={hex} className="fp-arcs" />;
-  if (kind === "gyroscope")
-    return (
-      <g>
-        {[0, 1].map((k) => (
-          <g key={k} transform={`rotate(${k ? -28 : 28} ${C} ${C})`}>
-            <ellipse cx={C} cy={C} rx={R + 4} ry={(R + 4) * 0.32} className="fp-gyroring" style={{ animationDelay: `${k * 0.6}s` }} />
-          </g>
-        ))}
-      </g>
-    );
   if (kind === "scan") return <line x1={C - R * 0.85} x2={C + R * 0.85} y1={C - R * 0.7} y2={C - R * 0.7} className="fp-scanline" />;
   if (kind === "brackets")
     return (
@@ -110,20 +95,11 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
         ))}
       </g>
     );
-  if (kind === "rays")
+  if (kind === "chase")
     return (
       <g>
-        {[...Array(18).keys()].map((i) => {
-          const a = (i / 18) * Math.PI * 2;
-          return <line key={i} x1={C + Math.cos(a) * (R - 1)} y1={C + Math.sin(a) * (R - 1)} x2={C + Math.cos(a) * (R + 6)} y2={C + Math.sin(a) * (R + 6)} className="fp-ray" style={{ animationDelay: `${((i * 0.37) % 1.1).toFixed(2)}s` }} />;
-        })}
-      </g>
-    );
-  if (kind === "chase" || kind === "beacon")
-    return (
-      <g>
-        {corners6(kind === "beacon" ? R * 0.72 : R).map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={kind === "beacon" ? 6 : 3} className={kind === "beacon" ? "fp-beacon" : "fp-chase"} style={{ animationDelay: `${(i * (kind === "beacon" ? 0.7 : 0.26)).toFixed(2)}s` }} />
+        {corners6(R).map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r={3} className="fp-chase" style={{ animationDelay: `${(i * 0.26).toFixed(2)}s` }} />
         ))}
       </g>
     );
@@ -148,41 +124,7 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
         ))}
       </g>
     );
-  // Round 30: Helix, Radar, Field lines, Constellation, Warp, Nebula.
-  if (kind === "helix")
-    return (
-      <g>
-        <path d={hex} className="fp-helix" />
-        <path d={hex} className="fp-helix fp-rev" style={{ transformOrigin: `${C}px ${C}px`, transform: "scale(1.1)" }} />
-      </g>
-    );
-  if (kind === "radar")
-    return (
-      <g>
-        <g className="fp-spin" style={{ transformOrigin: `${C}px ${C}px`, animationDuration: "1.7s" }}>
-          <path d={`M${C},${C} L${C},${C - R + 3} A${R - 3},${R - 3} 0 0 0 ${C - (R - 3) * Math.sin(0.5)},${C - (R - 3) * Math.cos(0.5)} Z`} className="fp-sweep" />
-          <line x1={C} y1={C} x2={C} y2={C - R + 3} className="fp-radarline" />
-        </g>
-        <circle cx={C} cy={C} r={1.8} className="fp-twinkle" />
-      </g>
-    );
-  if (kind === "fieldlines")
-    return (
-      <g>
-        {[0.55, 0.95, 1.35].flatMap((b, i) =>
-          [-1, 1].map((sd) => <path key={`${i}${sd}`} d={`M${C},${C - R} Q${C + sd * R * b * 1.3},${C} ${C},${C + R}`} className="fp-field-line" style={{ animationDelay: `${i * 0.25}s` }} />),
-        )}
-      </g>
-    );
-  if (kind === "constellation")
-    return (
-      <g>
-        <path d={hexPath(C, C, R, "original")} className="fp-constline" />
-        {corners6(R).map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={2.4} className="fp-chase" style={{ animationDelay: `${(i * 0.22).toFixed(2)}s` }} />
-        ))}
-      </g>
-    );
+  // Round 30: Warp, Nebula.
   if (kind === "warp")
     return (
       <g>
@@ -410,6 +352,12 @@ function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
 }
 
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
+  const [live] = useState(() => liveOf(k, id));
+  if (live) return <LivePreview {...live} />;
+  return <Sketch k={k} id={id} corners={corners} />;
+}
+
+function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const hex = hexPath(C, C, R, k === "corners" ? (id as Corner) : corners);
   const tile = <path d={hex} className="fp-tile" />;
   let body = tile;
@@ -418,6 +366,13 @@ function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: C
   else if (k === "tilt") body = <TiltPreview id={id} corners={corners} />;
   else if (k === "gyroEnergy") body = <GyroPreview id={id} hex={hex} corners={corners} />;
   else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
+  else if (k === "barrier")
+    body = (
+      <g>
+        {tile}
+        <circle cx={C} cy={C} r={R + 4} className="fp-arcs" style={{ fill: "rgb(89 200 255 / 0.12)", stroke: "#59c8ff" }} />
+      </g>
+    );
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
@@ -531,7 +486,67 @@ function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: C
   );
 }
 
+/** The new looks and the End the Overload buttons as they really are: painted by their own shaders (2026-12-26). */
+type Live = { cv: HTMLCanvasElement; paint: (t: number, side: number) => { pic: HTMLCanvasElement; share: number } | undefined; tile?: string };
+const lives = new Set<Live>();
+let liveRaf = 0;
+let liveAt = 0;
+function liveTick(ms: number): void {
+  liveRaf = lives.size && !isStill() ? requestAnimationFrame(liveTick) : 0;
+  if (ms - liveAt < 45) return;
+  liveAt = ms;
+  for (const x of lives) paintLive(x, ms / 1000);
+}
+function paintLive(x: Live, t: number): void {
+  const r = x.cv.getBoundingClientRect();
+  if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return;
+  const side = Math.round(r.width * Math.min(2, window.devicePixelRatio || 1));
+  if (x.cv.width !== side) x.cv.width = x.cv.height = side;
+  const g = x.cv.getContext("2d")!;
+  g.clearRect(0, 0, side, side);
+  if (x.tile) {
+    g.fillStyle = x.tile;
+    const o = hexOutline(side / 2, side / 2, (side / 2 / AURA_REACH) * 0.9);
+    g.beginPath();
+    for (let i = 0; i < o.length; i += 2) g.lineTo(o[i]!, o[i + 1]!);
+    g.fill();
+  }
+  const p = x.paint(t, side);
+  if (p) g.drawImage(p.pic, (side * (1 - p.share)) / 2, (side * (1 - p.share)) / 2, side * p.share, side * p.share);
+}
+function LivePreview({ paint, tile }: { paint: Live["paint"]; tile?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const x: Live = { cv: ref.current!, paint, ...(tile ? { tile } : {}) };
+    lives.add(x);
+    paintLive(x, 4);
+    liveRaf ||= isStill() ? 0 : requestAnimationFrame(liveTick);
+    return () => void lives.delete(x);
+    // One look for as long as the tile is there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <canvas ref={ref} className="fp-live" aria-hidden="true" />;
+}
+/** How a choice is painted, where its own shader can do it here. */
+function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: string } | undefined {
+  if (k === "endButton") {
+    const gl = buttonGl();
+    return gl && { paint: (t) => (gl.lost ? undefined : (gl.draw({ look: id as EndButton, d: 60, t, fade: 1, go: 0, walls: { left: 0, top: 0, right: 1, bottom: 1 } }), { pic: gl.canvas, share: 1.45 })) };
+  }
+  const look = k === "barrier" ? (id === "shield" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
+  if (!look || !isAura(look) || !paintAura(look, 64, 4, 0)) return undefined;
+  const [colour, veil, tile] = k === "barrier" ? [BARRIER_LIGHT, VEIL.barrier, "#d9575c"] : k === "readySector" ? [SECTOR_LIGHT, VEIL.sector, "#4a6385"] : [0xffb84a, VEIL.ready, "#5b6472"];
+  return {
+    tile,
+    paint: (t, side) => {
+      const pic = paintAura(look, side, t, colour, veil);
+      return pic && { pic, share: 1 };
+    },
+  };
+}
+
 export function FeaturesPage({ onBack }: { onBack: () => void }) {
+  useEffect(warmBattle, []);
   const [t, setT] = useState(features());
   useEffect(() => onFeatures(() => setT(features())), []);
   return (
@@ -569,8 +584,11 @@ export function FeaturesPage({ onBack }: { onBack: () => void }) {
                       setFeatures({ [r.key]: x.id } as Partial<Features>);
                       // Round 30: choosing a button look plays its end animation over the tile.
                       if (r.key === "endButton" && !isStill()) {
-                        const b = ev.currentTarget.querySelector("svg")?.getBoundingClientRect();
-                        if (b) playEndBurst(x.id as EndButton, b.left + b.width / 2, b.top + b.height / 2, b.width * 0.22);
+                        const b = ev.currentTarget.querySelector("svg, canvas")?.getBoundingClientRect();
+                        const at = b && { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width * 0.22 };
+                        const st = battleNow();
+                        if (at && st) endSplash(st, x.id as EndButton, at, { x: window.innerWidth / 2, y: window.innerHeight / 2, r: 200 });
+                        else if (at) playEndBurst(x.id as EndButton, at.x, at.y, at.r);
                       }
                     }}
                   >

@@ -38,7 +38,7 @@ export async function effectsCheck(browser, url, out) {
     for (const id of ids) {
       await pg.evaluate(() => (window.__fxClock = 1000));
       await pg.locator(`[data-anim-play="fx-${id}"]`).evaluate((e) => e.click());
-      if (!(await pg.waitForSelector('.fx-preview .field[data-anim="1"]', { timeout: 20000 }).then(() => true, () => false))) {
+      if (!(await pg.waitForSelector('.fx-preview .field[data-anim="1"], .fx-preview .end-overload.going', { timeout: 20000 }).then(() => true, () => false))) {
         fails.push(`${id} did not start`);
         break;
       }

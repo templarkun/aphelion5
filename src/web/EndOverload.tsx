@@ -1,8 +1,9 @@
 /**
  * End the Overload (9.2), designer 2026-11-09 / 2026-11-10: a round, see-through button like a
  * small sun, with the coronal waves effect round it (coronalFx.ts; designer 2026-11-10, swapped
- * with the Field edge's plasma wave). Pressed, it plays its look's own end (endBurstFx.ts, round 30),
- * then the Overload ends.
+ * with the Field edge's plasma wave). Since 2026-12-26 the graphics card draws every look (endButtonGl.ts),
+ * and its end plays on the effects' stage (battle/endBurst.ts); the first versions stand in for both
+ * where that cannot be done (endButtonFx.ts, coronalFx.ts, endBurstFx.ts).
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -14,50 +15,65 @@ import { playEndBurst } from "./endBurstFx.js";
 import { features, onFeatures, type EndButton } from "./features.js";
 import { isResting, onResting } from "./idle.js";
 import { sfx } from "./sound.js";
+import { type ButtonGl, buttonGl } from "./endButtonGl.js";
+import { battleNow } from "./battle/stage.js";
+import { fxNow } from "./battle/clock.js";
+import { END, endSplash } from "./battle/endBurst.js";
+import { speedFactor } from "./motion.js";
+
+/** The Field's edges in shares of the button's canvas (nothing spills over the Bays below it). */
+function wallsOf(cv: HTMLCanvasElement, field: Element | null | undefined) {
+  const f = field?.getBoundingClientRect();
+  const c = cv.getBoundingClientRect();
+  if (!f || c.width <= 0) return { left: 0, top: 0, right: 1, bottom: 1 };
+  return { left: Math.max(0, (f.left - c.left) / c.width), top: Math.max(0, (f.top - c.top) / c.width), right: Math.min(1, (f.right - c.left) / c.width), bottom: Math.min(1, (f.bottom - c.top) / c.width) };
+}
 
 /**
- * The coronal waves round the button (coronalFx.ts), on a canvas big enough to hold all of them; or,
- * with another look chosen (Features, round 29), the whole button drawn there (endButtonFx.ts). The
- * canvas stops while the game rests (idle.ts) and starts again on the first touch.
+ * The button's look, on a canvas big enough to hold all it throws about: drawn by the graphics card
+ * (`gl`, its canvas put into `host`), else on `canvas` by the first versions. It stops while the game
+ * rests (idle.ts) and starts again on the first touch. `pressed`: when it was, in ms.
  */
-function useCorona(canvas: React.RefObject<HTMLCanvasElement | null>, look: EndButton) {
+function useLook(host: React.RefObject<HTMLSpanElement | null>, canvas: React.RefObject<HTMLCanvasElement | null>, gl: ButtonGl | undefined, look: EndButton, pressed: React.RefObject<number>) {
   useEffect(() => {
-    const cv = canvas.current;
-    if (!cv) return;
-    const ctx = cv.getContext("2d");
-    if (!ctx) return;
+    const cv = gl?.canvas ?? canvas.current;
+    const box = (gl ? host.current : canvas.current)?.parentElement;
+    if (!cv || !box) return;
+    if (gl) {
+      cv.className = "eo-plasma eo-gl";
+      cv.style.width = cv.style.height = `${CORONAL_REACH * 100}%`;
+      host.current!.append(cv);
+    }
+    const ctx = gl ? null : cv.getContext("2d");
     let raf = 0;
-    let size = 0;
     let start = 0;
+    let last = 0;
     const draw = (ms: number) => {
-      start ||= ms;
-      const box = cv.parentElement?.getBoundingClientRect();
-      const d = box?.width ?? 100;
-      const px = Math.round(d * CORONAL_REACH * (window.devicePixelRatio || 1));
-      if (px !== size) {
-        size = px;
-        cv.width = cv.height = px;
-      }
-      const k = px / (d * CORONAL_REACH);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, px, px);
-      // The walls: the canvas, and the Field's edge (nothing spills over the Bays below it).
-      const walls = { left: 0, top: 0, right: px, bottom: px };
-      const field = cv.parentElement?.parentElement?.getBoundingClientRect();
-      const cr = cv.getBoundingClientRect();
-      if (field && cr.width > 0) {
-        const f = px / cr.width;
-        walls.left = Math.max(0, (field.left - cr.left) * f);
-        walls.top = Math.max(0, (field.top - cr.top) * f);
-        walls.right = Math.min(px, (field.right - cr.left) * f);
-        walls.bottom = Math.min(px, (field.bottom - cr.top) * f);
-      }
-      const fade = Math.min(1, (ms - start) / 900);
-      if (look === "sun") drawCoronalWaves(ctx, px / 2, (d / 2) * k, ms / 1000, isStill() ? 1 : fade, walls);
-      else drawEndButton(ctx, look, px / 2, (d / 2) * k, isStill() ? 0 : ms / 1000, isStill() ? 1 : fade, walls);
       raf = 0;
-      if (!isStill() && !isResting()) raf = requestAnimationFrame(draw);
+      const again = () => {
+        if (!isStill() && !isResting()) raf = requestAnimationFrame(draw);
+      };
+      const go = pressed.current ? Math.min(1, (fxNow() - pressed.current) / ((END.go * 1000) / (speedFactor() || 1))) : 0;
+      // Calm things: 30 pictures a second are enough.
+      if (gl && !go && last && ms - last < 30) return again();
+      last = ms;
+      start ||= ms;
+      const d = box.getBoundingClientRect().width || 100;
+      const fade = isStill() ? 1 : Math.min(1, (ms - start) / 900);
+      const w = wallsOf(cv, box.parentElement);
+      if (gl) gl.draw({ look, d, t: isStill() ? 4 : ms / 1000, fade, go: go ** 1.4, walls: w });
+      else if (ctx) {
+        const px = Math.round(d * CORONAL_REACH * (window.devicePixelRatio || 1));
+        if (cv.width !== px) cv.width = cv.height = px;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, px, px);
+        const walls = { left: w.left * px, top: w.top * px, right: w.right * px, bottom: w.bottom * px };
+        const R = px / CORONAL_REACH / 2;
+        if (look === "sun") drawCoronalWaves(ctx, px / 2, R, ms / 1000, fade, walls);
+        else drawEndButton(ctx, look, px / 2, R, isStill() ? 0 : ms / 1000, fade, walls);
+      }
+      again();
     };
     raf = requestAnimationFrame(draw);
     const off = onResting((r) => {
@@ -66,8 +82,9 @@ function useCorona(canvas: React.RefObject<HTMLCanvasElement | null>, look: EndB
     return () => {
       cancelAnimationFrame(raf);
       off();
+      if (gl) cv.remove();
     };
-  }, [canvas, look]);
+  }, [host, canvas, gl, look, pressed]);
 }
 
 /** Distance from a point to a pointy-top hexagon (centre cx, cy; corner radius r); 0 inside. */
@@ -153,14 +170,29 @@ function usePlace(btn: React.RefObject<HTMLButtonElement | null>) {
   return place;
 }
 
-export function EndOverload(p: { onEnd: () => void }) {
+/** The board's middle and reach on the page. */
+function boardOf(): { x: number; y: number; r: number } {
+  const field = document.querySelector<HTMLElement>(".field");
+  const f = field?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+  const at: [number, number][] = Object.values(JSON.parse(field?.dataset.sectors ?? "{}"));
+  if (!at.length) return { x: f.left + f.width / 2, y: f.top + f.height / 2, r: f.height / 2 };
+  const x = at.reduce((a, q) => a + q[0], 0) / at.length;
+  const y = at.reduce((a, q) => a + q[1], 0) / at.length;
+  return { x: f.left + x, y: f.top + y, r: Math.max(...at.map((q) => Math.hypot(q[0] - x, q[1] - y))) + Number(field?.dataset.tile ?? 80) / 2 };
+}
+
+/** `shown`, `first`: the look and version the Animations gallery is about, whatever the Feature says. */
+export function EndOverload(p: { onEnd: () => void; shown?: EndButton; first?: boolean }) {
   const [burst, setBurst] = useState(false);
   const still = noFlying();
   const plasma = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLSpanElement>(null);
+  const pressed = useRef(0);
+  const [gl] = useState(() => (p.first ? undefined : buttonGl()));
   const self = useRef<HTMLButtonElement>(null);
-  const [look, setLook] = useState<EndButton>(features().endButton);
-  useEffect(() => onFeatures(() => setLook(features().endButton)), []);
-  useCorona(plasma, look);
+  const [look, setLook] = useState<EndButton>(p.shown ?? features().endButton);
+  useEffect(() => (p.shown ? undefined : onFeatures(() => setLook(features().endButton))), [p.shown]);
+  useLook(host, plasma, gl, look, pressed);
   const place = usePlace(self);
   // Where the button is, for Exposure's look after it is pressed (exposureFx.ts; round 28).
   const remember = () => {
@@ -174,7 +206,7 @@ export function EndOverload(p: { onEnd: () => void }) {
   return (
     <button
       ref={self}
-      className={`end-overload ${look === "sun" ? "" : `eo-look eo-${look}`} ${burst ? "bursting" : ""} ${place ? "placed" : ""}`}
+      className={`end-overload ${look === "sun" && !gl ? "" : `eo-look eo-${look}`} ${burst ? (gl ? "going" : "bursting") : ""} ${place ? "placed" : ""}`}
       data-eo-look={look}
       style={place ? ({ left: place.x - place.d / 2, top: place.y - place.d / 2, width: place.d, height: place.d, fontSize: place.d < 80 ? 10 : undefined } as React.CSSProperties) : { visibility: "hidden" }}
       title="No Alert tokens remain (9.2)"
@@ -183,15 +215,31 @@ export function EndOverload(p: { onEnd: () => void }) {
         remember();
         sfx("end-button");
         if (still) return p.onEnd();
-        // Round 30: each look ends in its own way, drawn on the page (endBurstFx.ts); the Overload ends as
-        // it finishes (its last moment overlaps the start of Exposure).
+        // It lets go in its look's own way over the page; the Overload ends while its light still runs out.
+        const st = gl && battleNow();
+        if (st) {
+          pressed.current = fxNow();
+          setBurst(true);
+          // By the effects' own clock, so a picture held still for the gallery waits too.
+          const at = pressed.current + 1000 * endSplash(st, look, endOverloadAt, boardOf());
+          const wait = window.setInterval(() => {
+            if (fxNow() < at) return;
+            window.clearInterval(wait);
+            p.onEnd();
+          }, 15);
+          return;
+        }
         const ms = playEndBurst(look, endOverloadAt.x, endOverloadAt.y, endOverloadAt.r);
         if (!ms) return p.onEnd();
         setBurst(true);
         window.setTimeout(p.onEnd, Math.max(200, ms - 180));
       }}
     >
-      <canvas ref={plasma} className="eo-plasma" aria-hidden="true" style={{ width: `${CORONAL_REACH * 100}%`, height: `${CORONAL_REACH * 100}%` }} />
+      {gl ? (
+        <span ref={host} aria-hidden="true" />
+      ) : (
+        <canvas ref={plasma} className="eo-plasma" aria-hidden="true" style={{ width: `${CORONAL_REACH * 100}%`, height: `${CORONAL_REACH * 100}%` }} />
+      )}
       <span className="eo-core" aria-hidden="true" />
       <span className="eo-label">
         End the

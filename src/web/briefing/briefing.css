@@ -403,6 +403,7 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-choice:disabled { cursor: not-allowed; }
 .fp-label { font-size: 13px; font-weight: 700; text-align: center; line-height: 1.15; }
 .fp-svg { width: 72px; height: 72px; overflow: visible; }
+.fp-live { width: 104px; height: 104px; margin: -16px; pointer-events: none; }
 .fp-tile { fill: #2a3346; stroke: #5b6b86; stroke-width: 1.2; }
 .fp-tile.fp-dark { fill: #121826; }
 .fp-edge { stroke: #fcd34d; stroke-width: 2; }
@@ -450,7 +451,6 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-pond { fill: none; stroke: #fbbf24; stroke-width: 1; animation: fp-pond 2.2s ease-out infinite; }
 .fp-ray { stroke: #fde68a; stroke-width: 1.2; animation: fp-twinkle 1.1s ease-in-out infinite; }
 .fp-svg circle.fp-chase { animation: fp-chase 1.56s ease-out infinite; }
-.fp-svg circle.fp-beacon { fill: #fbbf24; animation: fp-chase 4.2s ease-in-out infinite; }
 .fp-rain { stroke: #fde68a; stroke-width: 1; animation: fp-fall 1.8s linear infinite; }
 .fp-aurora { fill: none; stroke: #fbbf24; stroke-width: 9; stroke-opacity: 0.22; stroke-linecap: round; animation: fp-sway 3s ease-in-out infinite alternate; }
 .fp-gyro { fill: #2f5f3c; stroke: #55b36b; }

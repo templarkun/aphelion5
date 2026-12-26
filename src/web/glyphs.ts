@@ -64,6 +64,11 @@ export function glyphName(unitId: string): string | undefined {
 
 /** Width and height of a PNG from its data URL (the header holds them). */
 function pngSize(url: string): [number, number] {
+  // The development server gives an address instead (`npm run dev`): the loaded picture knows its size.
+  if (!url.startsWith("data:")) {
+    const img = [...images.values()].find((i) => i.src.endsWith(url));
+    return [img?.naturalWidth || 256, img?.naturalHeight || 256];
+  }
   const b64 = url.slice(url.indexOf(",") + 1, url.indexOf(",") + 1 + 32);
   const s = atob(b64);
   const n = (o: number) => ((s.charCodeAt(o) << 24) | (s.charCodeAt(o + 1) << 16) | (s.charCodeAt(o + 2) << 8) | s.charCodeAt(o + 3)) >>> 0;

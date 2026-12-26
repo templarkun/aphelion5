@@ -864,6 +864,7 @@ function GameScreen(p: GameProps) {
   };
   const modulePress = useAbilityPress(moduleDragApi, (key) => moduleState(Number(key.slice("module:".length))).onClick?.());
   const splitSum = Object.values(split).reduce((a, b) => a + b, 0);
+  const [strike, setStrike] = useState<{ n: number; bay: number; rule: string } | undefined>();
   const addSplit = (id: string) => {
     if (q?.kind !== "split") return;
     const b = q.buckets.find((x) => x.id === id);
@@ -872,6 +873,8 @@ function GameScreen(p: GameProps) {
     if (n >= b.max || splitSum >= q.total) return;
     const next = { ...split, [id]: n + 1 };
     setSplit(next);
+    // Each point of damage to your Flagship is seen landing as it is placed (designer 2026-12-26).
+    if (/^Your Flagship takes/.test(q.prompt)) setStrike((x) => ({ n: (x?.n ?? 0) + 1, bay: Number(id.slice(3)), rule: q.rule }));
     // The last one placed answers at once (Undo takes it back).
     if (splitSum + 1 === q.total) send({ kind: "split", value: next });
   };
@@ -1343,6 +1346,8 @@ function GameScreen(p: GameProps) {
             data={data}
             state={shownState}
             rotate={rotate}
+            damageAsked={!!damageQ && /^Your/.test(damageQ.prompt)}
+            strike={strike}
             choosable={choosable}
             tones={tones}
             selected={[...selected, ...Object.keys(split).filter((k) => (split[k] ?? 0) > 0), ...(rowQ && rowSel !== undefined ? rowQ.rows![rowSel]! : [])]}

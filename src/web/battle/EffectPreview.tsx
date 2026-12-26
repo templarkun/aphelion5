@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
+import { EndOverload } from "../EndOverload.js";
 import { FieldView } from "../FieldView.js";
 import { useFilmCover } from "../film/cover.js";
 import { isStill } from "../motion.js";
@@ -54,11 +55,13 @@ export function EffectPreview({ data, company, id, onClose }: { data: GameData; 
     let t = 0;
     const wait = () => {
       const up = document.querySelector(".fx-preview .field[data-sectors] canvas");
-      t = window.setTimeout(up ? () => setState(boards.end) : wait, up ? 600 : 60);
+      // The button is pressed as a player presses it; the board changes when it lets go (`onEnd`).
+      const press = () => document.querySelector<HTMLButtonElement>(".fx-preview .end-overload")?.click();
+      t = window.setTimeout(up ? (d.button ? press : () => setState(boards.end)) : wait, up ? 600 : 60);
     };
     t = window.setTimeout(wait, 60);
     return () => window.clearTimeout(t);
-  }, [boards, turn, first]);
+  }, [boards, turn, first, d]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -84,6 +87,7 @@ export function EffectPreview({ data, company, id, onClose }: { data: GameData; 
       </div>
       <div className="cb-pv-field">
         <FieldView data={data} state={state} choosable={{ sectors: [], units: [] }} selected={[]} onPick={() => {}} onHover={() => {}} showHidden={false} dark />
+        {d.button && state === boards.start && <EndOverload key={`${turn}-${first}`} shown={d.button} first={first} onEnd={() => setState(boards.end)} />}
         {d.panel && <Panel p={d.panel} />}
       </div>
       <div className="fx-pv-foot">

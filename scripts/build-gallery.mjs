@@ -66,16 +66,19 @@ try {
     await pg.setViewportSize({ width: 1200, height: 860 });
     await pg.evaluate(() => (window.__fxClock = 1000));
     await pg.locator(`[data-anim-play="${c.id}"]`).evaluate((e) => e.click());
-    await pg.waitForSelector('.fx-preview .field[data-anim="1"]', { timeout: 30000 });
+    // (End the Overload's own cards: from the press, close to the button.)
+    await pg.waitForSelector('.fx-preview .field[data-anim="1"], .fx-preview .end-overload.going', { timeout: 30000 });
     const mid = await pg.evaluate(() => {
       const f = document.querySelector(".fx-preview .field");
       const r = f.getBoundingClientRect();
+      const b = document.querySelector(".fx-preview .end-overload")?.getBoundingClientRect();
+      if (b) return { x: b.left + b.width / 2, y: b.top + b.height / 2, s: b.width * 0.55, all: false, foot: f.getBoundingClientRect().bottom };
       const [x, y] = JSON.parse(f.dataset.sectors)["0,1"];
       return { x: r.left + x, y: r.top + y, s: Number(f.dataset.tile) / 2, all: Boolean(document.querySelector(".fx-pv-panel")) };
     });
     const w = Math.min(1200, mid.all ? 1200 : mid.s * 8.6);
     const h = w / 1.6;
-    const clip = { x: Math.min(1200 - w, Math.max(0, mid.x - w / 2)), y: Math.min(860 - h, Math.max(0, mid.y - h / 2)), width: w, height: h };
+    const clip = { x: Math.min(1200 - w, Math.max(0, mid.x - w / 2)), y: Math.min((mid.foot ?? 860) - h, Math.max(0, mid.y - h / 2)), width: w, height: h };
     let t = 0;
     for (let i = 0; i < c.shots.length; i++) {
       while (t < c.shots[i] - 1e-6) {

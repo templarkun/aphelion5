@@ -246,6 +246,8 @@ then: the Field's background is black in both themes (empty and Cleared sectors 
 note: CHANGED 2026-11-10 (designer): the beams go round half as fast (one lap about 10 s and
       15 s), and "End the Overload" is round and see-through, like a small sun with energy
       tongues glowing out of its rim (T13_R13_07).
+CHANGED 2026-12-26 (designer, play-test): the shot at your Flagship plays when you press a Bay's "−1" bubble, not
+      before the bubbles come (batch 14 T14_PT_06).
 
 ################################################################################
 === SECTION: PLAY-TEST ROUND 10 (designer 2026-11-09, screen only) ===
