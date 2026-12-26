@@ -2526,3 +2526,23 @@ given: a touch screen
 then: a long tap (0.5 s) opens the card, whatever is chosen here.
 note: the Ally's Mecha in an Allied Drop follows the same choice. Tiles in the hand (V1 Bay 3) and the Campaign
       editor still show their card on hover.
+
+id: T14_ART_01
+title: Unit art test batch: three styles to compare
+source: designer 2026-12-26
+given: Features (Command Deck page, or the game's Menu)
+then: the first row "Unit art (test batch)": None (today's tile, the default), Miniatures, Insignia, Painted, kept in
+      this browser; the Command Deck card shows M_04 in each style.
+given: Miniatures, Insignia or Painted chosen, a Field with M_01, M_02, M_04, S_08, S_12, O_01 or B_03 on it
+then: each of those units shows its picture in that style on its tile, upright whatever its facing (the arrows turn,
+      the picture does not), its name not written over it; Level badge, glyph badge, Strength, tokens and Alert as before.
+then: every other unit keeps today's tile.
+given: None
+then: the Field is exactly as before.
+note: screen only, no rule change. Pictures made with ElevenLabs from art/units/prompts.md.
+
+id: T14_ART_02
+title: Unit art on a phone
+source: designer 2026-12-26
+given: a phone (390 px wide), a style chosen
+then: the same units show the same pictures as on a PC, inside their tiles, still readable.

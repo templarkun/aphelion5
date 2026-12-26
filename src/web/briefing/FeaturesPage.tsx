@@ -16,6 +16,8 @@ import { playEndBurst } from "../endBurstFx.js";
 import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
+import { unitArtUrl } from "../unitArt.js";
+import type { UnitArt } from "../features.js";
 
 const S = 100; // preview box
 const C = 50;
@@ -444,6 +446,18 @@ function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** Unit art (test batch): M_04 on its orange tile in the chosen style; None = today's tile with its glyph badge. */
+function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = unitArtUrl(id as UnitArt, "M_04");
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">M_04</text>}
+      <path d={hexPath(C + 22, C - 24, 8, corners)} className="fp-badge" />
+    </g>
+  );
+}
+
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const hex = hexPath(C, C, R, k === "corners" ? (id as Corner) : corners);
   const tile = <path d={hex} className="fp-tile" />;
@@ -455,6 +469,7 @@ function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: C
   else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
+  else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
     const gap = id === "stack" ? 4 : 2.6;

@@ -39,6 +39,7 @@ import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
+import { unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
@@ -114,6 +115,32 @@ const AFFECT = 0x9b6bff;
 
 /** Screen angle of each side (1 left, then clockwise), in radians; y grows downwards. */
 const SIDE_ANGLE: Record<number, number> = { 1: Math.PI, 2: (2 * Math.PI) / 3, 3: Math.PI / 3, 4: 0, 5: -Math.PI / 3, 6: (-2 * Math.PI) / 3 };
+
+const artTextures = new Map<string, Texture>();
+/**
+ * Feature "Unit art" (designer 2026-12-26, test batch): the unit's picture in the chosen style, upright
+ * whatever its facing, under the name, marks and badges (unitArt.ts). Nothing for a unit with no picture.
+ */
+function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy: number, size: number): boolean {
+  const style = features().unitArt;
+  const img = unitArtImage(style, unitId);
+  if (!img) return false;
+  const key = `${style}/${unitId}`;
+  let tex = artTextures.get(key);
+  if (!tex) {
+    tex = Texture.from(img);
+    artTextures.set(key, tex);
+  }
+  const box = unitArtBox(size);
+  const sp = new Sprite({ texture: tex, anchor: 0.5 });
+  sp.width = box.side;
+  sp.height = box.side;
+  sp.position.set(cx + box.dx, cy + box.dy);
+  sp.eventMode = "none";
+  sp.label = "unit-art";
+  node.addChild(sp);
+  return true;
+}
 
 const badgeTextures = new Map<string, Texture>();
 /** A unit's three-layer glyph badge (glyphs.ts) at the tile's upper right corner. */
@@ -3170,6 +3197,8 @@ export function FieldView(p: FieldProps) {
     el.dataset.choosable = JSON.stringify(hitSpots.current.map(seen));
     el.dataset.sectors = JSON.stringify(Object.fromEntries([...nodes.current].map(([k, n]) => [k, [seen({ x: n.cx, y: n.cy }).x, seen({ x: n.cx, y: n.cy }).y]])));
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
+    // Units drawn with a picture (Feature "Unit art"), for the browser check.
+    el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
   }
@@ -3358,8 +3387,10 @@ export function FieldView(p: FieldProps) {
       } else {
         const t = tile(state, unit!);
         const str = strength(c, unit!);
+        // With a picture the unit's name is not written over it (the glyph badge still names it).
+        const art = addUnitArt(node, t.unitId ?? undefined, cx, cy, size);
         // A little left of centre, clear of the glyph badge in the upper right corner.
-        if (features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
+        if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).
         addUnitMarks(node, str, t.tokens, cx, cy, size);
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).
