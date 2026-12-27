@@ -2499,6 +2499,7 @@ then: a round shell of hexagonal energy cells stands over it, brighter towards i
       tilted board.
 given: Features > Barrier on a unit > Original
 then: the old Barrier.
+CHANGED 2026-12-27 (designer): a third choice, Light shell (T14_TONE_03).
 
 id: T14_PT_02
 title: End the Overload: buttons and splashes drawn anew
@@ -2519,6 +2520,7 @@ source: designer 2026-12-26 ("Remove and replace with something else: Aura, Ripp
 given: Features > Ready to tap: units
 then: those seven are gone; new: Thrusters, Plasma edge, Cells, Charge, Phase shift, Energy mist, Cutter. 15 choices.
       A game with a removed look chosen shows Original.
+CHANGED 2026-12-27 (designer: "way too distracting"): all seven made much calmer (T14_TONE_01).
 
 id: T14_PT_04
 title: New ready looks for sectors
@@ -2526,6 +2528,7 @@ source: designer 2026-12-26 ("Remove and replace with something else: Tide, Haze
 given: Features > Ready to tap: sectors
 then: those four are gone; new: Well, Circuit, Plasma pools, Landing lights. 15 choices. The "?" can still be read.
       A game with a removed look chosen shows Glow breath.
+CHANGED 2026-12-27 (designer): all four made much calmer (T14_TONE_02).
 
 id: T14_PT_05
 title: An Overload's edge is one piece
@@ -2645,6 +2648,8 @@ then: the Alert picture sits in the tile's bottom corner, pops in as before, and
       is dimmer.
 then: the Features page shows each picture on a tile; the Menu lists the same choices.
 note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units/prompts.md ("Tokens").
+CHANGED 2026-12-27 (designer: "I don't like the look"): the four Alert pictures are gone; six animated Alerts instead
+      (T14_TONE_04). Strength, Shields and Damage as above.
 
 id: T14_ART_05
 title: Unit art: Insignia 2 and Painted 2, after the designer's own example pictures
@@ -2659,3 +2664,45 @@ then: Insignia, Painted and Miniatures are unchanged.
 then: the Features page shows M_04 in each new style filling its tile.
 note: screen only, no rule change. Made with ChatGPT one picture per request with the designer's example attached,
       prompts word for word (art/units/prompts-batch3.md).
+
+# Calmer lights, animated Alerts, Light shell, 2026-12-27 (T14_TONE_01-04; CHANGED notes on T14_PT_01, T14_PT_03,
+# T14_PT_04, T14_ART_04).
+
+id: T14_TONE_01
+title: Ready to tap, units: the seven new looks are noticeable but quiet
+source: designer 2026-12-27 ("They should be noticeable, but subtle ... I use Lock-on, I feel it does the function right")
+given: Features, "Ready to tap: units": Thrusters, Plasma edge, Cells, Charge, Phase shift, Energy mist or Cutter; units
+      that can be used now
+then: each unit's edge shows one slow, soft movement, about as strong as Lock-on; it follows the tile's corners as chosen
+      in Features.
+then: nothing reaches onto another tile: Energy mist lies inside its own tile; the Thrusters' jets end in the gap under it.
+then: the unit's name, glyph, tokens and picture stay readable.
+
+id: T14_TONE_02
+title: Ready to tap, sectors: the four new looks are quiet
+source: designer 2026-12-27 (references: Core, Lattice, Draw in, which are unchanged)
+given: Features, "Ready to tap: sectors": Well, Circuit, Plasma pools or Landing lights
+then: faint, slow light inside the plate only, about as strong as Core and Lattice.
+
+id: T14_TONE_03
+title: Barrier: Light shell
+source: designer 2026-12-27 ("a little weaker ... fade a bit after the Energy Shield to a slightly calmer version")
+given: Features, "Barrier": Light shell; a unit gets a Barrier
+then: the shell forms as strong as the Energy shell, stays so for about a second, then calms down within three seconds:
+      clear in the middle, a quiet rim; the card under it can be read easily.
+given: Reduced motion
+then: the calm shell from the start, standing still.
+given: Energy shell (the default) or Original
+then: as before.
+
+id: T14_TONE_04
+title: Alert: six animated looks
+source: designer 2026-12-27 ("Alerts need to be animated ... noticeable, but not distracting")
+given: Features, "Alert": Original (default), Light pillar, Warning sign, Reactor core, Countdown, Fuse, Rising chevrons
+given: a unit with a ready Alert
+then: a small dark token sits on the tile's bottom corner, half off the card, so it stands out from any colour; it moves
+      slowly in its own way; a soft red light lies on the card's edge near it.
+then: it pops in as before; on a Wreck it is dimmer; with Reduced motion it stands still.
+given: the Alert picture "Light pillar" was chosen before this change
+then: the new Light pillar is chosen; the other three pictures fall back to Original.
+note: screen only, no rule change.

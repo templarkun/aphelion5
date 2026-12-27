@@ -1,16 +1,16 @@
 /**
  * Token pictures, test batch (designer 2026-12-26): four ChatGPT looks for each of Shield, Boost
- * (Strength), Damage and Alert, chosen in Features (shieldLook, boostLook, damageLook, alertLook;
- * "original" = today's drawing in unitMarks.ts / alertFx.ts). Screen only, no rule.
+ * (Strength) and Damage, chosen in Features (shieldLook, boostLook, damageLook; "original" = today's
+ * drawing in unitMarks.ts; the Alert's are drawn by alertLights.ts since 2026-12-27). Screen only, no rule.
  *
  * Files: `art/tokens/<kind>_<n>.webp`, 128 px, transparent, trimmed and centred (prompts in
  * `art/units/prompts.md`, "Tokens"). A Bio-shield uses the Shield picture tinted green.
  */
 
-import { Container, Sprite, Texture } from "pixi.js";
+import { Texture } from "pixi.js";
 import type { TokenLook } from "./features.js";
 
-export type TokenKind = "shield" | "boost" | "damage" | "alert";
+export type TokenKind = "shield" | "boost" | "damage";
 
 const files = import.meta.glob("../../art/tokens/*.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
 
@@ -59,42 +59,4 @@ export function tokenTexture(kind: TokenKind, look: TokenLook): Texture | undefi
   t = Texture.from(img);
   textures.set(key, t);
   return t;
-}
-
-/** Pictures drawn afresh every frame (the Alert): `begin()`, `put(...)` for each, `end()`. */
-export class TokenSprites {
-  readonly layer = new Container();
-  private pool: Sprite[] = [];
-  private n = 0;
-  constructor() {
-    this.layer.eventMode = "none";
-  }
-  begin(): void {
-    this.n = 0;
-  }
-  /** A picture of `side` pixels centred on (x, y). */
-  put(tex: Texture, x: number, y: number, side: number, alpha: number, tint = 0xffffff): void {
-    let s = this.pool[this.n];
-    if (!s) {
-      s = new Sprite({ texture: tex, anchor: 0.5 });
-      s.eventMode = "none";
-      this.pool.push(s);
-      this.layer.addChild(s);
-    }
-    this.n++;
-    s.texture = tex;
-    s.position.set(x, y);
-    s.width = side;
-    s.height = side;
-    s.alpha = alpha;
-    s.tint = tint;
-    s.visible = true;
-  }
-  end(): void {
-    for (let i = this.n; i < this.pool.length; i++) this.pool[i]!.visible = false;
-  }
-  /** How many are shown this picture (for the browser check). */
-  get shown(): number {
-    return this.n;
-  }
 }

@@ -26,7 +26,7 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   boostLook: "Strength (Boosts): look, test batch",
   shieldLook: "Shields: look, test batch",
   damageLook: "Damage: look, test batch",
-  alertLook: "Alert: look, test batch",
+  alertLook: "Alert: look",
 };
 
 export function FeaturesMenu() {

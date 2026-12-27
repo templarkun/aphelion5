@@ -101,7 +101,7 @@ From raw/tokens_damage.png:
 
 > A square sheet of four clearly different designs for one small sci-fi game token, in a 2x2 grid, each centred in its own quarter and filling about 70% of it, with wide empty space between them so they never touch. Damage: a damage marker, hot red and orange. Top-left: a cracked metal shard with a glowing fracture. Top-right: an impact burst. Bottom-left: a broken armour plate with scorch marks. Bottom-right: three jagged energy slash marks. Each token must read at 20-30 pixels on a coloured hexagon tile: bold simple silhouette, layered soft shading, a glowing part, slightly 3D, premium game UI quality; not a flat circle. Background: one perfectly flat, solid pure magenta colour (#FF00FF) everywhere: no shadow, no gradient, no floor, so it can be cut out cleanly. The tokens contain no magenta or pink. No text, no numbers, no letters, no grid lines, no frame.
 
-### tokens/alert_1.png to alert_4.png
+### tokens/alert_1.png to alert_4.png (removed 2026-12-27: src/web/alertLights.ts draws the Alerts)
 
 From raw/tokens_alert.png:
 

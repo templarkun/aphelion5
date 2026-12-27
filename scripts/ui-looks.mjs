@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 127 && pressed === "unitArt:none,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 130 && pressed === "unitArt:none,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
@@ -227,19 +227,20 @@ export async function looksCheck(browser, url, out) {
   } else fails.push("no m03 save for unit art");
 
   // 7. Token looks and place (designer 2026-12-26, later): Original draws no pictures; each look 1-4 puts pictures
-  //    on the Strength pieces and the Alerts; the bottom row and the middle look different. PC and phone.
+  //    on the Strength pieces; the animated Alerts (2026-12-27) each show on every ready Alert; the bottom row and the middle look different. PC and phone.
   if (existsSync(`${out}/alert-save.json`)) {
     const seen = {};
+    const ALERT_OF = { original: "original", 1: "pillar", 2: "sign", 3: "core", 4: "countdown" };
     const runs = [["original", "bottom"], ["1", "bottom"], ["2", "bottom"], ["3", "bottom"], ["4", "bottom"], ["original", "middle"], ["2", "middle"]];
     for (const [look, place] of runs) {
       for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
-        const f = { tokenPlace: place, boostLook: look, shieldLook: look, damageLook: look, alertLook: look, unitArt: look === "original" ? "none" : "painted" };
+        const f = { tokenPlace: place, boostLook: look, shieldLook: look, damageLook: look, alertLook: ALERT_OF[look], unitArt: look === "original" ? "none" : "painted" };
         const pg = await open(browser, url, w, h, JSON.stringify(f));
         watch(pg);
         await paste(pg, `${out}/alert-save.json`);
         await pg.waitForTimeout(700);
         const tokens = Number(await pg.locator(".field").getAttribute("data-token-pics"));
-        const alerts = Number(await pg.locator(".field").getAttribute("data-alert-pics"));
+        const alerts = Number(await pg.locator(".field").getAttribute("data-alert-lights"));
         const pic = (await pg.locator(".field canvas:not(.phase-sky)").screenshot()).toString("base64");
         await pg.screenshot({ path: `${out}/ui-tokens-${look}-${place}${name}.png` });
         await pg.close();

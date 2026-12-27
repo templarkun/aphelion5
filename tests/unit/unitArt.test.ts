@@ -57,7 +57,7 @@ describe("unit art test batch", () => {
 // Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
 describe("token looks and place", () => {
   it("offers Original plus four pictures for each token, Original the default; the bottom row by default", () => {
-    for (const k of ["boostLook", "shieldLook", "damageLook", "alertLook"] as const) {
+    for (const k of ["boostLook", "shieldLook", "damageLook"] as const) {
       const row = FEATURE_ROWS.find((r) => r.key === k)!;
       expect(row.list.map((x) => x.id)).toEqual(["original", "1", "2", "3", "4"]);
       expect(features()[k]).toBe("original");
@@ -66,11 +66,11 @@ describe("token looks and place", () => {
   });
 
   it("has every picture, and none for Original", () => {
-    const keys = ["alert", "boost", "damage", "shield"].flatMap((k) => [1, 2, 3, 4].map((i) => `${k}_${i}`));
+    const keys = ["boost", "damage", "shield"].flatMap((k) => [1, 2, 3, 4].map((i) => `${k}_${i}`));
     expect(tokenArtKeys()).toEqual(keys);
     for (const k of keys) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
     expect(tokenArtUrl("shield", "original")).toBeUndefined();
-    expect(tokenArtUrl("alert", "4")).toBeTruthy();
+    expect(tokenArtUrl("damage", "4")).toBeTruthy();
   });
 
   it("keeps the bottom row to five pieces: a kind with several becomes one numbered piece, biggest first", () => {

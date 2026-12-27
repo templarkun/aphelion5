@@ -15,7 +15,8 @@ import { PageShell } from "./PageShell.js";
 import { playEndBurst } from "../endBurstFx.js";
 import { battleNow, warmBattle } from "../battle/stage.js";
 import { endSplash } from "../battle/endBurst.js";
-import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, isAura, paintAura } from "../auras.js";
+import { ALERT_REACH, isAlertLight, paintAlert } from "../alertLights.js";
+import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura, paintAura } from "../auras.js";
 import { buttonGl } from "../endButtonGl.js";
 import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
@@ -406,10 +407,10 @@ function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
-const TOKEN_KIND: Partial<Record<keyof Features, TokenKind>> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
+const TOKEN_KIND: Partial<Record<keyof Features, TokenKind | "alert">> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
 
 /** Today's drawing of a token, sketched: amber cell, cyan hexagon, red burst, warning triangle. */
-function TokenSketch({ kind, x, y, r }: { kind: TokenKind; x: number; y: number; r: number }) {
+function TokenSketch({ kind, x, y, r }: { kind: TokenKind | "alert"; x: number; y: number; r: number }) {
   const pts = (n: number, rr: (i: number) => number, a0: number) =>
     Array.from({ length: n }, (_, i) => {
       const a = a0 + (i * 2 * Math.PI) / n;
@@ -422,13 +423,13 @@ function TokenSketch({ kind, x, y, r }: { kind: TokenKind; x: number; y: number;
 }
 
 /** A token look (test batch): the picture big on a tile, or today's drawing sketched. */
-function TokenPreview({ kind, id, corners }: { kind: TokenKind; id: string; corners: Corner }) {
-  const url = tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
+function TokenPreview({ kind, id, corners }: { kind: TokenKind | "alert"; id: string; corners: Corner }) {
+  const url = kind === "alert" ? undefined : tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
   const tile = kind === "damage" || kind === "alert" ? "fp-tile fp-sentinel-tile" : "fp-tile fp-art-tile";
   return (
     <g>
       <path d={hexPath(C, C, R + 8, corners)} className={tile} />
-      {url ? <image href={url} x={C - 30} y={C - 30} width={60} height={60} /> : <TokenSketch kind={kind} x={C} y={C} r={20} />}
+      {url ? <image href={url} x={C - 30} y={C - 30} width={60} height={60} /> : <TokenSketch kind={kind} x={C} y={kind === "alert" ? C + 40 : C} r={kind === "alert" ? 11 : 20} />}
     </g>
   );
 }
@@ -632,13 +633,17 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
     const gl = buttonGl();
     return gl && { paint: (t) => (gl.lost ? undefined : (gl.draw({ look: id as EndButton, d: 60, t, fade: 1, go: 0, walls: { left: 0, top: 0, right: 1, bottom: 1 } }), { pic: gl.canvas, share: 1.45 })) };
   }
-  const look = k === "barrier" ? (id === "shield" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
-  if (!look || !isAura(look) || !paintAura(look, 64, 4, 0)) return undefined;
+  if (k === "alertLook") {
+    if (!isAlertLight(id) || !paintAlert(id, 64, 4)) return undefined;
+    return { tile: "#d9575c", paint: (t, side) => { const pic = paintAlert(id, side, t); return pic && { pic, share: ALERT_REACH / AURA_REACH }; } };
+  }
+  const look = k === "barrier" ? (id !== "original" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
+  if (!look || !isAura(look) || !paintAura(look, 64, 4)) return undefined;
   const [colour, veil, tile] = k === "barrier" ? [BARRIER_LIGHT, VEIL.barrier, "#d9575c"] : k === "readySector" ? [SECTOR_LIGHT, VEIL.sector, "#4a6385"] : [0xffb84a, VEIL.ready, "#5b6472"];
   return {
     tile,
     paint: (t, side) => {
-      const pic = paintAura(look, side, t, colour, veil);
+      const pic = paintAura(look, side, t, { colour, veil, calm: id === "light" ? barrierCalm(t % 9) : 0 });
       return pic && { pic, share: 1 };
     },
   };

@@ -38,16 +38,16 @@ import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposu
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
-import { TokenSprites, tokenTexture } from "./tokenArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
 import { unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
-import { drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
+import { AlertLights, isAlertLight } from "./alertLights.js";
+import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf } from "./features.js";
-import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, isAura } from "./auras.js";
+import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { PhaseSky } from "./phaseSky.js";
 import { EdgePartner } from "./overloadPartner.js";
@@ -895,8 +895,8 @@ export function FieldView(p: FieldProps) {
   /** The empty slots under the sectors are hidden while a Gamma kill tilts the board (it draws its own). */
   const hideSlots = useRef(false);
   const slotsRef = useRef<Graphics | undefined>(undefined);
-  // Alert pictures (Feature alertLook, tokenArt.ts), redrawn every frame like the Alert itself.
-  const [alertPics] = useState(() => new TokenSprites());
+  // The animated Alert looks (Feature alertLook), set afresh every frame.
+  const [alertLights] = useState(() => new AlertLights());
   const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; auras: Auras; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
@@ -924,6 +924,8 @@ export function FieldView(p: FieldProps) {
   const dropped = useRef<{ tile: TileId; to: string } | undefined>(undefined);
   /** When each ready Alert was first shown (its token pops in). */
   const alertBorn = useRef(new Map<string, number>());
+  /** When each Barrier formed (the Light shell calms down after it). */
+  const barrierBorn = useRef(new Map<string, number>());
   /**
    * Frame pacing (designer's report 2026-11-22: lag, and an iPad hot while nothing moves). The Field
    * used to draw itself 60 times a second all the time. Now: full speed while something moves (an
@@ -975,10 +977,6 @@ export function FieldView(p: FieldProps) {
       glow.eventMode = "none";
       const lights = new Glows();
       const auras = new Auras();
-      // Alert pictures (Feature alertLook) above the Barriers' fields, in the same layer.
-      auras.layer.sortableChildren = true;
-      alertPics.layer.zIndex = 10;
-      auras.layer.addChild(alertPics.layer);
       const fx = new Container();
       fx.eventMode = "none";
       const dl = new Container();
@@ -995,7 +993,7 @@ export function FieldView(p: FieldProps) {
       // The mission celebrations draw on top of everything, in screen pixels (designer 2026-11-20).
       const celebrate = new Container();
       celebrate.eventMode = "none";
-      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, auras.layer, glow, fx, dl, celebrate);
+      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, auras.layer, glow, alertLights.layer, fx, dl, celebrate);
       lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
       layers.current = { under, root, aura, edge, glow, lights, auras, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
@@ -1463,7 +1461,7 @@ export function FieldView(p: FieldProps) {
   function zoomBoard(z: number, x: number, y: number): void {
     const L = layers.current;
     if (!L) return;
-    for (const c of [L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.fx]) {
+    for (const c of [L.root, L.aura, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx]) {
       c.scale.set(z);
       c.position.set(x, y);
     }
@@ -2862,19 +2860,26 @@ export function FieldView(p: FieldProps) {
     au.clear();
     L.lights.begin();
     L.auras.begin();
-    alertPics.begin();
+    alertLights.begin();
     // Something on the Field that changes over time (a breathing glow, a pulsing Alert): see pace below.
     let ambient = false;
     const st = props.current.state;
+    const barriersNow = new Set<string>();
     for (const [k, n] of nodes.current) {
       if (sectorState(st, k) !== "occupied") continue;
       const top = topTileId(st, k);
       if (!top || !tile(st, top).tokens.barrier) continue;
       const v = looks.get(k);
       ambient = true;
-      if (features().barrier === "shield") L.auras.put("barrier", n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size * (v?.scale ?? 1), stillRef.current ? 4 : now / 1000, { alpha: v?.alpha ?? 1, colour: BARRIER_LIGHT, seed: Math.round(n.cx * 7 + n.cy * 13), veil: VEIL.barrier });
+      barriersNow.add(top);
+      if (player.current.busy ? !barrierBorn.current.has(top) || barrierBorn.current.get(top)! > now - 400 : !barrierBorn.current.has(top)) barrierBorn.current.set(top, now);
+      const look = features().barrier;
+      // Light shell: as strong as the Energy shell when it forms, then it calms down (designer 2026-12-27).
+      const calm = look !== "light" ? 0 : stillRef.current ? 1 : barrierCalm((now - barrierBorn.current.get(top)!) / 1000);
+      if (look !== "original") L.auras.put("barrier", n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size * (v?.scale ?? 1), stillRef.current ? 4 : now / 1000, { alpha: v?.alpha ?? 1, colour: BARRIER_LIGHT, seed: Math.round(n.cx * 7 + n.cy * 13), veil: VEIL.barrier, calm });
       else drawBarrier(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, v?.alpha ?? 1, v?.scale ?? 1);
     }
+    for (const id of barrierBorn.current.keys()) if (!barriersNow.has(id)) barrierBorn.current.delete(id);
     // Ready Alerts: a token at the bottom corner and a pulsing rim (alertFx.ts).
     const seenNow = new Set<string>();
     for (const [k, n] of nodes.current) {
@@ -2890,14 +2895,13 @@ export function FieldView(p: FieldProps) {
       if (born > now) continue; // placed by an animation still playing: shown when it ends
       const v = looks.get(k);
       ambient = true;
-      const pic = tokenTexture("alert", features().alertLook);
-      const at = drawAlert(au, n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), size, stillRef.current ? 0 : now, born, v?.alpha ?? 1, v?.scale ?? 1, tk.wreck, !!pic);
-      // A Wreck's Alert is dimmer, as the drawn triangle's darker yellow.
-      if (pic && at.r > 0) alertPics.put(pic, at.x, at.y - at.r * 0.15, at.r * 3.2, v?.alpha ?? 1, tk.wreck ? 0xa08a60 : 0xffffff);
+      const [x, y, still, alpha, look] = [n.cx + (v?.dx ?? 0), n.cy + (v?.dy ?? 0), stillRef.current, v?.alpha ?? 1, features().alertLook];
+      if (isAlertLight(look)) alertLights.put(look, x, y, size * (v?.scale ?? 1), still ? 4 : now / 1000, { alpha, seed: Math.round(n.cx * 7 + n.cy * 13), pop: alertPop(still ? 0 : now, born), wreck: tk.wreck });
+      else drawAlert(au, x, y, size, still ? 0 : now, born, alpha, v?.scale ?? 1, tk.wreck);
     }
-    alertPics.end();
+    alertLights.end();
     const hostEl = host.current;
-    if (hostEl && hostEl.dataset.alertPics !== String(alertPics.shown)) hostEl.dataset.alertPics = String(alertPics.shown);
+    if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
     for (const id of alertBorn.current.keys()) if (!seenNow.has(id)) alertBorn.current.delete(id);
     // Energy waiting on a Flare: a border of energy sparks round each token (designer 2026-11-16).
     for (const [k, n] of nodes.current) {
@@ -3007,7 +3011,7 @@ export function FieldView(p: FieldProps) {
     const v = lean.current;
     const el = host.current;
     if (!a || !L || !v || !el || !ready.current) return;
-    const own = [L.under, L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.fx, L.drag];
+    const own = [L.under, L.root, L.aura, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx, L.drag];
     if (isFlat()) {
       if (v.mesh) {
         // Back in their order among the edge's layers.
@@ -3015,7 +3019,7 @@ export function FieldView(p: FieldProps) {
         v.mesh.destroy();
         v.target?.destroy(true);
         v.mesh = v.target = undefined;
-        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.auras.layer, L.glow, L.fx, L.drag, L.celebrate);
+        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx, L.drag, L.celebrate);
       }
       el.setAttribute("data-tilt", "0");
       return;
