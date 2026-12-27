@@ -2699,6 +2699,9 @@ then: G_20 a ring like a crosshair with four prongs round an inner sphere with o
 then: P_15 a tall, calm, ivory alien automaton on three slender legs with a halo of five fins and one blue eye: no hair,
       no filaments, no weapons, not insect-like.
 then: the Energy Gyros G_02-G_09 still keep today's tile (their pictures later, from G_01's design).
+given: any style, a Flare with a picture (F_01, F_24, and any Flare drawn later)
+then: its picture sits in the middle of the tile (Flares have no Level badge); other units' pictures sit a little low,
+      clear of the Level badge, as before.
 note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch5.md. The old
       P_15 pictures are kept in art/units-old/ (not in the game) for comparison.
 

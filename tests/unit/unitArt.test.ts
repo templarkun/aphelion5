@@ -39,6 +39,17 @@ describe("unit art test batch", () => {
     expect(b.clip).toBe(false);
   });
 
+  it("every Flare picture sits in the middle of the tile (no Level badge), in every style", () => {
+    for (const s of ["insignia", "painted", "insignia2", "painted2"] as const) {
+      for (const id of ["F_01", "F_24", "F_99"]) {
+        const b = unitArtBox(50, s, id);
+        expect(b.dx).toBe(0);
+        expect(b.dy).toBe(0);
+      }
+    }
+    expect(unitArtBox(50, "painted", "S_08").dy).toBeGreaterThan(0);
+  });
+
   it("Insignia 2 and Painted 2 cover the whole plate and are cut to it", () => {
     for (const s of ["insignia2", "painted2"] as const) {
       const c = unitArtBox(50, s);
