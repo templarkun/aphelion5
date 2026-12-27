@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: 5f7f357
-date: 2026-12-26
-result: every group passed on the first run (groups run two at a time) (npm run check: 703 tests passing)
+commit: 7d37d8f
+date: 2026-12-27
+result: every group passed on the first run (groups run two at a time) (npm run check: 718 tests passing)
