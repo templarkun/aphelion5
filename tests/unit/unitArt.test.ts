@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
 import { unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
+import { TOKEN_LIGHTS, isTokenLight } from "../../src/web/tokenLights.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
 const STYLES = ["miniature", "insignia", "painted", "insignia2", "painted2"] as const;
@@ -56,10 +57,11 @@ describe("unit art test batch", () => {
 
 // Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
 describe("token looks and place", () => {
-  it("offers Original plus four pictures for each token, Original the default; the bottom row by default", () => {
+  it("offers Original, six animated tokens and four pictures for each token, Original the default; the bottom row by default", () => {
     for (const k of ["boostLook", "shieldLook", "damageLook"] as const) {
       const row = FEATURE_ROWS.find((r) => r.key === k)!;
-      expect(row.list.map((x) => x.id)).toEqual(["original", "1", "2", "3", "4"]);
+      expect(row.list.map((x) => x.id)).toEqual(["original", ...TOKEN_LIGHTS[k.slice(0, -4) as keyof typeof TOKEN_LIGHTS], "1", "2", "3", "4"]);
+      expect(TOKEN_LIGHTS[k.slice(0, -4) as keyof typeof TOKEN_LIGHTS].every(isTokenLight)).toBe(true);
       expect(features()[k]).toBe("original");
     }
     expect(features().tokenPlace).toBe("bottom");

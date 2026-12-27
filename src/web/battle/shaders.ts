@@ -41,6 +41,8 @@ export const K = {
   body: 14,
   /** Light rising from the ground. p0: how fast it streams, p1: its top 0..1. */
   pillar: 15,
+  /** Fine pale dust pressed out evenly from under a sector's whole edge. p0: how far it has come (tile sizes), p1: how thin, p2: how round the tile's corners are, p3: the tile's radius in the patch. */
+  skirt: 16,
 } as const;
 
 export const BIT_VS = `layout(location=0) in vec2 corner; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1; layout(location=3) in vec4 i2; layout(location=4) in vec4 i3;
@@ -54,6 +56,9 @@ export const BIT_FS = `in vec2 v; flat in vec2 H; flat in float seed,t; flat in 
 vec4 N(vec2 q){ return texture(tN,q); }
 vec2 turn(vec2 q,float a){ float c=cos(a),s=sin(a); return vec2(c*q.x-s*q.y,s*q.x+c*q.y); }
 float hexd(vec2 q){ q=abs(q); return max(q.x,q.x*.5+q.y*.8660254); }
+// A tile's edge with its corners rounded (as edge() in auras.ts), in tile sizes.
+float redge(vec2 q,float uCorner){ float R=uCorner*.78; q=abs(q); if(R<.01) return hexd(q)-.7794; float a=.7794-R; vec2 k=vec2(-.5,.8660254); vec2 p=q.yx; k=vec2(-.8660254,.5); p-=2.*min(dot(k,p),0.)*k; p-=vec2(clamp(p.x,-.57735*a,.57735*a),a); return length(p)*sign(p.y)-R; }
+
 // Glowing by heat: dark red, the colour itself, white.
 vec3 hot(float h,vec3 c){ h=max(h,0.); return pow(max(c,vec3(.001)),vec3(1.9*(1.-min(h,1.))+.45))*h*(1.+3.*h*h); }
 vec3 hash3(vec2 q){ vec3 a=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973)); a+=dot(a,a.yxz+33.33); return fract((a.xxy+a.yzz)*a.zyx); }
@@ -96,6 +101,7 @@ void main(){
   else if(kind==13){ float x=(d-p.x)/p.y; float a=atan(v.y,v.x)/TAU*p.z+p.w; float s=fract(a); float id=mod(floor(a),p.z); float g=smoothstep(0.,.06,s)*smoothstep(.80,.72,s); float n=.55+.9*N(vec2(a*.13,d*2.+T*.2)).g; float f=exp(-x*x*3.)*g*n+exp(-x*x*22.)*g*.9; float comet=.35+.65*s; r=vec4(c*f*comet*1.5+vec3(1.)*exp(-x*x*30.)*g*comet*.7,f*.25*col.a); }
   else if(kind==14){ float u=(v.x+1.)*.5; float w=mix(1.,smoothstep(1.,1.-.5*p.x,u),step(.5,u)); float y=v.y/max(w,.02); float al=smoothstep(1.,.86,abs(y))*smoothstep(0.,.03,u)*step(.02,w); float nz=sqrt(max(0.,1.-y*y)); float l=.16+.75*max(0.,nz*.7-y*.6)+pow(max(0.,nz*.8-y*.55),14.)*1.2; float seam=1.-.45*exp(-pow((u-.36)*40.,2.))-.45*exp(-pow((u-.62)*40.,2.)); r=vec4((c*l*seam+hot(p.y*smoothstep(.42,0.,u),vec3(1.,.5,.14)))*al,al); }
   else if(kind==15){ float y=(1.-v.y)*.5; vec2 q=vec2(v.x*.32+seed,y*H.y/H.x*-.22+T*p.x); float n=N(q*vec2(1.,.35)).g*.6+N(q*vec2(2.6,.5)).r*.4; float wv=exp(-v.x*v.x*4.2); float f=wv*smoothstep(p.y,p.y*.35,y)*smoothstep(0.,.06,y); float st=smoothstep(.42,.74,n); r=vec4(c*f*(.35+1.7*st)+vec3(1.)*f*exp(-v.x*v.x*50.)*.5,f*.12*col.a); }
+  else if(kind==16){ float h=redge(v/p.w*.9,p.z); vec2 dir=v/max(d,.001); float n=N(dir*.10+vec2(seed*.31,t*.03)).r; float grain=N(v*1.6-dir*p.x*.5+seed).b; float w=p.x*(.86+.30*(n-.5)); float x=h/max(w,.001); float al=smoothstep(-.012,.012,h)*(1.-smoothstep(.15,1.,x))*(.62+.55*x*step(x,1.)); al*=1.-p.y*(.35+.8*grain); al=clamp(al,0.,1.)*col.a*lim; float rim=exp(-abs(h)*(h>0.?20.:34.))*pow(1.-p.y,5.)*.5; r=vec4(c*(.92+.14*grain)*al+c*rim,al); }
   o=r; }`;
 
 export const SLAB_VS = `layout(location=0) in vec3 pos; layout(location=1) in vec3 nrm; layout(location=2) in vec4 ex; uniform vec2 page; uniform vec4 at[18],qt[18]; uniform vec2 ho[18]; uniform float S; uniform vec2 mid; uniform vec2 lean; out vec3 W,Nn; out vec2 U; out float E; flat out int M; flat out vec2 hv;

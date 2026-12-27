@@ -42,12 +42,15 @@
  */
 
 import type { AlertLight } from "./alertLights.js";
+import type { LevelLight, TokenLight } from "./tokenLights.js";
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
 export type Depth = "original" | "stack" | "stackFine" | "stackHint" | "glass";
-export type ReadyUnit = "original" | "embers" | "heartbeat" | "gather" | "current" | "arcs" | "scan" | "brackets" | "thrusters" | "plasma" | "cells" | "charge" | "phase" | "mist" | "cutter";
-export type ReadySector = "fill" | "inner" | "converge" | "drift" | "core" | "pond" | "lattice" | "vortex" | "aurora" | "warp" | "nebula" | "well" | "circuit" | "pools" | "landing";
+export type ReadyUnit = "heartbeat" | "arcs" | "brackets" | "thrusters" | "plasma" | "cells" | "charge" | "phase" | "mist" | "cutter" | "shutters" | "coil" | "stardust" | "liquid" | "lift";
+export type ReadySector = "inner" | "converge" | "drift" | "core" | "pond" | "lattice" | "vortex" | "aurora" | "nebula" | "well" | "circuit" | "pools" | "landing" | "caustics" | "iris";
 export type BarrierLook = "shield" | "light" | "original";
+/** The Unit level badge. */
+export type LevelLook = "original" | LevelLight;
 export type AlertLook = "original" | AlertLight;
 export type Ready = ReadyUnit | ReadySector;
 export type Counts = "shown" | "hidden";
@@ -65,7 +68,7 @@ export type Tilt = "flat" | "slight" | "medium" | "strong";
 export type UnitInfoMode = "right" | "slow" | "shift";
 export type UnitArt = "none" | "miniature" | "insignia" | "painted" | "insignia2" | "painted2";
 /** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
-export type TokenLook = "original" | "1" | "2" | "3" | "4";
+export type TokenLook = "original" | "1" | "2" | "3" | "4" | TokenLight;
 export type TokenPlace = "bottom" | "middle";
 
 export interface Features {
@@ -87,6 +90,7 @@ export interface Features {
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   unitArt: UnitArt;
+  levelLook: LevelLook;
   tokenPlace: TokenPlace;
   shieldLook: TokenLook;
   boostLook: TokenLook;
@@ -146,14 +150,11 @@ export const DEPTHS: { id: Depth; label: string; note: string }[] = [
 // (Thrusters ... Cutter) drawn by a shader (auras.ts); of the sectors' looks Tide, Haze, Beacon and Glitter edge, four new.
 // Round 30 (designer 2026-11-22): Comet, Fountain, Glitter edge and Fireflies removed; Helix, Radar, Field
 // lines and Constellation added.
+// Designer 2026-12-27 (later): Original, Embers, Gather, Current and Scan removed, five new ones (Shutters ... Raised
+// frame); Lock-on is the default (the designer's own choice).
 export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
-  { id: "original", label: "Original", note: "hairline edge breathing" },
-  { id: "embers", label: "Embers", note: "tiny sparks rise from the edge and fade" },
   { id: "heartbeat", label: "Heartbeat", note: "the edge beats twice, then rests" },
-  { id: "gather", label: "Gather", note: "specks of light are drawn in to the edge, which flares" },
-  { id: "current", label: "Current", note: "fine particles flow round the edge like a current" },
   { id: "arcs", label: "Arcs", note: "small sparks of electricity jump along the edge now and then" },
-  { id: "scan", label: "Scan", note: "a thin line of light sweeps slowly down the tile, shedding a few motes" },
   { id: "brackets", label: "Lock-on", note: "six corner marks breathe in and out, like a target held" },
   { id: "thrusters", label: "Thrusters", note: "small ion jets idle under the lower edges" },
   { id: "plasma", label: "Plasma edge", note: "two fine threads of plasma stir along the edge" },
@@ -162,11 +163,16 @@ export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
   { id: "phase", label: "Phase shift", note: "the edge drifts apart into two faint ghosts and comes together again" },
   { id: "mist", label: "Energy mist", note: "a low mist of light lies along the inside of the edge" },
   { id: "cutter", label: "Cutter", note: "a small hot point goes slowly round the edge; the cut cools behind it" },
+  { id: "shutters", label: "Shutters", note: "a short bar of light on each side slides out a little and back" },
+  { id: "coil", label: "Coil", note: "two strands of light wound round the edge turn slowly" },
+  { id: "stardust", label: "Stardust", note: "the finest dust lies along the edge; a slow wave makes it glitter" },
+  { id: "liquid", label: "Liquid light", note: "a thread of molten light on the edge swells and thins as it creeps round" },
+  { id: "lift", label: "Raised frame", note: "a thin frame of light lifts off the card, hovers, and settles again" },
 ];
 
 // Round 30 (designer 2026-11-22): Embers and Light rain removed; Warp and Nebula added.
+// Designer 2026-12-27 (later): Glow breath and Warp removed, Caustics and Iris new; Core is the default.
 export const READY_SECTORS: { id: ReadySector; label: string; note: string }[] = [
-  { id: "fill", label: "Glow breath", note: "the whole plate glows in and out" },
   { id: "inner", label: "Inner glow", note: "a soft light breathes inside the edge" },
   { id: "converge", label: "Draw in", note: "faint rings close in from the edge to the middle" },
   { id: "drift", label: "Dust in light", note: "lit specks drift slowly over the plate" },
@@ -175,12 +181,13 @@ export const READY_SECTORS: { id: ReadySector; label: string; note: string }[] =
   { id: "lattice", label: "Lattice", note: "a faint grid of points on the plate, a wave of light passing over it" },
   { id: "vortex", label: "Vortex", note: "specks swirl slowly in towards the middle" },
   { id: "aurora", label: "Aurora", note: "a soft curtain of light waves gently across the plate" },
-  { id: "warp", label: "Warp", note: "stars stream out from the middle of the plate towards the edge, as if flying through it" },
   { id: "nebula", label: "Nebula", note: "soft clouds of glowing dust churn slowly inside the plate, a few stars in them" },
   { id: "well", label: "Well", note: "faint rings and a few points of light sink slowly into the plate" },
   { id: "circuit", label: "Circuit", note: "fine faint traces; now and then a packet of light runs along one" },
   { id: "pools", label: "Plasma pools", note: "a few soft drops of light melt slowly into each other" },
   { id: "landing", label: "Landing lights", note: "small lights run in from the six corners, one soft wave at a time" },
+  { id: "caustics", label: "Caustics", note: "a slow net of light lies on the plate, as on the floor of a pool" },
+  { id: "iris", label: "Iris", note: "six thin blades over a light in the middle; the opening widens and closes slowly" },
 ];
 
 // The Barrier on a unit (6.4; designer 2026-12-26: "It looks ok, save it just in case. Create an upgrade").
@@ -270,38 +277,81 @@ export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "painted2", label: "Painted 2", note: "cinematic painted concept art on its own muted colour, filling the tile (after the designer's examples)" },
 ];
 
-const looks = (what: string, names: [string, string][]): { id: TokenLook; label: string; note: string }[] => [
-  { id: "original", label: "Original", note: `today's ${what}, drawn by the game` },
-  ...names.map(([label, note], i) => ({ id: String(i + 1) as TokenLook, label, note })),
+// Designer 2026-12-27: six animated tokens of the game's own for each kind (tokenLights.ts), before the four pictures.
+type TokenChoice = { id: TokenLook; label: string; note: string };
+const looks = (what: string, own: [TokenLight, string, string][], pictures: [string, string][]): TokenChoice[] => [
+  { id: "original", label: "Original", note: `the first ${what}, still` },
+  ...own.map(([id, label, note]) => ({ id, label, note })),
+  ...pictures.map(([label, note], i) => ({ id: String(i + 1) as TokenLook, label, note: `picture: ${note}` })),
 ];
-export const SHIELD_LOOKS = looks("cyan deflector", [
-  ["Deflector", "a hexagonal energy bubble over a small emitter"],
-  ["Armour plate", "a curved armour plate with glowing edges"],
-  ["Light ring", "three panels of light forming a ring"],
-  ["Crystal dome", "a faceted crystal barrier dome"],
-]);
-export const BOOST_LOOKS = looks("amber power cells", [
-  ["Chevrons", "three glowing upward chevrons"],
-  ["Power cell", "a power cell with a glowing plus"],
-  ["Energy arrow", "a rising arrow of energy"],
-  ["Starburst", "a starburst core with a plus in its centre"],
-]);
-export const DAMAGE_LOOKS = looks("red burst", [
-  ["Cracked shard", "a cracked metal shard with a glowing fracture"],
-  ["Impact", "an impact burst"],
-  ["Broken plate", "a broken, scorched armour plate"],
-  ["Slashes", "three glowing slash marks"],
-]);
-// Designer 2026-12-27: the four Alert pictures are gone ("I don't like the look. Lighpillar looks okay"); animated
-// looks drawn by a shader instead (alertLights.ts), Light pillar among them.
+export const SHIELD_LOOKS = looks(
+  "cyan deflector",
+  [
+    ["aegis", "Aegis", "a polished shield, one half in light, one in shade"],
+    ["weave", "Hex weave", "cells of light in a frame, brightening one after another"],
+    ["bubble", "Bubble", "a thin film of light in a sphere, its colours drifting"],
+    ["buckler", "Buckler", "a round shield of turned metal; the light on it slowly turns"],
+    ["gate", "Gate", "two armoured plates; light shows between them as they part a little and close"],
+    ["crystal", "Ice crystal", "a kite of ice in four faces, a star of light where they meet"],
+  ],
+  [
+    ["Deflector", "a hexagonal energy bubble over a small emitter"],
+    ["Armour plate", "a curved armour plate with glowing edges"],
+    ["Light ring", "three panels of light forming a ring"],
+    ["Crystal dome", "a faceted crystal barrier dome"],
+  ],
+);
+export const BOOST_LOOKS = looks(
+  "amber power cells",
+  [
+    ["bolt", "Bolt", "a lightning bolt on a dark plate, charge running down it"],
+    ["plasmabead", "Plasma bead", "hot plasma turning over inside a glass bead"],
+    ["gem", "Amber gem", "a cut gem; its facets catch a light that goes slowly round"],
+    ["spearhead", "Spearhead", "a polished arrowhead, its edge alive with energy"],
+    ["turbine", "Turbine", "a machined cog, blades turning slowly round a hot hub"],
+    ["ingot", "Ingot", "a forged plate with two chevrons cut into it; light climbs through them"],
+  ],
+  [
+    ["Chevrons", "three glowing upward chevrons"],
+    ["Power cell", "a power cell with a glowing plus"],
+    ["Energy arrow", "a rising arrow of energy"],
+    ["Starburst", "a starburst core with a plus in its centre"],
+  ],
+);
+export const DAMAGE_LOOKS = looks(
+  "red burst",
+  [
+    ["fissure", "Molten rock", "burnt rock; the heat in its cracks swells and dies down"],
+    ["breachhole", "Shot through", "a red plate with a hole blown in it, the torn rim still hot"],
+    ["shard", "Red shard", "a splinter of red glass, each face with its own light"],
+    ["leak", "Leak", "a heavy drop of red coolant that quivers a little"],
+    ["burr", "Burr", "a red-hot spiked star turning slowly"],
+    ["torn", "Torn plate", "a plate ripped in two, the metal glowing between the halves"],
+  ],
+  [
+    ["Cracked shard", "a cracked metal shard with a glowing fracture"],
+    ["Impact", "an impact burst"],
+    ["Broken plate", "a broken, scorched armour plate"],
+    ["Slashes", "three glowing slash marks"],
+  ],
+);
+// Designer 2026-12-27: the four Alert pictures are gone; animated looks drawn by a shader (alertLights.ts). Later the
+// same day: Reactor core and Fuse kept and made brighter, the other four replaced by new ones.
 export const ALERT_LOOKS: { id: AlertLook; label: string; note: string }[] = [
-  { id: "original", label: "Original", note: "today's warning triangle, the tile's whole edge pulsing" },
-  { id: "pillar", label: "Light pillar", note: "an exclamation mark of light on a dark plate; light climbs through it and motes rise from it" },
-  { id: "sign", label: "Warning sign", note: "a dark glass triangle; light runs round its frame" },
+  { id: "original", label: "Original", note: "the first warning triangle, the tile's whole edge pulsing" },
   { id: "core", label: "Reactor core", note: "a hot core beats twice, then rests; a ring of light runs out from each beat" },
-  { id: "countdown", label: "Countdown", note: "marks light one by one round an exclamation mark, flare together, and start again" },
-  { id: "fuse", label: "Fuse", note: "the card's lower edges smoulder: a glow creeps up both sides from the corner, a few embers drift off" },
-  { id: "chevrons", label: "Rising chevrons", note: "three marks light one after another, pointing up into the card" },
+  { id: "fuse", label: "Fuse", note: "the card's lower edges burn: a glow creeps up both sides from the corner, embers fly off" },
+  { id: "overcharge", label: "Overcharge", note: "lightning in a glass ball; it leaps out along the card's edges" },
+  { id: "eclipse", label: "Eclipse", note: "a black disc in front of a blazing corona, a bead of light running round it" },
+  { id: "detonator", label: "Detonator", note: "three claws close on a warning mark, lock with a flash, and spring open" },
+  { id: "breach", label: "Breach", note: "molten cracks run up into the card from its corner with every surge" },
+];
+// Designer 2026-12-27: "redesign Unit level badge. This one is ugly ... the sharp edges on the badge do not suit" Pebble tiles.
+export const LEVEL_LOOKS: { id: LevelLook; label: string; note: string }[] = [
+  { id: "pebble", label: "Pebble", note: "a small dark plate in a gold edge, its corners as round as the tile's" },
+  { id: "seal", label: "Seal", note: "a round seal of dark turned metal in a gold ring" },
+  { id: "crest", label: "Crest", note: "set into the tile's top corner, following its edge" },
+  { id: "original", label: "Original", note: "the first badge: a black hexagon with sharp corners" },
 ];
 export const TOKEN_PLACES: { id: TokenPlace; label: string; note: string }[] = [
   { id: "bottom", label: "Bottom row", note: "Strength, Shields and Damage in one row along the bottom of the tile, the picture's middle left clear" },
@@ -313,14 +363,16 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "original", readySector: "fill", barrier: "shield", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none", levelLook: "pebble", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
 const subs = new Set<() => void>();
 
 function load(): Features {
   try {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULT;
-    const v = JSON.parse(raw) as Partial<Features>;
+    const v = JSON.parse(raw) as Partial<Features> & { v?: number };
+    // Light shell became the default Barrier on 2026-12-27; the old default was stored with every other choice.
+    if (!v.v && v.barrier === "shield") delete v.barrier;
     return {
       corners: CORNERS.some((x) => x.id === v.corners) ? v.corners! : DEFAULT.corners,
       depth: DEPTHS.some((x) => x.id === v.depth) ? v.depth! : DEFAULT.depth,
@@ -340,11 +392,12 @@ function load(): Features {
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : DEFAULT.unitArt,
+      levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
       shieldLook: SHIELD_LOOKS.some((x) => x.id === v.shieldLook) ? v.shieldLook! : DEFAULT.shieldLook,
       boostLook: BOOST_LOOKS.some((x) => x.id === v.boostLook) ? v.boostLook! : DEFAULT.boostLook,
       damageLook: DAMAGE_LOOKS.some((x) => x.id === v.damageLook) ? v.damageLook! : DEFAULT.damageLook,
-      alertLook: ALERT_LOOKS.some((x) => x.id === v.alertLook) ? v.alertLook! : (v.alertLook as string) === "2" ? "pillar" : DEFAULT.alertLook,
+      alertLook: ALERT_LOOKS.some((x) => x.id === v.alertLook) ? v.alertLook! : ["2", "pillar", "sign", "countdown", "chevrons"].includes(v.alertLook as string) ? "core" : DEFAULT.alertLook,
     };
   } catch {
     return DEFAULT;
@@ -360,7 +413,7 @@ export function features(): Features {
 export function setFeatures(t: Partial<Features>): void {
   cur = { ...cur, ...t };
   try {
-    localStorage.setItem(KEY, JSON.stringify(cur));
+    localStorage.setItem(KEY, JSON.stringify({ ...cur, v: 2 }));
   } catch {
     // Storage blocked: the choice lasts until the page closes.
   }
@@ -457,10 +510,11 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 
 export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of five styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
+  { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
-  { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces (test batch).", list: BOOST_LOOKS },
-  { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green (test batch).", list: SHIELD_LOOKS },
-  { key: "damageLook", title: "Damage", about: "The look of Damage tokens (test batch).", list: DAMAGE_LOOKS },
+  { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces.", list: BOOST_LOOKS },
+  { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green.", list: SHIELD_LOOKS },
+  { key: "damageLook", title: "Damage", about: "The look of Damage tokens.", list: DAMAGE_LOOKS },
   { key: "alertLook", title: "Alert", about: "The Alert token on a unit's bottom corner, and the light on the card near it.", list: ALERT_LOOKS },
   { key: "corners", title: "Tile corners", about: "How round the hexagons of units and sectors are.", list: CORNERS },
   { key: "plateTexture", title: "Plate texture", about: "What the plates of units and sectors are made of.", list: PLATE_TEXTURES },

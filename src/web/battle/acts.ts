@@ -7,7 +7,7 @@
 
 import type { TokenChange } from "../../engine/events.js";
 import type { Step } from "../anim.js";
-import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, thud, turnAbout, twice } from "./fx.js";
+import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, thud, touchdown, turnAbout, twice } from "./fx.js";
 import { type Actor, type Tag, scene, tag } from "./scene.js";
 import { PATTERNS, type Battle, type Pic, type Quat, type Rgb } from "./stage.js";
 import { steam } from "./units.js";
@@ -82,7 +82,7 @@ export function moveScene(env: BattleEnv, o: MoveOpts): Step {
       const to = env.at(last);
       const from = env.at(o.path[0]!);
       // It leaves dust where it stood.
-      if (t < 0.8) thud(st, from, t, 0.65, o.seed);
+      touchdown(st, from, t, c, 0.55, o.seed);
       if (look) {
         let i = 0;
         let u = t;
@@ -114,9 +114,7 @@ export function moveScene(env: BattleEnv, o: MoveOpts): Step {
       }
       land();
       const b = t - s;
-      thud(st, to, b, o.type === "Mecha" ? 1.35 : 0.9, o.seed + 5);
-      if (o.type === "Mecha") steam(st, to, b, o.seed, 0.55);
-      settle(st, to, b, c);
+      touchdown(st, to, b, c, o.type === "Mecha" ? 1 : 0.75, o.seed + 5);
     },
     { hides: o.actor.here ? [last] : [] },
   );
@@ -138,9 +136,7 @@ export function landScene(env: BattleEnv, o: { sector: string; type: string; act
     (t, look) => {
       const p = env.at(o.sector);
       if (look) o.actor.move(look, 0, 0, 1 + 0.07 * Math.exp(-t * 16));
-      thud(st, p, t, o.type === "Mecha" ? 1.35 : 0.9, o.seed);
-      if (o.type === "Mecha") steam(st, p, t, o.seed, 0.55);
-      settle(st, p, t, lightOf(o.type));
+      touchdown(st, p, t, lightOf(o.type), o.type === "Mecha" ? 1 : 0.75, o.seed);
     },
     { start: () => o.onLand?.() },
   );
@@ -256,8 +252,7 @@ export function swapScene(env: BattleEnv, o: { from: string; to: string; typeA: 
         return;
       }
       for (const x of parts) {
-        thud(st, x.b, t - S, x.type === "Mecha" ? 1.2 : 0.85, o.seed + x.high * 9);
-        settle(st, x.b, t - S, lightOf(x.type));
+        touchdown(st, x.b, t - S, lightOf(x.type), x.type === "Mecha" ? 1 : 0.75, o.seed + x.high * 9);
       }
     },
     { hides: [o.from, o.to] },

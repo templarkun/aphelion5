@@ -22,6 +22,7 @@ import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { unitArtUrl } from "../unitArt.js";
+import { LEVEL_AT, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
 import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
 
@@ -38,14 +39,13 @@ function hexPath(cx: number, cy: number, r: number, corners: Corner): string {
 
 /** Which moving pattern sketches each ready-to-tap look. */
 type Kind = // (the looks of auras.ts are painted by their own shader, LivePreview; these stand in without a graphics card)
-  "breath" | "rise" | "orbit" | "beat" | "inward" | "glow" | "core" | "arcs" | "scan" | "brackets" | "outward" | "chase" | "pond" | "lattice" | "vortex" | "aurora"  | "warp" | "nebula";
+  "breath" | "rise" | "orbit" | "beat" | "inward" | "glow" | "core" | "arcs" | "brackets" | "outward" | "chase" | "pond" | "lattice" | "vortex" | "aurora" | "nebula";
 const READY_KIND: Record<string, Kind> = {
-  original: "breath", embers: "rise", heartbeat: "beat", gather: "inward", current: "orbit", arcs: "arcs",
-  fill: "glow", inner: "glow", converge: "inward", drift: "rise", core: "core",
-  scan: "scan", brackets: "brackets",
-  pond: "pond", lattice: "lattice", vortex: "vortex", aurora: "aurora", warp: "warp", nebula: "nebula",
+  heartbeat: "beat", arcs: "arcs", inner: "glow", converge: "inward", drift: "rise", core: "core",
+  brackets: "brackets",
+  pond: "pond", lattice: "lattice", vortex: "vortex", aurora: "aurora", nebula: "nebula",
   thrusters: "rise", plasma: "arcs", cells: "chase", charge: "beat", phase: "outward", mist: "rise", cutter: "orbit",
-  well: "inward", circuit: "lattice", pools: "glow", landing: "chase",
+  well: "inward", circuit: "lattice", pools: "glow", landing: "chase", shutters: "beat", coil: "orbit", stardust: "rise", liquid: "orbit", lift: "outward", caustics: "nebula", iris: "core",
 };
 /** The six corners of the preview hexagon (pointy top), radius r. */
 const corners6 = (r: number) => [...Array(6).keys()].map((i) => ({ x: C + r * Math.cos((Math.PI / 3) * i - Math.PI / 2), y: C + r * Math.sin((Math.PI / 3) * i - Math.PI / 2) }));
@@ -78,7 +78,6 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
       </g>
     );
   if (kind === "arcs") return <path d={hex} className="fp-arcs" />;
-  if (kind === "scan") return <line x1={C - R * 0.85} x2={C + R * 0.85} y1={C - R * 0.7} y2={C - R * 0.7} className="fp-scanline" />;
   if (kind === "brackets")
     return (
       <g className="fp-ready fp-breath">
@@ -129,15 +128,6 @@ function Dots({ kind, hex }: { kind: string; hex: string }) {
       </g>
     );
   // Round 30: Warp, Nebula.
-  if (kind === "warp")
-    return (
-      <g>
-        {[...Array(12).keys()].map((i) => {
-          const a = (i / 12) * Math.PI * 2 + 0.2;
-          return <line key={i} x1={C + Math.cos(a) * 4} y1={C + Math.sin(a) * 4} x2={C + Math.cos(a) * 12} y2={C + Math.sin(a) * 12} className="fp-warp" style={{ transformOrigin: `${C}px ${C}px`, animationDelay: `${((i * 0.29) % 1.2).toFixed(2)}s` }} />;
-        })}
-      </g>
-    );
   if (kind === "nebula")
     return (
       <g>
@@ -473,6 +463,14 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "levelLook")
+    body = (
+      <g>
+        <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+        <path d={hexPath(C, C - 26, 12, id === "original" ? "original" : corners)} fill="#15161a" stroke="#ffd36b" strokeWidth={2} />
+        <text x={C - 4} y={C - 21} fill="#fff1c2" fontSize={14} fontWeight={900}>3</text>
+      </g>
+    );
   else if (k === "tokenPlace") body = <PlacePreview id={id} corners={corners} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
@@ -636,6 +634,35 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
   if (k === "alertLook") {
     if (!isAlertLight(id) || !paintAlert(id, 64, 4)) return undefined;
     return { tile: "#d9575c", paint: (t, side) => { const pic = paintAlert(id, side, t); return pic && { pic, share: ALERT_REACH / AURA_REACH }; } };
+  }
+  if (k === "levelLook") {
+    if (!isLevelLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // The badge at the top of its tile, a little bigger than on the Field, with a number.
+    const cv = document.createElement("canvas");
+    return {
+      tile: "#5b6f94",
+      paint: (t, side) => {
+        const r = side * 0.105;
+        const y = side / 2 - (side / 2 / AURA_REACH) * 0.9 * 1.0 + r * 0.98;
+        const box = Math.round(r * 2 * TOKEN_REACH);
+        const pic = paintToken(id, box, t, { share: LEVEL_AT.r * 1.15 });
+        const g = cv.getContext("2d");
+        if (!pic || !g) return undefined;
+        cv.width = cv.height = side;
+        g.drawImage(pic, side / 2 - box / 2, y - box / 2);
+        g.font = `900 ${Math.round(r * 1.28)}px system-ui, sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "#fff6e0";
+        g.fillText("3", side / 2, y + r * 0.08);
+        return { pic: cv, share: 1 };
+      },
+    };
+  }
+  if (k === "boostLook" || k === "shieldLook" || k === "damageLook") {
+    if (!isTokenLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // Big enough to see what moves; on the Field they are small.
+    return { tile: k === "damageLook" ? "#d9575c" : "#5b6f94", paint: (t, side) => { const pic = paintToken(id, Math.round(side * 0.5), t); return pic && { pic, share: 0.5 }; } };
   }
   const look = k === "barrier" ? (id !== "original" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
   if (!look || !isAura(look) || !paintAura(look, 64, 4)) return undefined;

@@ -298,6 +298,8 @@ then: every unit with a Level (not Flares) shows a small dark hexagon with the L
 note: CHANGED 2026-11-10 (designer): the badge is bigger (about a fifth of the tile's width
       across, never under 18 px on a phone) with a gold rim, so it reads on every screen
       (T13_R14_04).
+CHANGED (designer 2026-12-27): the badge is a small dark plate in a gold edge with rounded corners; see T14_TOK_06.
+      This black hexagon is the choice Original.
 
 id: T13_R11_02
 title: A ready Alert is a token and a pulsing rim

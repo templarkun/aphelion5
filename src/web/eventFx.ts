@@ -357,6 +357,7 @@ export function dropStep(e: GameEvent & { kind: "dropped" }, env: FxEnv): Step {
  * ground and a soft haze, 1.1 s. It plays by itself on the Field's own clock (`onFrame` gives a callback
  * per drawn frame, and takes it back), so the game never waits for it. Drawn on the fx layer, which keeps
  * the Field at full speed only while it lasts.
+ * Designer 2026-12-27: from all sides alike, a short way only, pale fine grains only, no haze, no ring (as `touchdown` in battle/fx.ts).
  */
 export function landingDust(env: FxEnv, sector: string, onFrame: (f: () => void) => () => void, speed = 1): void {
   const g = new Graphics();
@@ -366,20 +367,18 @@ export function landingDust(env: FxEnv, sector: string, onFrame: (f: () => void)
     return x - Math.floor(x);
   };
   const grains = Array.from({ length: 170 }, (_, i) => {
-    const haze = i >= 125;
     return {
-      haze,
       u: rnd(i, 11),
-      v: haze ? 0.06 + rnd(i, 12) * 0.12 : 0.07 + rnd(i, 12) ** 2 * 0.34,
-      up: rnd(i, 13) * (haze ? 0.08 : 0.06),
-      size: haze ? 0.012 + rnd(i, 14) * 0.012 : 0.0045 + rnd(i, 14) * 0.0055,
+      v: 0.04 + rnd(i, 12) ** 2 * 0.16,
+      up: rnd(i, 13) * 0.02,
+      size: 0.0045 + rnd(i, 14) * 0.0055,
       tone: rnd(i, 15),
       delay: rnd(i, 16) * 0.06,
-      life: haze ? 0.75 + rnd(i, 17) * 0.25 : 0.4 + rnd(i, 17) * 0.45,
+      life: 0.4 + rnd(i, 17) * 0.45,
     };
   });
-  const tones = [0xd8ccb6, 0xbcae97, 0xece2d0, 0xa39782, 0xf6efe2];
-  const MS = 1100 * speed;
+  const tones = [0xf2e6d0, 0xffdcae, 0xfff4e0, 0xffc890, 0xffffff];
+  const MS = 800 * speed;
   const t0 = performance.now();
   env.fx.addChild(g);
   let stop = () => {};
@@ -393,30 +392,19 @@ export function landingDust(env: FxEnv, sector: string, onFrame: (f: () => void)
     const c = env.centre(sector);
     const s = env.size();
     g.clear();
-    // A low ring of dust rolling out along the ground (a flattened ring under the lower half).
-    const rq = Math.min(1, q / 0.7);
-    if (rq < 1) {
-      const R = s * (0.75 + 0.5 * (1 - (1 - rq) ** 2));
-      const fade = (1 - rq) ** 1.5;
-      g.ellipse(c.x, c.y + s * 0.38, R, R * 0.42).stroke({ width: s * 0.07 * (1 - 0.5 * rq), color: 0xd8ccb6, alpha: 0.16 * fade });
-      g.ellipse(c.x, c.y + s * 0.38, R * 0.97, R * 0.4).stroke({ width: Math.max(1, s * 0.015), color: 0xf6efe2, alpha: 0.32 * fade });
-    }
     const rim = hexOutline(c.x, c.y, s * 0.9);
     for (const d of grains) {
       const t = (q - d.delay) / d.life;
       if (t <= 0 || t >= 1) continue;
       const at = alongOutline(rim, d.u);
-      // Mostly from the lower edges: the weight comes down there.
-      const low = (at.y - c.y) / (s * 0.9);
-      if (low < -0.35 && !d.haze) continue;
       const nx = (at.x - c.x) / (s * 0.9);
       const ny = (at.y - c.y) / (s * 0.9);
-      const slow = 1 - Math.exp(-t * (d.haze ? 3 : 6));
+      const slow = 1 - Math.exp(-t * 6);
       const out = s * d.v * slow;
       const x = at.x + nx * out;
       const y = at.y + ny * out * 0.8 - s * d.up * slow;
-      const fade = d.haze ? Math.sin(Math.PI * t) * 0.3 : (1 - t) ** 1.2 * (t < 0.05 ? t / 0.05 : 1) * 0.9;
-      g.circle(x, y, Math.max(0.8, s * d.size * (d.haze ? 1 + 1.6 * t : 1))).fill({ color: tones[Math.floor(d.tone * tones.length)]!, alpha: fade });
+      const fade = (1 - t) ** 1.4 * (t < 0.05 ? t / 0.05 : 1) * 0.9;
+      g.circle(x, y, Math.max(0.8, s * d.size)).fill({ color: tones[Math.floor(d.tone * tones.length)]!, alpha: fade });
     }
   };
   stop = onFrame(draw);

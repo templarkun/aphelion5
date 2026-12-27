@@ -42,6 +42,7 @@ import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } 
 import { unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
+import { isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
@@ -542,46 +543,14 @@ function hash3(a: number, b: number, c: number): number {
 }
 
 /**
- * Units and sectors ready to be tapped. "Original" is the hairline amber edge that slowly brightens and
- * fades (designer 2026-11-08); the others are features to choose from in the Menu (2026-11-20, the
- * second set 2026-11-21). Everything is worked out from the time alone, so each sector keeps in step.
+ * Units and sectors ready to be tapped: the looks drawn with lines and dots (the others: auras.ts), chosen in
+ * the Menu (Features). Everything is worked out from the time alone, so each sector keeps in step.
  */
 function drawReady(g: Graphics, cx: number, cy: number, size: number, now: number, unit: boolean): void {
   const how = unit ? features().readyUnit : features().readySector;
   const r = size * 0.9;
   const edge = hexPoints(cx, cy, r);
   const seed = Math.round(cx * 7 + cy * 13);
-  if (how === "original") {
-    const k = breath(now, 2600);
-    g.poly(hexPoints(cx, cy, size * 0.86)).stroke({ width: 1.5, color: 0xffe2a0, alpha: (0.35 + 0.6 * k) * 0.9 });
-    g.poly(edge).stroke({ width: 1.5, color: READY, alpha: 0.35 + 0.6 * k });
-    return;
-  }
-  if (how === "fill") {
-    // The whole tile breathes a warm light, its edge with it.
-    const k = breath(now, 2800);
-    g.poly(edge).fill({ color: 0xffd27a, alpha: 0.05 + 0.2 * k });
-    g.poly(edge).stroke({ width: 2, color: READY, alpha: 0.4 + 0.5 * k });
-    return;
-  }
-  if (how === "embers") {
-    // Tiny sparks leave the edge one after another, rise a little and fade.
-    const k = breath(now, 3000);
-    g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.3 + 0.3 * k });
-    for (let i = 0; i < 12; i++) {
-      const period = 1700 + hash3(seed, i, 1) * 900;
-      const t0 = now / period + hash3(seed, i, 2);
-      const cycle = Math.floor(t0);
-      const t = t0 - cycle;
-      const at = alongOutline(edge, hash3(seed, i, cycle));
-      const ox = (at.x - cx) / r;
-      const x = at.x + ox * size * 0.06 * t + Math.sin(t * 6 + i) * size * 0.015;
-      const y = at.y - size * 0.32 * t;
-      const a = Math.sin(Math.PI * Math.min(1, t * 1.4)) * (1 - t);
-      g.circle(x, y, size * (0.009 + 0.008 * hash3(seed, i, 3)) * (1 - 0.5 * t)).fill({ color: t < 0.3 ? 0xfff1c9 : READY, alpha: 0.9 * a });
-    }
-    return;
-  }
   if (how === "heartbeat") {
     // Two quick beats, then a rest.
     const t = (now % 1800) / 1800;
@@ -606,37 +575,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     for (let i = 0; i < 3; i++) {
       const t = ((now / 2700 + i / 3) % 1 + 1) % 1;
       g.poly(hexPoints(cx, cy, r * (1 - 0.55 * t))).stroke({ width: 1.2, color: 0xffd27a, alpha: 0.5 * Math.sin(Math.PI * t) * (1 - t) });
-    }
-    return;
-  }
-  if (how === "gather") {
-    // Specks of light come in from a little way out and settle on the edge; the edge flares as they land.
-    const P = 2400;
-    const t = (now % P) / P;
-    const flare = Math.exp(-(((t - 0.72) / 0.09) ** 2));
-    g.poly(edge).stroke({ width: 1.2 + 1.2 * flare, color: READY, alpha: 0.3 + 0.6 * flare });
-    for (let i = 0; i < 18; i++) {
-      const at = alongOutline(edge, hash3(seed, i, 11));
-      const ox = (at.x - cx) / r;
-      const oy = (at.y - cy) / r;
-      const st = 0.05 + 0.25 * hash3(seed, i, 12);
-      const f = Math.max(0, Math.min(1, (t - st) / (0.7 - st)));
-      if (f <= 0 || t > 0.78) continue;
-      const d = size * 0.28 * (1 - f) ** 1.6;
-      g.circle(at.x + ox * d, at.y + oy * d, size * 0.009).fill({ color: f > 0.8 ? 0xfff6dd : READY, alpha: 0.85 * Math.min(1, f * 3) });
-    }
-    return;
-  }
-  if (how === "current") {
-    // Fine particles flow round the edge in one direction, thicker where the current runs strong.
-    g.poly(edge).stroke({ width: 0.9, color: READY, alpha: 0.28 });
-    for (let i = 0; i < 48; i++) {
-      const sp = 0.8 + 0.5 * hash3(seed, i, 18);
-      const u = hash3(seed, i, 19) + (now / 5200) * sp;
-      const at = alongOutline(edge, u);
-      const surge = 0.5 + 0.5 * Math.sin((u % 1) * Math.PI * 4 - now / 600);
-      const wob = 1 + 0.025 * Math.sin(now / 300 + i * 1.7);
-      g.circle(cx + (at.x - cx) * wob, cy + (at.y - cy) * wob, size * (0.005 + 0.007 * surge)).fill({ color: surge > 0.85 ? 0xfff1c9 : READY, alpha: 0.2 + 0.65 * surge });
     }
     return;
   }
@@ -691,27 +629,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
     return;
   }
   // Round 28 (designer 2026-11-22): six more of each, kept light (a few dozen dots at most per tile).
-  if (how === "scan") {
-    // A thin line of light sweeps down the tile and fades at its foot; a few motes fall off it.
-    const P = 2600;
-    const t = (now % P) / P;
-    g.poly(edge).stroke({ width: 1.1, color: READY, alpha: 0.32 });
-    if (t < 0.8) {
-      const q = t / 0.8;
-      const y = cy - r + 2 * r * q;
-      const hw = Math.abs(y - cy) < r * 0.5 ? r * 0.866 : r * 0.866 * (r - Math.abs(y - cy)) / (r * 0.5);
-      const a = Math.sin(Math.PI * q);
-      g.moveTo(cx - hw, y).lineTo(cx + hw, y).stroke({ width: size * 0.035, color: READY, alpha: 0.18 * a });
-      g.moveTo(cx - hw, y).lineTo(cx + hw, y).stroke({ width: 1.2, color: 0xfff1c9, alpha: 0.85 * a });
-      for (let i = 0; i < 6; i++) {
-        const fx = (hash3(seed, i, 41) * 2 - 1) * hw * 0.9;
-        const lag = 0.04 + 0.12 * hash3(seed, i, 42);
-        const fy = y - size * lag;
-        g.circle(cx + fx, fy, size * 0.008).fill({ color: 0xffe2a0, alpha: 0.6 * a * (1 - lag * 5) });
-      }
-    }
-    return;
-  }
   if (how === "brackets") {
     // Six corner marks breathe in and out together, as a target held in the sights.
     const k = breath(now, 2200);
@@ -776,23 +693,6 @@ function drawReady(g: Graphics, cx: number, cy: number, size: number, now: numbe
       const k = 0.5 + 0.5 * Math.sin(fx * 2 - now / 1600);
       const tw = 0.5 + 0.5 * Math.sin(now / (500 + 300 * hash3(seed, i, 53)) + i);
       g.circle(cx + px, cy + py, size * (0.007 + 0.009 * k)).fill({ color: k > 0.7 ? 0xfff1c9 : 0xffd27a, alpha: (0.15 + 0.45 * k) * tw });
-    }
-    return;
-  }
-  // Round 30 (designer 2026-11-22): Helix, Radar, Field lines, Constellation (units), Warp, Nebula (sectors).
-  if (how === "warp") {
-    // Stars stream out from the middle of the plate towards its edge, faster as they go, as in a jump.
-    g.poly(edge).stroke({ width: 1.2, color: READY, alpha: 0.38 });
-    g.circle(cx, cy, size * 0.08).fill({ color: 0xffd27a, alpha: 0.12 });
-    for (let i = 0; i < 22; i++) {
-      const P = 1300 + 900 * hash3(seed, i, 63);
-      const t = ((now / P + hash3(seed, i, 64)) % 1 + 1) % 1;
-      const ang = hash3(seed, i, 65) * Math.PI * 2;
-      const d = r * 0.78 * t * t + r * 0.04;
-      const d0 = d * (0.75 - 0.25 * t);
-      const ca = Math.cos(ang);
-      const sa = Math.sin(ang);
-      g.moveTo(cx + ca * d0, cy + sa * d0).lineTo(cx + ca * d, cy + sa * d).stroke({ width: 0.8 + 1.2 * t, color: t > 0.6 ? 0xfff6dd : 0xffd27a, alpha: 0.75 * Math.sin(Math.PI * t) });
     }
     return;
   }
@@ -2900,6 +2800,10 @@ export function FieldView(p: FieldProps) {
       else drawAlert(au, x, y, size, still ? 0 : now, born, alpha, v?.scale ?? 1, tk.wreck);
     }
     alertLights.end();
+    // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
+    const F = features();
+    const tokensMove = isLevelLight(F.levelLook) || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
+    if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
     for (const id of alertBorn.current.keys()) if (!seenNow.has(id)) alertBorn.current.delete(id);
@@ -2983,7 +2887,7 @@ export function FieldView(p: FieldProps) {
         L.under.children.length > 0 ||
         (st.phase === "overload" && !still);
       playing.current = player.current.busy || !!d || shook || !!stage?.busy || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
-      const fps = fast ? 0 : ambient && !still ? 30 : 10;
+      const fps = fast ? 0 : still ? 10 : ambient ? 30 : tokensMove ? 20 : 10;
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
     }
@@ -3068,7 +2972,7 @@ export function FieldView(p: FieldProps) {
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
-    // Token pictures drawn (Features boostLook, shieldLook, damageLook), for the browser check.
+    // Token pictures and animated tokens drawn (Features boostLook, shieldLook, damageLook), for the browser check.
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
@@ -3263,7 +3167,7 @@ export function FieldView(p: FieldProps) {
         // A little left of centre, clear of the glyph badge in the upper right corner.
         if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).
-        addUnitMarks(node, str, t.tokens, cx, cy, size);
+        addUnitMarks(node, str, t.tokens, cx, cy, size, hash3(cx, cy, 5));
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).
         let lv: number | undefined;
         try {
@@ -3271,7 +3175,7 @@ export function FieldView(p: FieldProps) {
         } catch {
           lv = undefined;
         }
-        addLevel(node, lv, cx, cy, size);
+        addLevel(node, lv, cx, cy, size, hash3(cx, cy, 6));
         // The unit's glyph badge in the tile's upper right corner (designer 2026-11-10, glyphs.ts).
         addGlyphBadge(node, t.unitId ?? undefined, cx, cy, size);
         // Feature (round 28): the energy an Energy Gyro gives when destroyed (not on a Wreck).

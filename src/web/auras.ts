@@ -4,13 +4,15 @@
  * on 2026-12-26 (designer: "left the old one ... Create an upgrade"; Aura, Ripple, Gyroscope, Helix, Radar,
  * Field lines, Constellation, Tide, Haze, Beacon and Glitter edge replaced). Each is worked out from the
  * hexagon's own outline, with the corners chosen in Features. Looks only.
+ * Designer 2026-12-27 (later): Shutters, Coil, Stardust, Liquid light, Raised frame (units), Caustics and Iris
+ * (sectors) in place of Original, Embers, Gather, Current, Scan, Glow breath and Warp.
  */
 
 import { Container, GlProgram, Mesh, MeshGeometry, Shader, UniformGroup } from "pixi.js";
 import { type Corner, features } from "./features.js";
 
 /** The order in the shader. */
-export const AURAS = ["barrier", "thrusters", "plasma", "cells", "charge", "phase", "mist", "cutter", "well", "circuit", "pools", "landing"] as const;
+export const AURAS = ["barrier", "thrusters", "plasma", "cells", "charge", "phase", "mist", "cutter", "well", "circuit", "pools", "landing", "shutters", "coil", "stardust", "liquid", "lift", "caustics", "iris"] as const;
 export type AuraLook = (typeof AURAS)[number];
 export const isAura = (x: string): x is AuraLook => (AURAS as readonly string[]).includes(x);
 /** The picture reaches this many tile sizes from the middle. */
@@ -27,7 +29,7 @@ export const barrierCalm = (s: number): number => {
 };
 export const VEIL = { barrier: 0.5, ready: 0.45, sector: 0.85 };
 /** How round the shader's hexagon is, so that its corners lie on those of `hexOutline`. (Never call the uniform uRound: PixiJS has its own.) */
-const ROUND: Record<Corner, number> = { original: 0, soft: 0.13, round: 0.28, pebble: 0.5, bevel: 0.3 };
+export const ROUND: Record<Corner, number> = { original: 0, soft: 0.13, round: 0.28, pebble: 0.5, bevel: 0.3 };
 
 /** Shapes and noise for the shaders of the tile lights (alertLights.ts too). Needs the uniforms uSeed and uCorner. */
 export const LIB = `#define TAU 6.2831853
@@ -42,6 +44,8 @@ float edge(vec2 q){ float R=uCorner*.78; q=abs(q); if(R<.01) return hexd(q)-.779
 float rim(float a){ vec2 d=vec2(cos(a),sin(a)); float r=.85; for(int i=0;i<4;i++) r-=edge(d*r); return r; }
 // Small hexagons: xy from the nearest one's middle, zw its number.
 vec4 grid(vec2 q){ vec2 s=vec2(1.,1.7320508); vec4 c=floor(vec4(q,q-vec2(.5,1.))/s.xyxy)+.5; vec4 h=vec4(q-c.xy*s,q-(c.zw+.5)*s); return dot(h.xy,h.xy)<dot(h.zw,h.zw)?vec4(h.xy,c.xy):vec4(h.zw,c.zw+7.5); }
+// Cracks: how far from the line between two cells (0 on it).
+float vor(vec2 q){ vec2 i=floor(q),f=fract(q); float a=9.,b=9.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); float l=length(g+h3(i+g+uSeed).xy*.86-f); if(l<a){ b=a; a=l; } else b=min(b,l); } return b-a; }
 float dots(vec2 q,float r,float share){ vec2 c=floor(q); vec3 h=h3(c+uSeed); vec2 e=fract(q)-.5-(h.xy-.5)*.5; return exp(-dot(e,e)/(r*r*(.4+h.y)))*step(1.-share,h.z); }
 `;
 const FS = `precision highp float; in vec2 vQ; out vec4 finalColor;
@@ -78,8 +82,22 @@ void main(){
     float k=floor(a/TAU*6.+.5); vec2 p=rot(-k*TAU/6.)*q; float h=p.x/.7794,w=p.y; for(int i=0;i<3;i++){ float fi=float(i); float tr=-.26+.26*fi; vec3 z=h3(vec2(mod(k,6.)*2.3+fi,uSeed)); float inner=.50+.25*z.x; float yy=h>inner+.12?tr:h>inner?mix(tr*.55,tr,(h-inner)/.12):tr*.55; float ln=gl(w-yy,.009)*smoothstep(.36,.50,h)*step(h,1.); float s=fract(h*.55+T*(.10+.07*z.y)+z.z); c+=C*ln*.11+mix(C,HOT,.4)*(gl(w-yy,.011)*.62+gl(w-yy,.030)*.16)*exp(-(1.-s)*18.)*smoothstep(.36,.5,h)*step(h,1.); } c+=C*gl(d+.015,.018)*(.26+.10*sin(T*1.3)); c*=smoothstep(.012,-.01,d); }
   else if(m==10){ // Pools: a few soft drops of light melt slowly into each other on the plate.
     float f=0.; for(int i=0;i<5;i++){ float fi=float(i); vec3 z=h3(vec2(fi,uSeed)); vec2 p=vec2(sin(T*(.10+.08*z.x)+z.y*TAU),cos(T*(.12+.07*z.y)+z.z*TAU))*(.30+.26*z.x); vec2 e=q-p; f+=(.012+.012*z.z)/(dot(e,e)+.020); } float n=fbm(q*2.4+vec2(T*.06,-T*.05)+uSeed); c+=C*smoothstep(.55,1.25,f)*(.10+.13*n)+mix(C,HOT,.2)*gl(f-.84,.10)*.17+C*gl(d+.016,.018)*(.24+.08*sin(T*1.2)); c*=smoothstep(.015,-.01,d); }
-  else { // Landing lights: small lights run in from the six corners, one soft wave at a time.
+  else if(m==11){ // Landing lights: small lights run in from the six corners, one soft wave at a time.
     float ph=fract(T/3.6); for(int i=0;i<6;i++){ float an=float(i)*TAU/6.-1.5708; vec2 u=vec2(cos(an),sin(an)); float x=dot(q,u),y=dot(q,vec2(-u.y,u.x)); if(x<.1) continue; for(int j=0;j<4;j++){ float fj=float(j); float s=ph-.10*fj-.04; float k=.13+.60*smoothstep(0.,.09,s)*exp(-max(s,0.)*5.5); vec2 e=vec2(x-.70+.115*fj,y); float dd=dot(e,e); c+=k*(mix(C,HOT,.6)*exp(-dd*2600.)*.9+C*exp(-dd*420.)*.30); } } c+=C*gl(d+.012,.016)*.26; c*=smoothstep(.012,-.01,d); }
+  else if(m==12){ // Shutters: a short bar on each side slides out a little and back, light behind it.
+    float k=floor(a/TAU*6.+.5); vec2 p=rot(-k*TAU/6.)*q; float o=.5-.5*cos(T*TAU/3.4-abs(k)*.35); float h=p.x-.782-.036*o,w=abs(p.y); float len=.17+.05*o; float bar=max(abs(h)-.0065,w-len); c+=mix(C,HOT,.35*o)*(smoothstep(.006,-.003,bar)*(.52+.26*o)+gl(max(bar,0.),.026)*(.12+.12*o)); c+=C*gl(d,.011)*(.20+.25*gl(w,.16)*o); c+=C*gl(w-len-.03,.010)*gl(h,.012)*.5; }
+  else if(m==13){ // Coil: two strands of light are wound round the edge and turn slowly.
+    float s=a*11.-T*.9; for(int i=0;i<2;i++){ float ph=s+float(i)*3.1416; float o=sin(ph)*.024,z=.5+.5*cos(ph); c+=mix(C,HOT,.45*z)*gl(d-o,.0075+.003*z)*(.14+.52*z)+C*gl(d-o,.026)*.09*z; } c*=.75+.35*n2(cs*2.+T*.25); }
+  else if(m==14){ // Stardust: the finest dust lies along the edge; a slow wave makes it glitter.
+    float w=n2(cs*1.7+vec2(T*.16,-T*.12)+uSeed); for(int i=0;i<2;i++){ float fi=float(i); vec2 g=vec2(a/TAU*(72.+34.*fi),d*(24.+12.*fi)+7.*fi+.5); vec2 id=floor(g); vec3 k=h3(id+uSeed+fi*31.); vec2 e=(fract(g)-.5-(k.xy-.5)*.5)*vec2(1.,1.); float tw=pow(.5+.5*sin(T*(.8+1.3*k.x)+k.y*TAU),5.); c+=mix(C,HOT,k.z*.8)*exp(-dot(e,e)*20.)*(.16+1.05*tw*smoothstep(.30,.75,w))*step(.34,k.z)*gl(d,.036); } c+=C*gl(d,.012)*(.16+.14*w); }
+  else if(m==15){ // Liquid light: a thread of molten light on the edge swells and thins as it creeps round.
+    float b=n2(cs*2.1+vec2(cos(T*.17),sin(T*.17))*1.4+uSeed),b2=n2(cs*4.3-vec2(T*.13,T*.09)+uSeed*2.); float w=.0035+.021*smoothstep(.42,.85,b*.7+b2*.3); float in2=smoothstep(.006,-.004,abs(d)-w); c+=mix(C*.8,mix(C,HOT,.75),smoothstep(w,-.2*w,abs(d+w*.35)))*in2*(.40+.42*smoothstep(.004,.02,w))+C*gl(max(abs(d)-w,0.),.018)*(.10+9.*w); }
+  else if(m==16){ // Raised frame: a thin frame of light lifts off the card, hovers, and settles again.
+    float k=.5-.5*cos(T*TAU/4.2); k=k*k*(3.-2.*k); vec2 of=vec2(0.,.050*k); float up=edge(q+of); c+=mix(C,HOT,.35*k)*(gl(up,.010)*(.44+.24*k)+gl(up,.030)*.13); c+=C*gl(d,.014)*(.34-.20*k); float be=smoothstep(.0,.012,-d)*smoothstep(-.012,.004,up)+smoothstep(.0,.012,d)*smoothstep(.012,-.004,up); c+=C*be*k*.16*(.6+.6*n2(q*9.+T*.3)); }
+  else if(m==17){ // Caustics: a slow net of light lies on the plate, as on the floor of a pool.
+    vec2 w=q*2.7+.42*vec2(n2(q*3.+vec2(T*.22,uSeed)),n2(q*3.+vec2(uSeed+7.,-T*.19))); float v1=vor(w+vec2(T*.05,uSeed)),v2=vor(w*1.25+vec2(9.-T*.06,T*.045)); float v=gl(v1,.10)*.55+gl(v2,.10)*.45+(gl(v1,.30)*gl(v2,.30))*.75; float m2=.15+.85*n2(q*1.6+vec2(-T*.10,T*.07)+uSeed); c+=mix(C,HOT,.35*min(v,1.))*v*.30*smoothstep(.30,.85,m2); c+=C*gl(d+.016,.018)*(.24+.08*sin(T*1.2)); c*=smoothstep(.015,-.01,d); }
+  else { // Iris: six thin blades over a light in the middle of the plate; the opening widens and closes slowly.
+    float k=.5-.5*cos(T*TAU/5.2); k=k*k*(3.-2.*k); float ap=.10+.17*k; mat2 R0=rot(-.55*k); vec2 p=R0*q; float hx=hexd(p.yx)-ap; c+=mix(C,HOT,.5-.4*r)*smoothstep(.03,-.05,hx)*(.13+.20*k)*(.8+.3*n2(q*6.+T*.4))+C*exp(-max(hx,0.)*9.)*(.05+.11*k); for(int i=0;i<6;i++){ vec2 e=rot(float(i)*TAU/6.)*p; float ln=gl(e.y-ap,.0085)*smoothstep(-ap*.60,-ap*.50,e.x)*smoothstep(.66,.30,e.x); c+=mix(C,HOT,.3)*ln*(.24+.22*k); } c+=C*gl(d+.014,.017)*.26; c*=smoothstep(.012,-.01,d); }
   c=1.-exp(-c*1.35); c*=smoothstep(${REACH.toFixed(2)},${(REACH - 0.18).toFixed(2)},max(abs(q.x),abs(q.y)))*uK; c+=(h3(gl_FragCoord.xy).x-.5)/300.*step(.004,max(c.r,max(c.g,c.b)));
   finalColor=vec4(max(c,0.),clamp(max(cover,max(c.r,max(c.g,c.b))*uCol.a),0.,1.)*uK); }`;
 

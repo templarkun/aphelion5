@@ -5,6 +5,7 @@
  */
 
 import type { UnitDef } from "../../data/units.js";
+import { hexOutline } from "../features.js";
 import { glyphBadgeUrl, TYPE_COLOUR } from "../glyphs.js";
 
 /** Screen angle of each side (1 left, then clockwise), as on the Field. */
@@ -13,6 +14,9 @@ const R = 50;
 const HEX = [0, 1, 2, 3, 4, 5].map((i) => `${(Math.sin((i * Math.PI) / 3) * R).toFixed(2)},${(-Math.cos((i * Math.PI) / 3) * R).toFixed(2)}`).join(" ");
 
 export const typeHex = (type: string) => `#${(TYPE_COLOUR[type] ?? 0xcccccc).toString(16).padStart(6, "0")}`;
+
+/** The Level badge: rounded corners, as on the Field (designer 2026-12-27). */
+const BADGE = hexOutline(0, 0, 13.6, "pebble").join(" ");
 
 export function UnitTile({ unit, level, size = 88, count, dim }: { unit: UnitDef; level?: number | undefined; size?: number; count?: number | undefined; dim?: boolean }) {
   const url = glyphBadgeUrl(unit.id);
@@ -38,7 +42,7 @@ export function UnitTile({ unit, level, size = 88, count, dim }: { unit: UnitDef
       })}
       {level !== undefined && (
         <g transform="translate(0 -45)">
-          <polygon points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#14161c" stroke="#f5c451" strokeWidth="1.6" />
+          <polygon points={BADGE} fill="#14161c" stroke="#f5c451" strokeWidth="1.6" />
           <text y="5" textAnchor="middle" fontSize={level > 9 ? 12 : 14} fontWeight="800" fill="#fff" fontFamily="system-ui, sans-serif">
             {level}
           </text>

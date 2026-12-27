@@ -188,7 +188,7 @@ const destroyed = (type: string, note: string): Demo =>
   demo("Unit interaction", `destroyed-${type.toLowerCase()}`, `${type} destroyed`, note, 2, [0.2, 0.42, 0.75], on(UNITS[type]!), (b) => [b.kill(HERE)]);
 
 DEMOS.push(
-  demo("Unit interaction", "move", "A Mecha moves", "It lifts off on its jets, leans into its way and comes down heavily, steam and dust round it.", 1.2, [0.12, 0.24, 0.45], (b) => void b.put("0,2", "M_07"), (b) => travel(b, ["0,2", HERE])),
+  demo("Unit interaction", "move", "A Mecha moves", "It lifts off on its jets, leans into its way and comes down, a little fine dust pressed out all round it.", 1.2, [0.12, 0.24, 0.45], (b) => void b.put("0,2", "M_07"), (b) => travel(b, ["0,2", HERE])),
   demo("Unit interaction", "walk", "A walk", "Several moves in a row are one flight along the path, over every sector it passes.", 1.6, [0.2, 0.42, 0.75], (b) => void b.put("-1,1", "M_01"), (b) => travel(b, ["-1,1", HERE, "0,2"])),
   demo("Unit interaction", "teleport", "A teleport", "It is taken apart into light, crosses as a swarm and is put together again.", 1.4, [0.18, 0.34, 0.56], () => {}, (b) => travel(b, ["1,-1", HERE], "teleport")),
   demo("Unit interaction", "swap", "Two units swap", "One passes high, the other low, each trailing its own light round a ring.", 1.3, [0.16, 0.27, 0.38], on("M_06"), (b) => {

@@ -161,6 +161,7 @@ CHANGED 2026-12-26 (designer, play-test): one Feature more, "Barrier on a unit" 
       The new looks and the End buttons on this page move as they do in the game (T14_PT_03, T14_PT_04).
 CHANGED 2026-12-26: one Feature more, "Unit info on PC" (3 choices): 15 cards, 97 choices in all (T14_INFO_01-04).
       With "Unit art" (4 choices) and "Barrier on a unit" the same day: 17 cards, 103 choices in all.
+CHANGED 2026-12-27 (designer): 148 choices in all (six animated looks more for each of Strength, Shields, Damage: T14_TOK_02-04).
 
 id: T14_REST_01
 title: The game rests when nobody touches it
@@ -205,6 +206,7 @@ CHANGED (designer 2026-11-22, round 30): Comet and Fountain removed (and from ro
       Glitter edge and Fireflies, for units only); four new looks instead (T14_R30_02). Games with a
       removed look chosen show Original.
 CHANGED 2026-12-26 (designer, play-test): Aura, Ripple and Gyroscope removed; new looks instead (T14_PT_03).
+CHANGED 2026-12-27 (designer): Scan removed (T14_TOK_05).
 
 id: T14_R28_03
 title: Features: six more ready-to-tap looks for Dark and Cleared sectors
@@ -348,6 +350,7 @@ then: as it lands, a small puff of fine dust from under its edges, mostly the lo
 CHANGED (designer 2026-11-22, round 29: "too subtle to spot"): more dust (about 170 grains),
       bigger, brighter and thrown further, a low ring of dust rolling out along the ground and a soft
       haze; about 1.1 s.
+CHANGED (designer 2026-12-27: "very dirty"): no smoke, haze or ring any more; see T14_TOK_07.
 
 ################################################################################
 === SECTION: ROUND 29 (designer 2026-11-22) ===
@@ -515,6 +518,7 @@ then: Embers and Light rain are no longer offered; two new choices:
       Nebula: soft clouds of glowing dust (amber, one violet) churn slowly inside the plate, a few
       stars twinkling in them.
 note: Embers stays a choice for units (only the sectors' one was named).
+CHANGED 2026-12-27 (designer): Warp removed (T14_TOK_05); no game shows Glow breath any more, Core is the default.
 
 id: T14_R30_04
 title: Overload edge: Inflow the default; every other look gets its own second part
@@ -2650,6 +2654,7 @@ then: the Features page shows each picture on a tile; the Menu lists the same ch
 note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units/prompts.md ("Tokens").
 CHANGED 2026-12-27 (designer: "I don't like the look"): the four Alert pictures are gone; six animated Alerts instead
       (T14_TONE_04). Strength, Shields and Damage as above.
+CHANGED 2026-12-27 (designer): six animated tokens more for each kind, before the pictures (T14_TOK_02-04).
 
 id: T14_ART_05
 title: Unit art: Insignia 2 and Painted 2, after the designer's own example pictures
@@ -2742,6 +2747,7 @@ given: Reduced motion
 then: the calm shell from the start, standing still.
 given: Energy shell (the default) or Original
 then: as before.
+CHANGED 2026-12-27 (designer: pick "Light shell" default): Light shell is the default; Energy shell can still be chosen.
 
 id: T14_TONE_04
 title: Alert: six animated looks
@@ -2754,3 +2760,76 @@ then: it pops in as before; on a Wreck it is dimmer; with Reduced motion it stan
 given: the Alert picture "Light pillar" was chosen before this change
 then: the new Light pillar is chosen; the other three pictures fall back to Original.
 note: screen only, no rule change.
+CHANGED 2026-12-27 (designer: "I really need to pay attention for them, so they shouldn't be dull"): Light pillar,
+      Warning sign, Countdown and Rising chevrons are gone; the others are brighter, with four new ones (T14_TOK_01).
+
+# Brighter Alerts, animated tokens, new ready looks, 2026-12-27 (T14_TOK_01-05; CHANGED notes on T14_R27_04, T14_R28_02,
+# T14_R30_03, T14_ART_04, T14_TONE_03, T14_TONE_04).
+
+id: T14_TOK_01
+title: Alert: Reactor core and Fuse brighter, four new looks
+source: designer 2026-12-27 ("Make them brighter and the animation for the icon slightly more noticeable. My favorites are:
+      Reactor core and Fuse. Others, remove and replace with something else")
+given: Features, "Alert": Original (default), Reactor core, Fuse, Overcharge, Eclipse, Detonator or Breach; a ready Alert
+then: the token on the tile's bottom corner is bright and swells or moves in its own rhythm (about once in two and a half
+      seconds); the card's whole edge and its lower part light up with it; it is seen at once among the other tiles.
+then: Reactor core: two beats, a ring of light from each. Fuse: burning lower edges, embers. Overcharge: lightning in a glass
+      ball and along the card's edges. Eclipse: a black disc with a blazing corona. Detonator: claws close, flash, open.
+      Breach: molten cracks run up into the card with every surge; Strength and tokens stay readable.
+given: a look that is gone was chosen
+then: Reactor core shows instead.
+
+id: T14_TOK_02
+title: Animated Strength, Shield and Damage tokens
+source: designer 2026-12-27 ("create your own version, at least 6 new ones for each ... animated, in a subtle way")
+given: Features, Strength: Bolt, Plasma bead, Amber gem, Spearhead, Turbine, Ingot; Shields: Aegis, Hex weave, Bubble, Buckler,
+      Gate, Ice crystal; Damage: Molten rock, Shot through, Red shard, Leak, Burr, Torn plate
+then: each piece is a small solid token with a shape, border and material of its own; a gloss runs over a unit's row piece by
+      piece about once in five seconds; some have one slow movement more (blades turn, plates part a little, heat swells).
+then: a Bio-shield is the Shield look in green.
+then: Original stays the default; the four pictures of each kind can still be chosen.
+
+id: T14_TOK_03
+title: Animated tokens: place and number
+given: an animated look; Bottom row or Middle
+then: the pieces sit where the others do; with four or fewer in the bottom row they are a little bigger.
+given: more than fit (5 in the row)
+then: a kind with several is one piece with its middle darkened and the number on it.
+
+id: T14_TOK_04
+title: Animated tokens go with their unit
+given: an animated look; a Mecha is dragged, a unit moves, the board leans back (Board tilt)
+then: the tokens stay on their tile and move with it.
+given: Reduced motion
+then: they stand still.
+
+id: T14_TOK_05
+title: Ready to tap: seven looks replaced
+source: designer 2026-12-27
+given: Features, "Ready to tap: units"
+then: Original, Embers, Gather, Current and Scan are gone; Shutters, Coil, Stardust, Liquid light and Raised frame are new, as
+      quiet as Lock-on, never reaching onto another tile; Lock-on is the default (also where a look that is gone was chosen).
+given: Features, "Ready to tap: sectors"
+then: Glow breath and Warp are gone; Caustics and Iris are new, inside the plate only; Core is the default.
+note: screen only, no rule change.
+
+id: T14_TOK_06
+title: Unit level badge
+source: designer 2026-12-27 ("This one is ugly. I also use "pebble" shaped tiles by default. So the sharp edges on the badge do not suit.")
+given: Features, "Unit level badge": Pebble (default), Seal, Crest, Original
+then: every unit with a Level has a small badge of dark metal in a gold edge in its tile's top corner, with a light number;
+      a gloss runs over it about once in five seconds. Its place is as before; units without a Level (Flares) have none.
+then: Pebble: a small plate with corners as round as the tile's (tile corners Original: sharp again). Seal: round. Crest: its
+      upper edge is the tile's own corner.
+then: the Command Deck's unit tiles show a badge with rounded corners too.
+note: screen only, no rule change.
+
+id: T14_TOK_07
+title: Dust when a unit sets down
+source: designer 2026-12-27 ("dust effect that forms is very dirty ... I want something pleasant that comes from all sides, and not as far")
+given: a Mecha moves, or two units swap
+then: as it sets down, a band of pale golden dust with fine glittering grains comes out along all six edges alike, follows the
+      tile's rounded corners, goes about a fifth of a tile out and is gone in about 0.6 s. No grey smoke, no puffs of steam.
+      Where it took off, a fainter one.
+then: where the new effects cannot be drawn: fine pale grains only, from all sides, as short.
+note: screen only, no rule change. An Allied Drop keeps its own heavier dust.
