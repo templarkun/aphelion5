@@ -73,3 +73,13 @@ export function unitArtBox(size: number, style: UnitArt = "painted", unitId?: st
   const flare = unitId?.startsWith("F_") ?? false;
   return { dx: 0, dy: flare ? 0 : size * 0.08, side: size * 1.32, turns: false, clip: false };
 }
+
+/**
+ * A Bot's tile while a picture style is chosen: a lighter grey than today's near-white Bot tile, for every Bot,
+ * with or without a picture (designer 2026-12-27: "leave lighter gray for all Bots in all versions"). Other types
+ * keep their own colour; None keeps every tile as it was.
+ */
+export const BOT_ART_TILE = 0xb0aeac;
+export function artTileColour(type: string, style: UnitArt, colour: number): number {
+  return style !== "none" && type === "Bot" ? BOT_ART_TILE : colour;
+}

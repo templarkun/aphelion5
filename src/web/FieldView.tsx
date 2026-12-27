@@ -39,7 +39,7 @@ import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
-import { unitArtBox, unitArtImage } from "./unitArt.js";
+import { artTileColour, unitArtBox, unitArtImage } from "./unitArt.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
@@ -1326,7 +1326,8 @@ export function FieldView(p: FieldProps) {
   function ghost(type: string, unitId: string): Container {
     const size = geo.current.size;
     const c = new Container();
-    c.addChild(plateBody(TYPE_COLOUR[type] ?? 0xcccccc, "unit", 0, 0, 0, size) ?? new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: TYPE_COLOUR[type] ?? 0xcccccc }).stroke({ width: 1.5, color: 0x77736b }));
+    const colour = artTileColour(type, features().unitArt, TYPE_COLOUR[type] ?? 0xcccccc);
+    c.addChild(plateBody(colour, "unit", 0, 0, 0, size) ?? new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: colour }).stroke({ width: 1.5, color: 0x77736b }));
     const t = new Text({ text: unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
     t.anchor.set(0.5);
     t.y = -size * 0.1;
@@ -3222,7 +3223,8 @@ export function FieldView(p: FieldProps) {
       const top = topTileId(state, p.k);
       const g = new Graphics();
       const unit = st === "occupied" ? top : undefined;
-      const fill = st === "cleared" ? plate : st === "dark" ? back : TYPE_COLOUR[unitDef(c, top!).type] ?? 0xcccccc;
+      const fill =
+        st === "cleared" ? plate : st === "dark" ? back : artTileColour(unitDef(c, top!).type, features().unitArt, TYPE_COLOUR[unitDef(c, top!).type] ?? 0xcccccc);
       const isChoice = choosable.sectors.includes(p.k) || (unit !== undefined && choosable.units.includes(unit));
       if (isChoice) hits.push({ k: p.k, id: choosable.sectors.includes(p.k) ? p.k : unit!, x: Math.round(cx), y: Math.round(cy) });
       const isSel = selected.includes(p.k) || (unit !== undefined && selected.includes(unit));

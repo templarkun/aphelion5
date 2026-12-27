@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
-import { unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
+import { artTileColour, BOT_ART_TILE, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
@@ -48,6 +48,25 @@ describe("unit art test batch", () => {
       }
     }
     expect(unitArtBox(50, "painted", "S_08").dy).toBeGreaterThan(0);
+  });
+
+  it("Bots get a lighter grey tile in every picture style, other types keep theirs, None changes nothing", () => {
+    for (const s of ["insignia", "painted", "insignia2", "painted2"] as const) {
+      expect(artTileColour("Bot", s, 0xe8e6e1)).toBe(BOT_ART_TILE);
+      expect(artTileColour("Mecha", s, 0xf0913a)).toBe(0xf0913a);
+    }
+    expect(artTileColour("Bot", "none", 0xe8e6e1)).toBe(0xe8e6e1);
+  });
+
+  it("Insignia 2 and Painted 2 pictures have a see-through background (the tile's colour shows)", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const s of ["insignia2", "painted2"]) {
+      for (const id of unitArtIds(s as never)) {
+        const buf = readFileSync(`art/units/${s}/${id}.webp`);
+        // a WebP with an alpha channel carries an ALPH chunk (or VP8L with alpha)
+        expect(buf.includes(Buffer.from("ALPH")) || buf.includes(Buffer.from("VP8L"))).toBe(true);
+      }
+    }
   });
 
   it("Insignia 2 and Painted 2 cover the whole plate and are cut to it", () => {

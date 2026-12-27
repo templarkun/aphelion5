@@ -2670,6 +2670,8 @@ CHANGED (designer 2026-12-27, "Painted 2 and Insignia 2 are oversized"): the bac
       unit in it is drawn smaller, about as big as in Painted (the picture is laid at 72% on its own colour).
 CHANGED (designer 2026-12-27, "remove Miniatures. I like the others more"): Miniatures are gone (T14_ART_07);
       a browser that had it chosen shows None.
+CHANGED (designer 2026-12-27, "Remove the grey background"): the pictures no longer have a background of their own;
+      the tile shows its type colour, Bots light grey (T14_ART_08).
 
 id: T14_ART_06
 title: Unit art: four more units in all five styles (F_01, F_24, P_15, G_22)
@@ -2702,6 +2704,19 @@ then: the Energy Gyros G_02-G_09 still keep today's tile (their pictures later, 
 given: any style, a Flare with a picture (F_01, F_24, and any Flare drawn later)
 then: its picture sits in the middle of the tile (Flares have no Level badge); other units' pictures sit a little low,
       clear of the Level badge, as before.
+
+id: T14_ART_08
+title: Unit art: Insignia 2 and Painted 2 on the tile's own colour, Bots on light grey
+source: designer 2026-12-27 ("all units in "Insignia 2" and "painted 2" have a grey background ... Remove the grey background from everyone else, but leave lighter gray for all Bots in all versions")
+given: Features, "Unit art (test batch)": Insignia 2 or Painted 2, a Field with units that have pictures
+then: no flat grey-brown square behind the unit: the tile shows its type's own colour (orange Mecha, red Sentinel,
+      violet Omega, blue Sleeper, green Gyro, yellow Flare), as in Insignia and Painted; a Painted 2 unit keeps a soft
+      see-through shadow under it.
+given: Insignia, Painted, Insignia 2 or Painted 2, any Bot on the Field (with or without a picture)
+then: its tile is a light grey, a little darker than today's near-white Bot tile.
+given: None
+then: every tile as before, Bots near-white.
+note: screen only, no rule change.
 note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch5.md. The old
       P_15 pictures are kept in art/units-old/ (not in the game) for comparison.
 

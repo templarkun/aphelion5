@@ -1,6 +1,7 @@
 """Unit art, test batch (designer 2026-12-26): turns the generated pictures into the game's files.
 
 Usage: python3 scripts/build-unit-art.py <folder of masters>
+       python3 scripts/build-unit-art.py --rekey   (takes the background out of the Insignia 2 / Painted 2 files already built)
 Masters are named <style>_<ID>.png (style = miniature, insignia, painted: transparent; insignia2, painted2:
 with their own flat background, kept, laid smaller on it at 512 x 512), square.
 Each is trimmed to the unit, centred on a square with a small margin, and written as
@@ -8,12 +9,82 @@ art/units/<style>/<ID>.webp at 384 x 384 (src/web/unitArt.ts packs them into the
 """
 import os
 import sys
+import numpy as np
 from PIL import Image
 
 SIDE = 384
 MARGIN = 0.04
 SIDE2 = 512  # Insignia 2 / Painted 2: the square with its background
 FILL = 0.72  # how much of that square the picture as drawn takes (the unit about as big as Painted's)
+
+def key_background(sq: Image.Image, back: tuple) -> Image.Image:
+    """Insignia 2 / Painted 2: the flat background is made see-through, so the tile's own type colour shows behind the
+    unit (designer 2026-12-27: the grey-brown backgrounds darkened every colour). Only background joined to the
+    picture's edge goes; a soft shadow on it stays as a see-through dark shadow; edge pixels are un-mixed from it."""
+    a = np.asarray(sq.convert("RGB")).astype(np.int32)
+    b = np.array(back, dtype=np.int32)
+    dist = np.sqrt(((a - b) ** 2).sum(-1))
+    lum = a.sum(-1) / 3.0
+    lb = max(1.0, float(b.sum()) / 3.0)
+    darker = np.clip(1.0 - lum / lb, 0.0, 1.0)
+    # chroma of the pixel against the background: a shadow keeps the background's hue
+    scale = np.clip(lum / lb, 0.05, 1.0)[..., None]
+    hue_off = np.sqrt(((a - b * scale) ** 2).sum(-1))
+    cand = (dist < 26) | ((hue_off < 22) & (darker < 0.6))
+    reach = np.zeros_like(cand)
+    reach[0, :], reach[-1, :], reach[:, 0], reach[:, -1] = cand[0, :], cand[-1, :], cand[:, 0], cand[:, -1]
+    while True:
+        grown = reach.copy()
+        grown[1:, :] |= reach[:-1, :]
+        grown[:-1, :] |= reach[1:, :]
+        grown[:, 1:] |= reach[:, :-1]
+        grown[:, :-1] |= reach[:, 1:]
+        grown &= cand
+        if (grown == reach).all():
+            break
+        reach = grown
+    # a ring of 2 pixels round the background for the soft edge
+    ring = reach.copy()
+    for _ in range(2):
+        g = ring.copy()
+        g[1:, :] |= ring[:-1, :]
+        g[:-1, :] |= ring[1:, :]
+        g[:, 1:] |= ring[:, :-1]
+        g[:, :-1] |= ring[:, 1:]
+        ring = g
+    alpha = np.ones(dist.shape)
+    soft = np.clip((dist - 10.0) / 36.0, 0.0, 1.0)
+    alpha[ring] = soft[ring]
+    shadow = reach & (darker > 0.04)
+    alpha[shadow] = np.clip(darker[shadow] * 1.3, 0.0, 0.75)
+    out = a.astype(np.float64)
+    m = ring & ~shadow & (alpha > 0.02)
+    am = alpha[m][:, None]
+    out[m] = np.clip((a[m] - (1.0 - am) * b) / am, 0, 255)
+    out[shadow] = 0.0
+    alpha[reach & ~shadow & (dist < 10)] = 0.0
+    rgba = np.dstack([out, alpha * 255.0]).round().clip(0, 255).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def edge_colour(im: Image.Image) -> tuple:
+    a = np.asarray(im.convert("RGB"))
+    e = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    return tuple(int(v) for v in np.median(e, axis=0))
+
+
+def rekey() -> None:
+    root = os.path.join(os.path.dirname(__file__), "..", "art", "units")
+    for style in ("insignia2", "painted2"):
+        d = os.path.join(root, style)
+        for name in sorted(os.listdir(d)):
+            path = os.path.join(d, name)
+            im = Image.open(path)
+            if im.mode == "RGBA" and im.getchannel("A").getextrema()[0] < 255:
+                continue  # already keyed
+            key_background(im, edge_colour(im)).save(path, "WEBP", quality=88, method=6)
+            print(style, name, os.path.getsize(path))
+
 
 def main(src: str) -> None:
     out_root = os.path.join(os.path.dirname(__file__), "..", "art", "units")
@@ -46,6 +117,7 @@ def main(src: str) -> None:
                     px[x, y] = 255 if m >= feather else int(255 * m / feather)
             off = (SIDE2 - inner) // 2
             sq.paste(im, (off, off), mask)
+            sq = key_background(sq, back)
             sq.save(os.path.join(d, f"{uid}.webp"), "WEBP", quality=88, method=6)
             print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
             continue
@@ -63,4 +135,7 @@ def main(src: str) -> None:
         print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--rekey":
+        rekey()
+    else:
+        main(sys.argv[1])
