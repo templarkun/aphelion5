@@ -1,4 +1,4 @@
-// Unit art, test batch (designer 2026-12-26): five styles for eleven units (four more 2026-12-27), chosen in Features.
+// Unit art, test batch (designer 2026-12-26): four styles for thirteen units (more 2026-12-27; Miniatures removed), chosen in Features.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
@@ -7,7 +7,7 @@ import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
 const STYLES = ["insignia", "painted", "insignia2", "painted2"] as const; // Miniatures removed 2026-12-27
-const UNITS = ["B_03", "F_01", "F_24", "G_22", "M_01", "M_02", "M_04", "O_01", "P_15", "S_08", "S_12"];
+const UNITS = ["B_03", "F_01", "F_24", "G_01", "G_20", "G_22", "M_01", "M_02", "M_04", "O_01", "P_15", "S_08", "S_12"];
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first and the default", () => {
@@ -16,7 +16,7 @@ describe("unit art test batch", () => {
     expect(features().unitArt).toBe("none");
   });
 
-  it("has the eleven units in every style, and nothing for None or other units", () => {
+  it("has the thirteen units in every style, and nothing for None or other units", () => {
     for (const s of STYLES) {
       expect(unitArtIds(s)).toEqual(UNITS);
       for (const u of UNITS) {
