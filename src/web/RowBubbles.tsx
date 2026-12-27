@@ -1,10 +1,11 @@
 /**
- * Row questions answered on the Field (designer 2026-11-09): a long see-through bubble with a running
- * outline lies over every row that can be chosen. The first press selects that row (its units light
+ * Row questions answered on the Field (designer 2026-11-09): a long band of soft light with a
+ * thin edge lies over every row that can be chosen. The first press selects that row (its units light
  * up); a second press on the same bubble confirms it. No pop-up, no question card.
  */
 
 import { useLayoutEffect, useState } from "react";
+import { HudIcon } from "./HudIcon.js";
 
 interface Bar {
   x: number;
@@ -74,10 +75,7 @@ export function RowBubbles(p: { rows: string[][]; selected: number | undefined; 
               else p.onSelect(i);
             }}
           >
-            <svg aria-hidden="true" width="100%" height="100%">
-              <rect x="2" y="2" rx={b.thick / 2 - 2} pathLength={100} />
-            </svg>
-            <span style={{ transform: `translateX(${offs[i]}px) rotate(${-b.angle}deg)` }}>{sel ? "Tap again to confirm" : "Choose this row"}</span>
+            <span style={{ transform: `translateX(${offs[i]}px) rotate(${-b.angle}deg)` }}><HudIcon text={sel ? "Confirm" : "row"} /> {sel ? "Tap again to confirm" : "Choose this row"}</span>
           </button>
         );
       })}

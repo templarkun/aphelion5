@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 129 && pressed === "unitArt:none,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:shield,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 151 && pressed === "unitArt:none,levelLook:pebble,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
@@ -230,11 +230,15 @@ export async function looksCheck(browser, url, out) {
   //    on the Strength pieces; the animated Alerts (2026-12-27) each show on every ready Alert; the bottom row and the middle look different. PC and phone.
   if (existsSync(`${out}/alert-save.json`)) {
     const seen = {};
-    const ALERT_OF = { original: "original", 1: "pillar", 2: "sign", 3: "core", 4: "countdown" };
-    const runs = [["original", "bottom"], ["1", "bottom"], ["2", "bottom"], ["3", "bottom"], ["4", "bottom"], ["original", "middle"], ["2", "middle"]];
+    const ALERT_OF = { original: "original", 1: "core", 2: "fuse", 3: "overcharge", 4: "eclipse" };
+    // The animated tokens (2026-12-27): one of each kind a run; in both places.
+    const OWN = [["bolt", "aegis", "fissure", "detonator"], ["plasmabead", "weave", "breachhole", "breach"], ["gem", "bubble", "shard", "core"], ["spearhead", "buckler", "leak", "fuse"], ["turbine", "gate", "burr", "overcharge"], ["ingot", "crystal", "torn", "eclipse"]];
+    const runs = [["original", "bottom"], ["1", "bottom"], ["2", "bottom"], ["3", "bottom"], ["4", "bottom"], ["original", "middle"], ["2", "middle"], ...OWN.map((_, i) => [`own${i}`, "bottom"]), ["own0", "middle"]];
     for (const [look, place] of runs) {
       for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
         const f = { tokenPlace: place, boostLook: look, shieldLook: look, damageLook: look, alertLook: ALERT_OF[look], unitArt: look === "original" ? "none" : "painted" };
+        const own = look.startsWith("own") ? OWN[Number(look.slice(3))] : undefined;
+        if (own) [f.boostLook, f.shieldLook, f.damageLook, f.alertLook] = own;
         const pg = await open(browser, url, w, h, JSON.stringify(f));
         watch(pg);
         await paste(pg, `${out}/alert-save.json`);
@@ -250,9 +254,9 @@ export async function looksCheck(browser, url, out) {
     const rows = Object.entries(seen).map(([k, v]) => `${k} ${v.tokens}/${v.alerts}`).join(", ");
     const ok =
       seen["original-bottom"].tokens === 0 && seen["original-bottom"].alerts === 0 &&
-      ["1", "2", "3", "4"].every((l) => seen[`${l}-bottom`].tokens > 0 && seen[`${l}-bottom`].alerts > 0 && seen[`${l}-bottom`].tokens === seen[`${l}-bottom-phone`].tokens) &&
+      ["1", "2", "3", "4", ...OWN.map((_, i) => `own${i}`)].every((l) => seen[`${l}-bottom`].tokens > 0 && seen[`${l}-bottom`].alerts > 0 && seen[`${l}-bottom`].tokens === seen[`${l}-bottom-phone`].tokens) &&
       seen["original-bottom"].pic !== seen["original-middle"].pic && seen["2-bottom"].pic !== seen["2-middle"].pic &&
-      new Set(["1", "2", "3", "4"].map((l) => seen[`${l}-bottom`].pic)).size === 4;
+      new Set(["1", "2", "3", "4", ...OWN.map((_, i) => `own${i}`)].map((l) => seen[`${l}-bottom`].pic)).size === 10;
     if (!ok) fails.push(`token looks: ${rows}`);
   } else fails.push("no alert save for token looks");
 

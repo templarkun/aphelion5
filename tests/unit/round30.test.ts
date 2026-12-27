@@ -12,7 +12,7 @@ describe("round 30", () => {
     for (const gone of ["comet", "fountain", "sparkle", "motes"]) expect(ids("readyUnit")).not.toContain(gone);
     // CHANGED 2026-12-26: the four of round 30 removed again (tests/unit/auras.test.ts).
     for (const gone of ["embers", "rain"]) expect(ids("readySector")).not.toContain(gone);
-    expect(ids("readySector")).toEqual(expect.arrayContaining(["warp", "nebula"]));
+    expect(ids("readySector")).toEqual(expect.arrayContaining(["nebula"]));
     expect(ids("readyUnit").length).toBe(15);
     expect(ids("readySector").length).toBe(15);
     expect(ids("overload")[0]).toBe("inflow");

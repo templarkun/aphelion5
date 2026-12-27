@@ -117,17 +117,17 @@ export async function round30Check(browser, url, out) {
     const pg = await open(browser, url, 1400, 900);
     watch(pg);
     await paste(pg, `${out}/gyro-save.json`);
-    for (const look of ["thrusters", "plasma", "cells", "charge", "phase", "mist", "cutter"]) {
+    for (const look of ["thrusters", "plasma", "cells", "charge", "phase", "mist", "cutter", "shutters", "coil", "stardust", "liquid", "lift"]) {
       await choose(pg, [`readyUnit:${look}`]);
       await pg.waitForTimeout(500);
       await pg.locator(".field").screenshot({ path: `${out}/ui-ready-${look}.png` });
     }
-    for (const look of ["warp", "nebula", "well", "circuit", "pools", "landing"]) {
+    for (const look of ["nebula", "well", "circuit", "pools", "landing", "caustics", "iris"]) {
       await choose(pg, [`readySector:${look}`]);
       await pg.waitForTimeout(500);
       await pg.locator(".field").screenshot({ path: `${out}/ui-ready-${look}.png` });
     }
-    const gone = await pg.locator('[data-feature="readyUnit:comet"], [data-feature="readyUnit:fountain"], [data-feature="readyUnit:sparkle"], [data-feature="readyUnit:motes"], [data-feature="readySector:embers"], [data-feature="readySector:rain"], [data-feature="readyUnit:helix"], [data-feature="readyUnit:radar"], [data-feature="readySector:tide"], [data-feature="readySector:beacon"]').count();
+    const gone = await pg.locator('[data-feature="readyUnit:comet"], [data-feature="readyUnit:fountain"], [data-feature="readyUnit:sparkle"], [data-feature="readyUnit:motes"], [data-feature="readySector:embers"], [data-feature="readySector:rain"], [data-feature="readyUnit:helix"], [data-feature="readyUnit:radar"], [data-feature="readySector:tide"], [data-feature="readySector:beacon"], [data-feature="readyUnit:original"], [data-feature="readyUnit:scan"], [data-feature="readySector:fill"], [data-feature="readySector:warp"]').count();
     await pg.close();
     if (gone) fails.push(`removed ready looks still offered (${gone})`);
   } else fails.push("no gyro save");

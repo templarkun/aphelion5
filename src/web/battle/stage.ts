@@ -71,7 +71,7 @@ export interface BitOpts {
   up?: boolean;
 }
 /** Kinds that lie on the board (and lean with it, tilt.ts). */
-const LIES = new Set<Kind>(["ring", "hex", "crack", "whirl", "gear"]);
+const LIES = new Set<Kind>(["ring", "hex", "skirt", "crack", "whirl", "gear"]);
 /** Which of the three sheets a patch lies on: under the plates, over them, or light on top of all. */
 export type Sheet = "under" | "over" | "light";
 
@@ -208,7 +208,7 @@ export class Battle {
     d[i + 6] = o.seed ?? 0;
     d[i + 7] = o.t ?? 0;
     // Things that cover fade by their cover, light by its strength.
-    const solid = kind === "smoke" || kind === "chip" || kind === "body";
+    const solid = kind === "smoke" || kind === "skirt" || kind === "chip" || kind === "body";
     d[i + 8] = c[0] * (solid ? 1 : k);
     d[i + 9] = c[1] * (solid ? 1 : k);
     d[i + 10] = c[2] * (solid ? 1 : k);

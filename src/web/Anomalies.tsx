@@ -7,8 +7,9 @@
  * combined"); otherwise the short form ("7× B+S"); if even that does not
  * fit, the row scrolls sideways.
  *
- * At Overload End step 3 (9.3) the met cards grow a "Claim" button; one
- * "Decline all" button keeps them all.
+ * At Overload End step 3 (9.3) the met cards come first and glow, each with a "Claim" tag that
+ * hangs under it and points at it (App.tsx, designer 2026-12-27); the bar at the foot of the
+ * Field keeps them all.
  */
 
 import { useLayoutEffect, useRef, useState } from "react";
@@ -16,7 +17,6 @@ import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import type { GameData } from "../data/index.js";
 import { CLEARED_COLOUR, TYPE_COLOUR, unitFrameUrl } from "./glyphs.js";
 import type { Option, Question } from "../engine/questions.js";
-import { sfx } from "./sound.js";
 
 const WORD = /\b(Bots?|Mecha|Sentinels?|Gyros?|Sleepers?|Flares?|Cleared sectors?)\b/g;
 const TYPE_OF: Record<string, string> = { Bot: "bot", Mecha: "mecha", Sentinel: "sentinel", Gyro: "gyro", Sleeper: "sleeper", Flare: "flare", "Cleared sector": "cleared" };
@@ -80,13 +80,12 @@ function shortForm(terms: readonly string[], min: number) {
   );
 }
 
-export function AnomalyStrip({ data, cards, q, onAnswer }: { data: GameData; cards: string[]; q: Question | undefined; onAnswer: (id: string) => void }) {
+export function AnomalyStrip({ data, cards, q }: { data: GameData; cards: string[]; q: Question | undefined }) {
   const row = useRef<HTMLDivElement>(null);
   const [short, setShort] = useState(false);
   const claim = q?.kind === "option" && q.options.some((o) => o.on?.kind === "anomaly") ? q : undefined;
   const claimable = new Map<string, Option>();
   for (const o of claim?.options ?? []) if (o.on?.kind === "anomaly") claimable.set(o.on.id, o);
-  const none = claim?.options.find((o) => o.id === "none");
   // Pressing a bubble shows the card's full text (designer 2026-11-08).
   const [open, setOpen] = useState<{ id: string; x: number; y: number } | undefined>();
   // Long form if it fits on one line, else short (measured again when the width or the cards change).
@@ -104,10 +103,14 @@ export function AnomalyStrip({ data, cards, q, onAnswer }: { data: GameData; car
     ro.observe(el);
     return () => ro.disconnect();
   }, [cards.join(","), claim !== undefined]);
+  // Cards to claim: the row starts at its beginning, where the met ones are.
+  useLayoutEffect(() => {
+    if (claim && row.current) row.current.scrollLeft = 0;
+  }, [claim !== undefined]);
   return (
     <div className={`anomaly-strip ${claim ? "claiming" : ""}`}>
       <div ref={row} className={`anomaly-row ${short ? "short" : ""}`} role="list" aria-label="Your Anomaly cards">
-        {cards.map((id, i) => {
+        {[...cards].sort((a, b) => Number(claimable.has(b)) - Number(claimable.has(a))).map((id, i) => {
           const a = data.anomalies.byId.get(id);
           if (!a) return null;
           const o = claimable.get(id);
@@ -124,21 +127,11 @@ export function AnomalyStrip({ data, cards, q, onAnswer }: { data: GameData; car
               >
                 {short ? shortForm(a.terms, a.minimum) : longForm(a.text)}
               </button>
-              {o && (
-                <button className="claim" onClick={() => (sfx("claim"), onAnswer(o.id))}>
-                  Claim
-                </button>
-              )}
             </div>
           );
         })}
       </div>
       {open && data.anomalies.byId.get(open.id) && <AnomalyCard id={open.id} text={data.anomalies.byId.get(open.id)!.text} at={open} met={claim ? claimable.has(open.id) : undefined} onClose={() => setOpen(undefined)} />}
-      {none && (
-        <button className="decline" onClick={() => onAnswer(none.id)} title={none.label}>
-          Decline all
-        </button>
-      )}
     </div>
   );
 }

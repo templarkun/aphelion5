@@ -6,6 +6,8 @@
  */
 
 import type { NodeLook } from "../anim.js";
+import { ROUND } from "../auras.js";
+import { features } from "../features.js";
 import type { Battle, Pic, Quat, Rgb } from "./stage.js";
 
 export interface Spot {
@@ -209,6 +211,36 @@ export function thud(st: Battle, p: Spot, t: number, k = 1, seed = 2): void {
       const r = (0.13 + 0.16 * r1) * (0.55 + 0.8 * out(q, 2)) * (0.75 + 0.25 * k);
       st.bit("over", "smoke", p.x + Math.cos(a) * d * p.s, p.y + (Math.sin(a) * d * p.f - q * 0.05) * p.s, r * p.s, r * p.s, [0.6, 0.57, 0.53], 0.42 * k * smooth(0, 0.08, q) * (1 - smooth(0.2, 1, q)), { seed: seed + i, t, rot: r1 * 6, p: [q * 0.9, 0, 1.4] });
     }
+}
+
+/**
+ * A unit sets down softly (designer 2026-12-27, of the puffs of smoke before it: "very dirty ... I want something
+ * pleasant that comes from all sides, and not as far"): pale fine dust pressed out evenly along the whole edge of its
+ * sector, a short way only, and the finest grains catching the light in the unit's own colour.
+ */
+export const DOWN = { life: 0.62, far: 0.17, grains: 60 };
+export function touchdown(st: Battle, p: Spot, t: number, c: Rgb, k = 1, seed = 2): void {
+  if (t <= 0 || t >= DOWN.life * 1.25) return;
+  const q = clamp(t / DOWN.life);
+  const reach = DOWN.far * (0.75 + 0.25 * k);
+  const H = 1.4;
+  st.bit("over", "skirt", p.x, p.y, H * p.s, H * p.s, mix([1, 0.94, 0.84], c, 0.42), 0.8 * k * smooth(0, 0.05, q) * (1 - q) ** 1.9, { seed, t, p: [0.05 + reach * 1.25 * out(q, 3), q, ROUND[features().corners], 0.9 / H] });
+  for (let i = 0; i < DOWN.grains; i++) {
+    const r1 = rnd(seed + i * 2.3);
+    const r2 = rnd(seed + i * 5.7 + 13);
+    const r3 = rnd(seed + i * 9.1 + 37);
+    const u = t / (DOWN.life * (0.6 + 0.6 * r2));
+    if (u >= 1) continue;
+    // Evenly round the six edges.
+    const a = ((i % 6) * Math.PI) / 3;
+    const along = ((Math.floor(i / 6) + r1) / (DOWN.grains / 6) - 0.5) * 0.86;
+    const h = 0.785 + reach * (0.35 + 1.0 * r3) * out(u, 3);
+    const side = along + (r2 - 0.5) * 0.07 * u;
+    const x = Math.cos(a) * h - Math.sin(a) * side;
+    const y = Math.sin(a) * h + Math.cos(a) * side;
+    const w = (0.02 + 0.022 * r3) * (1 - 0.45 * u);
+    st.bit("light", "glow", p.x + x * p.s, p.y + (y * p.f - 0.02 * u) * p.s, w * p.s * 1.5, w * p.s * 1.5, mix(c, WHITE, 0.55 + 0.35 * r1), 0.8 * k * (1 - u) ** 1.3 * smooth(0, 0.08, u), { p: [0.7] });
+  }
 }
 
 /** Torn metal thrown out, tumbling, hot at first, falling back. */

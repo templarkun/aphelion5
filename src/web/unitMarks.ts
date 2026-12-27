@@ -13,13 +13,15 @@
  *   with a dark ring and the number.
  * Shields and Damage never sit on a unit together (3.3), so they share one row.
  * Placeholder looks; the designer's art can replace them later.
+ * Designer 2026-12-27: six animated tokens of the game's own for each kind (tokenLights.ts).
  * Designer 2026-12-26: four ChatGPT pictures for each kind are tried in Features (tokenArt.ts), and the
  * pieces sit in one row along the tile's bottom by default (Feature tokenPlace, `addUnitMarks`).
  */
 
 import { type Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { features } from "./features.js";
-import { tokenTexture } from "./tokenArt.js";
+import { type TokenKind, tokenTexture } from "./tokenArt.js";
+import { LEVEL_AT, type TokenLight, isLevelLight, isTokenLight, tokenMesh } from "./tokenLights.js";
 import type { Tokens } from "../engine/state.js";
 
 const GOLD = { fill: 0xf2b630, rim: 0x6b4a05, light: 0xfff0b8 };
@@ -27,8 +29,8 @@ const SHIELD = { fill: 0x2aa8ff, rim: 0x0b2a4a, light: 0xcff4ff, glow: 0x6fe0ff 
 const BIO = { fill: 0x39d97a, rim: 0x0a3a20, light: 0xd2f7dc, glow: 0x7dffaa };
 const DAMAGE = { fill: 0xd8352a, rim: 0x4d0d08, light: 0xffb3a8 };
 
-const number = (node: Container, n: number, x: number, y: number, px: number, fill = 0x1d1d1f) => {
-  const t = new Text({ text: String(n), style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, px), fill, fontWeight: "900" } });
+const number = (node: Container, n: number, x: number, y: number, px: number, fill = 0x1d1d1f, outline = 0) => {
+  const t = new Text({ text: String(n), style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, px), fill, fontWeight: "900", ...(outline ? { stroke: { color: 0x101216, width: outline } } : {}) } });
   t.anchor.set(0.5);
   t.position.set(x, y);
   t.eventMode = "none";
@@ -160,20 +162,26 @@ interface Piece {
   big: boolean;
 }
 
-/** Picture of a kind in the chosen look (Features), or undefined: today's drawing. */
-function picture(kind: Kind): Texture | undefined {
+/** The look of a kind chosen in Features: an animated token, a picture, or neither (the first drawing). */
+function chosen(kind: Kind): { own?: TokenLight; pic?: Texture | undefined } {
   const f = features();
-  if (kind === "boost") return tokenTexture("boost", f.boostLook);
-  if (kind === "damage") return tokenTexture("damage", f.damageLook);
-  return tokenTexture("shield", f.shieldLook);
+  const [k, look]: [TokenKind, typeof f.boostLook] = kind === "boost" ? ["boost", f.boostLook] : kind === "damage" ? ["damage", f.damageLook] : ["shield", f.shieldLook];
+  return isTokenLight(look) ? { own: look } : { pic: tokenTexture(k, look) };
 }
 
 /**
  * One piece at (x, y). `r` is the drawn piece's radius (the old drawings' inner size). A picture fills a
  * circle of about 1.3 r, as the drawings with their dark base; a Bio-shield picture is the Shield one in green.
  */
-function drawPiece(node: Container, g: Graphics, p: Piece, x: number, y: number, r: number): void {
-  const tex = picture(p.kind);
+function drawPiece(node: Container, g: Graphics, p: Piece, x: number, y: number, r: number, at = 0): void {
+  const { own, pic: tex } = chosen(p.kind);
+  if (own) {
+    const m = tokenMesh(own, x, y, r * (p.big ? 1.55 : 1.42), { bio: p.kind === "bio", big: p.big, at });
+    m.label = `token-${p.kind}`;
+    node.addChild(m);
+    if (p.big) number(node, p.n, x, y, r * (p.n > 9 ? 1.25 : 1.6), 0xffffff, Math.max(1.5, r * 0.3));
+    return;
+  }
   if (tex) {
     const sp = new Sprite({ texture: tex, anchor: 0.5 });
     const side = r * (p.big ? 3.0 : 2.7);
@@ -222,10 +230,12 @@ export function piecesOf(groups: { kind: Kind; n: number }[], most: number): Pie
  * - "middle": as before: Strength pips across the middle, Shields or Damage on a row below.
  * `strength` undefined (Flares, Wrecks): no Strength.
  */
-export function addUnitMarks(node: Container, strength: number | undefined, t: Tokens, cx: number, cy: number, size: number): void {
+export function addUnitMarks(node: Container, strength: number | undefined, t: Tokens, cx: number, cy: number, size: number, turn = 0): void {
   const g = new Graphics();
   g.eventMode = "none";
   g.label = "unit-marks";
+  // The gloss runs over the row piece by piece; each unit has its own moment (`turn`, 0..1).
+  const at = (i: number) => (turn + i * 0.05) % 1;
   node.addChild(g);
   const tokens: { kind: Kind; n: number }[] = [];
   if (t.shield) tokens.push({ kind: "shield", n: t.shield });
@@ -237,10 +247,13 @@ export function addUnitMarks(node: Container, strength: number | undefined, t: T
     const all = [...(str ? [{ kind: "boost" as Kind, n: str }] : []), ...tokens];
     if (!all.length) return;
     const pieces = piecesOf(all, 5);
-    const r = size * 0.092;
-    const step = size * 0.25;
+    // The animated tokens are drawn a little bigger while there is room.
+    const f = features();
+    const k = pieces.length <= 4 && [f.boostLook, f.shieldLook, f.damageLook].some(isTokenLight) ? 1.17 : 1;
+    const r = size * 0.092 * k;
+    const step = size * 0.25 * k;
     const y = cy + size * 0.46;
-    pieces.forEach((p, i) => drawPiece(node, g, p, cx + (i - (pieces.length - 1) / 2) * step, y, r));
+    pieces.forEach((p, i) => drawPiece(node, g, p, cx + (i - (pieces.length - 1) / 2) * step, y, r, at(i)));
     return;
   }
 
@@ -249,8 +262,8 @@ export function addUnitMarks(node: Container, strength: number | undefined, t: T
     if (str <= 4) {
       const r = size * 0.11;
       const gap = r * 1.75;
-      for (let i = 0; i < str; i++) drawPiece(node, g, { kind: "boost", n: 1, big: false }, cx + (i - (str - 1) / 2) * gap, y, r);
-    } else drawPiece(node, g, { kind: "boost", n: str, big: true }, cx, y, size * 0.13);
+      for (let i = 0; i < str; i++) drawPiece(node, g, { kind: "boost", n: 1, big: false }, cx + (i - (str - 1) / 2) * gap, y, r, at(i));
+    } else drawPiece(node, g, { kind: "boost", n: str, big: true }, cx, y, size * 0.13, at(0));
   }
   // Shields (blue, then green Bio-shields) or Damage, on one row below the pips.
   const total = tokens.reduce((a, b) => a + b.n, 0);
@@ -265,13 +278,27 @@ export function addUnitMarks(node: Container, strength: number | undefined, t: T
   pieces.forEach((p, i) => {
     const px = x + widths[i]! / 2;
     x += widths[i]!;
-    drawPiece(node, g, p, px, y, p.big ? bigR : small);
+    drawPiece(node, g, p, px, y, p.big ? bigR : small, at(str + i));
   });
 }
 
-/** Level (3.3), designer 2026-11-09: a small dark hexagon badge with the number in the tile's top corner (no notches). */
-export function addLevel(node: Container, level: number | undefined, cx: number, cy: number, size: number): void {
+/**
+ * Level (3.3): a badge in the tile's top corner (Feature levelLook, designer 2026-12-27): a gold-edged Seal, a Pebble
+ * with the tile's own corners, or a Crest cut into the tile's corner. "Original", designer 2026-11-09: a small dark hexagon badge with the number in the tile's top corner (no notches).
+ */
+export function addLevel(node: Container, level: number | undefined, cx: number, cy: number, size: number, turn = 0): void {
   if (level === undefined) return;
+  const look = features().levelLook;
+  if (isLevelLight(look)) {
+    const r = Math.max(LEVEL_AT.least, size * LEVEL_AT.r);
+    // On a small tile the badge is bigger for its tile: its top stays where it is.
+    const y = cy + size * (LEVEL_AT.y - LEVEL_AT.r) + r;
+    const m = tokenMesh(look, cx, y, r, { at: turn, share: r / size });
+    m.label = "unit-level";
+    node.addChild(m);
+    number(node, level, cx, y + r * (look === "crest" ? -0.02 : 0.03), r * (level > 9 ? 1.0 : 1.28), 0xfff6e0, Math.max(1.5, r * 0.16));
+    return;
+  }
   const g = new Graphics();
   g.eventMode = "none";
   g.label = "unit-level";
