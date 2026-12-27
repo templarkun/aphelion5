@@ -140,12 +140,12 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
     tex = Texture.from(img);
     artTextures.set(key, tex);
   }
-  const box = unitArtBox(size, style);
+  const box = unitArtBox(size, style, unitId);
   const sp = new Sprite({ texture: tex, anchor: 0.5 });
   sp.width = box.side;
   sp.height = box.side;
   sp.position.set(cx + box.dx, cy + box.dy);
-  // Miniatures are seen from straight above: they turn with the unit's arrows (each step 60 degrees clockwise).
+  // A style whose pictures are seen from above would turn with the unit's arrows (none since 2026-12-27).
   if (box.turns) sp.rotation = (facing * Math.PI) / 3;
   sp.eventMode = "none";
   sp.label = "unit-art";
