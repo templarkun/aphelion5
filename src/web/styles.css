@@ -221,6 +221,7 @@ html.still .popup .bubble, html.still .popup.bubbles .popup-title { animation: n
 .menu-wrap { position: relative; }
 .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; display: flex; flex-direction: column; gap: 6px; min-width: 230px; border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.25); padding: 10px; }
 .menu p { margin: 0 0 4px; }
+.menu .menu-lore { margin: 4px 2px 0; max-width: 260px; font-size: 12px; font-style: italic; line-height: 1.4; opacity: 0.7; }
 .q-banner { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: min(680px, calc(100% - 16px)); max-height: 42%; overflow: auto; z-index: 10; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 22px rgb(0 0 0 / 0.18); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .q-banner .choices { margin-bottom: 2px; }
 .q-card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 11; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.28); padding: 12px 14px; transition: opacity 0.15s ease; }

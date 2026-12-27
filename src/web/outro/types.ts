@@ -60,6 +60,8 @@ export interface CampaignStats {
   campaignName: string;
   /** A second line under the name (the sector designation), if any. */
   campaignNote?: string | undefined;
+  /** A quiet line at the end of the card (CAMPAIGN_LORE in briefing/content.ts). */
+  epilogue?: string | undefined;
   vesselName: string;
   freshness: "fresh" | "veteran";
   /** The expansion modules played with ("Heat module"); empty: none. */

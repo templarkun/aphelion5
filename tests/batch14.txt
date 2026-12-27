@@ -2664,6 +2664,54 @@ then: Insignia, Painted and Miniatures are unchanged.
 then: the Features page shows M_04 in each new style filling its tile.
 note: screen only, no rule change. Made with ChatGPT one picture per request with the designer's example attached,
       prompts word for word (art/units/prompts-batch3.md).
+CHANGED (designer 2026-12-27, "Painted 2 and Insignia 2 are oversized"): the background still fills the tile, but the
+      unit in it is drawn smaller, about as big as in Painted (the picture is laid at 72% on its own colour).
+
+id: T14_ART_06
+title: Unit art: four more units in all five styles (F_01, F_24, P_15, G_22)
+source: designer 2026-12-27 ("Generate new images in all styles for ... F_01, P_15, G_22, F_24 ... add to the game")
+given: Features, "Unit art (test batch)": any style but None
+given: a Field with a Power Node (F_01), F_24, P_15 or G_22
+then: the unit shows its picture in that style: F_01 a three-lobed rift of yellow, red and blue light round a white
+      ring; F_24 a blue-white lightning bolt onto a bar of light; P_15 a tall pale alien automaton on stilt legs with
+      long filaments and one blue eye (no weapons); G_22 a round armoured sphere ringed like a target.
+then: Insignia 2 / Painted 2 show it on a muted yellow (Flares), blue (Sleeper) or green (Gyro) background cut to the
+      tile; the unit about as big as in the other styles.
+then: other units without a picture keep today's tile.
+note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch4.md.
+
+
+id: T14_LORE_01
+title: A line of lore at the foot of each unit's card on the Command Deck
+source: designer 2026-12-27 ("small pieces scattered around there and for players to stumble upon")
+given: a unit's card opened in the briefing (Campaign roster, Vessel, Threat screen)
+then: one small slanted line for its type stands under the card's rules text, e.g. Bot: "Left by the first
+      expedition. Nobody came back for them."
+then: the card shown in play (right-click or long tap) has no such line.
+note: screen only, no rule change.
+
+id: T14_LORE_02
+title: The first expedition's log in the Menu
+source: designer 2026-12-27
+given: Campaign 1, any mission; open the Menu
+then: the last thing in it, small and slanted, is that mission's log entry ("First expedition, log 1: ...");
+      seven entries, one per mission number (2x and 2y share one, 4x and 4y too); the seventh breaks off.
+then: a Campaign with no log (one made in the editor) shows nothing there.
+note: screen only, no rule change.
+
+id: T14_LORE_03
+title: The Debrief's last line
+source: designer 2026-12-27
+given: Campaign 1 ends
+then: won: "Aphelion 5 is back on the charts, under your name."
+then: lost or conceded: "The Field is dark again. Your Mecha are still down there."
+note: screen only, no rule change.
+
+id: T14_LORE_04
+title: The empty Trophy pile
+source: designer 2026-12-27
+given: no Trophy taken yet; press the Mission bar
+then: under "Trophy pile": "Empty. The Field keeps what it takes."
 
 # Calmer lights, animated Alerts, Light shell, 2026-12-27 (T14_TONE_01-04; CHANGED notes on T14_PT_01, T14_PT_03,
 # T14_PT_04, T14_ART_04).

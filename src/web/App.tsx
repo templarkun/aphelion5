@@ -20,6 +20,7 @@ import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import { ENERGY_PER_COLOUR } from "../engine/rules.js";
 import type { Answer, Option, Question } from "../engine/questions.js";
 import { Briefing } from "./briefing/Briefing.js";
+import { expeditionLog } from "./briefing/content.js";
 import { StatsPage } from "./briefing/stats/StatsPage.js";
 import { FeaturesPage } from "./briefing/FeaturesPage.js";
 import { AnimationsPage } from "./briefing/AnimationsPage.js";
@@ -1175,6 +1176,7 @@ function GameScreen(p: GameProps) {
   }
 
   const co = data.companies.byId.get(s.player.company)!;
+  const expedition = expeditionLog(s.campaign, data.campaigns.find((x) => x.prefix === s.campaign)?.missionById.get(s.mission)?.number);
   // The Field shows once a mission is chosen (also while it is empty, to choose sectors at Mission Preparation).
   const crippled = s.flagship.every((x) => x === 0);
 
@@ -1314,6 +1316,12 @@ function GameScreen(p: GameProps) {
                 Concede
               </button>
               <button onClick={p.onLeave}>Leave to the start screen</button>
+              {expedition && (
+                <p className="menu-lore" data-lore={`log-${expedition.n}`}>
+                  First expedition, log {expedition.n}: “{expedition.text}
+                  {expedition.last ? "…" : ""}”
+                </p>
+              )}
             </div>
           )}
         </div>

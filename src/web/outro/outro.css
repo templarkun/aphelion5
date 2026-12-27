@@ -157,6 +157,7 @@ html.still .ou, html.still .ou *, html.still .ou *::before, .ou-still, .ou-still
 .ou-loss .ou-sub { color: rgb(236 226 224 / 0.88); }
 .ou-loss .ou-card { background: linear-gradient(180deg, rgb(20 10 12 / 0.66), rgb(6 4 6 / 0.82)); }
 .ou-loss .ou-title { text-shadow: 0 0 14px rgb(var(--acc) / 0.45); }
+.ou-lore { margin: 14px 2px 2px; font-size: 13px; font-style: italic; line-height: 1.4; opacity: 0.75; }
 .ou-loss .ou-note { color: rgb(var(--acc)); }
 .ou-loss .ou-score-n { text-shadow: 0 0 18px rgb(var(--acc) / 0.7), 0 0 2px #fff; }
 .ou-veil-dark { background: #000; }

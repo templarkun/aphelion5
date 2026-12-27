@@ -9,7 +9,8 @@
  *
  * Insignia 2 and Painted 2 (designer 2026-12-26, later: made after the designer's own example pictures) keep
  * the picture's flat muted background, square; on the Field they are clipped to the tile's hexagon, so the
- * background becomes the tile (`unitArtBox().clip`).
+ * background becomes the tile (`unitArtBox().clip`). The build lays the picture smaller on its own
+ * background (designer 2026-12-27: the units looked too big), so the unit is about as big as Painted's.
  *
  * Insignia and Painted are drawn upright whatever the unit's facing. Miniatures are seen from straight
  * above, front to the top of the picture, so they turn with the unit's arrows (`unitArtBox().turns`).
