@@ -1,6 +1,6 @@
 /**
- * A unit's information card: its tile, big, and everything printed on it in words. Opens over the
- * screen when a unit is tapped (Campaign file, Vessel Bay, Threat screen); a tap outside, the
+ * A unit's information card: its tile, big (its illustration with the glyph badge, designer
+ * 2026-12-27), and everything printed on it in words. Opens over the screen when a unit is tapped (Campaign file, Vessel Bay, Threat screen); a tap outside, the
  * cross or Esc closes it; the arrows step through the list it was opened from.
  */
 
@@ -49,7 +49,7 @@ export function UnitCard(p: { data: GameData; id: string; campaign?: CampaignDat
         </button>
         <div className="flex items-center gap-4">
           <div className="shrink-0">
-            <UnitTile unit={u} level={f.level} size={120} />
+            <UnitTile unit={u} level={f.level} size={window.innerWidth < 480 ? 150 : 200} art />
           </div>
           <div className="min-w-0">
             <div className="bf-type" style={{ background: col }}>

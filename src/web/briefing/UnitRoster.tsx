@@ -3,6 +3,8 @@
  * own gold-rimmed place with their effects written out, then the rest. Bots and the Energy Gyros
  * (G_01-G_09) are left out: they are in every Campaign; F_01 too (round 3). "All" shows compact tiles (glyphs only on
  * a phone); a type filter opens each unit with its effects written out. A tap opens its card.
+ * Illustrations (designer 2026-12-27): "All" stays glyphs only; a type's units and the Omega units (always)
+ * show their illustration with the glyph as a badge, as on the Field; no picture yet: the glyph alone.
  */
 
 import { useLayoutEffect, useRef, useState } from "react";
@@ -78,7 +80,7 @@ export function UnitRoster({ data, campaign }: { data: GameData; campaign: Campa
             return (
               <div key={u.id} className="flex min-w-0 items-center gap-2 rounded-lg bg-indigo-950/30 px-1.5 py-1">
                 <button type="button" className="bf-unit shrink-0 !p-0.5" data-unit={u.id} onClick={(e) => show(u, omega, e.currentTarget)} aria-label={`${o?.role ?? "Omega"} ${u.id}: open its card`}>
-                  <UnitTile unit={u} level={levelOf(u, campaign)} size={Math.round(52 * k)} />
+                  <UnitTile unit={u} level={levelOf(u, campaign)} size={Math.round(84 * k)} art />
                 </button>
                 <div className="min-w-0">
                   <div className="text-[15px] font-extrabold uppercase tracking-wide text-amber-100">
@@ -135,9 +137,9 @@ export function UnitRoster({ data, campaign }: { data: GameData; campaign: Campa
         // One type: every unit opened, its effects written out.
         <div key={filter} className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2" data-compact="0">
           {shown.map((u, i) => (
-            <button key={u.id} type="button" className="bf-rise flex min-w-0 items-start gap-2.5 rounded-xl bg-white/10 p-2 text-left transition-colors hover:bg-white/20" style={{ "--i": Math.min(i, 24) } as React.CSSProperties} data-unit={u.id} onClick={(e) => show(u, shown, e.currentTarget)} aria-label={`${u.type}: open its card`}>
+            <button key={u.id} type="button" className="bf-rise flex min-w-0 items-center gap-2.5 rounded-xl bg-white/10 p-2 text-left transition-colors hover:bg-white/20" style={{ "--i": Math.min(i, 24) } as React.CSSProperties} data-unit={u.id} onClick={(e) => show(u, shown, e.currentTarget)} aria-label={`${u.type}: open its card`}>
               <span className="shrink-0">
-                <UnitTile unit={u} level={levelOf(u, campaign)} size={wide ? 96 : 60} />
+                <UnitTile unit={u} level={levelOf(u, campaign)} size={wide ? 96 : 84} art />
               </span>
               <EffectLines data={data} id={u.id} campaign={campaign} small />
             </button>

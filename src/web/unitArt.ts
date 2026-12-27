@@ -16,7 +16,7 @@
  * removed 2026-12-27).
  */
 
-import type { UnitArt } from "./features.js";
+import { features, type UnitArt } from "./features.js";
 
 const files = import.meta.glob("../../art/units/*/*.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
 
@@ -30,6 +30,15 @@ for (const [path, url] of Object.entries(files)) {
 export function unitArtUrl(style: UnitArt, unitId: string | undefined): string | undefined {
   if (style === "none" || !unitId) return undefined;
   return URLS.get(`${style}/${unitId}`);
+}
+
+/**
+ * The style of the illustrations on the briefing screens (Unit roster, unit card; designer 2026-12-27): the
+ * one chosen in Features, or Painted while Features says None (None is about the tiles on the Field).
+ */
+export function briefingArt(): Exclude<UnitArt, "none"> {
+  const style = features().unitArt;
+  return style === "none" ? "painted" : style;
 }
 
 const images = new Map<string, HTMLImageElement>();

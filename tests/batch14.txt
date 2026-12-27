@@ -2961,3 +2961,19 @@ given: Insignia or Insignia 2
 then: P_15 as before.
 note: screen only, no rule change. ChatGPT, prompts in art/units/prompts-batch6.md; the pictures they replace are kept
       in art/units-old/painted*/P_15.webp (batch 4's as P_15-batch4.webp).
+
+id: T14_ART_10
+title: Illustrations in the Unit roster and on the unit card
+source: designer 2026-12-27 ("See what works best")
+given: Campaign selection, Unit roster, "All"
+then: glyphs only, as before.
+given: a type is chosen (Sentinels, Flares, Sleepers, Gyros)
+then: each unit's tile shows its illustration, with its glyph as a badge in the tile's upper right corner, as on the
+      Field but bigger, on a dark rim; tiles are bigger than before on phones and ordinary screens (84, was 60).
+given: the Omega units in their gold place
+then: always the illustration with the glyph badge, whatever type is chosen, at the same size.
+given: any unit card opened by a tap (roster, mission file, Threat screen, Vessel, Allied Drop)
+then: a big illustration with the small glyph badge.
+given: a unit that has no picture yet
+then: its glyph alone in the middle of the tile, as before; the picture appears by itself once it is drawn.
+note: screen only, no rule change. The style is the one chosen in Features, "Unit art"; with None, Painted.

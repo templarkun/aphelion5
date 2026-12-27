@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
-import { artTileColour, BOT_ART_TILE, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
+import { artTileColour, BOT_ART_TILE, briefingArt, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { TOKEN_LIGHTS, isTokenLight } from "../../src/web/tokenLights.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
@@ -30,6 +30,11 @@ describe("unit art test batch", () => {
     expect(unitArtUrl("none", "M_01")).toBeUndefined();
     expect(unitArtUrl("painted", "S_01")).toBeUndefined();
     expect(existsSync("art/units/prompts.md")).toBe(true);
+  });
+
+  it("shows Painted on the briefing screens while Features says None (designer 2026-12-27)", () => {
+    expect(features().unitArt).toBe("none");
+    expect(briefingArt()).toBe("painted");
   });
 
   it("sits inside the tile, a little low, clear of the Level badge, upright", () => {
