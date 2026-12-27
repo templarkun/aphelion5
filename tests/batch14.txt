@@ -2617,6 +2617,8 @@ note: screen only, no rule change. Pictures made with ElevenLabs from art/units/
 CHANGED 2026-12-26 (later, designer): the ElevenLabs pictures were replaced by ChatGPT ones (prompts in
       art/units/prompts.md). Miniatures are now seen from straight above and turn with the unit's arrows (60 degrees
       per facing step); Insignia and Painted stay upright.
+CHANGED (designer 2026-12-27, "remove Miniatures. I like the others more"): Miniatures are gone (T14_ART_07);
+      a browser that had it chosen shows None.
 
 id: T14_ART_02
 title: Unit art on a phone
@@ -2666,6 +2668,8 @@ note: screen only, no rule change. Made with ChatGPT one picture per request wit
       prompts word for word (art/units/prompts-batch3.md).
 CHANGED (designer 2026-12-27, "Painted 2 and Insignia 2 are oversized"): the background still fills the tile, but the
       unit in it is drawn smaller, about as big as in Painted (the picture is laid at 72% on its own colour).
+CHANGED (designer 2026-12-27, "remove Miniatures. I like the others more"): Miniatures are gone (T14_ART_07);
+      a browser that had it chosen shows None.
 
 id: T14_ART_06
 title: Unit art: four more units in all five styles (F_01, F_24, P_15, G_22)
@@ -2679,6 +2683,27 @@ then: Insignia 2 / Painted 2 show it on a muted yellow (Flares), blue (Sleeper) 
       tile; the unit about as big as in the other styles.
 then: other units without a picture keep today's tile.
 note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch4.md.
+CHANGED (designer 2026-12-27, "remove Miniatures. I like the others more"): Miniatures are gone and P_15 is drawn anew (T14_ART_07);
+      a browser that had it chosen shows None.
+
+id: T14_ART_07
+title: Unit art: Miniatures removed, G_01 and G_20 added, P_15 drawn anew
+source: designer 2026-12-27 ("remove "Miniatures" ... Generate: G_20 and G_01 with all 4 styles"; P_15 "a bit too creepy ... you should remake him")
+given: Features, "Unit art (test batch)"
+then: None (default), Insignia, Painted, Insignia 2, Painted 2; no Miniatures. A browser that had Miniatures chosen
+      shows None.
+given: a style other than None, a Field with G_01, G_20 or P_15
+then: G_01 a round gunmetal sphere with a lemon-yellow core light (a seam winding round it, or a core window) and a
+      ring of six cells round its middle, two of them lit; nothing on it reads as a face.
+then: G_20 a ring like a crosshair with four prongs round an inner sphere with one white lens.
+then: P_15 a tall, calm, ivory alien automaton on three slender legs with a halo of five fins and one blue eye: no hair,
+      no filaments, no weapons, not insect-like.
+then: the Energy Gyros G_02-G_09 still keep today's tile (their pictures later, from G_01's design).
+given: any style, a Flare with a picture (F_01, F_24, and any Flare drawn later)
+then: its picture sits in the middle of the tile (Flares have no Level badge); other units' pictures sit a little low,
+      clear of the Level badge, as before.
+note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch5.md. The old
+      P_15 pictures are kept in art/units-old/ (not in the game) for comparison.
 
 
 id: T14_LORE_01

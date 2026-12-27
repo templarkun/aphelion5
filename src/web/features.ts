@@ -35,7 +35,8 @@
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
- *   Remade with ChatGPT the same day (the ElevenLabs batch rejected); Miniatures from straight above.
+ *   Remade with ChatGPT the same day (the ElevenLabs batch rejected). Miniatures removed 2026-12-27 (designer:
+ *   "I like the others more"); a saved "miniature" reads as None.
  * - tokenPlace, boostLook, shieldLook, damageLook, alertLook (designer 2026-12-26): Strength / Shields / Damage
  *   moved off the unit's middle into one bottom row (default; "middle" = as before), and four ChatGPT
  *   pictures to try for Strength, Shields and Damage besides today's drawing (tokenArt.ts, unitMarks.ts, alertFx.ts).
@@ -63,7 +64,7 @@ export type PlateHeight = "flat" | "low" | "high" | "stack";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
-export type UnitArt = "none" | "miniature" | "insignia" | "painted" | "insignia2" | "painted2";
+export type UnitArt = "none" | "insignia" | "painted" | "insignia2" | "painted2";
 /** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
 export type TokenLook = "original" | "1" | "2" | "3" | "4";
 export type TokenPlace = "bottom" | "middle";
@@ -263,7 +264,6 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
 
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
-  { id: "miniature", label: "Miniatures", note: "a painted tabletop miniature seen from straight above; it turns with the unit's arrows" },
   { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch" },
   { id: "painted", label: "Painted", note: "hand-painted concept art with brush strokes and haze" },
   { id: "insignia2", label: "Insignia 2", note: "a flat military-patch emblem on its own muted colour, filling the tile (after the designer's examples)" },
@@ -456,7 +456,7 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 }
 
 export const FEATURE_ROWS: FeatureRow[] = [
-  { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of five styles to compare. Only M_01, M_02, M_04, S_08, S_12, Alpha (O_01) and B_03 have pictures so far.", list: UNIT_ARTS },
+  { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of four styles to compare. Only some units have pictures so far; the others keep today's tile.", list: UNIT_ARTS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
   { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces (test batch).", list: BOOST_LOOKS },
   { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green (test batch).", list: SHIELD_LOOKS },
