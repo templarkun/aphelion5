@@ -1,22 +1,19 @@
 /**
- * Questions asked inside the Field (designer 2026-11-10): no question cards or banners while a
- * mission is on. Instead:
- *   - a big see-through bubble with a running outline (the look of "Your Flagship takes 2 damage")
- *     says what is asked; answers that are not things on the screen are bubbles inside it (Yes / No,
- *     "Choose one" options, an amount, energy colours);
- *   - things to press outside the Field (the Overhaul button, Modules) get a bubble beside them
- *     that points at them; pressing the bubble answers, as pressing the thing does.
- * The big bubble sits in the middle of the Field when the answer is outside the Field or inside the
- * bubble, and at the top when the answer is on the Field (so the board stays in sight). While you
- * press anywhere outside it, it turns almost transparent, like the old card.
+ * Questions asked inside the Field (designer 2026-11-10; new look 2026-12-27): no question cards.
+ *   - one slim bar of dark glass at the foot of the Field (`AskBubble`) says what is asked and holds
+ *     the answers that are not things on the screen, as cards with an icon. It lies under the board,
+ *     not over it; while you press elsewhere it turns almost transparent;
+ *   - an answer that IS a thing on the screen (a Reserve colour, an Anomaly card, a Module, the
+ *     Overhaul button) gets a tag that points at it (`PointBubbles`); pressing the tag answers.
  */
 
 import { UnitText } from "./UnitGlyph.js";
+import { HudIcon } from "./HudIcon.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type AskTone = "ask" | "alert" | "repair";
 
-export function AskBubble(p: { tone?: AskTone; place?: "middle" | "top"; title: string; text?: string | undefined; from?: string | undefined; children?: React.ReactNode }) {
+export function AskBubble(p: { tone?: AskTone; title: string; text?: string | undefined; from?: string | undefined; className?: string; icon?: string; status?: React.ReactNode; children?: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState(false);
   useEffect(() => {
@@ -34,26 +31,89 @@ export function AskBubble(p: { tone?: AskTone; place?: "middle" | "top"; title: 
     };
   }, []);
   return (
-    <div ref={ref} className={`damage-bubble ask-bubble ${p.tone ?? "ask"} ${p.place ?? "middle"} ${peek ? "peek" : ""}`} role="status" aria-live="polite" data-ask={p.title}>
-      <svg aria-hidden="true" width="100%" height="100%" preserveAspectRatio="none">
-        <rect x="3" y="3" rx="28" pathLength={100} />
-      </svg>
-      <b>{p.title}</b>
-      {p.text && <span>{p.text}</span>}
-      {p.from && <span className="small">{p.from}</span>}
+    <div ref={ref} className={`hud ${p.className ?? "ask-bubble"} ${p.tone ?? "ask"} ${peek ? "peek" : ""}`} role="status" aria-live="polite" data-ask={p.title}>
+      <div className="hud-head">
+        <span className="hud-badge">
+          <HudIcon text={p.icon ?? p.title} />
+        </span>
+        <div className="hud-words">
+          <b>
+            <UnitText text={p.title} />
+          </b>
+          {p.text && <span>{p.text}</span>}
+          {p.from && (
+            <small>
+              <UnitText text={p.from} />
+            </small>
+          )}
+        </div>
+      </div>
+      {p.status}
       {p.children}
     </div>
   );
 }
 
-/** A question's prompt as a title and a source line ("Overhaul: put one..." -> "Put one...", "Overhaul · rule 8.8"). */
-export function askText(prompt: string, rule: string): { title: string; from: string } {
-  const m = /^([^:]{2,30}): (.+)$/.exec(prompt);
-  const head = m && !/ (is|are|do|does) /.test(m[1]!) ? m[1]! : undefined;
-  const body = head ? m![2]! : prompt;
-  const title = body.charAt(0).toUpperCase() + body.slice(1);
-  const r = /^\d/.test(rule) ? `rule ${rule}` : rule;
-  return { title, from: head && head !== rule ? `${head} · ${r}` : r };
+export interface AskOption {
+  id: string;
+  label: string;
+  /** A second, quiet line (what you have now). */
+  sub?: React.ReactNode;
+  /** Words the icon is found from (the label when not given), or a picture of its own. */
+  icon?: string;
+  art?: React.ReactNode;
+  tone?: "primary" | "danger" | "on" | undefined;
+}
+
+/** The answers in the bar. `onPeek`: the pointer rests on one (what it would touch lights up), or on none. */
+export function AskOptions(p: { options: AskOption[]; onPick: (id: string) => void; onPeek?: ((id: string | undefined) => void) | undefined }) {
+  return (
+    <div className={`ask-choices ${p.options.length > 4 ? "many" : p.options.length > 2 ? "row" : ""}`}>
+      {p.options.map((o, i) => (
+        <button
+          key={o.id}
+          className={`ask-btn ${o.tone ?? ""}`}
+          data-option={o.id}
+          style={{ animationDelay: `${i * 45}ms` }}
+          onPointerEnter={() => p.onPeek?.(o.id)}
+          onPointerDown={() => p.onPeek?.(o.id)}
+          onPointerLeave={() => p.onPeek?.(undefined)}
+          onFocus={() => p.onPeek?.(o.id)}
+          onBlur={() => p.onPeek?.(undefined)}
+          onClick={() => {
+            p.onPeek?.(undefined);
+            p.onPick(o.id);
+          }}
+        >
+          {o.art ?? <HudIcon text={o.icon ?? o.label} />}
+          <span className="ask-label">
+            <span>
+              <UnitText text={o.label} />
+            </span>
+            {o.sub && <small>{o.sub}</small>}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Sockets that fill as you choose (energy gained, damage placed); a filled one can be pressed to take it back. */
+export function Sockets(p: { total: number; filled: { key: string; art: React.ReactNode; name: string }[]; onBack?: (key: string) => void }) {
+  return (
+    <div className="hud-sockets" aria-label={`${p.filled.length} of ${p.total} chosen`}>
+      {Array.from({ length: p.total }, (_, i) => {
+        const f = p.filled[i];
+        return f ? (
+          <button key={`${i}:${f.key}`} className="hud-socket full" title="Take it back" aria-label={`Take back ${f.name}`} onClick={() => p.onBack?.(f.key)}>
+            {f.art}
+          </button>
+        ) : (
+          <span key={i} className={`hud-socket ${i === p.filled.length ? "next" : ""}`} />
+        );
+      })}
+    </div>
+  );
 }
 
 export interface PointItem {
@@ -62,7 +122,15 @@ export interface PointItem {
   selector: string;
   label: string;
   sub?: string | undefined;
-  tone?: "alert" | "plain" | "repair";
+  /** A picture before the label (an energy glyph). */
+  art?: React.ReactNode;
+  /** Hangs under the thing and points up at it. */
+  below?: boolean;
+  tone?: "alert" | "plain" | "repair" | "gold" | "yellow" | "red" | "blue";
+  onPeek?: (on: boolean) => void;
+  /** What the tag does, read out ("Gain 1 Yellow energy"). */
+  name?: string;
+  className?: string;
   count?: number | undefined;
   disabled?: boolean | undefined;
   onPress: () => void;
@@ -72,7 +140,7 @@ interface Spot {
   key: string;
   x: number;
   y: number;
-  side: "right" | "left" | "above" | "inside";
+  side: "right" | "left" | "above" | "inside" | "below";
 }
 
 const W = 128;
@@ -82,8 +150,13 @@ export function PointBubbles(p: { items: PointItem[] }) {
   const [spots, setSpots] = useState<Spot[]>([]);
   const keys = p.items.map((i) => `${i.key}=${i.selector}`).join(",");
   useLayoutEffect(() => {
-    const first = p.items[0] && document.querySelector(p.items[0].selector);
-    const last = p.items.at(-1) && document.querySelector(p.items.at(-1)!.selector);
+    // An Anomaly card: its whole strip, so its own row is not pushed sideways (that would shut its open card).
+    const find = (i: PointItem | undefined) => {
+      const el = i && document.querySelector(i.selector);
+      return el?.closest(".anomaly-strip") ?? el;
+    };
+    const first = find(p.items[0]);
+    const last = find(p.items.at(-1));
     last?.scrollIntoView({ block: "nearest" });
     first?.scrollIntoView({ block: "nearest" });
     const place = () => {
@@ -96,6 +169,13 @@ export function PointBubbles(p: { items: PointItem[] }) {
         const y = r.top + r.height / 2;
         if (box && (y < box.top || y > box.bottom)) continue; // scrolled out of view
         const vw = window.innerWidth;
+        if (it.below) {
+          const row = el.closest(".anomaly-row")?.getBoundingClientRect();
+          if (row && (r.left + r.width / 2 < row.left + 8 || r.left + r.width / 2 > row.right - 8)) continue; // scrolled away sideways
+          // The page scrolled down (phones): the tags wait at the top edge, still in reach.
+          next.push({ key: it.key, x: Math.max(36, r.left + r.width / 2), y: Math.max(10, r.bottom + 9), side: "below" });
+          continue;
+        }
         // Along the bottom of the Field (phones): above it.
         if (el.closest(".field-dock")) next.push({ key: it.key, x: r.left + r.width / 2, y: r.top - 10, side: "above" });
         else if (r.right < vw / 3) next.push({ key: it.key, x: r.right + 10, y, side: "right" });
@@ -124,17 +204,23 @@ export function PointBubbles(p: { items: PointItem[] }) {
         return (
           <button
             key={s.key}
-            className={`point-bubble ${s.side} ${it.tone ?? "plain"} ${it.count ? "has" : ""}`}
+            className={`point-bubble ${s.side} ${it.tone ?? "plain"} ${it.count ? "has" : ""} ${it.className ?? ""}`}
+            aria-label={it.name}
+            title={it.name}
             data-point={s.key}
-            style={{ left: s.x, top: s.y, width: s.side === "left" || s.side === "inside" ? W : undefined, animationDelay: `${i * 50}ms, ${i * 50 + 450}ms` }}
+            style={{ left: s.x, top: s.y, width: s.side === "left" || s.side === "inside" ? W : undefined, animationDelay: `${i * 50}ms` }}
             disabled={it.disabled}
             onPointerDown={(e) => e.stopPropagation()}
+            onPointerEnter={() => it.onPeek?.(true)}
+            onPointerLeave={() => it.onPeek?.(false)}
             onClick={(e) => {
               e.stopPropagation();
+              it.onPeek?.(false);
               it.onPress();
             }}
           >
             <b>
+              {it.art ?? <HudIcon text={it.label} />}
               <UnitText text={it.label} />
             </b>
             {it.sub && (

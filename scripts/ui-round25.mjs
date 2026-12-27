@@ -179,7 +179,7 @@ export async function round25Check(browser, url, out) {
     watch(pg);
     await paste(pg, `${out}/anomaly-save.json`);
     const notice = await pg.locator(".ask-bubble", { hasText: /ready to claim/ }).count();
-    const claim = await pg.locator(".anomaly .claim").first().isVisible().catch(() => false);
+    const claim = await pg.locator(".point-bubble.claim").first().isVisible().catch(() => false);
     await pg.screenshot({ path: `${out}/ui-anomaly-notice.png` });
     await pg.close();
     if (!(notice === 1 && claim)) fails.push(`Anomaly notice ${notice}, claim button ${claim}`);

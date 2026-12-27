@@ -14,7 +14,7 @@ import { sectorLine, tokenText } from "../cli/text.js";
 import type { GameData } from "../data/index.js";
 import { alertedUnits } from "../engine/alerts.js";
 import { bayAbilities, noUnitToTarget, orders } from "../engine/command.js";
-import { describe, level, sectorKeys, sectorOf, strength, tile, unitDef } from "../engine/field.js";
+import { describe, level, sectorState, unitType, sectorKeys, sectorOf, strength, tile, unitDef } from "../engine/field.js";
 import { moduleCost, moduleDef, payable, xWouldBeZero } from "../engine/modules.js";
 import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import { ENERGY_PER_COLOUR } from "../engine/rules.js";
@@ -49,7 +49,7 @@ import { type ModPlan, normalise, planAnswer, planInfo } from "./modulePlan.js";
 import { Flame, HeatBar, type ModPop, ModuleCard, ModulePops } from "./Modules.js";
 import { AnomalyStrip } from "./Anomalies.js";
 import { FlareEnergyChips } from "./FlareEnergy.js";
-import { type PickFoot, type PickItem, UnitPicks, sourceOf, verbOf } from "./UnitPicks.js";
+import { type PickFoot, type PickItem, UnitPicks } from "./UnitPicks.js";
 import { RowBubbles } from "./RowBubbles.js";
 import { UnitGlyph, UnitText } from "./UnitGlyph.js";
 import { seenInSector } from "./seen.js";
@@ -58,7 +58,10 @@ import { FlagshipDamage } from "./FlagshipDamage.js";
 import { Fps } from "./Fps.js";
 import { MissionBar, missionName } from "./Mission.js";
 import { UpgradeSheet } from "./UpgradeSheet.js";
-import { AskBubble, PointBubbles, askText } from "./FieldAsk.js";
+import { AskBubble, AskOptions, type AskOption, PointBubbles, Sockets } from "./FieldAsk.js";
+import { askText, plainSectors, sectorsIn, sourceName, sourceOf, verbOf } from "./askWords.js";
+import { HudIcon } from "./HudIcon.js";
+import { revealAsk } from "./revealAsk.js";
 import { type BayView, type DragApi, type DropTarget, FlagshipDock, type Layout, OverhaulButton, type OrderView, orderWord, useAbilityPress } from "./Flagship.js";
 import { download, loadSave, pickFile, writeSave } from "./idbStore.js";
 import { MotionSettings } from "./MotionSettings.js";
@@ -767,6 +770,11 @@ function GameScreen(p: GameProps) {
   // M_03's Attack (designer 2026-11-08): every reachable target is red; one with several ways in asks where to move.
   const m03 = useMemo(() => (q?.kind === "option" && /Attacks/.test(q.prompt) && v === game.view ? m03TapTargets(data, game) : []), [data, game, v, q]); // eslint-disable-line react-hooks/exhaustive-deps
   if (m03.length) onField.clear();
+  // "Reveal a unit?" (designer 2026-12-27): no Yes / No first: the sectors to Reveal are tapped at once.
+  const revealQ = useMemo(() => (!actors && v === game.view ? revealAsk(data, game, q) : undefined), [data, game, v, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const revealAt = (sector: string) => onAnswer([{ kind: "yesno", value: true }, { kind: "sectors", value: [sector] }]);
+  // An answer in the bar the pointer rests on: what it would touch lights up.
+  const [peekId, setPeekId] = usePerQuestion<string | undefined>(q, undefined);
   // A row question: click a sector of a row, then confirm the row in a pop-up.
   const rowQ = !actors && q?.kind === "option" && q.rows ? q : undefined;
   const [rowSel, setRowSel] = usePerQuestion<number | undefined>(q, undefined);
@@ -787,6 +795,7 @@ function GameScreen(p: GameProps) {
         units: q?.kind === "units" ? q.options : q?.kind === "split" && splitOn === "units" ? q.buckets.map((b) => b.id) : [...pickIds, ...onFieldUnits],
       };
   if (!actors && onFieldSectors.length) choosable.sectors = [...choosable.sectors, ...onFieldSectors];
+  if (revealQ) choosable.sectors = [...revealQ.sectors];
   if (rowSectors.length) choosable.sectors = [...choosable.sectors, ...rowSectors];
   // Tap glows like the drag glows: blue-green where a unit moves, red where it Attacks.
   const tones: Record<string, DragKind> = {};
@@ -941,6 +950,7 @@ function GameScreen(p: GameProps) {
       return;
     }
     if (!q) return;
+    if (revealQ) return revealQ.sectors.includes(id) ? revealAt(id) : undefined;
     const m3 = m03.find((t) => t.sector === (s.tiles[id] ? sectorOf(s, id) : id));
     if (m3) {
       if (!m3.next) return onAnswer(m3.answers);
@@ -1034,8 +1044,29 @@ function GameScreen(p: GameProps) {
     return () => window.clearTimeout(t);
   }, [backToMenu, game.answers.length]);
   const affectedNow: Affects = modSel ? modAffects : thingSel.length ? thingAffects : (kept?.aff ?? { sectors: [], modules: [] });
+  // Questions in the bar (designer 2026-12-27): the sectors a question speaks of are lit, and so is
+  // what the answer under the pointer would touch (tried on a copy, never past hidden information).
+  const asked = !actors && q && (q.kind === "yesno" || q.kind === "option" || q.kind === "order") && !q.prompt.startsWith("Place energy") ? q : undefined;
+  const peeked = useMemo((): Affects => {
+    const out: Affects = { sectors: [], modules: [] };
+    if (!asked || peekId === undefined || v !== game.view) return out;
+    if (asked.kind === "option" && asked.options.some((o) => o.on?.kind === "anomaly")) {
+      const o = asked.options.find((x) => x.id === peekId);
+      const card = o?.on?.kind === "anomaly" ? data.anomalies.byId.get(o.on.id) : undefined;
+      return { sectors: card ? meets(c, card.terms) : [], modules: [] };
+    }
+    if (peekId in REWARD_PLACE) return out;
+    const a: Answer = asked.kind === "yesno" ? { kind: "yesno", value: peekId === "yes" } : { kind: asked.kind, value: peekId };
+    const x = actionAffects(data, game, a, () => undefined, undefined, true);
+    const named = asked.kind === "yesno" ? [] : sectorsIn(asked.options.find((o) => o.id === peekId)?.label ?? "");
+    return { sectors: [...new Set([...x.sectors, ...named])].filter((k) => s.field[k] !== undefined), modules: x.modules };
+  }, [data, game, v, asked, peekId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const metCards = asked?.kind === "option" ? asked.options.filter((o) => o.on?.kind === "anomaly") : [];
+  const spoken = asked && !pickIds.length && !rowQ ? sectorsIn(asked.prompt).filter((k) => s.field[k] !== undefined) : [];
+  const onlyCard = metCards.length === 1 && metCards[0]!.on?.kind === "anomaly" ? data.anomalies.byId.get(metCards[0]!.on.id) : undefined;
   // A row chosen by its bubble: its sectors get the running violet outline (designer 2026-11-09).
-  const affected = rowQ && rowSel !== undefined ? rowQ.rows![rowSel]! : affectedNow.sectors;
+  const affected = rowQ && rowSel !== undefined ? rowQ.rows![rowSel]! : peeked.sectors.length ? peeked.sectors : onlyCard ? meets(c, onlyCard.terms) : spoken.length ? spoken : affectedNow.sectors;
+  const affectedMods = peeked.modules.length ? peeked.modules : affectedNow.modules;
   const modPops: ModPop[] = [];
   if (modSel && selInfo) {
     const d = moduleDef(c, modSel.id);
@@ -1081,7 +1112,9 @@ function GameScreen(p: GameProps) {
       const cs = getComputedStyle(el);
       const room = layout === "C" ? window.innerHeight : el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const tight = need > room + 1;
-      setModTight((old) => (old === tight ? old : tight));
+      // Only when it changes: this runs after every update of the screen, and asking for "the same again"
+      // while a press is still being handled made React go round for ever (found 2026-12-27).
+      if (tight !== modTight) setModTight(tight);
     };
     work();
     window.addEventListener("resize", work);
@@ -1135,6 +1168,13 @@ function GameScreen(p: GameProps) {
   const pickItems: PickItem[] = [];
   const pickFoot: PickFoot[] = [];
   let pickPress: (id: string) => void = () => undefined;
+  // One quiet line at the foot says what is chosen and for what (the tags say it in one word).
+  const pickCaption = revealQ ? revealQ.title : pickQ ? pickLine(data, pickQ.prompt, pickQ.rule) : undefined;
+  if (revealQ && !planQ) {
+    for (const k of revealQ.sectors) pickItems.push({ id: k, label: "Reveal", tone: "plain" });
+    pickPress = revealAt;
+    pickFoot.push({ id: "stop", label: revealQ.done > 0 ? "Stop here" : "Skip", onPress: () => send({ kind: "yesno", value: false }) });
+  }
   if (pickQ) {
     const verb = verbOf(pickQ.prompt);
     const sub = sourceOf(pickQ.prompt, pickQ.rule);
@@ -1237,6 +1277,7 @@ function GameScreen(p: GameProps) {
       className={`game layout-${layout} ${inOverload ? "is-overload" : ""} ${upOpen || prepQ ? "upgrading" : ""} ${win || killOn ? "celebrating" : ""}`}
       style={{ "--bar-h": `${barH}px` } as React.CSSProperties}
       data-prompt={q ? q.prompt : ""}
+      data-lit={peekId !== undefined && !actors ? REWARD_PLACE[peekId] : undefined}
       onPointerDownCapture={(e) => {
         pointer.current = { x: e.clientX, y: e.clientY };
       }}
@@ -1267,8 +1308,8 @@ function GameScreen(p: GameProps) {
                 title={`${col} energy in your Reserve${inSplit ? "" : ": tap to see what it can pay for"}`}
               >
                 <EnergyGlyph colour={col} />
-                <b>{Math.max(0, s.player.reserve[col] - held[col])}</b>
-                {inSplit && <SplitCount n={split[col] ?? 0} onMinus={() => subSplit(col)} />}
+                {/* Energy being gained or lost (designer 2026-12-27): the number already shows the result. */}
+                <b>{Math.max(0, s.player.reserve[col] - held[col] + (inSplit ? (split[col] ?? 0) * (/^Lose/.test(q.prompt) ? -1 : 1) : 0))}</b>
               </button>
             );
           })}
@@ -1345,7 +1386,7 @@ function GameScreen(p: GameProps) {
         {/* Anomalies on the left (they scroll), the Mission bar always at the right end (designer 2026-11-08). */}
         {s.mission && hasField && (
           <div className="top-strip">
-            <AnomalyStrip data={data} cards={s.player.anomalies} q={q} onAnswer={answer} />
+            <AnomalyStrip data={data} cards={s.player.anomalies} q={q} />
             <MissionBar c={c} phase={PHASE[s.phase]} hold={hold} />
           </div>
         )}
@@ -1411,26 +1452,47 @@ function GameScreen(p: GameProps) {
         {actors && crippled && overhaul && (
           // Crippled (5.2, designer 2026-11-10): Overhaul is the only action; the Field says so and points at the button.
           <>
-            <AskBubble tone="alert" title="Your Flagship is Crippled" text="Every Bay is at 0 Integrity. You must Overhaul before anything else." from="rules 5.2 and 8.8" />
+            <AskBubble tone="alert" title="Your Flagship is Crippled" icon="Alert is" text="Every Bay is at 0 Integrity. You must Overhaul before anything else." from="rules 5.2 and 8.8" />
             <PointBubbles items={[{ key: "overhaul", selector: "[data-overhaul]", label: "Overhaul", sub: `${co.overhaulSlots - s.sheet.overhaulUsed} slot${co.overhaulSlots - s.sheet.overhaulUsed === 1 ? "" : "s"} left`, tone: "alert", onPress: () => answer(overhaul.id) }]} />
           </>
         )}
         {anomalyQ && hasField && q?.kind === "option" && !win && (
-          // Round 25 (designer 2026-11-21): a notice when met Anomaly cards can be claimed (Overload End step 3, 9.3).
-          <AskBubble
-            title={q.options.filter((o) => o.on?.kind === "anomaly").length === 1 ? "An Anomaly is ready to claim" : `${q.options.filter((o) => o.on?.kind === "anomaly").length} Anomalies are ready to claim`}
-            text="The Field meets an Anomaly card in your hand: it glows at the top of the Field. Press its Claim button to put it at the bottom of the deck and choose a reward, or Decline all to keep your cards."
-            from="Overload End · rule 9.3"
-          />
+          // Met Anomaly cards (Overload End step 3, 9.3; designer 2026-12-27): a Claim tag hangs under each and
+          // points at it, the units and sectors that meet it are lit, the bar at the foot keeps the cards.
+          <>
+            <AskBubble
+              icon="upgrade point"
+              title={metCards.length === 1 ? "An Anomaly is ready to claim" : `${metCards.length} Anomalies are ready to claim`}
+              text={metCards.length === 1 ? "The lit units and sectors meet it. Claim it for a reward." : "Claim one for a reward."}
+              from="Overload End · rule 9.3"
+            >
+              <AskOptions options={q.options.filter((o) => o.on?.kind !== "anomaly").map((o) => ({ id: o.id, label: metCards.length === 1 ? "Keep the card" : "Keep the cards", }))} onPick={(id) => send({ kind: "option", value: id })} />
+            </AskBubble>
+            <PointBubbles
+              items={metCards.map((o) => ({
+                key: o.id,
+                selector: `[data-anomaly="${o.on?.kind === "anomaly" ? o.on.id : ""}"]`,
+                label: "Claim",
+                below: true,
+                tone: "gold" as const,
+                className: "claim",
+                onPeek: (on: boolean) => setPeekId(on ? o.id : undefined),
+                onPress: () => {
+                  sfx("claim");
+                  send({ kind: "option", value: o.id });
+                },
+              }))}
+            />
+          </>
         )}
         {hasField && <Fps />}
-        {pickQ && <UnitPicks items={pickItems} foot={pickFoot} onPress={pickPress} multi={pickQ.kind !== "option" && pickQ.kind !== "order" && !((pickQ.kind === "units" || pickQ.kind === "sectors") && pickQ.max === 1)} />}
+        {(pickQ || (revealQ && !planQ && !win)) && <UnitPicks items={pickItems} foot={pickFoot} caption={pickCaption} onPress={pickPress} multi={pickQ !== undefined && pickQ.kind !== "option" && pickQ.kind !== "order" && !((pickQ.kind === "units" || pickQ.kind === "sectors") && pickQ.max === 1)} />}
         {rowQ && hasField && !planQ && <RowBubbles rows={rowQ.rows!} selected={rowSel} onSelect={setRowSel} onConfirm={(i) => send({ kind: "option", value: rowQ.options[i]!.id })} />}
         {win || upOpen ? null : planQ || prepQ ? null : rotate ? (
           // Facing (3.7): the turn buttons are on the unit; no card (designer 2026-11-09). "Done" only when needed.
           rotate.done ? (
             <button className="primary facing-done" onClick={rotate.done}>
-              Done
+              <HudIcon text="Done" /> Done
             </button>
           ) : null
         ) : !q ? (
@@ -1441,7 +1503,7 @@ function GameScreen(p: GameProps) {
             </QCard>
           )
         ) : damageQ ? (
-          <FlagshipDamage total={damageQ.total} from={/^\d/.test(damageQ.rule) ? `rule ${damageQ.rule}` : `from ${damageQ.rule}`} buckets={damageQ.buckets} split={split} onAdd={addSplit} onReset={() => setSplit({})} repair={/^Remove/.test(damageQ.prompt)} />
+          <FlagshipDamage total={damageQ.total} from={/^\d/.test(damageQ.rule) ? `rule ${damageQ.rule}` : `from ${damageQ.rule}`} buckets={damageQ.buckets} split={split} onAdd={addSplit} onSub={subSplit} repair={/^Remove/.test(damageQ.prompt)} />
         ) : stackQ && q?.kind === "option" && hasField ? (
           <StackPicker
             key={`${stackQ.kind}:${stackQ.sector}`}
@@ -1453,8 +1515,8 @@ function GameScreen(p: GameProps) {
             onShow={(sector, stack) => setStackShow(stack ? { sector, stack } : undefined)}
             info={(t) => <HoverInfo data={data} state={s} sector={stackQ.sector} tileId={t} />}
           />
-        ) : actors || anomalyQ || rowQ || pickQ ? null : hasField ? (
-          <FieldQuestion data={data} state={s} q={q} selected={selected} setSelected={setSelected} onAnswer={send} split={split} onResetSplit={() => setSplit({})} onAddSplit={addSplit} />
+        ) : actors || anomalyQ || rowQ || pickQ || revealQ ? null : hasField ? (
+          <FieldQuestion data={data} state={s} q={q} selected={selected} setSelected={setSelected} onAnswer={send} split={split} onResetSplit={() => setSplit({})} onAddSplit={addSplit} onSubSplit={subSplit} onPeek={setPeekId} />
         ) : onBoard(q) ? (
           <div className="q-banner">
             <QuestionPanel data={data} state={s} q={q} selected={selected} setSelected={setSelected} onAnswer={send} split={split} onResetSplit={() => setSplit({})} />
@@ -1477,7 +1539,7 @@ function GameScreen(p: GameProps) {
           const dim = (modulesWanted && !st.can && !energyFor(m.id) && !taking) || (modSel !== undefined && modSel.id !== m.id);
           const sel = modSel?.id === m.id;
           const payLit = resCard !== undefined && payLitIds.includes(m.id);
-          const folded = modTight && !m.ready && !st.can && !energyFor(m.id) && !taking && !affectedNow.modules.includes(m.id) && modPeek !== m.id;
+          const folded = modTight && !m.ready && !st.can && !energyFor(m.id) && !taking && !affectedMods.includes(m.id) && modPeek !== m.id;
           return (
             <ModuleCard
               key={m.id}
@@ -1488,7 +1550,7 @@ function GameScreen(p: GameProps) {
               can={st.can}
               selected={sel}
               dim={dim}
-              extraClass={`${m.ready && xWouldBeZero(c, m.id, false) ? "x-zero" : ""} ${affectedNow.modules.includes(m.id) ? "affected" : ""} ${energyFor(m.id) ? `energy-target ${energyFor(m.id)!.toLowerCase()}` : ""} ${taking ? "energy-source" : ""} ${payLit ? `pay-lit ${resCard!.col.toLowerCase()}` : ""}`}
+              extraClass={`${m.ready && xWouldBeZero(c, m.id, false) ? "x-zero" : ""} ${affectedMods.includes(m.id) ? "affected" : ""} ${energyFor(m.id) ? `energy-target ${energyFor(m.id)!.toLowerCase()}` : ""} ${taking ? "energy-source" : ""} ${payLit ? `pay-lit ${resCard!.col.toLowerCase()}` : ""}`}
               onClick={folded ? () => setModPeek(m.id) : st.onClick}
               folded={folded}
               peek={modTight && modPeek === m.id}
@@ -1729,9 +1791,7 @@ function EnergyPopups({ q, onPick, take }: { q: Question & { kind: "option" }; o
           const n = cols.reduce((a, k) => a + (m?.energy[k] ?? 0), 0);
           return (
             <button key={`${q.prompt}:${id}`} className={`energy-pop take ${(cols[0] ?? "Yellow").toLowerCase()} ${p.inside ? "inside" : ""}`} style={{ left: p.x, top: p.y, width: W, animationDelay: `${i * 50}ms, ${i * 50 + 300}ms` }} onClick={() => onPick(id)} aria-label={q.takeEnergy === "all" ? `Remove all ${n} energy from this Module` : "Remove 1 energy from this Module"}>
-              <span className="out-arrow" aria-hidden>
-                ←
-              </span>
+              <HudIcon text="supply" className="out-arrow" />
               {cols.slice(0, 2).map((k) => (
                 <EnergyGlyph key={k} colour={k} />
               ))}
@@ -1836,11 +1896,13 @@ function PopupMenu({ popup, onPick, onClose, tapThrough, bubbleW }: { popup: Pop
   return (
     <div className="popup-back" onPointerDown={(e) => (isRightPress(e) ? leave(onClose) : e.target === e.currentTarget && !leaving && !tapThrough(e.clientX, e.clientY) && leave(onClose))}>
       <div ref={box} className={`popup bubbles ${leaving ? "leaving" : ""}`} role="menu" aria-label={popup.title} style={{ ...pos, ["--bw" as string]: `${bubbleW}px`, ["--bs" as string]: String(bubbleW < 120 ? 0.92 : bubbleW / 120) }}>
-        <div className="popup-title">{popup.title}</div>
+        <div className="popup-title">
+          <UnitText text={/^Dark sector|^Sector/.test(popup.title) ? popup.title : popup.title.replace(/ in \(-?\d+,-?\d+\)/, "")} />
+        </div>
         <div className="bubble-row">
           {items.map((o, i) => (
             <button key={`${popup.title}:${o.id}`} role="menuitem" title={o.label} className={`bubble ${o.main ? "primary" : ""} ${o.label.length > 60 ? "tiny" : o.label.length > 30 ? "small-text" : ""}`} style={{ animationDelay: `${i * 45}ms` }} onClick={o.go}>
-              {"chips" in o && o.chips ? <ChipLabel chips={o.chips} label={o.label} /> : <BubbleLabel text={o.label} />}
+              {"chips" in o && o.chips ? <ChipLabel chips={o.chips} label={o.label} /> : <><HudIcon text={o.label} /><BubbleLabel text={o.label} /></>}
             </button>
           ))}
         </div>
@@ -1853,8 +1915,10 @@ function PopupMenu({ popup, onPick, onClose, tapThrough, bubbleW }: { popup: Pop
 function ConfirmBox({ confirm, onClose }: { confirm: Confirm; onClose: () => void }) {
   return (
     <div className="textbox-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="textbox card" role="dialog" aria-label={confirm.title}>
-        <h2>{confirm.title}</h2>
+      <section className={`textbox card hud-box ${confirm.danger ? "alert" : ""}`} role="dialog" aria-label={confirm.title}>
+        <h2>
+          <HudIcon text={confirm.danger ? "Alert is" : (confirm.yes ?? "")} /> {confirm.title}
+        </h2>
         <p>{confirm.text}</p>
         <div className="row">
           <button className={confirm.danger ? "danger" : "primary"} onClick={confirm.onYes}>
@@ -2252,15 +2316,39 @@ function QuestionPanel(p: { data: GameData; state: GameState; q: Question; selec
   }
 }
 
+/** Where each Anomaly reward goes (5.5): that part of the screen lights while the pointer rests on it. */
+const REWARD_PLACE: Record<string, string> = { repair: "flagship", energy: "reserve", upgrade: "mission" };
+
+/** The sectors whose unit (or Cleared sector) counts towards an Anomaly card (5.5). */
+function meets(c: { data: GameData; state: GameState }, terms: readonly string[]): string[] {
+  return sectorKeys(c.state).filter((k) => {
+    const st = sectorState(c.state, k);
+    if (st === "cleared") return terms.includes("Cleared sector");
+    if (st !== "occupied") return false;
+    const type = unitType(c, c.state.field[k]!.at(-1)!);
+    return terms.includes(type) || (terms.includes("non-Bot unit") && type !== "Bot");
+  });
+}
+
+/** The line at the foot for a choice made on the Field: "F_08: reveal a unit" with its source named. */
+function pickLine(data: GameData, prompt: string, rule: string): string {
+  const { title } = askText(prompt, rule);
+  const src = sourceOf(prompt, rule);
+  return `${src ? `${sourceName(src, data)}: ` : ""}${plainSectors(title)}`;
+}
+
 /**
- * A question during a mission, asked inside the Field (designer 2026-11-10): the big see-through
- * bubble instead of a card or banner (FieldAsk.tsx). Answers that are not things on the screen are
- * bubbles inside it; Modules and Bays to press get bubbles beside them that point at them.
+ * A question during a mission that is not answered on the Field's own things (designer 2026-11-10,
+ * reworked 2026-12-27): the bar at the foot of the Field (FieldAsk.tsx). Whatever the answer belongs
+ * to is pointed at: a Reserve colour, a Module, a Bay; and what an answer would touch lights up while
+ * the pointer rests on it.
  */
-function FieldQuestion(p: { data: GameData; state: GameState; q: Question; selected: string[]; setSelected: (x: string[]) => void; onAnswer: (a: Answer) => void; split: Record<string, number>; onResetSplit: () => void; onAddSplit: (id: string) => void }) {
+function FieldQuestion(p: { data: GameData; state: GameState; q: Question; selected: string[]; setSelected: (x: string[]) => void; onAnswer: (a: Answer) => void; split: Record<string, number>; onResetSplit: () => void; onAddSplit: (id: string) => void; onSubSplit: (id: string) => void; onPeek: (id: string | undefined) => void }) {
   const { q, state } = p;
   const [amount, setAmount] = usePerQuestion(q, q.kind === "amount" ? q.min : 0);
-  const { title, from } = askText(q.prompt, q.rule);
+  const asked = askText(q.prompt, q.rule);
+  const title = plainSectors(asked.title);
+  const from = asked.from;
   const legacy = (
     <div className="q-legacy">
       <QuestionPanel data={p.data} state={state} q={q} selected={p.selected} setSelected={p.setSelected} onAnswer={p.onAnswer} split={p.split} onResetSplit={p.onResetSplit} />
@@ -2271,62 +2359,121 @@ function FieldQuestion(p: { data: GameData; state: GameState; q: Question; selec
     case "yesno":
       return (
         <AskBubble title={title} from={from}>
-          <div className="ask-choices">
-            <button className="ask-btn primary" onClick={() => p.onAnswer({ kind: "yesno", value: true })}>
-              Yes
-            </button>
-            <button className="ask-btn" onClick={() => p.onAnswer({ kind: "yesno", value: false })}>
-              No
-            </button>
-          </div>
+          <AskOptions
+            options={[
+              { id: "yes", label: "Yes", tone: "primary" },
+              { id: "no", label: "No" },
+            ]}
+            onPeek={p.onPeek}
+            onPick={(id) => p.onAnswer({ kind: "yesno", value: id === "yes" })}
+          />
         </AskBubble>
       );
     case "option":
     case "order": {
       const kind = q.kind;
+      const pick = (id: string) => p.onAnswer({ kind, value: id } as Answer);
       const isModule = (id: string) => state.player.modules.some((m) => String(m.id) === id);
       const onScreen = (id: string) => q.rows !== undefined || q.options.find((o) => o.id === id)?.on !== undefined || (q.pick === "modules" ? isModule(id) : q.pick === "units" ? state.tiles[id] !== undefined : false);
       const rest = q.options.filter((o) => !onScreen(o.id));
       const there = q.options.length - rest.length;
-      const modulePick = q.pick === "modules" && !q.energy && !q.takeEnergy;
-      const offField = modulePick || q.energy !== undefined || q.takeEnergy !== undefined;
-      const hint = there === 0 ? undefined : q.takeEnergy ? "Tap a pop-up beside a Module to take its energy away." : q.energy ? "Tap an energy pop-up beside a Module to place that energy there." : modulePick ? "Tap a bubble beside one of your Modules." : "Tap a highlighted unit or sector on the Field.";
-      const verb = verbOf(q.prompt).label;
-      return (
-        <>
-          <AskBubble title={title} text={hint} from={from} place={offField && !q.energyFrom ? "middle" : there > 0 ? "top" : "middle"}>
-            {rest.length > 0 && (
-              <div className="ask-choices">
-                {rest.map((o) => (
-                  <button key={o.id} className={`ask-btn ${o.id === "concede" ? "danger" : ""}`} onClick={() => p.onAnswer({ kind, value: o.id } as Answer)}>
-                    {q.energy?.[o.id] && <EnergyGlyph colour={q.energy[o.id]!} />} <UnitText text={o.label} />
+      if (q.energy) {
+        // Energy to place (4.6): tags beside the Modules, a tray for what goes back to the Supply.
+        const left = q.energyLeft ?? {};
+        const chips = COLOURS.flatMap((k) => Array.from({ length: left[k] ?? 0 }, () => k));
+        const supply = rest.filter((o) => q.energy![o.id]);
+        const other = rest.filter((o) => !q.energy![o.id]);
+        return (
+          <AskBubble
+            icon="energy"
+            title={q.energyFrom ? "Place the Flare's energy on your Modules" : title}
+            text={there > 0 ? (q.energyFrom ? "Tap a tag beside a Module, or drag the energy there." : "Tap a tag beside a Module.") : "No Module can take it now."}
+            from={from.replace(/^Place energy \(.*?\) · /, "")}
+            status={
+              chips.length > 0 && !q.energyFrom ? (
+                <div className="hud-chips" aria-label="Energy left to place">
+                  {chips.map((k, i) => (
+                    <EnergyGlyph key={i} colour={k} />
+                  ))}
+                </div>
+              ) : undefined
+            }
+          >
+            {supply.length > 0 && (
+              <div className="ask-choices supply-tray" data-supply-tray>
+                <span className="tray-name">
+                  <HudIcon text="supply" /> Back to the Supply
+                </span>
+                {supply.map((o) => (
+                  <button key={o.id} className="ask-btn round" title={o.label} aria-label={o.label} onClick={() => pick(o.id)}>
+                    <EnergyGlyph colour={q.energy![o.id]!} />
                   </button>
                 ))}
               </div>
             )}
+            {other.length > 0 && <AskOptions options={other.map((o) => ({ id: o.id, label: o.label }))} onPick={pick} />}
           </AskBubble>
-          {modulePick && <PointBubbles items={q.options.filter((o) => isModule(o.id)).map((o) => ({ key: o.id, selector: `[data-module="${o.id}"]`, label: verb, onPress: () => p.onAnswer({ kind, value: o.id } as Answer) }))} />}
+        );
+      }
+      if (rest.length > 0 && rest.every((o) => o.id in REWARD_PLACE)) {
+        // An Anomaly's reward (5.5): what you have now under each; its place on the screen lights.
+        const co = p.data.companies.byId.get(state.player.company)!;
+        const dmg = co.bays.reduce((a, b, i) => a + b.integrity - state.flagship[i]!, 0);
+        const sub: Record<string, React.ReactNode> = {
+          repair: `Damage now: ${dmg}`,
+          energy: (
+            <>
+              Reserve:{" "}
+              {COLOURS.map((k) => (
+                <span key={k} className="sub-energy">
+                  <EnergyGlyph colour={k} />
+                  {state.player.reserve[k]}
+                </span>
+              ))}
+            </>
+          ),
+          upgrade: "To spend when the mission ends",
+        };
+        const art: Record<string, React.ReactNode> = {
+          energy: (
+            <span className="reward-art">
+              {COLOURS.map((k) => (
+                <EnergyGlyph key={k} colour={k} />
+              ))}
+            </span>
+          ),
+        };
+        return (
+          <AskBubble icon="upgrade point" title={title} from={from}>
+            <AskOptions options={rest.map((o): AskOption => ({ id: o.id, label: o.label, sub: sub[o.id], art: art[o.id] }))} onPeek={p.onPeek} onPick={pick} />
+          </AskBubble>
+        );
+      }
+      const modulePick = q.pick === "modules" && !q.takeEnergy;
+      const hint = there === 0 ? undefined : q.takeEnergy ? "Tap a tag beside a Module to take its energy away." : modulePick ? "Tap a tag beside one of your Modules." : "Tap a lit unit or sector on the Field.";
+      const verb = verbOf(q.prompt).label;
+      return (
+        <>
+          <AskBubble title={title} text={hint} from={from}>
+            {rest.length > 0 && <AskOptions options={rest.map((o): AskOption => ({ id: o.id, label: o.label, tone: o.id === "concede" ? "danger" : undefined }))} onPeek={p.onPeek} onPick={pick} />}
+          </AskBubble>
+          {modulePick && <PointBubbles items={q.options.filter((o) => isModule(o.id)).map((o) => ({ key: o.id, selector: `[data-module="${o.id}"]`, label: verb, onPress: () => pick(o.id) }))} />}
         </>
       );
     }
     case "amount":
       return (
-        <AskBubble title={title} from={from}>
-          <div className="ask-step">
-            <button className="ask-btn" aria-label="One less" disabled={amount <= q.min} onClick={() => setAmount(Math.max(q.min, amount - 1))}>
+        <AskBubble title={title} text={/ to /.test(title) ? undefined : `${q.min} to ${q.max}`} from={from}>
+          <div className="ask-choices">
+            <button className="ask-btn round" aria-label="One less" disabled={amount <= q.min} onClick={() => setAmount(Math.max(q.min, amount - 1))}>
               −
             </button>
-            <b>{amount}</b>
-            <button className="ask-btn" aria-label="One more" disabled={amount >= q.max} onClick={() => setAmount(Math.min(q.max, amount + 1))}>
+            <b className="ask-amount">{amount}</b>
+            <button className="ask-btn round" aria-label="One more" disabled={amount >= q.max} onClick={() => setAmount(Math.min(q.max, amount + 1))}>
               +
             </button>
-          </div>
-          <span className="small">
-            {q.min} to {q.max}
-          </span>
-          <div className="ask-choices">
             <button className="ask-btn primary" onClick={() => p.onAnswer({ kind: "amount", value: amount })}>
-              Confirm
+              <HudIcon text="Confirm" /> Confirm
             </button>
           </div>
         </AskBubble>
@@ -2335,17 +2482,13 @@ function FieldQuestion(p: { data: GameData; state: GameState; q: Question; selec
       const ok = p.selected.length >= q.min && p.selected.length <= q.max;
       return (
         <AskBubble title={title} from={from}>
-          <div className="ask-choices">
-            {q.options.map((o) => (
-              <button key={o.id} className={`ask-btn ${p.selected.includes(o.id) ? "on" : ""}`} onClick={() => p.setSelected(p.selected.includes(o.id) ? p.selected.filter((x) => x !== o.id) : [...p.selected, o.id])}>
-                {p.selected.includes(o.id) ? "✓ " : ""}
-                <UnitText text={o.label} />
-              </button>
-            ))}
-          </div>
+          <AskOptions
+            options={q.options.map((o): AskOption => ({ id: o.id, label: o.label, tone: p.selected.includes(o.id) ? "on" : undefined, ...(p.selected.includes(o.id) ? { icon: "Confirm" } : {}) }))}
+            onPick={(id) => p.setSelected(p.selected.includes(id) ? p.selected.filter((x) => x !== id) : [...p.selected, id])}
+          />
           <div className="ask-choices">
             <button className="ask-btn primary" disabled={!ok} onClick={() => p.onAnswer({ kind: "several", value: p.selected })}>
-              Confirm ({p.selected.length})
+              <HudIcon text="Confirm" /> Confirm ({p.selected.length})
             </button>
           </div>
         </AskBubble>
@@ -2353,52 +2496,63 @@ function FieldQuestion(p: { data: GameData; state: GameState; q: Question; selec
     }
     case "split": {
       const sum = Object.values(p.split).reduce((a, b) => a + b, 0);
-      const again = sum > 0 && (
-        <button className="ask-btn" onClick={p.onResetSplit}>
-          Start again
-        </button>
-      );
       if (q.pick === "reserve") {
-        // Energy gained in chosen colours: one bubble per colour, each press adds 1; the last one answers.
+        // Energy gained or lost in chosen colours (designer 2026-12-27): tags hang under the Reserve's
+        // counters and point at them; the sockets in the bar fill, a filled one can be taken back.
+        const lose = /^Lose/.test(q.prompt);
+        const energy = (id: string) => id as (typeof COLOURS)[number];
         return (
-          <AskBubble title={title} text={`${sum} of ${q.total} chosen`} from={from}>
-            <div className="ask-choices">
-              {q.buckets.map((b) => {
-                const n = p.split[b.id] ?? 0;
-                return (
-                  <button key={b.id} className={`ask-btn ${n ? "on" : ""}`} data-gain={b.id} disabled={n >= b.max || sum >= q.total} onClick={() => p.onAddSplit(b.id)}>
-                    +1 {(b.id === "Yellow" || b.id === "Red" || b.id === "Blue") && <EnergyGlyph colour={b.id} />} {b.label}
-                    {n > 0 ? ` (${n})` : ""}
-                  </button>
-                );
-              })}
-            </div>
-            {again && <div className="ask-choices">{again}</div>}
-          </AskBubble>
+          <>
+            <AskBubble
+              icon="energy"
+              title={lose ? `Lose ${q.total} energy` : `Gain ${q.total} energy`}
+              text={lose ? "Choose the colours under your Reserve." : "Choose the colours: tap the tags under your Reserve."}
+              from={from}
+              status={<Sockets total={q.total} filled={q.buckets.flatMap((b) => Array.from({ length: p.split[b.id] ?? 0 }, () => ({ key: b.id, name: `${b.label} energy`, art: <EnergyGlyph colour={energy(b.id)} /> })))} onBack={p.onSubSplit} />}
+            />
+            <PointBubbles
+              items={q.buckets.map((b) => ({
+                key: b.id,
+                selector: `[data-reserve="${b.id}"]`,
+                label: lose ? "−1" : "+1",
+                name: `${lose ? "Lose" : "Gain"} 1 ${b.label} energy`,
+                art: <EnergyGlyph colour={energy(b.id)} />,
+                below: true,
+                tone: b.id.toLowerCase() as "yellow" | "red" | "blue",
+                count: p.split[b.id] ?? 0,
+                disabled: (p.split[b.id] ?? 0) >= b.max || sum >= q.total,
+                onPress: () => p.onAddSplit(b.id),
+              }))}
+            />
+          </>
         );
       }
       if (q.pick === "modules" || q.pick === "bays") {
         const sel = (id: string) => (q.pick === "modules" ? `[data-module="${id}"]` : `[data-bay="${id.replace(/^bay/, "")}"]`);
         return (
           <>
-            <AskBubble title={title} text={`Tap the bubbles: ${sum} of ${q.total} placed`} from={from}>
-              {again && <div className="ask-choices">{again}</div>}
-            </AskBubble>
+            <AskBubble
+              title={title}
+              text="Tap the tags."
+              from={from}
+              status={<Sockets total={q.total} filled={q.buckets.flatMap((b) => Array.from({ length: p.split[b.id] ?? 0 }, () => ({ key: b.id, name: b.label, art: "1" })))} onBack={p.onSubSplit} />}
+            />
             <PointBubbles items={q.buckets.map((b) => ({ key: b.id, selector: sel(b.id), label: "+1", sub: q.pick === "modules" ? modName(b.id) : b.label, count: p.split[b.id] ?? 0, disabled: (p.split[b.id] ?? 0) >= b.max || sum >= q.total, onPress: () => p.onAddSplit(b.id) }))} />
           </>
         );
       }
       return (
-        <AskBubble title={title} from={from} place="top">
+        <AskBubble title={title} from={from}>
           {legacy}
         </AskBubble>
       );
     }
     default:
       return (
-        <AskBubble title={title} from={from} place="top">
+        <AskBubble title={title} from={from}>
           {legacy}
         </AskBubble>
       );
   }
 }
+const COLOURS = ["Yellow", "Red", "Blue"] as const;

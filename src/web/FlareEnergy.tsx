@@ -46,13 +46,13 @@ export function FlareEnergyChips(p: { q: Question & { kind: "option" }; sector: 
   );
 }
 
-/** The Module under a screen point that takes this colour of energy now. */
+/** The Module under a screen point that takes this colour of energy now, or the Supply tray. */
 function moduleAt(q: Question & { kind: "option" }, colour: Colour, x: number, y: number): string | undefined {
   // Look past the dragged chip itself (it sits under the pointer).
-  const el = document
-    .elementsFromPoint(x, y)
-    .find((e) => !e.classList.contains("flare-chip"))
-    ?.closest<HTMLElement>("[data-module]");
+  const under = document.elementsFromPoint(x, y).find((e) => !e.classList.contains("flare-chip"));
+  // Dropped on the Supply tray in the bar at the foot of the Field: back to the Supply.
+  if (under?.closest("[data-supply-tray]") && q.options.some((o) => o.id === `supply:${colour}`)) return `supply:${colour}`;
+  const el = under?.closest<HTMLElement>("[data-module]");
   const id = el?.dataset.module;
   return id !== undefined && q.energy?.[id] === colour ? id : undefined;
 }

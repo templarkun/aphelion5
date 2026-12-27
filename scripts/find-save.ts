@@ -2,7 +2,7 @@
  * Plays random legal answers (from seed 1 up) until the game asks a question
  * of the given kind, then writes that game as a save file, for the browser
  * check (scripts/ui-smoke.mjs pastes it in). Usage:
- *   tsx scripts/find-save.ts rows|energy|bubbles|drag|won ... <out.json>
+ *   tsx scripts/find-save.ts rows|energy|bubbles|drag|won|prompt:<regex> ... <out.json>
  */
 import { writeFileSync } from "node:fs";
 import { loadGameData } from "../src/data/nodeLoad.js";
@@ -15,6 +15,7 @@ import { abilityTargets, m01Targets, mechaDragPlan } from "../src/web/drag.js";
 import type { Game } from "../src/engine/save.js";
 import { normalise, planAnswer, planInfo } from "../src/web/modulePlan.js";
 import { noUnitToTarget } from "../src/engine/command.js";
+import { revealAsk } from "../src/web/revealAsk.js";
 import { seenInSector } from "../src/web/seen.js";
 import { type GameEvent, newEvents } from "../src/engine/events.js";
 import { sectorKeys, sectorState, topTileId } from "../src/engine/field.js";
@@ -106,6 +107,8 @@ const WANTED: Record<string, (q: Question, g: Game) => boolean> = {
   allieddrop: (q) => q.kind === "sectors" && /^Allied Drop: place/.test(q.prompt),
   crippled: (q) => /^Your Flagship is Crippled/.test(q.prompt),
   overhaulmod: (q) => /^Overhaul: put one of your Modules/.test(q.prompt),
+  // "Reveal a unit?" answered on the sectors at once (designer 2026-12-27).
+  revealask: (q, g) => revealAsk(data, g, q) !== undefined && q.kind === "yesno" && /\(0 /.test(q.prompt),
   yesno: (q, g) => q.kind === "yesno" && (g.view.state.phase === "command" || g.view.state.phase === "overload"),
   sectorpick: (q) => q.kind === "sectors" && q.max === 1 && q.options.length >= 3,
   gain: (q) => q.kind === "split" && q.pick === "reserve",
@@ -208,7 +211,8 @@ function seenSector(g: Game): string | undefined {
   return Object.keys(g.view.state.field).find((k) => seenInSector(g.view.state, k).some((r) => r.unitId));
 }
 const [what = "rows", out = "save.json"] = process.argv.slice(2);
-const wanted = WANTED[what];
+// "prompt:<words>": any question whose prompt fits (a regular expression).
+const wanted = what.startsWith("prompt:") ? (q: Question) => new RegExp(what.slice(7)).test(q.prompt) : WANTED[what];
 if (!wanted) throw new Error(`unknown question kind ${what}`);
 for (let seed = 1; seed < 400; seed++) {
   const r = newRng(seed * 7 + 1);
