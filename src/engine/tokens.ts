@@ -579,7 +579,7 @@ export function* setOffFuses(c: RunCtx): Effect {
     if (items.length === 0) return;
     let pick = items[0]!;
     if (items.length > 1) {
-      const a = yield* ask(c, { kind: "order", prompt: "Which Fuse token goes off next?", rule: "6.6", options: items.map(({ id, label }) => ({ id, label })) });
+      const a = yield* ask(c, { kind: "order", prompt: "Which Fuse token goes off next?", rule: "6.6", options: items.map(({ id, label, tile: t }) => ({ id, label, on: { kind: "unit" as const, id: t } })) });
       pick = items.find((x) => x.id === a.value)!;
     }
     // The token is removed (to the Supply) as it goes off.

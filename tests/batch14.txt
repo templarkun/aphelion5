@@ -2858,3 +2858,77 @@ then: as it sets down, a band of pale golden dust with fine glittering grains co
       Where it took off, a fainter one.
 then: where the new effects cannot be drawn: fine pale grains only, from all sides, as short.
 note: screen only, no rule change. An Allied Drop keeps its own heavier dust.
+
+=== THE NEW QUESTION BAR AND TAGS (designer 2026-12-27) ===
+# Checked by tests/unit/prompts.test.ts and scripts/ui-prompts.mjs (group "prompts"). Screen only, no rule change.
+
+id: T14_GUI_01
+title: One look for every question, tag and pop-up over the Field
+source: designer 2026-12-27 ("clean up some old GUI designs ... a more pleasant GUI that would suit the new game design")
+given: any question during a mission
+then: no see-through bubble in the middle of the Field and no running dashed outlines. The question is a slim bar of dark
+      glass at the foot of the Field: an icon, what is asked, its source small, the answers as buttons with icons.
+then: tags on units, sectors, Modules, Bays and rows, the units' own pop-ups, the Bay and Order pop-ups, notes and
+      confirm boxes have the same dark glass look, a thin edge in the colour of what they do.
+then: on a phone the bar lies just under the Field, over the Bays and Orders that wait, so the whole board is free
+      (under the Bays when the question is about the Bays).
+
+id: T14_GUI_02
+title: A met Anomaly is claimed on a tag that points at it
+source: designer 2026-12-27; Core Rules 9.3 step 3
+given: Overload End step 3, one or more met Anomaly cards
+then: the met cards come first in the row, with a gold edge; under each hangs a "Claim" tag that points up at it. Only
+      one met card: the units and sectors that meet it are lit (several: those of the card whose tag the pointer is on).
+      The bar says how many are ready and holds "Keep the card(s)" (nothing is claimed).
+when: press Claim
+then: "Choose your reward" with a card per reward, what you have now small under it (damage on the Flagship, the Reserve);
+      with the pointer on one, the place it goes to lights (the Bays, the Reserve, the Mission bar).
+
+id: T14_GUI_03
+title: Energy gained or lost is chosen on the Reserve
+source: designer 2026-12-27 ("'Gain 3 energy' would probably need new buttons pointing to energy reserve/supply")
+given: "Gain 3 energy. Choose colours."
+then: a "+1" tag with the colour's glyph hangs under each Reserve counter and points at it; the bar shows 3 empty sockets.
+when: press a tag
+then: that counter goes up by 1 at once and a socket fills with the colour; pressing a filled socket takes it back; the
+      last one answers. "Lose N energy" the same with "-1".
+
+id: T14_GUI_04
+title: A Flare's energy: the Supply is a tray
+source: designer 2026-12-27; Core Rules 4.6
+given: energy waiting on a resolved Flare
+then: the bar says "Place the Flare's energy on your Modules" and has a "Back to the Supply" tray with one round button per
+      colour still waiting. Energy dragged from the Flare onto the tray goes back to the Supply too.
+
+id: T14_GUI_05
+title: "Reveal a unit?" is answered on the sectors
+source: designer 2026-12-27 (screenshots)
+given: an effect that may Reveal several units, one at a time (F_08, Phantom Recon ...)
+then: no Yes / No. Each Dark sector that can be revealed has a "Reveal" tag at once; the line at the foot says how many so
+      far, with "Skip" (nothing revealed yet) or "Stop here".
+given: only one sector is left to reveal
+then: Yes / No as before (nothing hidden may show before you agree).
+
+id: T14_GUI_06
+title: The tag on a tile says what happens, nothing else
+source: designer 2026-12-27 (screenshots: "Reveal / F_08", "Boost / O_01")
+given: a question that chooses units or sectors
+then: the tag has an icon and one or two words ("Reveal", "Boost", "2 damage"), between a unit's name and its tokens. The id
+      of the source is no longer on it (it read as the tile's own name); the line at the foot says who does it and why.
+given: "Which Fuse token goes off next?"
+then: "Tick", "Mortar" or "Feedback" tags on the units that carry them (it was a list).
+
+id: T14_GUI_07
+title: What an answer would touch lights up
+source: designer 2026-12-27
+given: a question with answers in the bar (Signal Jammer: choose one)
+when: the pointer rests on an answer
+then: the units, sectors and Modules it would touch get the violet outline. Nothing hidden is ever shown this way.
+given: a question that names one sector by its coordinates
+then: that sector is lit and the text says "the lit sector".
+
+id: T14_GUI_08
+title: No screen error while many Modules are held
+source: found 2026-12-27 while testing
+given: a press that changes the screen while the Modules list is on it (claiming an Anomaly with the mouse)
+then: the game goes on (an endless update could stop the screen with "Something went wrong").

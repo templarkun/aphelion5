@@ -323,8 +323,9 @@ export interface Affects {
  * with none, what changed (hits, moves, swaps, energy on Modules, Modules made
  * ready or exhausted). Nothing if it would show new hidden information.
  * `self`: the Module being run (its own payment is not an effect).
+ * `tokens`: also units whose tokens change (a Boost, a Barrier removed...).
  */
-export function actionAffects(data: GameData, game: Game, first: Answer, answerFor: (q: Question) => Answer | undefined, self?: number): Affects {
+export function actionAffects(data: GameData, game: Game, first: Answer, answerFor: (q: Question) => Answer | undefined, self?: number, tokens = false): Affects {
   const none: Affects = { sectors: [], modules: [] };
   const start = game.view;
   if (start.status !== "question") return none;
@@ -366,6 +367,7 @@ export function actionAffects(data: GameData, game: Game, first: Answer, answerF
     if (e.kind === "hit" || e.kind === "destroyed") add(e.sector);
     else if (e.kind === "moved") add(e.to);
     else if (e.kind === "swapped") (add(e.from), add(e.to));
+    else if (tokens && e.kind === "tokens") add(e.sector);
   }
   // Modules whose energy or ready state changed (other than the one being run).
   for (const m of s.player.modules) {

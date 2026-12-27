@@ -1,11 +1,12 @@
 /**
  * Damage to your Flagship (5.2), assigned on the screen (designer 2026-11-09): no question card.
- * A big see-through bubble with a running outline sits in the middle of the Field and says how
- * much damage comes; beside each Bay that can take it, a bubble points at that Bay. Each press on
+ * The bar at the foot of the Field says how much damage comes, with a socket per point (press a
+ * filled one to take it back); beside each Bay that can take it, a bubble points at that Bay. Each press on
  * a Bay's bubble puts 1 damage there; the last one answers (Undo takes it back).
  */
 
 import { useLayoutEffect, useState } from "react";
+import { AskBubble, Sockets } from "./FieldAsk.js";
 
 interface Spot {
   n: number;
@@ -20,7 +21,8 @@ export function FlagshipDamage(p: {
   buckets: { id: string; max: number }[];
   split: Record<string, number>;
   onAdd: (bucket: string) => void;
-  onReset: () => void;
+  /** Take one back from a Bay. */
+  onSub: (bucket: string) => void;
   /** Removing damage (5.2 repair, designer 2026-11-09): the same bubbles in green, "+1". */
   repair?: boolean;
 }) {
@@ -53,21 +55,21 @@ export function FlagshipDamage(p: {
   const placed = Object.values(p.split).reduce((a, b) => a + b, 0);
   return (
     <>
-      <div className={`damage-bubble ${p.repair ? "repair" : ""}`} role="status">
-        <svg aria-hidden="true" width="100%" height="100%" preserveAspectRatio="none">
-          <rect x="3" y="3" rx="28" pathLength={100} />
-        </svg>
-        <b>{p.repair ? `Repair ${p.total} damage on your Flagship` : `Your Flagship takes ${p.total} damage`}</b>
-        <span className="small">{p.from}</span>
-        <span>
-          Tap the bubbles by your Bays: {placed} of {p.total} {p.repair ? "repaired" : "placed"}
-        </span>
-        {placed > 0 && (
-          <button className="mini" onClick={p.onReset}>
-            Start again
-          </button>
-        )}
-      </div>
+      <AskBubble
+        className="damage-bubble"
+        tone={p.repair ? "repair" : "alert"}
+        icon={p.repair ? "repair" : "damage"}
+        title={p.repair ? `Repair ${p.total} damage on your Flagship` : `Your Flagship takes ${p.total} damage`}
+        text={p.repair ? "Tap a tag by a Bay to repair it." : "Tap a tag by a Bay to put it there."}
+        from={p.from}
+        status={
+          <Sockets
+            total={p.total}
+            filled={p.buckets.flatMap((b) => Array.from({ length: p.split[b.id] ?? 0 }, () => ({ key: b.id, name: `Bay ${b.id.slice(3)}`, art: b.id.slice(3) })))}
+            onBack={p.onSub}
+          />
+        }
+      />
       {spots.map((s) => {
         const b = p.buckets.find((x) => x.id === `bay${s.n}`)!;
         const n = p.split[b.id] ?? 0;

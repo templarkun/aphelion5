@@ -268,6 +268,7 @@ then: no banner and no card. On each unit that can be chosen, a see-through bubb
       each press puts 1 damage on that unit (count in a red dot), "n of 3 placed", "Start again";
       the last one answers. A unit with two answers on it opens its usual pop-up.
 note: Checked by scripts/ui-smoke.mjs (find-save.ts pickmany); find-save.ts pickunit for one unit.
+CHANGED 2026-12-27 (designer): new look: an icon and one or two words, no dashed outline, no source on the tile (T14_GUI_06).
 
 id: T13_R10_02
 title: Strength is shown as pips
@@ -521,6 +522,7 @@ then: a big see-through red bubble in the middle of the Field (the look of "Your
       with a red running outline and throbs. Pressing the bubble or the button Overhauls at
       once (no confirm).
 note: Checked by scripts/ui-smoke.mjs at 1400 and 390 px (find-save.ts crippled).
+CHANGED 2026-12-27 (designer): the red notice is the bar at the foot of the Field, not a bubble in the middle (T14_GUI_01).
 
 id: T13_R13_03
 title: Overhaul's Module is chosen on bubbles beside the Modules
@@ -532,6 +534,7 @@ then: no card. The big bubble (blue) in the middle of the Field: "Put one of you
       on phones, the Modules scrolled into view); pressing it answers. The same for every other
       question that chooses a Module (Tractor Beam "Make ready", Salvage Siphon "Choose" ...).
 note: Checked by scripts/ui-smoke.mjs.
+CHANGED 2026-12-27 (designer): the question is the bar at the foot of the Field; the tags beside the Modules are dark glass (T14_GUI_01).
 
 id: T13_R13_04
 title: No question cards or banners during a mission
@@ -558,6 +561,7 @@ given: "Reveal which Dark sector?" from an effect, "V1_BAY2: move it where?", "T
 then: no banner. A bubble on each sector that can be chosen: "Reveal", "Move", "Teleport",
       "Look", "Take", "Put here" or "Choose", with its source; pressing it (or the sector)
       chooses it. Several: select, "Confirm" at the foot of the Field; "Skip" when allowed.
+CHANGED 2026-12-27 (designer): new look, the source is in the line at the foot; "Reveal a unit?" is asked on the sectors at once (T14_GUI_05, 06).
 
 id: T13_R13_06
 title: Overload: a plasma wave round the edge and slower beams
@@ -2586,6 +2590,7 @@ given: Overload End step 3 (9.3): the Field meets one or more of your Anomaly ca
 then: besides the glowing cards with Claim and the "Decline all" button, a bubble in the Field says
       "An Anomaly is ready to claim" (or "N Anomalies are ready to claim") and how: press Claim on one
       (to the bottom of the deck, choose a reward) or Decline all. It goes with the answer.
+CHANGED 2026-12-27 (designer): Claim is a tag that hangs under the card and points at it; "Decline all" is "Keep the cards" in the bar (T14_GUI_02).
 
 id: T13_R25_06
 title: The win, then the Upgrade sheet at once

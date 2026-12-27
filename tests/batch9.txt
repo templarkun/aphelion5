@@ -172,6 +172,7 @@ note: CHANGED 2026-11-10 (designer): no question panel during a mission. A big s
       a bubble points at it ("To the bottom"); pressing the bubble (or the Module) answers.
       Choices that are not things on the screen are bubbles inside the big bubble.
       CHANGED 2026-11-10 (designer): Gyros renumbered (G_17 and G_19 removed, the rest moved down; old G_37 / G_38 are G_35 / G_36); same cards, new ids.
+CHANGED 2026-12-27 (designer): the question is a slim bar at the foot of the Field (T14_GUI_01).
 
 id: T9_CHO_04
 title: Questions about units or sectors have no list
@@ -189,6 +190,7 @@ note: CHANGED 2026-11-10 (designer): sectors too. A bubble sits on each sector t
       chosen ("Reveal", "Move", "Teleport", "Look", "Take", "Put here", "Choose" and the source);
       pressing it (or the sector) chooses it; several sectors: select, then "Confirm" at the
       foot of the Field.
+CHANGED 2026-12-27 (designer): the tags are dark glass with an icon, no source on them (T14_GUI_06).
 
 id: T9_CHO_05
 title: M_03 and M_06: no Passive menu before the Attack
