@@ -2,7 +2,7 @@
  * Unit art, test batch (designer 2026-12-26): a picture of the unit on its tile, in one of three
  * styles from the Unit art style guide, chosen in Features ("unitArt"). Screen only, no rule.
  *
- * Files: `art/units/<style>/<ID>.webp` (style = miniature, insignia, painted), the unit cut out on a
+ * Files: `art/units/<style>/<ID>.webp` (style = insignia, painted; miniature until 2026-12-27), the unit cut out on a
  * transparent background, square. Made with ChatGPT on the designer's PC (the first ElevenLabs batch
  * was rejected the same day) from the prompts in `art/units/prompts.md`, then trimmed and centred by
  * `scripts/build-unit-art.py`. A unit with no picture in the chosen style keeps today's tile.
@@ -66,8 +66,7 @@ export function unitArtIds(style: UnitArt): string[] {
  * little low, so the Level badge (top) and glyph badge (upper right) stay clear; a square of `side`.
  */
 export function unitArtBox(size: number, style: UnitArt = "painted"): { dx: number; dy: number; side: number; turns: boolean; clip: boolean } {
-  // A turning picture stays on the tile's centre (and a little smaller: its corners swing out).
-  if (style === "miniature") return { dx: 0, dy: 0, side: size * 1.22, turns: true, clip: false };
+  // (Miniatures, which turned with the unit's arrows, were removed 2026-12-27; `turns` is kept for a style that may.)
   // A picture with its own background covers the whole plate (radius 0.9 size) and is cut to it.
   if (style === "insignia2" || style === "painted2") return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
   return { dx: 0, dy: size * 0.08, side: size * 1.32, turns: false, clip: false };

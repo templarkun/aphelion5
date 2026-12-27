@@ -6,7 +6,7 @@ import { unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
-const STYLES = ["miniature", "insignia", "painted", "insignia2", "painted2"] as const;
+const STYLES = ["insignia", "painted", "insignia2", "painted2"] as const; // Miniatures removed 2026-12-27
 const UNITS = ["B_03", "F_01", "F_24", "G_22", "M_01", "M_02", "M_04", "O_01", "P_15", "S_08", "S_12"];
 
 describe("unit art test batch", () => {
@@ -31,16 +31,12 @@ describe("unit art test batch", () => {
     expect(existsSync("art/units/prompts.md")).toBe(true);
   });
 
-  it("sits inside the tile, a little low, clear of the Level badge; Miniatures turn on the centre", () => {
+  it("sits inside the tile, a little low, clear of the Level badge, upright", () => {
     const b = unitArtBox(50);
     expect(b.side / 2 + Math.abs(b.dy)).toBeLessThan(50 * 0.9 * 1.05);
     expect(b.dy).toBeGreaterThan(0);
     expect(b.turns).toBe(false);
-    const m = unitArtBox(50, "miniature");
-    expect(m.turns).toBe(true);
-    expect(m.dy).toBe(0);
-    expect(m.side).toBeLessThan(b.side);
-    expect(b.clip || m.clip).toBe(false);
+    expect(b.clip).toBe(false);
   });
 
   it("Insignia 2 and Painted 2 cover the whole plate and are cut to it", () => {
