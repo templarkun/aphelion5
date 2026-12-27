@@ -2659,3 +2659,18 @@ then: Insignia, Painted and Miniatures are unchanged.
 then: the Features page shows M_04 in each new style filling its tile.
 note: screen only, no rule change. Made with ChatGPT one picture per request with the designer's example attached,
       prompts word for word (art/units/prompts-batch3.md).
+CHANGED (designer 2026-12-27, "Painted 2 and Insignia 2 are oversized"): the background still fills the tile, but the
+      unit in it is drawn smaller, about as big as in Painted (the picture is laid at 72% on its own colour).
+
+id: T14_ART_06
+title: Unit art: four more units in all five styles (F_01, F_24, P_15, G_22)
+source: designer 2026-12-27 ("Generate new images in all styles for ... F_01, P_15, G_22, F_24 ... add to the game")
+given: Features, "Unit art (test batch)": any style but None
+given: a Field with a Power Node (F_01), F_24, P_15 or G_22
+then: the unit shows its picture in that style: F_01 a three-lobed rift of yellow, red and blue light round a white
+      ring; F_24 a blue-white lightning bolt onto a bar of light; P_15 a tall pale alien automaton on stilt legs with
+      long filaments and one blue eye (no weapons); G_22 a round armoured sphere ringed like a target.
+then: Insignia 2 / Painted 2 show it on a muted yellow (Flares), blue (Sleeper) or green (Gyro) background cut to the
+      tile; the unit about as big as in the other styles.
+then: other units without a picture keep today's tile.
+note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch4.md.
