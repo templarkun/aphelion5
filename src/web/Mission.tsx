@@ -135,7 +135,7 @@ export function MissionBar({ c, phase, hold = 0 }: { c: Ctx; phase: string; hold
           </p>
           <h4>Trophy pile</h4>
           {pile.size === 0 ? (
-            <p className="small">Empty.</p>
+            <p className="small">Empty. The Field keeps what it takes.</p>
           ) : (
             <ul className="trophy-list">
               {[...pile].map(([u, n]) => (

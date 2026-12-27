@@ -193,6 +193,11 @@ export function Debrief({ cardRef, stats, shown, still, back, onBack }: { cardRe
             </dd>
           </div>
         </dl>
+        {stats.epilogue && (
+          <p className="ou-lore" data-lore="epilogue">
+            {stats.epilogue}
+          </p>
+        )}
       </div>
       <footer className="ou-foot">
         <button ref={back} type="button" className="bf-btn bf-primary ou-return" data-action="outro-return" tabIndex={shown ? 0 : -1} onPointerEnter={playHover} onClick={onBack}>
