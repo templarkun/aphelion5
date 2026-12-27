@@ -2705,6 +2705,8 @@ then: G_01 a round gunmetal sphere with a lemon-yellow core light (a seam windin
 then: G_20 a ring like a crosshair with four prongs round an inner sphere with one white lens.
 then: P_15 a tall, calm, ivory alien automaton on three slender legs with a halo of five fins and one blue eye: no hair,
       no filaments, no weapons, not insect-like.
+      CHANGED (designer 2026-12-27): in Painted and Painted 2 the same P_15 is drawn as a worn game unit, not a
+      figurine (T14_ART_09).
 then: the Energy Gyros G_02-G_09 still keep today's tile (their pictures later, from G_01's design).
 given: any style, a Flare with a picture (F_01, F_24, and any Flare drawn later)
 then: its picture sits in the middle of the tile (Flares have no Level badge); other units' pictures sit a little low,
@@ -2947,3 +2949,15 @@ title: No screen error while many Modules are held
 source: found 2026-12-27 while testing
 given: a press that changes the screen while the Modules list is on it (claiming an Anomaly with the mouse)
 then: the game goes on (an endless update could stop the screen with "Something went wrong").
+
+id: T14_ART_09
+title: Unit art: P_15 in Painted and Painted 2 as a game unit, not a miniature
+source: designer 2026-12-27 ("it looks very much like a miniature ... I want a real game asset")
+given: Features, "Unit art (test batch)": Painted or Painted 2, P_15 on the Field
+then: the same design as before (three long legs, oval head with one blue eye, a halo of five fins), drawn like the
+      other painted units: dark outlines, strong contrast, worn bone-white and slate alloy with scratches, grime and
+      seams, clawed mechanical feet; no smooth porcelain look, no studio-statue light, no plinth-like feet.
+given: Insignia or Insignia 2
+then: P_15 as before.
+note: screen only, no rule change. ChatGPT, prompts in art/units/prompts-batch6.md; the pictures they replace are kept
+      in art/units-old/painted*/P_15.webp (batch 4's as P_15-batch4.webp).
