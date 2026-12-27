@@ -131,6 +131,7 @@ button.bf-panel:hover:not(:disabled) { border-color: rgb(var(--acc) / 0.9); tran
 .bf-x:hover { background: rgb(255 255 255 / 0.18) !important; }
 .bf-type { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #14161c; }
 .bf-line { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.1); }
+.bf-lore { margin: 12px 2px 0; font-size: 13px; font-style: italic; line-height: 1.4; color: rgb(224 242 254 / 0.75); }
 .bf-line b { color: rgb(var(--acc)); }
 .bf-line .unit-glyph { height: 1.9em; }
 

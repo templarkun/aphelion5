@@ -583,6 +583,12 @@ if (has(`${out}/overclock-save.json`)) {
   await pg.screenshot({ path: `${out}/ui-mission-card.png` });
   await pg.keyboard.press("Escape");
   await pg.waitForTimeout(200);
+  // The first expedition's log, small at the foot of the Menu (designer 2026-12-27).
+  await pg.locator(".menu-wrap > button").click();
+  await pg.locator(".menu [data-lore^=log-]").scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => console.log("no expedition log in the Menu"));
+  const logLine = await pg.locator(".menu [data-lore^=log-]").count();
+  await pg.screenshot({ path: `${out}/ui-menu-lore.png` });
+  await pg.locator(".menu-wrap > button").click();
   const before = await logText(pg);
   let found = -1;
   const n = await pg.locator(".module.can").count();
@@ -604,7 +610,7 @@ if (has(`${out}/overclock-save.json`)) {
   await pg.waitForTimeout(700);
   const log = await logText(pg);
   const ran = log !== before && /Overclock: pay 2/.test(log);
-  moduleCheck = fits && heat === 1 && heatCard && mbar && mcard && sel === 1 && fromReserve >= 1 && ocSlots === 2 && ran ? "ok" : `failed (bar fits ${fits}, heat ${heat}, heat card ${heatCard}, mission bar ${mbar}, mission card ${mcard}, selected ${sel}, reserve slots ${fromReserve}, overclock slots ${ocSlots}, ran ${ran})`;
+  moduleCheck = fits && heat === 1 && heatCard && mbar && mcard && logLine === 1 && sel === 1 && fromReserve >= 1 && ocSlots === 2 && ran ? "ok" : `failed (bar fits ${fits}, heat ${heat}, heat card ${heatCard}, mission bar ${mbar}, mission card ${mcard}, expedition log ${logLine}, selected ${sel}, reserve slots ${fromReserve}, overclock slots ${ocSlots}, ran ${ran})`;
   await pg.screenshot({ path: `${out}/ui-module-ran.png` });
   await pg.close();
 }
@@ -1229,7 +1235,7 @@ if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "
   await pg.locator("[data-filter=Sleeper]").click();
   const sleepers = await pg.locator("[data-roster] [data-compact] [data-unit]").evaluateAll((els) => els.every((e) => e.dataset.unit.startsWith("P_")) && els.length > 0);
   await pg.locator("[data-roster] [data-compact] [data-unit]").first().click();
-  const card = await pg.locator("[data-unit-card] .bf-line").count();
+  const card = await pg.locator("[data-unit-card] [data-lore=Sleeper]").isVisible().catch(() => false) ? await pg.locator("[data-unit-card] .bf-line").count() : 0;
   await pg.screenshot({ path: `${out}/ui-brief-unit${name}.png` });
   await pg.keyboard.press("Escape");
   const closed = (await pg.locator("[data-unit-card]").count()) === 0;

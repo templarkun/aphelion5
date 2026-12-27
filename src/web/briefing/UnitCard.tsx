@@ -11,6 +11,7 @@ import type { CampaignDatabase } from "../../data/campaign.js";
 import type { CompanyDef } from "../../data/company.js";
 import type { GameData } from "../../data/index.js";
 import { UnitText } from "../UnitGlyph.js";
+import { TYPE_LORE } from "./content.js";
 import { playBack, playSelect } from "./soundHooks.js";
 import { unitFacts } from "./unitFacts.js";
 import { typeHex, UnitTile } from "./UnitTile.js";
@@ -100,6 +101,11 @@ export function UnitCard(p: { data: GameData; id: string; campaign?: CampaignDat
             </div>
           )}
         </div>
+        {TYPE_LORE[u.type] && (
+          <p className="bf-lore" data-lore={u.type}>
+            {TYPE_LORE[u.type]}
+          </p>
+        )}
         {many && (
           <div className="mt-3 flex items-center justify-between">
             <button type="button" className="bf-btn !min-h-[40px] !px-3" onClick={() => step(-1)} aria-label="Previous unit">

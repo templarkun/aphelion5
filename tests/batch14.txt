@@ -2674,3 +2674,37 @@ then: Insignia 2 / Painted 2 show it on a muted yellow (Flares), blue (Sleeper) 
       tile; the unit about as big as in the other styles.
 then: other units without a picture keep today's tile.
 note: screen only, no rule change. ChatGPT, one picture per request, prompts in art/units/prompts-batch4.md.
+
+
+id: T14_LORE_01
+title: A line of lore at the foot of each unit's card on the Command Deck
+source: designer 2026-12-27 ("small pieces scattered around there and for players to stumble upon")
+given: a unit's card opened in the briefing (Campaign roster, Vessel, Threat screen)
+then: one small slanted line for its type stands under the card's rules text, e.g. Bot: "Left by the first
+      expedition. Nobody came back for them."
+then: the card shown in play (right-click or long tap) has no such line.
+note: screen only, no rule change.
+
+id: T14_LORE_02
+title: The first expedition's log in the Menu
+source: designer 2026-12-27
+given: Campaign 1, any mission; open the Menu
+then: the last thing in it, small and slanted, is that mission's log entry ("First expedition, log 1: ...");
+      seven entries, one per mission number (2x and 2y share one, 4x and 4y too); the seventh breaks off.
+then: a Campaign with no log (one made in the editor) shows nothing there.
+note: screen only, no rule change.
+
+id: T14_LORE_03
+title: The Debrief's last line
+source: designer 2026-12-27
+given: Campaign 1 ends
+then: won: "Aphelion 5 is back on the charts, under your name."
+then: lost or conceded: "The Field is dark again. Your Mecha are still down there."
+note: screen only, no rule change.
+
+id: T14_LORE_04
+title: The empty Trophy pile
+source: designer 2026-12-27
+given: no Trophy taken yet; press the Mission bar
+then: under "Trophy pile": "Empty. The Field keeps what it takes."
+note: screen only, no rule change.
