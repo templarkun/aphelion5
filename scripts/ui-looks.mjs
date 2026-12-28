@@ -50,7 +50,7 @@ export async function looksCheck(browser, url, out) {
     if (w === 1920) await pg.screenshot({ path: `${out}/ui-big-briefing.png` });
     const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
     await pg.close();
-    const typeWant = w === 1920 ? "96" : "60";
+    const typeWant = w === 1920 ? "96" : "84"; // 84 since T14_ART_10 (was 60)
     if (z !== want || typeTile !== typeWant || sw > w) fails.push(`briefing at ${w} px: zoom ${z} (want ${want}), All tile ${allTile}, type tile ${typeTile} (want ${typeWant}), page width ${sw}`);
   }
 

@@ -2977,3 +2977,16 @@ then: a big illustration with the small glyph badge.
 given: a unit that has no picture yet
 then: its glyph alone in the middle of the tile, as before; the picture appears by itself once it is drawn.
 note: screen only, no rule change. The style is the one chosen in Features, "Unit art"; with None, Painted.
+
+id: T14_ART_11
+title: Unit art: B_01, B_02, M_03, S_25, G_06, G_09 in the four styles (ElevenLabs gpt-image-2.6-sunburst)
+source: designer 2026-12-28 ("I want gpt-image-2.6-sunburst ... Generate B_01, B_02, M_03, S_25, G_06, G_09 For every version")
+given: Features, "Unit art": Insignia, Painted, Insignia 2 or Painted 2, a Field with any of these six units
+then: each has its picture on the tile, as the units drawn before: B_01 one dead drone husk, B_02 two husks joined,
+      both on the light grey Bot tile; M_03 an orange and graphite walker with four legs and twin blades; S_25 a
+      black pylon with its arms straight left and right, a hooked crown and two red rings; G_06 the Gyro sphere with
+      a red core and four of six cells lit; G_09 the same with a blue core and three cells lit.
+then: Painted B_02 keeps today's tile until its picture is ready.
+note: screen only, no rule change. Prompts in art/units/prompts-batch7.md; masters in the project files
+      art/unit-art-batch7/.
+
