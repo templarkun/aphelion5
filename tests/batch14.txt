@@ -2986,7 +2986,6 @@ then: each has its picture on the tile, as the units drawn before: B_01 one dead
       both on the light grey Bot tile; M_03 an orange and graphite walker with four legs and twin blades; S_25 a
       black pylon with its arms straight left and right, a hooked crown and two red rings; G_06 the Gyro sphere with
       a red core and four of six cells lit; G_09 the same with a blue core and three cells lit.
-then: Painted B_02 keeps today's tile until its picture is ready.
 note: screen only, no rule change. Prompts in art/units/prompts-batch7.md; masters in the project files
       art/unit-art-batch7/.
 
