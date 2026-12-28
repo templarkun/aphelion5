@@ -2989,3 +2989,14 @@ then: each has its picture on the tile, as the units drawn before: B_01 one dead
 note: screen only, no rule change. Prompts in art/units/prompts-batch7.md; masters in the project files
       art/unit-art-batch7/.
 
+
+id: T14_ART_12
+title: Unit art: twelve units in Insignia (ElevenLabs gpt-image-2.6-sunburst)
+source: designer 2026-12-28 ("Generate M_01, M_02, M_04, G_20, S_19, P_04, P_07, P_11, S_24, F_22, F_04, F_09 ... only for "Insignia" 1k")
+given: Features, "Unit art": Insignia, a Field with any of these twelve units
+then: each has its picture on the tile; M_01, M_02, M_04 and G_20 show the new pictures (the ChatGPT ones are
+      kept aside, not shown); S_19, S_24, P_04, P_07, P_11, F_04, F_09, F_22 have a picture for the first time.
+given: Painted, Insignia 2 or Painted 2
+then: those eight new units keep today's tile with the glyph (no picture in those styles yet).
+note: screen only, no rule change. Prompts in art/units/prompts-batch8.md; masters in the project files
+      art/unit-art-batch8/.

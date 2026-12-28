@@ -1,4 +1,4 @@
-// Unit art, test batch (designer 2026-12-26): four styles for nineteen units (six more 2026-12-28 with ElevenLabs gpt-image-2.6-sunburst) (more 2026-12-27; Miniatures removed), chosen in Features.
+// Unit art, test batch (designer 2026-12-26): four styles for nineteen units (six more 2026-12-28 with ElevenLabs gpt-image-2.6-sunburst; eight more in Insignia only, 2026-12-28) (more 2026-12-27; Miniatures removed), chosen in Features.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURE_ROWS, features } from "../../src/web/features.js";
@@ -9,6 +9,9 @@ import { piecesOf } from "../../src/web/unitMarks.js";
 
 const STYLES = ["insignia", "painted", "insignia2", "painted2"] as const; // Miniatures removed 2026-12-27
 const UNITS = ["B_01", "B_02", "B_03", "F_01", "F_24", "G_01", "G_06", "G_09", "G_20", "G_22", "M_01", "M_02", "M_03", "M_04", "O_01", "P_15", "S_08", "S_12", "S_25"];
+// Insignia only (designer 2026-12-28): eight more units
+const INSIGNIA_ONLY = ["F_04", "F_09", "F_22", "P_04", "P_07", "P_11", "S_19", "S_24"];
+const unitsOf = (s: string) => (s === "insignia" ? [...UNITS, ...INSIGNIA_ONLY].sort() : UNITS);
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first and the default", () => {
@@ -19,8 +22,8 @@ describe("unit art test batch", () => {
 
   it("has the nineteen units in every style, and nothing for None or other units", () => {
     for (const s of STYLES) {
-      expect(unitArtIds(s)).toEqual(UNITS);
-      for (const u of UNITS) {
+      expect(unitArtIds(s)).toEqual(unitsOf(s));
+      for (const u of unitsOf(s)) {
         expect(unitArtUrl(s, u)).toBeTruthy();
         // a real WebP, square 384 px
         const b = readFileSync(`art/units/${s}/${u}.webp`);
