@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: 7d37d8f
-date: 2026-12-27
-result: every group passed on the first run (groups run two at a time) (npm run check: 718 tests passing)
+commit: 3d0890a
+date: 2026-12-28
+result: every group passed (groups run two at a time); prompts (Claim tag's place at 1400 px) and round30 (the "hazard" End the Overload animation) each missed once on timing and passed when run again alone (npm run check: 731 tests passing)
