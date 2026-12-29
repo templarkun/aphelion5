@@ -3078,3 +3078,28 @@ when: the name of one is pressed
 then: it plays full screen as in a game, with the changes made here, and the Soundbooth is there again when it ends.
 given: a sound with nothing to show (music, ambience, buttons, most of setup and Upgrades, Anomaly claimed, Trophy)
 then: its card plays the sound alone.
+
+id: T14_FULL_01
+title: Full screen with one press
+source: designer 2026-12-29 ("see this game in full screen without artifact menu")
+given: the Command Deck, or a mission
+then: a full-screen button stands before the System options on the Command Deck, and between Undo and Menu in a
+      mission; on a narrow phone it is the first button in the Menu.
+when: it is pressed
+then: the game fills the whole screen, with no menu round it; films, pop-ups and cards show in it too. The same
+      button, Esc, or the phone's back gesture leaves. The game goes on where it was.
+note: screen only, no rule change.
+
+id: T14_FULL_02
+title: Full screen refused
+source: designer 2026-12-29
+given: an app or browser that does not allow full screen
+when: the button is pressed
+then: a note for 7 seconds says to open the game's link in a browser and press the button there. Nothing else changes.
+
+id: T14_FULL_03
+title: Opened from the home screen
+source: designer 2026-12-29 ("Both: button now, web page after")
+given: the game's own web page, added to the home screen
+when: it is opened from there
+then: it fills the screen by itself, and the full-screen button is not shown.

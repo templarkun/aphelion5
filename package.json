@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "test:ui": "vite build && node scripts/ui-check.mjs",
     "build:artifact": "node scripts/build-artifact.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "build:audio": "node scripts/build-audio.mjs",
     "build:packs": "node scripts/build-packs.mjs",
     "build:sheets": "node scripts/gallery-sheets.mjs",
