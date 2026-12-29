@@ -16,6 +16,7 @@
  */
 
 import type { Step } from "./anim.js";
+import { scope } from "./scope.js";
 
 export interface Source {
   what: "bay" | "order" | "module";
@@ -35,9 +36,9 @@ const COLOUR: Record<string, string> = { Yellow: "#f2c230", Red: "#ff4d3d", Blue
 
 /** The thing on the screen that fired (a Bay or Order button, a Module card). */
 export function sourceElement(src: Source): HTMLElement | null {
-  if (src.what === "bay") return document.querySelector<HTMLElement>(`[data-bay="${src.bay}"]`);
-  if (src.what === "order") return document.querySelector<HTMLElement>(`[data-order="${CSS.escape(src.rule)}"]`);
-  return document.querySelector<HTMLElement>(`[data-module="${src.module}"]`);
+  if (src.what === "bay") return scope().querySelector<HTMLElement>(`[data-bay="${src.bay}"]`);
+  if (src.what === "order") return scope().querySelector<HTMLElement>(`[data-order="${CSS.escape(src.rule)}"]`);
+  return scope().querySelector<HTMLElement>(`[data-module="${src.module}"]`);
 }
 
 /** The look for this source and kind of event. */

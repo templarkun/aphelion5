@@ -6,7 +6,7 @@
  * celebrations against the films themselves.
  *
  * `fx`: the effect in the Animations gallery that shows the place (demos.ts, or a piece of pieces.ts). The
- * cards of step 2 will play it beside the sound; until then its name stands with the place.
+ * card plays it with the sound (BoothStage.tsx); one with a name fills the screen (celebrations, the gate).
  */
 
 import { KILL_PIECES, SALVAGE_PIECES, WIN_PIECES } from "./celebrate/pieces.js";
@@ -81,6 +81,7 @@ export const SOUND_FX: Record<string, string[]> = {
   reveal: ["reveal-bot", "reveal-sentinel", "reveal-sleeper", "reveal-gyro", "reveal-mecha", "reveal-flare"],
   "reveal-omega": ["reveal-omega"],
   uncover: ["uncover"],
+  alert: ["overload-start"],
   "sleeper-wake": ["wake-sleeper", "alert-sleeper"],
   energy: ["energy-flight"],
   "heat-gain": ["heat-gained"],
@@ -185,13 +186,14 @@ function celebrationPlaces(name: string): BoothPlace[] {
   return [...uses(KILL_PIECES, "Omega kills"), ...uses(WIN_PIECES, "Mission wins"), ...uses(SALVAGE_PIECES, "Salvage milestones")];
 }
 
+const all = (list: { id: string; name: string }[]) => ({ names: list.map((p) => p.name), fx: list.map((p) => p.id) });
 const effect = (name: string, title: string, places: BoothPlace[], level = QUIETER[name] ?? 1): BoothCard => ({ id: `sfx-${name}`, title, places: [...places, ...celebrationPlaces(name)], files: effectFiles(name), level });
 
 export const BOOTH: BoothGroup[] = [
   ...GAME_SOUNDS.map((g) => ({
     id: g.pack as BoothKind,
     title: g.title,
-    cards: g.sounds.map((s) => effect(s.name, s.title, [{ text: s.where, ...(SOUND_FX[s.name] ? { fx: SOUND_FX[s.name]!.map((x) => `fx-${x}`) } : {}) }])),
+    cards: g.sounds.map((s) => effect(s.name, s.title, [{ text: s.where, ...(SOUND_FX[s.name] ? { fx: SOUND_FX[s.name]!.map((x) => `fx-${x}`) } : s.name === "gate" ? { names: ["The gate"], fx: ["logo-gate"] } : {}) }])),
   })),
   {
     id: "bass",
@@ -212,8 +214,8 @@ export const BOOTH: BoothGroup[] = [
     title: "Kills, wins and milestones",
     sub: "Most come from the outros. A change here is heard in the celebrations only; the intros and outros stay as they are.",
     cards: [
-      effect("mission-complete", "Mission Complete", [{ text: "The Mission Complete banner of every mission win" }]),
-      effect("count-lock", "The count goes up", [{ text: "Every Omega kill and Salvage milestone, as its count goes up" }], filmLevel("count-lock")),
+      effect("mission-complete", "Mission Complete", [{ text: "The Mission Complete banner of every mission win", ...all(WIN_PIECES) }]),
+      effect("count-lock", "The count goes up", [{ text: "Every Omega kill, as its count goes up", ...all(KILL_PIECES) }, { text: "Every Salvage milestone, as its count goes up", ...all(SALVAGE_PIECES) }], filmLevel("count-lock")),
       ...Object.entries(BORROWED).map(([name, title]) => effect(name, title, [], filmLevel(name))),
     ],
   },

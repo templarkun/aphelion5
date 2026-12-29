@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { scope } from "../scope.js";
 import { createPortal } from "react-dom";
 import { SkipHint, useTwoTapSkip } from "../outro/SkipHint.js";
 
@@ -15,7 +16,7 @@ export function CelebrationSkip({ onSkip, dimAround }: { onSkip: () => void; dim
   const [box, setBox] = useState<DOMRect | undefined>();
   useEffect(() => {
     if (!dimAround) return setBox(undefined);
-    const read = () => setBox(document.querySelector(".field")?.getBoundingClientRect());
+    const read = () => setBox(scope().querySelector(".field")?.getBoundingClientRect());
     read();
     window.addEventListener("resize", read);
     return () => window.removeEventListener("resize", read);

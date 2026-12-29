@@ -4,6 +4,7 @@
  * one draws fewer particles and no blur, never slower). Screen only: no rule here.
  */
 
+import { scope } from "../scope.js";
 import type { WinShow } from "./detect.js";
 import { type ShinePath, shinePath } from "./shine.js";
 
@@ -27,7 +28,7 @@ export interface Geo {
 }
 
 export function measure(show: WinShow): Geo | undefined {
-  const el = document.querySelector<HTMLElement>(".field");
+  const el = scope().querySelector<HTMLElement>(".field");
   if (!el) return undefined;
   const r = el.getBoundingClientRect();
   if (r.width < 2 || r.height < 2) return undefined;
@@ -36,7 +37,7 @@ export function measure(show: WinShow): Geo | undefined {
   const tile = Number(el.dataset.tile) || Math.min(r.width, r.height) / 6;
   const from = show.from ? raw[show.from] : undefined;
   const shine = shinePath(r.width, r.height, tile, from);
-  const cells = [...document.querySelectorAll<HTMLElement>("[data-mission-bar] [data-mission-group] .m-cell")].map((c) => c.getBoundingClientRect());
+  const cells = [...scope().querySelectorAll<HTMLElement>("[data-mission-bar] [data-mission-group] .m-cell")].map((c) => c.getBoundingClientRect());
   return { fx: r.left, fy: r.top, fw: r.width, fh: r.height, tile, sectors, shine, ox: from?.[0] ?? r.width / 2, oy: from?.[1] ?? r.height / 2, cells };
 }
 

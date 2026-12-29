@@ -12,7 +12,7 @@
  * at the first tap (a phone would hold minutes of unpacked sound).
  */
 
-import { chosen } from "./soundChoices.js";
+import { chosen, loudness } from "./soundChoices.js";
 import { FILES, fetchAll, soundBytes, urgentIdle } from "./soundFiles.js";
 
 export type Bus = "sfx" | "ambient" | "music";
@@ -258,14 +258,39 @@ export function sfx(name: string, opts: SfxOptions = {}): void {
 const log: string[] = [];
 /** The files really played, after the Soundbooth's changes (`window.__soundPlayed`). */
 const played: string[] = [];
-const wasPlayed = (file: string): void => void (played.push(file) > 80 && played.shift());
+const playedSubs = new Set<(file: string, seconds: number) => void>();
+const wasPlayed = (file: string, seconds: number): void => {
+  if (played.push(file) > 80) played.shift();
+  for (const f of playedSubs) f(file, seconds);
+};
+/** Calls `f` the moment any effect starts to sound, with its file and length (the Soundbooth lights up). */
+export function onPlayed(f: (file: string, seconds: number) => void): () => void {
+  playedSubs.add(f);
+  return () => void playedSubs.delete(f);
+}
+
+/** The Soundbooth plays an animation to judge one sound in it. */
+export interface Audition {
+  /** "sfx-rail". */
+  id: string;
+  /** This version of it each time; else as the game would choose. */
+  file?: string | undefined;
+  /** The animation's other sounds stay silent. */
+  only?: boolean | undefined;
+}
+let audition: Audition | undefined;
+export const setAudition = (a: Audition | undefined): void => void (audition = a);
 
 function play(bus: Bus, name: string, opts: SfxOptions = {}): void {
   log.push(name);
   if (log.length > 80) log.shift();
   // The Soundbooth's changes on this device: versions off, another sound in its place, louder or quieter.
   const id = `${bus}-${name}`;
-  const { files: versions, volume: booth } = opts.film ? { files: SOUNDS[id] ?? [], volume: 1 } : chosen(id, SOUNDS);
+  const as = opts.film ? { files: SOUNDS[id] ?? [], volume: 1 } : chosen(id, SOUNDS);
+  if (audition?.only && audition.id !== id) return;
+  const mine = audition?.id === id ? audition.file : undefined;
+  const versions = mine ? [mine] : as.files;
+  const booth = mine ? loudness(id) : as.volume;
   if (!ctx || !versions.length || vol[bus] <= 0 || document.hidden) return;
   const now = performance.now();
   const key = name;
@@ -287,7 +312,7 @@ function play(bus: Bus, name: string, opts: SfxOptions = {}): void {
     g.gain.value = (opts.volume ?? 1) * booth * (n ? 0.7 : 1);
     src.connect(g).connect(gains[bus]!);
     src.start(Math.max(when, c.currentTime));
-    wasPlayed(pick);
+    wasPlayed(pick, b.duration);
   });
 }
 
@@ -317,7 +342,7 @@ export function playFile(file: string, volume: () => number, ended: () => void):
     src.connect(gain).connect(out);
     src.onended = end;
     src.start();
-    wasPlayed(file);
+    wasPlayed(file, b.duration);
   });
   return {
     stop: () => {

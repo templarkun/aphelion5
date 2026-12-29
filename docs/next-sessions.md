@@ -147,7 +147,7 @@ is left for version 1 (spec "Scope", "Acceptance") and after:
 14. **Sound workbench** (designer 2026-12-25: "Ideally I want a workbench with animations. So prepare UI
    for it. But ... we can start from Workbench first, so I choose that. Don't start the work now.
    Save everything, we be doing it later."). **Step 1 BUILT 2026-12-29** (the Soundbooth, see CLAUDE.md);
-   step 2 waits for the designer's word. The designer's request: a "sound booth" screen like the Features / Animations pages, with every sound of the
+   **step 2 BUILT the same day** ("Add the animations now"). The designer's request: a "sound booth" screen like the Features / Animations pages, with every sound of the
    gameplay (not of intros and outros), and where each sound is used, "so that I could know what to
    change if I don't like it"; for the designer, not for players.
    **Step 1, the Workbench (about 1 h 15 min):**
@@ -163,6 +163,7 @@ is left for version 1 (spec "Scope", "Acceptance") and after:
    real effect with the sound on it (the timing can be judged). The step 1 card must leave the place
    for it now: a picture area at the top of the card (left of the text on wide screens) that shows
    the sound's group mark until then, and each place in the list already names its effect.
-   Ready for it: the picture area is `.sb-stage` in `src/web/briefing/SoundboothPage.tsx`; its
+   Built as: `BoothStage.tsx` on the card for gameplay effects; celebrations and the gate full screen from their
+   names on the card. The picture area is `.sb-stage` in `src/web/briefing/SoundboothPage.tsx`; its
    `data-stage` names the gallery's effects and pieces of the card's places (`fx` in
    `src/web/soundBooth.ts`: `fx-<demo>` for gameplay effects, a piece's id for celebrations).

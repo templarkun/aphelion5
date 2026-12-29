@@ -8,6 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isStill, noFlying } from "./motion.js";
+import { scope } from "./scope.js";
 import { CORONAL_REACH, drawCoronalWaves } from "./coronalFx.js";
 import { endOverloadAt } from "./exposureFx.js";
 import { drawEndButton } from "./endButtonFx.js";
@@ -107,10 +108,10 @@ function hexDistance(px: number, py: number, cx: number, cy: number, r: number):
 }
 
 /** The button's size before any shrinking (as the style sheet's --eo: phones 64 px, PCs bigger). */
-function naturalSize(): number {
+function naturalSize(field?: HTMLElement): number {
   const w = window.innerWidth;
   const vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
-  if (w < 600) return 64;
+  if (w < 600 || (scope() !== document && (field?.clientHeight ?? 999) < 420)) return 64;
   if (w >= 1280) return Math.max(110, Math.min(172, 15 * vmin));
   return Math.max(96, Math.min(150, 13 * vmin));
 }
@@ -127,7 +128,7 @@ function usePlace(btn: React.RefObject<HTMLButtonElement | null>) {
     let last = "";
     const work = () => {
       const b = btn.current;
-      const field = document.querySelector<HTMLElement>(".field");
+      const field = scope().querySelector<HTMLElement>(".field");
       const host = b?.offsetParent as HTMLElement | null;
       if (!b || !field || !host) return;
       const fr = field.getBoundingClientRect();
@@ -138,7 +139,7 @@ function usePlace(btn: React.RefObject<HTMLButtonElement | null>) {
       const sectors: [number, number][] = Object.values(JSON.parse(field.dataset.sectors ?? "{}"));
       const r = Number(field.dataset.tile ?? 0) / 2;
       // The size the style sheet gives it (the --eo size), before any shrinking.
-      const full = naturalSize();
+      const full = naturalSize(field);
       const gap = 4;
       const fits = (x: number, y: number, d: number) => sectors.every(([sx, sy]) => hexDistance(x, y, sx, sy, r) >= d / 2 + gap);
       let found: { x: number; y: number; d: number } | undefined;
@@ -172,7 +173,7 @@ function usePlace(btn: React.RefObject<HTMLButtonElement | null>) {
 
 /** The board's middle and reach on the page. */
 function boardOf(): { x: number; y: number; r: number } {
-  const field = document.querySelector<HTMLElement>(".field");
+  const field = scope().querySelector<HTMLElement>(".field");
   const f = field?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight);
   const at: [number, number][] = Object.values(JSON.parse(field?.dataset.sectors ?? "{}"));
   if (!at.length) return { x: f.left + f.width / 2, y: f.top + f.height / 2, r: f.height / 2 };

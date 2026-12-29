@@ -241,6 +241,9 @@ export function App() {
       {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview || effectPreview)} />}
       {booth && (
         <SoundboothPage
+          data={data}
+          onFilm={boothFilm}
+          busy={!!celebPreview}
           onBack={() => setBooth(false)}
           {...(onDeck ? {} : { backLabel: "Game" })}
           onCopy={(text) => setBox({ title: "My sound changes", hint: "Copy this text and paste it to Claude, who makes the changes permanent. When they are in the game, press Reset here, or they would count twice.", text, fileName: `aphelion5-sounds-${today()}.txt`, type: "text/plain" })}
@@ -269,6 +272,11 @@ export function App() {
       <FilmFps />
     </>
   );
+
+  /** The Soundbooth's celebrations and the gate: over its page, and back to it. */
+  function boothFilm(it: GalleryItem): void {
+    playFromGallery(it, { company: data.companies.companies[0]!.id, winOn: "Alpha" });
+  }
 
   /** The Animations gallery's cards: each plays over the gallery and gives it back when it ends. */
   function playFromGallery(it: GalleryItem, ch: GalleryChoice): void {

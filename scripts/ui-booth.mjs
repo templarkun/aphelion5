@@ -60,6 +60,45 @@ export async function boothCheck(browser, url, out) {
     await card("sfx-laser").locator(".sb-stage").click();
     await pg.waitForFunction(() => /^sfx-missile/.test(window.__soundPlayed.at(-1) ?? ""), null, { timeout: 8000 }).catch(() => fail("the swap is not heard"));
 
+    // Step 2 (2026-12-29): an animation on the card's small Field with its sound; a version pressed is heard in it; only its own sound.
+    const heardIn = async (what, name) => {
+      if (!(await pg.waitForFunction((n) => window.__soundLog.includes(n), name, { timeout: 15000 }).then(() => true, () => false))) fail(`${what}: no ${name}`);
+    };
+    const clear = () => pg.evaluate(() => (window.__soundLog.splice(0), window.__soundPlayed.splice(0)));
+    await clear();
+    await rail.locator(".sb-stage").click();
+    await rail.locator('[data-booth-live="bay-rail"] .field[data-sectors] canvas').first().waitFor({ timeout: 10000 }).catch(() => fail("no small Field"));
+    await heardIn("the rail gun", "rail");
+    await pg.waitForFunction(() => window.__soundPlayed.some((f) => /^sfx-hit|^sfx-destroyed/.test(f)), null, { timeout: 5000 }).catch(() => fail("the hit is not heard"));
+    await rail.locator("[data-action=booth-solo]").click();
+    await clear();
+    await rail.locator('[data-booth-file="sfx-rail-3"] .sb-ver-play').click();
+    await heardIn("version 3", "rail");
+    await pg.waitForTimeout(1500);
+    const one = await pg.evaluate(() => window.__soundPlayed.filter((f) => f.startsWith("sfx-")).join());
+    if (one !== "sfx-rail-3") fail(`only version 3 was to be heard: ${one}`);
+    await pg.screenshot({ path: `${out}/ui-booth-live${name}.png` });
+    // Another card: the first Field is gone; its next effect.
+    const reveal = card("sfx-reveal");
+    await reveal.scrollIntoViewIfNeeded();
+    await reveal.locator(".sb-stage").click();
+    await heardIn("a Reveal", "reveal");
+    if ((await pg.locator("[data-booth-live]").count()) !== 1) fail("two small Fields at once");
+    await clear();
+    await reveal.locator("[data-action=booth-next]").click();
+    await heardIn("the next Reveal", "reveal");
+    if (!(await reveal.locator('[data-booth-live="reveal-sentinel"]').count())) fail("Next does not go on");
+    await reveal.locator("[data-action=booth-close]").click();
+    if (await pg.locator("[data-booth-live]").count()) fail("the small Field does not close");
+    // A kill fills the screen, with this card's sound alone, and comes back.
+    await clear();
+    await card("sfx-count-lock").locator('[data-booth-film="alphaDown"]').click();
+    await pg.waitForSelector(".cb-preview", { timeout: 5000 }).catch(() => fail("no film"));
+    await pg.waitForSelector(".cb-preview", { state: "detached", timeout: 60000 }).catch(() => fail("the film does not end"));
+    const alone = await pg.evaluate(() => [...new Set(window.__soundPlayed.filter((f) => f.startsWith("sfx-")))].join());
+    if (alone !== "sfx-count-lock") fail(`the film played ${alone}`);
+    if (!(await card("sfx-count-lock").isVisible())) fail("not back at the card");
+
     // Kept after a reload; the text to copy.
     await pg.reload();
     await deck();
@@ -96,6 +135,11 @@ export async function boothCheck(browser, url, out) {
       await pg.waitForSelector("[data-page=soundbooth]", { timeout: 5000 }).catch(() => fail("the Menu does not open it"));
       await pg.waitForTimeout(300);
       await pg.screenshot({ path: `${out}/ui-booth-game${name}.png` });
+      // Over a game: the effect starts from the card's own Bay, on the card's own Field; the game's Field rests.
+      await pg.evaluate(() => window.__soundLog.splice(0));
+      await card("sfx-laser").locator(".sb-stage").click();
+      await pg.waitForFunction(() => window.__soundLog.includes("laser"), null, { timeout: 15000 }).catch(() => fail("no animation over a game"));
+      await card("sfx-laser").locator("[data-action=booth-close]").click();
       // A button's own click swapped for a deep boom, heard in the game.
       await pg.locator("[data-action=booth-reset]").click();
       await pg.locator("[data-action=booth-reset]").click();

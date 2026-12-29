@@ -1,20 +1,26 @@
 /**
- * The Soundbooth (designer 2026-12-25 / 2026-12-29; Developer mode; docs/next-sessions.md item 14, step 1):
+ * The Soundbooth (designer 2026-12-25 / 2026-12-29; Developer mode; docs/next-sessions.md item 14):
  * every sound heard while playing, with every version to listen to and every place it is used. On each card:
  * louder or quieter, versions off, another sound in its place, a note. The game on this device follows at once
  * (soundChoices.ts); "Copy my changes" gives the text for Claude, who makes them permanent.
  * Opened beside Animations on the Command Deck, and from the game's Menu.
  *
- * Step 2 (later): the picture area of each card (`.sb-stage`, `data-stage` = the gallery's effects of its places)
- * plays the real effect with the sound. Until then it shows the group's mark, which moves while a sound plays.
+ * Step 2: the picture area of a card plays the real effects that use the sound, live on a small Field (BoothStage.tsx);
+ * a version pressed meanwhile is heard in the animation. A kill, win, milestone or the gate fills the screen as in a game
+ * (`onFilm`) and comes back here. Cards with nothing to show (music, ambience, buttons) play the sound with a wave of light.
  */
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeftRight, AudioLines, Copy, Crosshair, Flag, Flame, Gem, Layers, MousePointerClick, Move, Music, Play, Radar, Rocket, RotateCcw, Search, Square, Volume2, VolumeX, Waves, Zap } from "lucide-react";
+import type { GameData } from "../../data/index.js";
+import { type Demo, DEMOS } from "../battle/demos.js";
+import { warmBattle } from "../battle/stage.js";
 import { SoundSettings } from "../SoundSettings.js";
 import { BOOTH, BOOTH_CARDS, type BoothCard, type BoothGroup, type BoothKind } from "../soundBooth.js";
 import { cardChanged, chosen, choicesText, DB_MAX, DB_MIN, isOn, loudness, onSoundChoices, resetChoices, setLoudness, setNote, setOn, setSwap, type SoundChoices, soundChoices } from "../soundChoices.js";
-import { playFile, SOUNDS } from "../sound.js";
+import { onPlayed, playFile, setAudition, SOUNDS } from "../sound.js";
+import { BoothStage } from "./BoothStage.js";
+import { GALLERY_ITEMS, type GalleryItem } from "./gallery.js";
 import { PageShell } from "./PageShell.js";
 import { playSelect } from "./soundHooks.js";
 
@@ -36,8 +42,22 @@ interface Heard {
   card: string;
   file: string;
 }
+/** The card whose animation plays: which of its effects, how often it was started, and the version asked for. */
+interface Live {
+  card: string;
+  at: number;
+  turn: number;
+  file?: string | undefined;
+}
+/** The gameplay effects of a card, played on its small Field. */
+const demosOf = (x: BoothCard): Demo[] => {
+  const ids = [...new Set(x.places.flatMap((p) => p.fx ?? []))].filter((id) => id.startsWith("fx-"));
+  return ids.flatMap((id) => DEMOS.find((d) => `fx-${d.id}` === id) ?? []);
+};
+/** What fills the screen: a celebration by its piece, or the gate. */
+const filmOf = (fx: string): GalleryItem | undefined => GALLERY_ITEMS.find((it) => it.id === fx || (it.play.kind === "kill" && it.play.piece === fx) || (it.play.kind === "win" && it.play.win === fx));
 
-export function SoundboothPage({ onBack, backLabel, onCopy }: { onBack: () => void; backLabel?: string; onCopy: (text: string) => void }) {
+export function SoundboothPage({ data, onBack, backLabel, onCopy, onFilm, busy }: { data: GameData; onBack: () => void; backLabel?: string; onCopy: (text: string) => void; onFilm: (it: GalleryItem) => void; /** A film plays over the page. */ busy: boolean }) {
   const [c, setC] = useState<SoundChoices>(soundChoices());
   useEffect(() => onSoundChoices(() => setC(soundChoices())), []);
   const [here, setHere] = useState<string>(BOOTH[0]!.id);
@@ -54,12 +74,61 @@ export function SoundboothPage({ onBack, backLabel, onCopy }: { onBack: () => vo
     setHeard(undefined);
   }, []);
   useEffect(() => () => playing.current?.stop(), []);
+  // The effects' shaders are made ready while the page is read, not at the first press.
+  useEffect(() => warmBattle(), []);
+  const [live, setLive] = useState<Live | undefined>();
+  const [only, setOnly] = useState(false);
+  /** The card whose film plays over the page. */
+  const [film, setFilm] = useState<string | undefined>();
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) setFilm(undefined);
+    wasBusy.current = busy;
+  }, [busy]);
+  const judged = live?.card ?? film;
+  useLayoutEffect(() => {
+    setAudition(judged ? { id: judged, file: live?.file, only } : undefined);
+    return () => setAudition(undefined);
+  }, [judged, live?.file, only]);
+  // The card lights up the moment its sound starts in the animation, and shows which version it was.
+  useEffect(() => {
+    if (!live) return;
+    let t = 0;
+    const x = BOOTH_CARDS.find((b) => b.id === live.card)!;
+    const off = onPlayed((file, s) => {
+      if (!x.files.some((f) => f.file === file) && !chosen(x.id, SOUNDS).files.includes(file)) return;
+      setHeard({ card: x.id, file });
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setHeard(undefined), s * 1000);
+    });
+    return () => (off(), window.clearTimeout(t), setHeard(undefined));
+  }, [live?.card]);
+  const show = useCallback((x: BoothCard, change?: Partial<Live>) => {
+    playing.current?.stop();
+    playing.current = undefined;
+    setLive((v) => ({ card: x.id, at: 0, turn: 0, ...(v?.card === x.id ? { ...v, turn: v.turn + 1 } : {}), ...change }));
+  }, []);
+  const hide = useCallback(() => setLive(undefined), []);
+  const play = useRef(onFilm);
+  play.current = onFilm;
+  const toFilm = useCallback((x: BoothCard, fx: string) => {
+    const it = filmOf(fx);
+    if (!it) return;
+    playing.current?.stop();
+    setLive(undefined);
+    setFilm(x.id);
+    // (The gate says nothing when it is over.)
+    if (it.play.kind === "gate") window.setTimeout(() => setFilm((f) => (f === x.id ? undefined : f)), 4000);
+    play.current(it);
+  }, []);
+  const flipOnly = useCallback(() => setOnly((v) => !v), []);
   // The loudness turned while a sound plays is heard in it.
   useEffect(() => playing.current?.turn(), [c]);
 
   /** Plays one file, or (no file) what the game would play here: one of the versions left on, at random. */
   const lastOne = useRef("");
   const listen = useCallback((card: BoothCard, file?: string) => {
+    setLive(undefined);
     playing.current?.stop();
     let f = file;
     if (!f) {
@@ -137,18 +206,23 @@ export function SoundboothPage({ onBack, backLabel, onCopy }: { onBack: () => vo
         </nav>
         <section className="sb-top bf-panel">
           <div>
-            <p className="sb-how">Your changes are heard in the game at once, on this device only. When you are happy, press “Copy my changes” and send Claude the text to make them permanent.</p>
+            <p className="sb-how">Press a picture to see the sound in its animation, live as in the game; a celebration's name plays it full screen. Your changes are heard in the game at once, on this device only. When you are happy, press “Copy my changes” and send Claude the text to make them permanent.</p>
             <label className="sb-find">
               <Search size={16} aria-hidden="true" />
               <input type="search" value={find} placeholder="Find a sound or a place" aria-label="Find a sound or a place" data-booth-find onChange={(e) => setFind(e.target.value)} />
             </label>
           </div>
-          <SoundSettings className="bf-sound" />
+          <div>
+            <SoundSettings className="bf-sound" />
+            <label className="sb-only">
+              <input type="checkbox" checked={only} onChange={flipOnly} data-booth-only-sound /> In an animation, play only its card's sound
+            </label>
+          </div>
         </section>
         {shown.map((g) => (
           <Group key={g.id} g={g}>
             {g.cards.map((x) => (
-              <Card key={x.id} x={x} kind={g.id} c={c} heard={heard?.card === x.id ? heard.file : undefined} listen={listen} stop={stop} />
+              <Card key={x.id} x={x} kind={g.id} c={c} heard={heard?.card === x.id ? heard.file : undefined} listen={listen} stop={stop} data={data} live={live?.card === x.id ? live : undefined} only={only} show={show} hide={hide} toFilm={toFilm} flipOnly={flipOnly} />
             ))}
           </Group>
         ))}
@@ -208,7 +282,22 @@ function Loudness({ id, db, label }: { id: string; db: number; label: string }) 
 }
 
 const Card = memo(
-  function Card({ x, kind, c, heard, listen, stop }: { x: BoothCard; kind: BoothKind; c: SoundChoices; heard: string | undefined; listen: (card: BoothCard, file?: string) => void; stop: () => void }) {
+  function Card({ x, kind, c, heard, listen, stop, data, live, only, show, hide, toFilm, flipOnly }: {
+    x: BoothCard;
+    kind: BoothKind;
+    c: SoundChoices;
+    heard: string | undefined;
+    listen: (card: BoothCard, file?: string) => void;
+    stop: () => void;
+    data: GameData;
+    live: Live | undefined;
+    only: boolean;
+    show: (x: BoothCard, change?: Partial<Live>) => void;
+    hide: () => void;
+    toFilm: (x: BoothCard, fx: string) => void;
+    flipOnly: () => void;
+  }) {
+    const demos = useMemo(() => demosOf(x), [x]);
     const Icon = ICON[kind];
     const on = x.files.filter((f) => !c.off.includes(f.file)).length;
     const swap = c.swap[x.id];
@@ -216,9 +305,14 @@ const Card = memo(
     const [writing, setWriting] = useState(false);
     const note = c.note[x.id] ?? "";
     const silent = !swap && on === 0;
+    // While the animation plays a version pressed is heard in it; else by itself.
+    const version = (file: string) => (live ? show(x, { file }) : heard === file ? stop() : listen(x, file));
     return (
-      <article className="sb-card" data-booth-card={x.id} data-changed={changed ? "1" : undefined}>
-        <button type="button" className="sb-stage" data-stage={x.places.flatMap((p) => p.fx ?? []).join(" ")} data-on={heard ? "1" : undefined} disabled={silent && !heard} onClick={() => (heard ? stop() : listen(x))} aria-label={heard ? `Stop ${x.title}` : `Play ${x.title} as in the game`}>
+      <article className="sb-card" data-booth-card={x.id} data-changed={changed ? "1" : undefined} data-live={live ? "1" : undefined}>
+        {live ? (
+          <BoothStage data={data} demos={demos} at={live.at} turn={live.turn} version={x.files.find((f) => f.file === live.file)?.name} only={only} heard={!!heard} onAt={(at) => show(x, { at })} onAgain={() => show(x)} onAnyVersion={() => show(x, { file: undefined })} onOnly={flipOnly} onClose={hide} />
+        ) : (
+        <button type="button" className="sb-stage" data-stage={x.places.flatMap((p) => p.fx ?? []).join(" ")} data-on={heard ? "1" : undefined} data-shows={demos.length || undefined} disabled={silent && !heard && !demos.length} onClick={() => (demos.length ? show(x) : heard ? stop() : listen(x))} aria-label={demos.length ? `Show ${x.title} in the game` : heard ? `Stop ${x.title}` : `Play ${x.title} as in the game`}>
           <span className="sb-glow" aria-hidden="true" />
           <Icon className="sb-mark" size={44} strokeWidth={1.4} aria-hidden="true" />
           <span className="sb-wave" aria-hidden="true">
@@ -227,9 +321,10 @@ const Card = memo(
             ))}
           </span>
           <span className="sb-go" aria-hidden="true">
-            {silent ? <VolumeX size={18} /> : heard ? <Square size={15} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+            {demos.length ? <Play size={18} fill="currentColor" /> : silent ? <VolumeX size={18} /> : heard ? <Square size={15} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
           </span>
         </button>
+        )}
         <div className="sb-body">
           <h3 className="sb-name">
             {x.title}
@@ -244,7 +339,15 @@ const Card = memo(
             {x.places.map((p) => (
               <li key={p.text}>
                 {p.text}
-                {p.names && <span>: {p.names.join(", ")}</span>}
+                {p.names && (
+                  <span className="sb-films">
+                    {p.names.map((n, i) => (
+                      <button key={n} type="button" onClick={() => toFilm(x, p.fx![i]!)} data-booth-film={p.fx![i]} title="Play it full screen, with your changes">
+                        <Play size={10} fill="currentColor" aria-hidden="true" /> {n}
+                      </button>
+                    ))}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -261,7 +364,7 @@ const Card = memo(
             <>
               <div className="sb-versions" data-swapped={swap ? "1" : undefined}>
                 {x.files.map((f) => (
-                  <Version key={f.file} f={f} c={c} heard={heard === f.file} onPlay={() => (heard === f.file ? stop() : listen(x, f.file))} />
+                  <Version key={f.file} f={f} c={c} heard={heard === f.file} onPlay={() => version(f.file)} />
                 ))}
               </div>
               <Loudness id={x.id} db={c.db[x.id] ?? 0} label={x.title} />
@@ -295,7 +398,7 @@ const Card = memo(
     );
   },
   // Only the cards that changed are drawn again.
-  (a, b) => a.x === b.x && a.heard === b.heard && (a.c === b.c || same(a.x, a.c, b.c)),
+  (a, b) => a.x === b.x && a.heard === b.heard && a.live === b.live && (a.only === b.only || !b.live) && (a.c === b.c || same(a.x, a.c, b.c)),
 );
 function same(x: BoothCard, a: SoundChoices, b: SoundChoices): boolean {
   return a.swap[x.id] === b.swap[x.id] && a.note[x.id] === b.note[x.id] && a.db[x.id] === b.db[x.id] && x.files.every((f) => a.db[f.file] === b.db[f.file] && a.off.includes(f.file) === b.off.includes(f.file));

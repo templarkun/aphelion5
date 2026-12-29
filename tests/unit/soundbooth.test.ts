@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const log: string[] = [];
 vi.mock("../../src/web/sound.js", async (o) => ({ ...((await o()) as object), sfx: (n: string, q?: { film?: boolean }) => void (q?.film ? log.push(`film:${n}`) : log.push(n)) }));
 
+import { GALLERY_ITEMS } from "../../src/web/briefing/gallery.js";
 import { DEMOS } from "../../src/web/battle/demos.js";
 import { KILL_FILMS } from "../../src/web/celebrate/hd/films.js";
 import { WIN_FILMS } from "../../src/web/celebrate/hd/winFilms.js";
@@ -45,10 +46,15 @@ describe("the Soundbooth's list", () => {
     for (const f of files) expect(existsSync(`art/${f}.mp3`) || existsSync(`art/audio/${f}.mp3`), f).toBe(true);
   });
 
-  it("names effects that exist in the gallery (step 2 plays them)", () => {
+  it("names effects that exist in the gallery (the cards play them)", () => {
     const demos = new Set(DEMOS.map((d) => d.id));
     for (const [name, fx] of Object.entries(SOUND_FX)) for (const id of fx) expect(demos.has(id), `${name}: ${id}`).toBe(true);
-    const known = new Set([...DEMOS.map((d) => `fx-${d.id}`), ...[...KILL_PIECES, ...WIN_PIECES, ...SALVAGE_PIECES].map((p) => p.id)]);
+    const known = new Set([...DEMOS.map((d) => `fx-${d.id}`), ...[...KILL_PIECES, ...WIN_PIECES, ...SALVAGE_PIECES].map((p) => p.id), ...GALLERY_ITEMS.filter((it) => it.play.kind === "gate").map((it) => it.id)]);
+    // A celebration's name is the button that plays it: one effect for each name, and none without a name.
+    for (const c of BOOTH_CARDS) for (const p of c.places) {
+      if (p.names) expect(p.fx?.length, c.id).toBe(p.names.length);
+      else expect((p.fx ?? []).every((id) => id.startsWith("fx-")), c.id).toBe(true);
+    }
     for (const id of BOOTH_CARDS.flatMap((c) => c.places.flatMap((p) => p.fx ?? []))) expect(known.has(id), id).toBe(true);
   });
 });

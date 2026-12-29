@@ -65,7 +65,7 @@ export function CelebrationPreview({ data, company, what, onClose }: { data: Gam
 
   if (!boards || !state || typeof document === "undefined") return null;
   return createPortal(
-    <div className="cb-preview" data-celebration-preview={kind} data-omega={omega} data-piece={killPiece ?? ""} data-win-piece={what.win ?? ""}>
+    <div className="cb-preview" data-scope data-celebration-preview={kind} data-omega={omega} data-piece={killPiece ?? ""} data-win-piece={what.win ?? ""}>
       <div className="top-strip">
         <span className="cb-pv-label">
           Preview · {what.label} · a made-up {PREVIEW_MISSION[omega].name}

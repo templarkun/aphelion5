@@ -330,7 +330,7 @@ const pressed = (look: EndButton, name: string, note: string): Demo => ({
   play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]),
 });
 DEMOS.push(
-  { id: "overload-start", group: "The Overload", name: "An Overload begins", note: "The light goes out of the board; then a front of fire runs in over it, sector after sector, and beats once in the middle. The space round the board turns with it.", seconds: 2.4, shots: [0.42, 0.72, 1.0], set: (b) => void b.put(HERE, "S_12"), play: (b) => ((b.s.phase = "overload"), [{ kind: "overload", how: "start" }]) },
+  { id: "overload-start", group: "The Overload", name: "An Overload begins", note: "The light goes out of the board; then a front of fire runs in over it, sector after sector, and beats once in the middle. The space round the board turns with it.", seconds: 2.4, shots: [0.42, 0.72, 1.0], set: (b) => void b.put(HERE, "S_12"), play: (b) => ((b.s.phase = "overload"), (b.tok(HERE).alert = true), [{ kind: "overload", how: "start" }]) },
   { id: "overload-end", group: "The Overload", name: "An Overload ends", note: "Let go from the middle: a cold clean front runs out over the board and takes the fire with it.", seconds: 2.2, shots: [0.16, 0.34, 0.6], set: (b) => ((b.s.phase = "overload"), void b.put(HERE, "S_12")), play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]) },
   exposed("strike", "Strike", "Energy pours out of End the Overload into every unit alone on its plate, until it bursts.", 2.4, [0.5, 1.1, 1.45]),
   exposed("drain", "Drain", "The energy is drawn out of the units into the button.", 2.4, [0.5, 1.1, 1.45]),

@@ -623,7 +623,7 @@ html.film-waiting body::after { content: "GETTING READY"; position: fixed; inset
 @keyframes bf-waiting { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
 /* The Soundbooth (designer 2026-12-29, SoundboothPage.tsx; Developer mode): a card per sound. `--sb` = the group's colour.
-   .sb-stage is the place where step 2 will play the real effect; now the group's mark, with a wave of light while a sound plays. */
+   .sb-stage: the group's mark, with a wave of light while a sound plays; .sb-live: the real effect on a small Field (BoothStage.tsx). */
 .sb { display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
 .sb-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 8px 28px; align-items: center; padding: 12px 16px; }
 .sb-how { margin: 0 0 10px; font-size: 14px; color: rgb(224 242 254 / 0.9); }
@@ -682,12 +682,51 @@ html.film-waiting body::after { content: "GETTING READY"; position: fixed; inset
 @media (min-width: 1000px) {
   .sb .ag-nav { flex-wrap: wrap; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, rgb(5 9 22 / 0.96) 75%, rgb(5 9 22 / 0.8)); }
   .sb .ag-section { scroll-margin-top: 92px; }
+  .sb-card { scroll-margin-top: 134px; }
 }
+.sb-stage[data-shows] { border-right: 1px solid rgb(var(--sb) / 0.25); }
+.sb-films { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 3px; }
+.sb-films button { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border-radius: 999px; cursor: pointer; font-size: 12.5px; font-weight: 650; color: #eaf6ff; background: rgb(var(--sb) / 0.14); border: 1px solid rgb(var(--sb) / 0.45); }
+.sb-films button:hover { background: rgb(var(--sb) / 0.3); }
+.sb-films svg { color: rgb(var(--sb)); }
+.sb-only { display: flex; align-items: center; gap: 9px; margin-top: 8px; min-height: 32px; font-size: 13.5px; color: rgb(224 242 254 / 0.9); cursor: pointer; }
+.sb-only input { width: 18px; height: 18px; flex: none; accent-color: #38bdf8; }
+.sb-card[data-live] { grid-template-columns: minmax(0, 1fr); border-color: rgb(var(--sb) / 0.75); box-shadow: 0 0 26px rgb(var(--sb) / 0.22); }
+/* The cards beside it keep their own height. */
+.sb-grid:has(> [data-live]) { align-items: start; }
+.sb-card { scroll-margin: 64px 0 76px; }
+.sb-field { position: relative; height: 330px; overflow: hidden; background: #000; }
+.sb-demo { position: absolute; inset: 0; pointer-events: none; }
+.sb-demo .field { position: absolute; inset: 0; min-height: 0; }
+/* What it is fired from, small enough to leave the board free. */
+.sb-demo .fx-pv-panel { left: 8px; }
+.sb-demo .fx-pv-source { min-width: 0; min-height: 40px; padding: 6px 10px; font-size: 13px; }
+.sb-demo .fx-pv-panel.at-flagship .fx-pv-source { min-height: 130px; min-width: 0; }
+.sb-demo .fx-pv-panel.at-end { left: auto; right: 10px; bottom: 10px; }
+.sb-demo .fx-pv-panel.at-end .fx-pv-source { width: 70px; height: 70px; font-size: 11px; }
+.sb-demo .fx-pv-panel.at-heat { left: 50%; top: 8px; }
+/* The moment the card's sound starts: its light runs round the picture for as long as it sounds. */
+.sb-pulse { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; box-shadow: inset 0 0 0 2px rgb(var(--sb)), inset 0 0 26px rgb(var(--sb) / 0.55); }
+.sb-live[data-on] .sb-pulse { opacity: 1; transition: none; }
+.sb-round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; color: #fff; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.3); }
+.sb-close { position: absolute; right: 8px; top: 8px; z-index: 2; background: rgb(4 8 20 / 0.75); }
+.sb-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: rgb(3 5 11 / 0.55); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.sb-ctl p { flex: 1 1 120px; min-width: 0; margin: 0; font-size: 13.5px; line-height: 1.35; color: #fff; }
+.sb-ctl p span { display: block; font-size: 12.5px; color: rgb(224 242 254 / 0.7); }
+.sb-ctl-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-again { color: #04121c; background: rgb(var(--sb)); border-color: rgb(255 255 255 / 0.6); }
+.sb-btn[aria-pressed="true"] { border-color: rgb(var(--sb, 56 189 248)); background: rgb(var(--sb, 56 189 248) / 0.25); }
+/* The Field works in the window's own pixels (see the zoom of big screens above). */
+@media (min-width: 1600px) { .sb-demo { zoom: 0.7407407; } }
 html.still .sb-stage[data-on] .sb-wave i { animation: none; transform: scaleY(0.8); }
 @media (max-width: 700px) {
   .sb-top { grid-template-columns: 1fr; }
   .sb-card { grid-template-columns: 1fr; }
   .sb-stage { min-height: 84px; }
+  .sb-stage[data-shows] { border-right: 0; }
+  .sb-field { height: 290px; }
+  .sb-demo .fx-pv-panel:not(.at-heat, .at-end) { left: 50%; bottom: 5px; }
+  .sb-demo .fx-pv-panel.at-flagship .fx-pv-source { min-width: 170px; min-height: 40px; }
   .sb-mark { margin: 0; }
   .sb-wave { left: 58%; bottom: 23px; }
   .sb-stage .sb-mark { justify-self: start; margin-left: 26px; }

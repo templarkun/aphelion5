@@ -26,6 +26,7 @@
  * Eliminate Alpha, Beta, Gamma, and Salvage.
  */
 
+import { scope } from "../scope.js";
 import { holdFlat, isFlat } from "../tilt.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -808,7 +809,7 @@ export function MissionWin({ show, onHold, onShake, onDone, killOn }: MissionWin
     const loop = (now: number) => {
       const lying = isFlat() || now - born > 3000;
       const isReady = stage === "play" || ready(now);
-      const busy = document.querySelector(".field")?.getAttribute("data-anim") === "1";
+      const busy = scope().querySelector(".field")?.getAttribute("data-anim") === "1";
       if (stage === "wait") {
         // The Field's own animations of this answer first. Both in one answer: the Trophy flies as the kill's
         // camera pulls out (most of the way back first: the chip leaves from the sector's place on the whole Field).

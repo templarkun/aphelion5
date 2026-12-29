@@ -52,6 +52,7 @@ import { alongOutline, hexOutline, onFeatures, features, tiltOf, type UnitArt } 
 import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { PhaseSky } from "./phaseSky.js";
+import { inScope, scope } from "./scope.js";
 import { warmButton } from "./endButtonGl.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
@@ -1341,7 +1342,7 @@ export function FieldView(p: FieldProps) {
       ...(rule === "H5" && !gain ? {} : { sound: () => sfx(gain ? "heat-gain" : "heat-pay") }),
       start: () => {
         if (rule !== "H5" || gain) sfx(gain ? "heat-gain" : "heat-pay");
-        const el = document.querySelector<HTMLElement>("[data-heat]")?.getBoundingClientRect();
+        const el = scope().querySelector<HTMLElement>("[data-heat]")?.getBoundingClientRect();
         const r = host.current?.getBoundingClientRect();
         a = el ? { x: el.left + el.width / 2, y: el.bottom + 4 } : { x: (r?.left ?? 0) + (r?.width ?? 0) / 2, y: (r?.top ?? 0) + 8 };
         chip = document.createElement("div");
@@ -2094,7 +2095,7 @@ export function FieldView(p: FieldProps) {
       const prev = [...(s.events ?? [])].reverse().find((x) => x.seq < first && x.kind === "fuse");
       return prev?.kind === "fuse" ? prev : undefined;
     };
-    const heatBar = (t: Target) => edgeOf(document.querySelector("[data-heat]"), t);
+    const heatBar = (t: Target) => edgeOf(scope().querySelector("[data-heat]"), t);
     /** From high above the target: the shells of a bombing. */
     const sky = (k: number) => (t: Target) => ({ x: t.x + t.size * (0.6 + 0.3 * Math.sin(k * 2.3)), y: Math.max(-20, t.y - window.innerHeight * 0.55) });
     /** A shot from a place on the page to a sector: the new one, or its first version. Hits that follow one do not burst twice. */
@@ -2194,8 +2195,8 @@ export function FieldView(p: FieldProps) {
 
     /** Damage coming at your Flagship (5.2): a shot from its source to the Flagship panel (or one Bay), which shakes. */
     function flagshipShot(rule: string, i: number, bay?: number, times = 0): Step {
-      const panel = () => document.querySelector<HTMLElement>(".flagship");
-      const bayBox = () => (bay === undefined ? undefined : [...document.querySelectorAll<HTMLElement>(`[data-bay="${bay}"]`)].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0));
+      const panel = () => scope().querySelector<HTMLElement>(".flagship");
+      const bayBox = () => (bay === undefined ? undefined : [...scope().querySelectorAll<HTMLElement>(`[data-bay="${bay}"]`)].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0));
       const to = (): Target | undefined => {
         const r = bayBox() ?? panel()?.getBoundingClientRect();
         return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, size: Math.max(20, Math.min(r.width, r.height) / 3) } : undefined;
@@ -2388,10 +2389,10 @@ export function FieldView(p: FieldProps) {
         if (B) {
           fix.ms = 850;
           fix.start = () => {
-            const el = document.querySelector<HTMLElement>(".flagship");
+            const el = scope().querySelector<HTMLElement>(".flagship");
             const r = el?.getBoundingClientRect();
             if (!r || !r.width) return;
-            const bays = [...document.querySelectorAll<HTMLElement>("[data-bay]")].map((x) => x.getBoundingClientRect()).filter((b) => b.width > 0);
+            const bays = [...scope().querySelectorAll<HTMLElement>("[data-bay]")].map((x) => x.getBoundingClientRect()).filter((b) => b.width > 0);
             overhaul(B.st, r, bays.map((b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 })), e.seq % 997);
           };
         }
@@ -2603,7 +2604,7 @@ export function FieldView(p: FieldProps) {
             const k = e.from !== undefined ? sectorOf(s, e.from) : undefined;
             const c = (k && place(k)) || { x: (r?.width ?? 0) / 2, y: r?.height ?? 0 };
             a = { x: (r?.left ?? 0) + c.x, y: (r?.top ?? 0) + c.y };
-            const m = document.querySelector<HTMLElement>(`[data-module="${e.module}"]`)?.getBoundingClientRect();
+            const m = scope().querySelector<HTMLElement>(`[data-module="${e.module}"]`)?.getBoundingClientRect();
             b = m ? { x: m.left + 18, y: m.top + m.height / 2 } : a;
             if (B) return comet(B.st, { from: a, to: b, c: ENERGY[e.colour]!, s: (e.auto ? 0.8 : 0.4) / (speedFactor() || 1), lift: Math.min(160, Math.hypot(b.x - a.x, b.y - a.y) * 0.35), seed: e.seq % 997, born: true });
             dot = document.createElement("div");
@@ -2621,7 +2622,7 @@ export function FieldView(p: FieldProps) {
           },
           end: () => {
             dot?.remove();
-            const m = document.querySelector<HTMLElement>(`[data-module="${e.module}"]`);
+            const m = scope().querySelector<HTMLElement>(`[data-module="${e.module}"]`);
             if (m) {
               m.classList.remove("energy-arrive");
               void m.offsetWidth;
@@ -2718,6 +2719,8 @@ export function FieldView(p: FieldProps) {
   function frame(): void {
     const L = layers.current;
     if (!L || !ready.current) return;
+    // A preview plays over this Field (scope.ts): it rests, or both would draw on the one stage of effects.
+    if (!inScope(host.current)) return void (app.current && (app.current.ticker.maxFPS = 4));
     const now = fxNow();
     const tilting = tiltStep(now);
     const stage = battleNow();

@@ -3053,3 +3053,28 @@ when: Copy my changes is pressed
 then: a text with one line per changed sound, such as "rail (Flagship Bay shot): remove 1; 5 dB louder; note: More bass".
 when: the arrow on one card, or Reset, is pressed
 then: that sound, or all of them, is as in the game again.
+
+id: T14_BOOTH_04
+title: The Soundbooth plays the real effect with its sound
+source: designer 2026-12-25 ("Ideally I want a workbench with animations"), 2026-12-29 ("Add the animations now")
+given: a card of a gameplay sound, such as Laser
+when: its picture is pressed
+then: the effect plays there on a small Field, by the game's own code and timing, with its sounds. A light runs round the
+      picture the moment the card's sound starts, and the version heard lights up.
+      "Play again"; the arrows go through the effects that use the sound; the cross, Escape or scrolling away closes it.
+      One card plays at a time.
+when: a version is pressed meanwhile
+then: the effect plays again with that version (also the next times, until its button beside "Play again" is pressed).
+when: the loudness is changed, or another sound put in its place
+then: the next play is heard that way.
+when: "All its sounds" is pressed
+then: it says "Only this sound", and the animation's other sounds are silent.
+
+id: T14_BOOTH_05
+title: Celebrations from the Soundbooth
+source: designer 2026-12-29 ("Add the animations now")
+given: a card used in kills, wins or Salvage milestones, or the Logo gate
+when: the name of one is pressed
+then: it plays full screen as in a game, with the changes made here, and the Soundbooth is there again when it ends.
+given: a sound with nothing to show (music, ambience, buttons, most of setup and Upgrades, Anomaly claimed, Trophy)
+then: its card plays the sound alone.
