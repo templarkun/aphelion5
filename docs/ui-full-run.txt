@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: 3d0890a
-date: 2026-12-28
-result: every group passed (groups run two at a time); prompts (Claim tag's place at 1400 px) and round30 (the "hazard" End the Overload animation) each missed once on timing and passed when run again alone (npm run check: 731 tests passing)
+commit: 3a70ae4
+date: 2026-12-29
+result: every group passed (groups run two at a time); round30 (the "hazard" End the Overload animation, also missed 2026-12-28), deploy (tapping the Mission intro at 390 px, 2795 ms) and effects (a tap ending an Omega's Reveal) each missed once on timing and passed when run again alone (npm run check: 733 tests passing)
