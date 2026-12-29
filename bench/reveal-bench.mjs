@@ -40,8 +40,8 @@ async function one(page,style){
     await ev(`__btn("System options")`);await until(`[...document.querySelectorAll("button")].some(b=>/Paste a save/.test(b.textContent))`);await ev(`__btn("Paste a save")`);
     await until(`!!document.querySelector("#textbox-text")`);
     await ev(`(()=>{const t=document.querySelector("#textbox-text");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,${JSON.stringify(JSON.stringify(save))});t.dispatchEvent(new Event("input",{bubbles:true}))})()`);
-    await wait(200);await ev(`__btn("^Load$")`);
-    await until(`!!document.querySelector(".game[data-prompt] .field[data-sectors] canvas")`);await ev(`(()=>{const M=__m;M.t={};M.f=[];M.on=true})()`);await wait(5000);await ev(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`);
+    await wait(+(process.env.BRIEFING??12000));await ev(`(()=>{const M=__m;M.t={};M.f=[];M.on=true;__btn("^Load$")})()`);
+    await until(`!!document.querySelector(".game[data-prompt] .field[data-sectors] canvas")`);await wait(5000);await ev(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`);
     const load=await ev(`(()=>{const M=__m;M.on=false;return{worst:Math.max(...M.f),t:M.t}})()`);
     const out=[];
     for(const s of seq){
@@ -59,7 +59,7 @@ async function one(page,style){
 let told=false;const sum=[];
 const only=(process.env.PAGES??"").split(",").filter(Boolean);
 for(const page of readdirSync(dir).filter(f=>f.endsWith(".html")&&(!only.length||only.includes(f))).sort())for(const st of styles){
-  const all=[];for(let i=0;i<+runs;i++){try{const r=await one(page,st);if(!told){told=true;say(`GPU: ${r.gpu}  dpr ${dpr}`)}all.push(r.out);say(`  [${page} ${st}] 5 s after loading, before any Reveal: worst frame ${r.load.worst.toFixed(0)} ms ${JSON.stringify(Object.fromEntries(Object.entries(r.load.t).filter(([,v])=>v>=5).map(([k,v])=>[k,Math.round(v)])))}`)}catch(e){say(`${page} ${st}: ${e.message}`)}}
+  const all=[];for(let i=0;i<+runs;i++){try{const r=await one(page,st);if(!told){told=true;say(`GPU: ${r.gpu}  dpr ${dpr}`)}all.push(r.out);say(`  [${page} ${st}] opening the mission: worst frame ${r.load.worst.toFixed(0)} ms ${JSON.stringify(Object.fromEntries(Object.entries(r.load.t).filter(([,v])=>v>=5).map(([k,v])=>[k,Math.round(v)])))}`)}catch(e){say(`${page} ${st}: ${e.message}`)}}
   if(!all.length)continue;
   say(`== ${page} ${st}`);
   const w=seq.map((s,i)=>med(all.map(r=>r[i].worst)));
