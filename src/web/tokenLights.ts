@@ -154,15 +154,19 @@ let program: GlProgram | undefined;
 let quad: MeshGeometry | undefined;
 const shaders = new Map<string, Shader>();
 
-/** A piece of radius `r` (CSS pixels) at (x, y). */
-export function tokenMesh(look: Piece, x: number, y: number, r: number, o: TokenOpts = {}): Mesh<MeshGeometry, Shader> {
-  program ??= GlProgram.from({
+/** The shader of all pieces. */
+export const tokenProgram = (): GlProgram =>
+  (program ??= GlProgram.from({
     vertex: `in vec2 aPosition; in vec2 aUV; out vec2 vQ;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
 void main(){ vQ=(aUV*2.-1.)*${TOKEN_REACH.toFixed(2)}; gl_Position=vec4((uProjectionMatrix*uWorldTransformMatrix*uTransformMatrix*vec3(aPosition,1.)).xy,0.,1.); }`,
     fragment: FS,
     name: "tokens",
-  });
+  }));
+
+/** A piece of radius `r` (CSS pixels) at (x, y). */
+export function tokenMesh(look: Piece, x: number, y: number, r: number, o: TokenOpts = {}): Mesh<MeshGeometry, Shader> {
+  const glProgram = tokenProgram();
   quad ??= new MeshGeometry({ positions: new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
   const at = Math.round((o.at ?? 0) * 40) / 40;
   const px = 1 / Math.max(1, Math.round(r * (window.devicePixelRatio || 1)));
@@ -171,7 +175,7 @@ void main(){ vQ=(aUV*2.-1.)*${TOKEN_REACH.toFixed(2)}; gl_Position=vec4((uProjec
   let shader = shaders.get(key);
   if (!shader) {
     if (shaders.size > 300) shaders.clear(); // many window sizes later
-    shader = new Shader({ glProgram: program, resources: { clock, piece: new UniformGroup(Object.fromEntries(Object.entries(v).map(([k, value]) => [k, { value, type: "f32" }])) as ConstructorParameters<typeof UniformGroup>[0]) } });
+    shader = new Shader({ glProgram, resources: { clock, piece: new UniformGroup(Object.fromEntries(Object.entries(v).map(([k, value]) => [k, { value, type: "f32" }])) as ConstructorParameters<typeof UniformGroup>[0]) } });
     shaders.set(key, shader);
   }
   const mesh = new Mesh({ geometry: quad, shader });
