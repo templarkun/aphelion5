@@ -27,6 +27,7 @@ import { AlertLights } from "./alertLights.js";
 import { expeditionLog } from "./briefing/content.js";
 import { StatsPage } from "./briefing/stats/StatsPage.js";
 import { FeaturesPage } from "./briefing/FeaturesPage.js";
+import { SoundboothPage } from "./briefing/SoundboothPage.js";
 import { AnimationsPage } from "./briefing/AnimationsPage.js";
 import type { GalleryItem } from "./briefing/gallery.js";
 import type { GalleryChoice } from "./briefing/AnimationsPage.js";
@@ -153,6 +154,8 @@ export function App() {
   // An outro looked at from System options (made-up numbers; no game is touched).
   // A page over the briefing: statistics and achievements, or the Campaign editor (Developer tools).
   const [page, setPage] = useState<"stats" | "features" | "animations" | "editor" | undefined>();
+  // The Soundbooth (Developer mode; designer 2026-12-29): over the Command Deck or over the game.
+  const [booth, setBooth] = useState(false);
   const [outroPreview, setOutroPreview] = useState<{ campaign: string; company: string; outro: string; gallery?: boolean } | undefined>();
   // An intro or a Mission intro played from the Animations gallery (designer 2026-12-01).
   const [introPreview, setIntroPreview] = useState<{ style: string; first?: true | undefined } | undefined>();
@@ -195,7 +198,9 @@ export function App() {
   // The short intro has the end of the same score; the theme waits until it has rung out (designer 2026-12-24).
   const shortScore = useRingOut(intro === "short" && !noFilms() && !!briefStyle().intro.burn);
   const introOver = !(intro !== "off" && briefStyle().intro.sound) && !shortScore;
-  useLayoutEffect(() => holdMusic(!introOver), [introOver]);
+  // The Soundbooth is silent but for the sound listened to.
+  const quiet = !introOver || booth;
+  useLayoutEffect(() => holdMusic(quiet), [quiet]);
   const missionPreviewScore = useRingOut(!!missionIntroPreview);
   const introScore = (intro === "full" && !!briefStyle().intro.sound) || (!!introPreview && !!STYLES.find((s) => s.id === introPreview.style)?.intro.sound);
   const deckQuiet = !!outroPreview || introScore || shortScore || missionPreviewScore;
@@ -234,6 +239,13 @@ export function App() {
       {page === "stats" && <StatsPage data={data} profile={profile} onBack={() => setPage(undefined)} />}
       {page === "features" && <FeaturesPage onBack={() => setPage(undefined)} />}
       {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview || effectPreview)} />}
+      {booth && (
+        <SoundboothPage
+          onBack={() => setBooth(false)}
+          {...(onDeck ? {} : { backLabel: "Game" })}
+          onCopy={(text) => setBox({ title: "My sound changes", hint: "Copy this text and paste it to Claude, who makes the changes permanent. When they are in the game, press Reset here, or they would count twice.", text, fileName: `aphelion5-sounds-${today()}.txt`, type: "text/plain" })}
+        />
+      )}
       {page === "editor" && !playtest && (
         <CampaignEditor
           data={data}
@@ -313,6 +325,7 @@ export function App() {
           }
           // Back to the editor, its draft and mission as they were (designer 2026-11-27).
           onLeave={() => setPlaytest(undefined)}
+          onSoundbooth={() => setBooth(true)}
         />
       </CrashGuard>
     );
@@ -332,6 +345,7 @@ export function App() {
         onFeatures={() => setPage("features")}
         onAnimations={() => setPage("animations")}
         onEditor={() => setPage("editor")}
+        onSoundbooth={() => setBooth(true)}
         onLaunch={(l) => {
           // The compiled loadout answers the engine's setup questions (7.1); the Threat screen comes next (7.2 step 3).
           setError(undefined);
@@ -408,6 +422,7 @@ export function App() {
           type: "text/plain",
         })
       }
+      onSoundbooth={() => setBooth(true)}
       onLeave={() => {
         // A finished game leaves nothing to continue; one in progress stays saved.
         if (game.view.state.ending) {
@@ -490,6 +505,7 @@ interface GameProps {
   onExport: () => void;
   onExportLog: () => void;
   onLeave: () => void;
+  onSoundbooth?: () => void;
 }
 
 /** State that starts afresh with every new question (no flash of the old value, no lost clicks). */
@@ -1357,6 +1373,11 @@ function GameScreen(p: GameProps) {
               {s.settings.developerMode && q?.shortcuts?.some((o) => o.id === "devWin") && (
                 <button onClick={() => answer("devWin")} title="Developer tool: go straight to Mission End with 12 Upgrade points, to try the Upgrade sheet">
                   Developer: win this mission (+12 points)
+                </button>
+              )}
+              {s.settings.developerMode && p.onSoundbooth && (
+                <button onClick={p.onSoundbooth} data-action="open-soundbooth" title="Developer tool: every sound, where it is used, and your changes to them">
+                  Developer: Soundbooth
                 </button>
               )}
               <button onClick={p.onExport} title="Save the game and your Company sheets as text or a file">

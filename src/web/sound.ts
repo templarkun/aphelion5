@@ -12,6 +12,7 @@
  * at the first tap (a phone would hold minutes of unpacked sound).
  */
 
+import { chosen } from "./soundChoices.js";
 import { FILES, fetchAll, soundBytes, urgentIdle } from "./soundFiles.js";
 
 export type Bus = "sfx" | "ambient" | "music";
@@ -238,22 +239,34 @@ const MAX_TOGETHER = 3;
 const TOO_LATE = 0.4;
 const together = new Map<string, number>();
 
+export interface SfxOptions {
+  delay?: number | undefined;
+  volume?: number | undefined;
+  /** An intro's or outro's own sound: as made, whatever is changed in the Soundbooth. */
+  film?: boolean | undefined;
+}
+
 /**
  * Plays one sound effect. `delay` in seconds from now; `volume` 0..1 on top of the slider.
  * The same sound again within 40 ms counts as the same moment (up to MAX_TOGETHER, a little quieter each).
  */
-export function sfx(name: string, opts: { delay?: number; volume?: number } = {}): void {
+export function sfx(name: string, opts: SfxOptions = {}): void {
   play("sfx", name, opts);
 }
 
 /** The last sounds asked for (the browser check reads it as `window.__soundLog`). */
 const log: string[] = [];
+/** The files really played, after the Soundbooth's changes (`window.__soundPlayed`). */
+const played: string[] = [];
+const wasPlayed = (file: string): void => void (played.push(file) > 80 && played.shift());
 
-function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } = {}): void {
+function play(bus: Bus, name: string, opts: SfxOptions = {}): void {
   log.push(name);
   if (log.length > 80) log.shift();
-  const versions = SOUNDS[`${bus === "sfx" ? "sfx" : bus}-${name}`];
-  if (!ctx || !versions || vol[bus] <= 0 || document.hidden) return;
+  // The Soundbooth's changes on this device: versions off, another sound in its place, louder or quieter.
+  const id = `${bus}-${name}`;
+  const { files: versions, volume: booth } = opts.film ? { files: SOUNDS[id] ?? [], volume: 1 } : chosen(id, SOUNDS);
+  if (!ctx || !versions.length || vol[bus] <= 0 || document.hidden) return;
   const now = performance.now();
   const key = name;
   const near = now - (lastAt.get(key) ?? -1e9) < 40;
@@ -271,11 +284,52 @@ function play(bus: Bus, name: string, opts: { delay?: number; volume?: number } 
     const src = c.createBufferSource();
     src.buffer = b;
     const g = c.createGain();
-    g.gain.value = (opts.volume ?? 1) * (n ? 0.7 : 1);
+    g.gain.value = (opts.volume ?? 1) * booth * (n ? 0.7 : 1);
     src.connect(g).connect(gains[bus]!);
     src.start(Math.max(when, c.currentTime));
+    wasPlayed(pick);
   });
 }
 
+/**
+ * The Soundbooth plays one file by itself, on its own volume slider: `volume` is asked again while it plays, so
+ * the loudness can be turned as it is heard (`turn`). Returns how to stop it; `ended` also when it was stopped or cannot be had.
+ */
+export function playFile(file: string, volume: () => number, ended: () => void): { stop: () => void; turn: () => void } {
+  let src: AudioBufferSourceNode | undefined;
+  let gain: GainNode | undefined;
+  let over = false;
+  const end = () => {
+    if (over) return;
+    over = true;
+    if (file.startsWith("music-")) forget(file);
+    ended();
+  };
+  unlock();
+  void buffer(file).then((b) => {
+    const out = gains[file.startsWith("music-") ? "music" : file.startsWith("ambient-") ? "ambient" : "sfx"];
+    if (over) return;
+    if (!b || !ctx || !out) return end();
+    src = ctx.createBufferSource();
+    src.buffer = b;
+    gain = ctx.createGain();
+    gain.gain.value = volume();
+    src.connect(gain).connect(out);
+    src.onended = end;
+    src.start();
+    wasPlayed(file);
+  });
+  return {
+    stop: () => {
+      if (src && gain && ctx && !over) {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+        src.stop(ctx.currentTime + 0.1);
+      }
+      end();
+    },
+    turn: () => void (gain && ctx && gain.gain.setTargetAtTime(volume(), ctx.currentTime, 0.03)),
+  };
+}
+
 /** Test hooks: the sounds the page knows, and the last ones asked for (the browser check reads them). */
-if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(FILES).length, __soundNames: () => Object.keys(FILES), __soundAhead: () => Object.keys(FILES).filter(unpackedAhead).length });
+if (typeof window !== "undefined") Object.assign(window, { __sounds: () => Object.keys(SOUNDS), __soundLog: log, __soundPlayed: played, __soundDecoded: () => decoded, __soundFiles: () => Object.keys(FILES).length, __soundNames: () => Object.keys(FILES), __soundAhead: () => Object.keys(FILES).filter(unpackedAhead).length });

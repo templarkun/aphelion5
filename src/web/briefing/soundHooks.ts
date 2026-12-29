@@ -17,14 +17,16 @@ import { filmLevel } from "../filmSound.js";
 import { sfx } from "../sound.js";
 
 /** An effect of a film, as loud as its mix says (filmSound.ts). */
-const fx = (name: string, db = 0): void => sfx(name, { volume: filmLevel(name) * 10 ** (db / 20) });
+const fx = (name: string, db = 0): void => sfx(name, { volume: filmLevel(name) * 10 ** (db / 20), film: true });
+/** The same sound in a mission's celebration: the Soundbooth's changes count there, never in the intros and outros. */
+const cel = (name: string, db = 0): void => sfx(name, { volume: filmLevel(name) * 10 ** (db / 20) });
 /** Deep bass under a celebration's blow (designer 2026-12-25: "in tasteful amounts"): once at each great moment, never on every small hit. */
-const drop = (db = 0): void => fx("deep-drop", db);
-const boom = (db = 0): void => fx("deep-boom", db);
+const drop = (db = 0): void => cel("deep-drop", db);
+const boom = (db = 0): void => cel("deep-boom", db);
 
 /** The high-detail wins and Salvage milestones (celebrate/hd/): their films name the sounds themselves; `db`: louder or quieter than the sound's own level. */
 export function playCelebrationSound(name: string, db = 0): void {
-  fx(name, db);
+  cel(name, db);
 }
 
 /** The pointer moved onto a button or a card. */
@@ -253,7 +255,7 @@ export function playJumpFlash(): void {
 }
 /** Both loss outros, Act 4: the last sombre chord before the Debrief (batch 2's mission-lost). Also their still picture (reduced motion, Instant). */
 export function playDefeatResolve(): void {
-  sfx("mission-lost");
+  sfx("mission-lost", { film: true });
 }
 
 /**
@@ -414,160 +416,164 @@ export function playStarlightReturn(): void {
  */
 /** Kill, Act 1: the targeting brackets close in and lock on the unit. */
 export function playTargetLock(): void {
-  fx("sat-snap", -3);
+  cel("sat-snap", -3);
+}
+/** Beta Breach and the Gamma kills: all light is drawn into a point, just before the blast. */
+export function playImplosion(): void {
+  cel("void-collapse");
 }
 /** Kill, Act 2: the unit bursts into shards with a shock ring. */
 export function playOmegaBreak(): void {
-  fx("hull-breach", -4);
+  cel("hull-breach", -4);
   drop();
 }
 /** Kill, Act 3: the count beside the Wreck goes up to the objective's number ("6 / 6"). Also the still picture (reduced motion, Instant). No voice (designer 2026-12-25). */
 export function playKillConfirmed(): void {
-  fx("count-lock");
+  cel("count-lock");
 }
 /** Alpha Purge: the pillar of light fires up from the crushed unit (the cage's lock is playTargetLock). */
 export function playPurgeBeam(): void {
-  fx("sky-beam", 1);
+  cel("sky-beam", 1);
   drop();
 }
 /** Rail Strike (Alpha): the coils along the sight line charge, one after another. */
 export function playRailCharge(): void {
-  fx("forge-thrum", -3);
+  cel("forge-thrum", -3);
 }
 /** Rail Strike: the slug is fired (bullet time). */
 export function playRailFire(): void {
-  fx("seal-lance-fire");
+  cel("seal-lance-fire");
 }
 /** Rail Strike: the slug strikes and blows the unit out through its far side. */
 export function playRailImpact(): void {
-  fx("hull-breach", -3);
+  cel("hull-breach", -3);
   drop();
 }
 /** Alpha Erased: the scan bar sweeps the unit. */
 export function playEraseScan(): void {
-  fx("grid-sweep", -2);
+  cel("grid-sweep", -2);
 }
 /** Alpha Erased: the unit's particles are unravelled on the wind. */
 export function playEraseUnravel(): void {
-  fx("starlight-return", 3);
+  cel("starlight-return", 3);
   drop(-4);
 }
 /** Burnout (Alpha): heat creeps into the unit from its corners. */
 export function playBurnoutHeat(): void {
-  fx("spire-ignition");
+  cel("spire-ignition");
 }
 /** Burnout: one of three surges through the unit (index 0, 1, 2), each stronger. */
 export function playBurnoutSurge(index: number): void {
-  fx("forge-thrum", -5 + 2.5 * index);
+  cel("forge-thrum", -5 + 2.5 * index);
 }
 /** Burnout: the core blows out upwards in a fountain of sparks. */
 export function playBurnoutBlow(): void {
-  fx("forge-ignite", 3);
+  cel("forge-ignite", 3);
   drop();
 }
 /** Tether Rip (Alpha): a harpoon bites into a corner of the tile (index 0, 1, 2). */
 export function playTetherHook(_index: number): void {
-  fx("hull-impact", -4);
+  cel("hull-impact", -4);
 }
 /** Tether Rip: the three tethers pull taut and thrum. */
 export function playTetherStrain(): void {
-  fx("seal-thrum");
+  cel("seal-thrum");
 }
 /** Tether Rip: the tile is torn into three pieces. */
 export function playTetherRip(): void {
-  fx("hull-breach", -3);
+  cel("hull-breach", -3);
   drop();
 }
 /** Beta Breach, Act 2: one of the Beta's three surges against the lock (index 0, 1, 2). */
 export function playBetaSurge(index: number): void {
-  fx("seal-thrum", -5 + 2.5 * index);
+  cel("seal-thrum", -5 + 2.5 * index);
 }
 /** Beta Breach, Act 3: the core breaches, white-out and fireball. */
 export function playBetaDetonation(): void {
-  fx("void-release", -3);
-  fx("terraform-shockwave");
+  cel("void-release", -3);
+  cel("terraform-shockwave");
   boom();
 }
 /** Barrage (Beta): one shell of the barrage lands (index of count). */
 export function playBarrageShell(index: number, of: number): void {
   void index;
   void of;
-  fx("hull-impact", -2);
+  cel("hull-impact", -2);
 }
 /** Barrage: the Beta's shield breaks under the shells. */
 export function playShieldBreak(): void {
-  fx("terraform-shockwave", 2);
+  cel("terraform-shockwave", 2);
   sfx("shield-block");
   drop(-3);
 }
 /** Barrage: the lance of light falls from orbit and strikes. */
 export function playOrbitalLance(): void {
-  fx("siege-lance", -1);
+  cel("siege-lance", -1);
   boom();
 }
 /** Cryo Shatter (Beta): the emitters fire and frost grows over the Beta. */
 export function playCryoFreeze(): void {
-  fx("atmosphere-clear");
+  cel("atmosphere-clear");
 }
 /** Cryo Shatter: the frozen Beta cracks (index 0, 1). */
 export function playIceCrack(index: number): void {
   void index;
-  fx("forge-keystone", -2);
+  cel("forge-keystone", -2);
 }
 /** Cryo Shatter: the ice shatters, the frost wave and mist roll out. */
 export function playIceShatter(): void {
-  fx("terraform-shockwave", 3);
-  fx("starlight-return");
+  cel("terraform-shockwave", 3);
+  cel("starlight-return");
   boom();
 }
 /** Event Horizon (Gamma), Act 2: the Gamma collapses into a black sphere and starts to pull. */
 export function playGammaCollapse(): void {
-  fx("void-drone", 3);
+  cel("void-drone", 3);
 }
 /** Event Horizon, Act 3: the singularity snaps to a point, then a jet of light fires up and a shock wave flips the sectors. */
 export function playGammaJet(): void {
-  fx("void-release", -2);
+  cel("void-release", -2);
   boom();
 }
 /** Event Horizon, Act 4: one lifted sector drops back onto the board (index of count). */
 export function playSectorLand(index: number, of: number): void {
   void index;
   void of;
-  fx("mecha-land", -3);
+  cel("mecha-land", -3);
 }
 /** Field Array (Gamma), Act 1: the sectors of the Field light up, ring by ring towards the Gamma. */
 export function playArrayArm(): void {
-  fx("claim-build", -4);
+  cel("claim-build", -4);
 }
 /** Field Array, Act 2: the lattice of beams closes on the Gamma and its shield breaks. */
 export function playLatticeLock(): void {
-  fx("sky-beam");
+  cel("sky-beam");
 }
 /** Field Array, Act 3: the beams cut the Gamma's column into slices. */
 export function playGammaCut(): void {
-  fx("seal-lance-fire", -2);
+  cel("seal-lance-fire", -2);
 }
 /** Dimensional Shatter (Gamma), Act 1: after the frozen moment, the Gamma's core goes critical and the tremor starts. */
 export function playBossCoreCritical(): void {
-  fx("hostile-surge");
+  cel("hostile-surge");
 }
 /** Dimensional Shatter, Act 2: the tile bursts into shards and time slows. */
 export function playSlowMoShatter(): void {
-  fx("hull-breach", -2);
+  cel("hull-breach", -2);
   drop(-2);
 }
 /** Dimensional Shatter, Act 2: the rift tears open under the shards. */
 export function playDimensionalRift(): void {
-  fx("void-drone", 2);
+  cel("void-drone", 2);
 }
 /** Dimensional Shatter, Act 3: time snaps back, the core implodes and the shock wave crosses the Field. */
 export function playCataclysmShockwave(): void {
-  fx("void-release", -1);
+  cel("void-release", -1);
   boom();
 }
 /** Dimensional Shatter, Act 4: the wave has passed; the sector is clear. */
 export function playSectorPurified(): void {
-  fx("starlight-return", 2);
+  cel("starlight-return", 2);
 }
 /** The win, Mission Complete: the mission is won (8.2). */
 /** Win: a Trophy that came in with the winning answer lands in the Mission bar. */

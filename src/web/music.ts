@@ -25,6 +25,7 @@
  */
 
 import { audio, busNode, decode, filesStarting, forget, hasFile, onAudioReady } from "./sound.js";
+import { isOn, loudness, onSoundChoices } from "./soundChoices.js";
 
 export type MusicMode = "off" | "menu" | "play" | "overload";
 export type MusicStyle = "continuous" | "waves";
@@ -256,11 +257,21 @@ function refresh(): void {
   next(fade);
 }
 
+/** The pieces that may play now, without those switched off in the Soundbooth. */
+function poolOf(w: Want): string[] {
+  return (w === "theme" ? [THEME] : w === "overload" ? OVERLOADS() : w === "play" ? WAVES() : []).filter(isOn);
+}
+
 /** Crossfades into the next piece of the wanted pool. */
 function next(fade: number): void {
-  const pool = want === "theme" ? [THEME] : want === "overload" ? OVERLOADS() : want === "play" ? WAVES() : [];
-  const f = want === "theme" ? THEME : pick(pool, last[want]);
-  if (!f) return;
+  const f = pick(poolOf(want), last[want]);
+  if (!f) {
+    // Every piece of the pool is switched off in the Soundbooth: silence.
+    gen++;
+    clearSet();
+    fadeAll(fade);
+    return setCurrent(undefined);
+  }
   if (want === "theme" && voices.some((v) => v.file === THEME)) return;
   last[want] = f;
   start(f, fade);
@@ -377,7 +388,7 @@ function start(file: string, fade: number, once = false): void {
     const gain = c.createGain();
     const t = c.currentTime;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1, t + Math.max(0.05, fade));
+    gain.gain.linearRampToValueAtTime(loudness(file), t + Math.max(0.05, fade));
     src.connect(gain).connect(out);
     const v: Voice = { file, src, gain };
     voices.push(v);
@@ -421,7 +432,7 @@ function setAmbient(on: boolean): void {
   const bus = busNode("ambient");
   if (!c || !bus) return;
   if (on && !ambient) {
-    const f = pick(BEDS().filter(hasFile), last.bed);
+    const f = pick(BEDS().filter((x) => hasFile(x) && isOn(x)), last.bed);
     if (!f) return;
     last.bed = f;
     const gain = c.createGain();
@@ -440,7 +451,7 @@ function setAmbient(on: boolean): void {
       a.src.connect(gain);
       a.src.start();
       gain.gain.setValueAtTime(0, c.currentTime);
-      gain.gain.linearRampToValueAtTime(1, c.currentTime + TIMING.bedFade);
+      gain.gain.linearRampToValueAtTime(loudness(f), c.currentTime + TIMING.bedFade);
     });
     planShot();
   } else if (!on && ambient) {
@@ -479,7 +490,7 @@ function playShot(): string | undefined {
   if (Date.now() - touchedAt > TIMING.shotIdle * 1000 || (typeof document !== "undefined" && document.hidden)) return undefined;
   const c = audio();
   const bus = busNode("ambient");
-  const pool = (mode === "overload" || want === "overload" ? OVERLOAD_ONESHOTS : ONESHOTS()).filter(hasFile);
+  const pool = (mode === "overload" || want === "overload" ? OVERLOAD_ONESHOTS : ONESHOTS()).filter((x) => hasFile(x) && isOn(x));
   const f = pick(pool, last.shot);
   if (!c || !bus || !f) return undefined;
   last.shot = f;
@@ -490,7 +501,7 @@ function playShot(): string | undefined {
     const src = c.createBufferSource();
     src.buffer = b;
     const g = c.createGain();
-    g.gain.value = (quiet ? 1 : 0.7) * (0.8 + Math.random() * 0.2);
+    g.gain.value = loudness(f) * (quiet ? 1 : 0.7) * (0.8 + Math.random() * 0.2);
     const pan = c.createStereoPanner();
     pan.pan.value = (Math.random() * 2 - 1) * 0.7;
     src.connect(g).connect(pan).connect(bus);
@@ -513,7 +524,7 @@ if (typeof window !== "undefined")
 export function omegaSting(): void {
   const c = audio();
   if (!c || mode === "off") return;
-  const pool = want === "play" ? [...STINGS(), ...LIFTS()] : STINGS();
+  const pool = (want === "play" ? [...STINGS(), ...LIFTS()] : STINGS()).filter(isOn);
   const f = pick(pool, last.sting);
   if (!f) return;
   last.sting = f;
@@ -534,12 +545,26 @@ export function omegaSting(): void {
     out.gain.linearRampToValueAtTime(1, t + Math.max(1, b.duration * 0.85));
     const src = c.createBufferSource();
     src.buffer = b;
-    src.connect(bus); // not through the dip
+    const g = c.createGain();
+    g.gain.value = loudness(f);
+    src.connect(g).connect(bus); // not through the dip
     src.start(t);
   });
 }
 
 onAudioReady(() => refresh());
+
+/** The Soundbooth changed something: the piece playing follows its loudness; one switched off gives way to another. */
+onSoundChoices(() => {
+  const v = voices.find((x) => x.file === current);
+  if (v) ramp(v.gain, loudness(v.file), 0.2);
+  if (ambient?.src.buffer) ramp(ambient.gain, loudness(ambient.file), 0.2);
+  if (want !== "none" && (current ? !isOn(current) : poolOf(want).length)) next(TIMING.menuFade);
+  if (ambient && !isOn(ambient.file)) {
+    setAmbient(false);
+    setAmbient(true);
+  } else if (!ambient && (mode === "play" || mode === "overload")) setAmbient(true);
+});
 
 if (typeof window !== "undefined")
   Object.assign(window, {

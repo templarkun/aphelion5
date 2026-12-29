@@ -16,6 +16,7 @@
  */
 
 import { audio, busNode, decode, forget, onAudioReady, SOUNDS, type Bus } from "./sound.js";
+import { setOwnLevels } from "./soundChoices.js";
 
 export type FilmSoundId = "intro" | "voidseal" | "withdrawal" | "homecoming" | "orbital" | "terraformer2" | "sunforge" | "surface" | "signal" | "starchart";
 
@@ -210,6 +211,7 @@ export const LEVELS: Record<string, number> = {
 const amp = (db: number) => 10 ** (db / 20);
 /** The volume to give `sfx` for one of the films' effects. */
 export const filmLevel = (name: string): number => amp(LEVELS[name] ?? 0);
+setOwnLevels(filmLevel);
 
 /**
  * The mixes were made with every slider equal; the game's sliders start at 0.8 for effects and 0.6 for

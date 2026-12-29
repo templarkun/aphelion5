@@ -4,7 +4,7 @@
  * idea and the name of its first version (breachFx.ts, barrageFx.ts, cryoFx.ts). A Beta leaves no Wreck.
  */
 
-import { playBarrageShell, playBetaDetonation, playBetaSurge, playCryoFreeze, playIceCrack, playIceShatter, playOrbitalLance, playShieldBreak, playTargetLock, playVoidCollapse } from "../../briefing/soundHooks.js";
+import { playBarrageShell, playBetaDetonation, playBetaSurge, playCryoFreeze, playIceCrack, playIceShatter, playOrbitalLance, playShieldBreak, playTargetLock, playImplosion } from "../../briefing/soundHooks.js";
 import { add, air, at, board, clamp, clock, DARK, ease, easeOut, FIRE, flatPanel, fly, heartLight, ICE, inflow, domeCells, lean, leave, len, lerp, lightning, MAGENTA, mix3, mul, plume, pulse, ring, rng, seg, shakeOf, smooth, spin, sparks, stand, standing, sub, TAU, unit, upTo, VIOLET, WHITE, type Film, type Shot, type Tile, type V3 } from "./film.js";
 import { bevel, MAT, moved, prism } from "./solid.js";
 
@@ -39,7 +39,7 @@ const betaBreach: Film = {
   sounds: (c) => {
     if (c(0.8)) playTargetLock();
     [1.2, 1.75, 2.25].forEach((x, i) => c(x) && playBetaSurge(i));
-    if (c(2.75)) playVoidCollapse();
+    if (c(2.75)) playImplosion();
     if (c(3.38)) playBetaDetonation();
   },
   make(set) {

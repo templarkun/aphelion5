@@ -4,7 +4,7 @@
  * (horizonFx.ts, arrayFx.ts, shatterFx.ts). A Gamma leaves no Wreck.
  */
 
-import { playArrayArm, playBossCoreCritical, playCataclysmShockwave, playDimensionalRift, playGammaCollapse, playGammaCut, playGammaJet, playLatticeLock, playSectorLand, playSectorPurified, playSlowMoShatter, playShieldBreak, playTargetLock, playVoidCollapse } from "../../briefing/soundHooks.js";
+import { playArrayArm, playBossCoreCritical, playCataclysmShockwave, playDimensionalRift, playGammaCollapse, playGammaCut, playGammaJet, playLatticeLock, playSectorLand, playSectorPurified, playSlowMoShatter, playShieldBreak, playTargetLock, playImplosion } from "../../briefing/soundHooks.js";
 import { add, air, at, board, clamp, clock, CRIMSON, CYAN, DARK, domeCells, ease, easeOut, flatPanel, flownTo, fly, GOLD, heartLight, hide, inflow, lean, leave, len, lerp, lightning, mix3, mul, mulQ, plume, pulse, Q0, ring, rng, rot, seg, shakeOf, smooth, spin, sparks, stand, standing, sub, TAU, unit, VIOLET, WHITE, type Film, type V3 } from "./film.js";
 import { bevel, MAT, moved, prism } from "./solid.js";
 
@@ -37,7 +37,7 @@ const gammaHorizon: Film = {
   sounds: (c) => {
     if (c(0.85)) playTargetLock();
     if (c(1.6)) playGammaCollapse();
-    if (c(4.95)) playVoidCollapse();
+    if (c(4.95)) playImplosion();
     if (c(5.42)) playGammaJet();
     LAND.forEach((x, i) => c(x) && playSectorLand(i, LAND.length));
   },
@@ -450,7 +450,7 @@ const gammaShatter: Film = {
     if (c(0.85)) playBossCoreCritical();
     if (c(2.5)) playSlowMoShatter();
     if (c(3.0)) playDimensionalRift();
-    if (c(4.75)) playVoidCollapse();
+    if (c(4.75)) playImplosion();
     if (c(5.3)) playCataclysmShockwave();
     if (c(6.6)) playSectorPurified();
   },

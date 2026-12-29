@@ -621,3 +621,77 @@ html.film-over .brief *, html.film-over .brief *::before, html.film-over .brief 
 /* A film that is still getting ready (film/patience.ts): a word instead of a black page. */
 html.film-waiting body::after { content: "GETTING READY"; position: fixed; inset: auto 0 46%; z-index: 9999; text-align: center; font: 700 13px/1.4 system-ui, sans-serif; letter-spacing: 0.34em; padding-left: 0.34em; color: #bfe6ff; text-shadow: 0 0 16px rgb(56 189 248 / 0.9); pointer-events: none; animation: bf-waiting 1.8s ease-in-out infinite; }
 @keyframes bf-waiting { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* The Soundbooth (designer 2026-12-29, SoundboothPage.tsx; Developer mode): a card per sound. `--sb` = the group's colour.
+   .sb-stage is the place where step 2 will play the real effect; now the group's mark, with a wave of light while a sound plays. */
+.sb { display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+.sb-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 8px 28px; align-items: center; padding: 12px 16px; }
+.sb-how { margin: 0 0 10px; font-size: 14px; color: rgb(224 242 254 / 0.9); }
+.sb-find { display: flex; align-items: center; gap: 8px; max-width: 380px; padding: 0 12px; border-radius: 999px; background: rgb(3 5 11 / 0.45); border: 1px solid rgb(255 255 255 / 0.25); }
+.sb-find input { flex: 1; min-width: 0; min-height: 38px; color: #fff; font: inherit; background: none; border: 0; outline: 0; user-select: text; -webkit-user-select: text; }
+.sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 12px; margin-top: 12px; }
+.sb-card { display: grid; grid-template-columns: 132px minmax(0, 1fr); border-radius: 12px; overflow: hidden; color: #e0f2fe; background: rgb(8 12 28 / 0.55); border: 1px solid rgb(255 255 255 / 0.16); }
+.sb-card[data-changed] { border-color: rgb(252 211 77 / 0.75); box-shadow: 0 0 18px rgb(252 211 77 / 0.16); }
+.sb-stage { position: relative; display: grid; place-items: center; min-height: 118px; overflow: hidden; cursor: pointer; border: 0; color: rgb(var(--sb));
+  background: radial-gradient(circle at 50% 42%, rgb(var(--sb) / 0.2), transparent 62%), linear-gradient(180deg, #060a18, #03050b); }
+.sb-glow { position: absolute; left: 50%; top: 42%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; opacity: 0.4; transition: opacity 0.2s;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.28), rgb(var(--sb) / 0.4) 28%, transparent 68%); }
+.sb-mark { position: relative; margin-bottom: 26px; filter: drop-shadow(0 0 9px rgb(var(--sb) / 0.85)); transition: transform 0.2s; }
+.sb-stage:hover:not(:disabled) .sb-mark { transform: scale(1.08); }
+.sb-stage:disabled { filter: grayscale(0.9); opacity: 0.65; }
+.sb-wave { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 38px; display: flex; align-items: center; justify-content: space-between; opacity: 0.4; }
+.sb-wave i { width: 3px; height: calc(var(--h) * 34px); border-radius: 3px; background: linear-gradient(180deg, transparent, rgb(var(--sb)) 30%, #fff 50%, rgb(var(--sb)) 70%, transparent); transform: scaleY(0.22); }
+.sb-stage[data-on] .sb-wave { opacity: 1; }
+.sb-stage[data-on] .sb-wave i { animation: sb-beat 0.55s ease-in-out infinite alternate; }
+.sb-stage[data-on] .sb-glow { opacity: 1; }
+@keyframes sb-beat { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+.sb-go { position: absolute; right: 7px; top: 7px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: rgb(var(--sb) / 0.4); border: 1.5px solid rgb(255 255 255 / 0.75); }
+.sb-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px 12px; }
+.sb-name { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+.sb-name em { font-size: 12px; font-weight: 600; color: rgb(252 165 165); }
+.sb-undo { margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: rgb(253 230 138); background: rgb(252 211 77 / 0.12); border: 1px solid rgb(252 211 77 / 0.5); }
+.sb-places { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.4; color: rgb(224 242 254 / 0.88); }
+.sb-places span { color: rgb(224 242 254 / 0.66); }
+.sb-versions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sb-versions[data-swapped] { opacity: 0.5; }
+.sb-ver { display: inline-flex; align-items: stretch; border-radius: 9px; overflow: hidden; background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.22); }
+.sb-ver button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; cursor: pointer; color: #fff; font-size: 13px; font-weight: 700; background: none; border: 0; }
+.sb-ver-play { padding: 0 6px 0 9px; }
+.sb-ver .sb-ver-on { padding: 0 8px 0 6px; color: rgb(110 231 183); border-left: 1px solid rgb(255 255 255 / 0.12); }
+.sb-ver button:hover { background: rgb(255 255 255 / 0.12); }
+.sb-ver[data-heard] { border-color: rgb(var(--sb)); box-shadow: 0 0 12px rgb(var(--sb) / 0.55); }
+.sb-ver[data-off] { background: none; border-style: dashed; }
+.sb-ver[data-off] .sb-ver-play { opacity: 0.5; text-decoration: line-through; }
+.sb-ver[data-off] .sb-ver-on { color: rgb(252 165 165); }
+.sb-pieces { display: grid; gap: 6px; }
+.sb-pieces li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 170px); gap: 10px; align-items: center; }
+.sb-pieces .sb-ver-play { flex: 1; min-width: 0; text-align: left; }
+.sb-loud { display: flex; align-items: center; gap: 8px; min-width: 0; color: rgb(224 242 254 / 0.8); }
+.sb-loud svg, .sb-swap svg { flex: none; }
+.sb-loud input { flex: 1; min-width: 50px; min-height: 30px; accent-color: rgb(var(--sb)); }
+.sb-db { flex: none; min-width: 58px; min-height: 28px; text-align: right; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; color: rgb(253 230 138); background: none; border: 0; }
+.sb-db:disabled { color: rgb(224 242 254 / 0.6); font-weight: 600; }
+.sb-swap { display: flex; align-items: center; gap: 8px; color: rgb(224 242 254 / 0.8); }
+.sb-swap select { flex: 1; min-width: 0; min-height: 34px; padding: 0 8px; border-radius: 8px; color: #fff; font: inherit; font-size: 13.5px; background: #101a38; border: 1px solid rgb(255 255 255 / 0.22); }
+.sb-note { width: 100%; padding: 7px 9px; border-radius: 8px; resize: vertical; color: #fff; font: inherit; font-size: 14px; background: rgb(3 5 11 / 0.5); border: 1px solid rgb(255 255 255 / 0.28); user-select: text; -webkit-user-select: text; }
+.sb-add { align-self: flex-start; min-height: 28px; padding: 0; font-size: 13px; font-weight: 600; cursor: pointer; color: rgb(186 230 253); background: none; border: 0; text-decoration: underline; text-decoration-color: rgb(186 230 253 / 0.4); text-underline-offset: 3px; }
+.sb-bar { position: sticky; bottom: -4px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-size: 14px; color: #fff;
+  background: rgb(10 16 38 / 0.94); border: 1px solid rgb(252 211 77 / 0.6); box-shadow: 0 8px 30px rgb(0 0 0 / 0.6); }
+.sb-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 9px; cursor: pointer; font-size: 13.5px; font-weight: 700; color: #e0f2fe; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.25); }
+.sb-main { color: #1c1403; background: rgb(252 211 77); border-color: rgb(253 230 138); }
+@media (min-width: 1000px) {
+  .sb .ag-nav { flex-wrap: wrap; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, rgb(5 9 22 / 0.96) 75%, rgb(5 9 22 / 0.8)); }
+  .sb .ag-section { scroll-margin-top: 92px; }
+}
+html.still .sb-stage[data-on] .sb-wave i { animation: none; transform: scaleY(0.8); }
+@media (max-width: 700px) {
+  .sb-top { grid-template-columns: 1fr; }
+  .sb-card { grid-template-columns: 1fr; }
+  .sb-stage { min-height: 84px; }
+  .sb-mark { margin: 0; }
+  .sb-wave { left: 58%; bottom: 23px; }
+  .sb-stage .sb-mark { justify-self: start; margin-left: 26px; }
+  .sb-glow { left: 48px; top: 50%; }
+  .sb-pieces li { grid-template-columns: 1fr; gap: 0; }
+  .sb-go { right: auto; left: calc(50% - 24px); top: 25px; }
+}

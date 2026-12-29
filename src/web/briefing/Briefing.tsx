@@ -8,7 +8,7 @@
 import { filmChoice, filmFps, setFilmChoice, setFilmFps } from "../film/films.js";
 import { SoundSettings } from "../SoundSettings.js";
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
+import { AudioLines, BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import type { Profile } from "../../engine/state.js";
 import { CampaignSelect, loreOf } from "./CampaignSelect.js";
@@ -46,6 +46,8 @@ export interface BriefingProps {
   onAnimations?: (() => void) | undefined;
   /** Open the Campaign editor (Developer tools). */
   onEditor?: (() => void) | undefined;
+  /** Open the Soundbooth (Developer mode; designer 2026-12-29). */
+  onSoundbooth?: (() => void) | undefined;
 }
 
 /** Step changes (Back, the step tabs); a confirmed choice plays the logo gate (Gate.tsx, designer 2026-11-16). */
@@ -160,6 +162,11 @@ export function Briefing(p: BriefingProps) {
         {p.onAnimations && (
           <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Animations gallery" title="Animations" data-action="open-animations" onClick={() => (playSelect(), p.onAnimations?.())}>
             <Clapperboard size={22} />
+          </button>
+        )}
+        {dev && p.onSoundbooth && (
+          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Soundbooth" title="Soundbooth" data-action="open-soundbooth" onClick={() => (playSelect(), p.onSoundbooth?.())}>
+            <AudioLines size={22} />
           </button>
         )}
         {p.onStats && (

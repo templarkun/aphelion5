@@ -17,6 +17,8 @@ export function PageShell<T extends string>(p: {
   title: string;
   sub: string;
   onBack: () => void;
+  /** Where Back goes, when it is not the Command Deck. */
+  backLabel?: string;
   tabs?: readonly { id: T; label: string }[];
   tab?: T;
   onTab?: (t: T) => void;
@@ -29,8 +31,8 @@ export function PageShell<T extends string>(p: {
       <AmbientLayer rgb={style.acc} />
       <FxLayer />
       <header className="relative z-10 flex items-center gap-3 border-b border-white/20 bg-indigo-950/30 px-3 py-2 sm:px-5">
-        <button type="button" className="bf-btn !min-h-[42px] !px-3" onClick={() => (playBack(), p.onBack())} data-action="page-back" aria-label="Back to the Command Deck">
-          <ChevronLeft size={18} /> <span className="hidden sm:inline">Command deck</span>
+        <button type="button" className="bf-btn !min-h-[42px] !px-3" onClick={() => (playBack(), p.onBack())} data-action="page-back" aria-label={`Back to the ${p.backLabel ?? "Command Deck"}`}>
+          <ChevronLeft size={18} /> <span className="hidden sm:inline">{p.backLabel ?? "Command deck"}</span>
         </button>
         <Logo size={34} />
         <div className="min-w-0 flex-1">
