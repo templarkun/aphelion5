@@ -77,6 +77,7 @@ import { isRightPress } from "./unitInfo.js";
 import { holdMusic, setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
 import { FeaturesMenu } from "./FeaturesMenu.js";
+import { FullscreenButton } from "./FullscreenButton.js";
 import { type WinShow, winOf } from "./celebrate/detect.js";
 import { MissionWin, type Shake } from "./celebrate/MissionWin.js";
 import { CelebrationSkip } from "./celebrate/CelebrationSkip.js";
@@ -1349,6 +1350,7 @@ function GameScreen(p: GameProps) {
           </span>
           <span className="lbl">Undo</span>
         </button>
+        <FullscreenButton className="bar-btn bar-full" size={18} />
         <div className="menu-wrap">
           <button className="bar-btn" aria-label="Menu" onClick={() => setMenuOpen((x) => !x)} aria-expanded={menuOpen}>
             <span className="ico" aria-hidden>
@@ -1365,6 +1367,7 @@ function GameScreen(p: GameProps) {
                 Threat: {s.run.threat.join(", ") || "—"} · Command tokens {s.player.commandTokens}
                 {s.settings.heatModule ? ` · Heat ${s.player.heat}` : ""}
               </p>
+              <FullscreenButton className="menu-full" size={16} words />
               <button onClick={() => setShowLog((x) => !x)}>{showLog ? "Hide the log" : "Log"}</button>
               <SoundSettings />
               <NowPlaying />

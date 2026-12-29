@@ -9,6 +9,7 @@ import { filmChoice, filmFps, setFilmChoice, setFilmFps } from "../film/films.js
 import { SoundSettings } from "../SoundSettings.js";
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, BarChart3, Check, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Hexagon, Play, Rocket, Settings, X } from "lucide-react";
+import { FullscreenButton } from "../FullscreenButton.js";
 import type { GameData } from "../../data/index.js";
 import type { Profile } from "../../engine/state.js";
 import { CampaignSelect, loreOf } from "./CampaignSelect.js";
@@ -142,10 +143,13 @@ export function Briefing(p: BriefingProps) {
       <AmbientLayer rgb={acc} />
       <FxLayer />
 
-      <header className="relative z-10 flex items-center gap-3 border-b border-white/20 bg-indigo-950/30 px-3 py-2 sm:px-5">
-        <Logo size={40} />
+      <header className="relative z-10 flex items-center gap-0.5 border-b border-white/20 bg-indigo-950/30 px-2 sm:gap-3 py-2 sm:px-5">
+        {/* Phones: the marks and Resume need the room; the logo gives way to Resume. */}
+        <span className={p.onContinue ? "hidden sm:block" : ""}>
+          <Logo size={40} />
+        </span>
         <div className="min-w-0 flex-1">
-          <h1 className="bf-glow truncate text-base font-extrabold tracking-[0.26em] text-white sm:text-lg">APHELION 5</h1>
+          <h1 className="bf-glow max-sm:sr-only truncate text-base font-extrabold tracking-[0.26em] text-white sm:text-lg">APHELION 5</h1>
           <div className="hidden text-[12px] font-semibold uppercase tracking-[0.14em] text-sky-200 sm:block">Command deck</div>
         </div>
         {p.onContinue && (
@@ -155,26 +159,27 @@ export function Briefing(p: BriefingProps) {
           </button>
         )}
         {p.onFeatures && (
-          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Features" title="Features" data-action="open-features" onClick={() => (playSelect(), p.onFeatures?.())}>
+          <button type="button" className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Features" title="Features" data-action="open-features" onClick={() => (playSelect(), p.onFeatures?.())}>
             <Sparkles size={22} />
           </button>
         )}
         {p.onAnimations && (
-          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Animations gallery" title="Animations" data-action="open-animations" onClick={() => (playSelect(), p.onAnimations?.())}>
+          <button type="button" className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Animations gallery" title="Animations" data-action="open-animations" onClick={() => (playSelect(), p.onAnimations?.())}>
             <Clapperboard size={22} />
           </button>
         )}
         {dev && p.onSoundbooth && (
-          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Soundbooth" title="Soundbooth" data-action="open-soundbooth" onClick={() => (playSelect(), p.onSoundbooth?.())}>
+          <button type="button" className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Soundbooth" title="Soundbooth" data-action="open-soundbooth" onClick={() => (playSelect(), p.onSoundbooth?.())}>
             <AudioLines size={22} />
           </button>
         )}
         {p.onStats && (
-          <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Statistics and achievements" data-action="open-stats" onClick={() => (playSelect(), p.onStats?.())}>
+          <button type="button" className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="Statistics and achievements" data-action="open-stats" onClick={() => (playSelect(), p.onStats?.())}>
             <BarChart3 size={22} />
           </button>
         )}
-        <button type="button" className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="System options" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+        <FullscreenButton className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" />
+        <button type="button" className="grid h-11 w-9 shrink-0 sm:w-11 place-items-center rounded-full text-white hover:bg-white/15" aria-label="System options" aria-expanded={drawer} onClick={() => setDrawer(true)}>
           <Settings size={22} />
         </button>
       </header>
