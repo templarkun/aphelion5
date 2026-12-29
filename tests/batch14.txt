@@ -3000,3 +3000,24 @@ given: Painted, Insignia 2 or Painted 2
 then: those eight new units keep today's tile with the glyph (no picture in those styles yet).
 note: screen only, no rule change. Prompts in art/units/prompts-batch8.md; masters in the project files
       art/unit-art-batch8/.
+
+id: T14_LAG_01
+title: The first Reveal of a mission does not freeze the game
+source: designer 2026-12-28 ("It feels heavy every time I reveal a new Unit")
+given: a new visit, a few seconds in the briefing, then a mission; any Unit art choice, None too
+when: the first unit is revealed (also one with a Barrier or an Alert), then others
+then: every Reveal moves as smoothly as the later ones; no standstill.
+note: screen only, no rule change. The effects are prepared during the briefing and while nothing plays.
+
+id: T14_LAG_02
+title: Unit pictures are ready before they are revealed
+source: designer 2026-12-28 ("think about how to preload illustrations during the gameplay in advance")
+given: Unit art: any picture style; a mission with face-down tiles
+then: while nothing plays, the picture of each unit lying on the Field is got ready, the top of each stack first;
+      it stays ready for the whole mission. Nothing on the screen tells which units are there.
+
+id: T14_LAG_03
+title: Pictures as sharp as before
+source: designer 2026-12-28 (picture size left to Claude)
+given: a 2560 x 1440 screen, the picture styles
+then: the pictures look as before: 384 px files (Insignia, Painted), 512 px (Insignia 2, Painted 2).
