@@ -65,6 +65,25 @@ export function unitArtImage(style: UnitArt, unitId: string | undefined): HTMLIm
   return img?.complete && img.naturalWidth ? img : undefined;
 }
 
+/**
+ * The same picture already unpacked, off the page's own thread where the browser can: handing it to the graphics
+ * card then costs next to nothing (from the picture itself, the unpacking would hold up the Reveal). Undefined:
+ * no picture, or this browser cannot do it.
+ */
+export async function unitArtBitmap(style: UnitArt, unitId: string): Promise<ImageBitmap | undefined> {
+  const url = unitArtUrl(style, unitId);
+  if (!url || typeof createImageBitmap === "undefined") return undefined;
+  const m = /^data:([^;,]+);base64,/.exec(url);
+  if (!m) {
+    const img = unitArtImage(style, unitId); // the development server gives an address instead
+    return img && createImageBitmap(img, { premultiplyAlpha: "premultiply" });
+  }
+  const text = atob(url.slice(m[0].length));
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return createImageBitmap(new Blob([bytes], { type: m[1]! }), { premultiplyAlpha: "premultiply" });
+}
+
 /** The units that have a picture in a style (for the Features page and the tests). */
 export function unitArtIds(style: UnitArt): string[] {
   return [...URLS.keys()].filter((k) => k.startsWith(`${style}/`)).map((k) => k.slice(style.length + 1)).sort();

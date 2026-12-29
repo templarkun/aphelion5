@@ -8,7 +8,8 @@
  * (sectors) in place of Original, Embers, Gather, Current, Scan, Glow breath and Warp.
  */
 
-import { Container, GlProgram, Mesh, MeshGeometry, Shader, UniformGroup } from "pixi.js";
+import { Container, GlProgram, Mesh, MeshGeometry, RenderTexture, Shader, UniformGroup, type WebGLRenderer } from "pixi.js";
+import { pixiAhead } from "./shaderAhead.js";
 import { type Corner, features } from "./features.js";
 
 /** The order in the shader. */
@@ -176,17 +177,35 @@ export class TileLights {
     one.mesh.scale.set(size * this.reach);
     one.mesh.visible = true;
   }
+  /** Its shader made ready beside the game, then one drawn unseen: the first one shown would freeze the game. */
+  async warm(renderer: () => WebGLRenderer | undefined): Promise<void> {
+    const first = renderer();
+    if (!first) return;
+    await pixiAhead(first.gl, this.programOf(), ["aPosition", "aUV"]);
+    const r = renderer();
+    if (!r) return; // the Field was closed meanwhile
+    const { mesh, u } = this.make();
+    this.layer.removeChild(mesh);
+    u.update();
+    const to = RenderTexture.create({ width: 8, height: 8 });
+    r.render({ container: mesh, target: to });
+    to.destroy(true);
+    mesh.destroy();
+  }
   end(): void {
     for (let i = this.n; i < this.pool.length; i++) this.pool[i]!.mesh.visible = false;
   }
-  private make(): One {
+  private programOf(): GlProgram {
     const vertex = `in vec2 aPosition; in vec2 aUV; out vec2 vQ;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
 void main(){ vQ=(aUV*2.-1.)*${this.reach.toFixed(2)}; gl_Position=vec4((uProjectionMatrix*uWorldTransformMatrix*uTransformMatrix*vec3(aPosition,1.)).xy,0.,1.); }`;
-    this.program ??= GlProgram.from({ vertex, fragment: this.fs, name: this.name });
+    return (this.program ??= GlProgram.from({ vertex, fragment: this.fs, name: this.name }));
+  }
+  private make(): One {
+    const glProgram = this.programOf();
     this.quad ??= new MeshGeometry({ positions: new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
     const u = new UniformGroup(Object.fromEntries(Object.entries({ ...this.names, uCorner: 1 }).map(([k, n]) => [k, n === 4 ? { value: new Float32Array(4), type: "vec4<f32>" } : { value: 0, type: "f32" }])) as ConstructorParameters<typeof UniformGroup>[0]);
-    const mesh = new Mesh({ geometry: this.quad, shader: new Shader({ glProgram: this.program, resources: { lights: u } }) });
+    const mesh = new Mesh({ geometry: this.quad, shader: new Shader({ glProgram, resources: { lights: u } }) });
     mesh.eventMode = "none";
     this.layer.addChild(mesh);
     return { mesh, u };

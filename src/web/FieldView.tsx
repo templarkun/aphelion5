@@ -23,7 +23,7 @@ import { exposureScene, overloadScene } from "./battle/phase.js";
 import { Glows } from "./glows.js";
 import { onResting, poke, startResting } from "./idle.js";
 import "pixi.js/unsafe-eval";
-import { Application, Container, Graphics, Matrix, PerspectiveMesh, Rectangle, RenderTexture, Sprite, Text, Texture } from "pixi.js";
+import { Application, Container, Graphics, ImageSource, Matrix, PerspectiveMesh, Rectangle, type Renderer, RenderTexture, Sprite, Text, Texture, type WebGLRenderer } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
 import { type GameEvent, newEvents, type TokenChange } from "../engine/events.js";
@@ -39,7 +39,8 @@ import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
-import { artTileColour, unitArtBox, unitArtImage } from "./unitArt.js";
+import { artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
+import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
 import { isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
@@ -47,10 +48,11 @@ import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alert
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
-import { alongOutline, hexOutline, onFeatures, features, tiltOf } from "./features.js";
+import { alongOutline, hexOutline, onFeatures, features, tiltOf, type UnitArt } from "./features.js";
 import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { PhaseSky } from "./phaseSky.js";
+import { warmButton } from "./endButtonGl.js";
 import { EdgePartner } from "./overloadPartner.js";
 import type { DragKind, DragPlan, DragTarget } from "./drag.js";
 import { type SalvageMark, killOf, oneKillShort, oneMarkShort, salvageMarkOf } from "./celebrate/detect.js";
@@ -138,6 +140,7 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
   let tex = artTextures.get(key);
   if (!tex) {
     tex = Texture.from(img);
+    tex.source.autoGarbageCollect = false; // kept on the graphics card: PixiJS lets go of what is unseen for a minute
     artTextures.set(key, tex);
   }
   const box = unitArtBox(size, style, unitId);
@@ -160,17 +163,39 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
   return true;
 }
 
+/** The unit's picture unpacked and on the graphics card before it is first shown (designer 2026-12-28). */
+async function warmUnitArt(renderer: () => Renderer | undefined, style: UnitArt, unitId: string): Promise<void> {
+  const key = `${style}/${unitId}`;
+  let tex = artTextures.get(key);
+  if (!tex) {
+    const bmp = await unitArtBitmap(style, unitId);
+    if (!bmp) return;
+    if (artTextures.has(key)) return bmp.close(); // shown meanwhile
+    tex = new Texture({ source: new ImageSource({ resource: bmp, alphaMode: "premultiplied-alpha" }) });
+    tex.source.autoGarbageCollect = false;
+    artTextures.set(key, tex);
+  }
+  (renderer() as WebGLRenderer | undefined)?.texture.initSource(tex.source);
+}
+
 const badgeTextures = new Map<string, Texture>();
-/** A unit's three-layer glyph badge (glyphs.ts) at the tile's upper right corner. */
-function addGlyphBadge(node: Container, unitId: string | undefined, cx: number, cy: number, size: number): void {
-  if (!unitId) return;
+/** The texture of a unit's glyph badge, made once. */
+function badgeTextureOf(unitId: string): Texture | undefined {
   let tex = badgeTextures.get(unitId);
   if (!tex) {
     const c = glyphBadge(unitId);
-    if (!c) return;
+    if (!c) return undefined;
     tex = Texture.from(c);
+    tex.source.autoGarbageCollect = false;
     badgeTextures.set(unitId, tex);
   }
+  return tex;
+}
+/** A unit's three-layer glyph badge (glyphs.ts) at the tile's upper right corner. */
+function addGlyphBadge(node: Container, unitId: string | undefined, cx: number, cy: number, size: number): void {
+  if (!unitId) return;
+  const tex = badgeTextureOf(unitId);
+  if (!tex) return;
   // A little over a third of the tile's height, tucked into the corner inside the tile's edge.
   const h = Math.max(18, size * 0.38);
   const sp = new Sprite({ texture: tex, anchor: 0.5 });
@@ -835,6 +860,8 @@ export function FieldView(p: FieldProps) {
   const wakeUntil = useRef(0);
   /** Something on the Field plays now (an animation, a drag, a celebration): the game must not rest (idle.ts). */
   const playing = useRef(false);
+  /** Pictures and shaders got ready while nothing plays, before a Reveal needs them (warmUp.ts). */
+  const warming = useRef<WarmUp>();
   const wake = () => {
     wakeUntil.current = performance.now() + 400;
     poke();
@@ -897,9 +924,17 @@ export function FieldView(p: FieldProps) {
       lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
       layers.current = { under, root, aura, edge, glow, lights, auras, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
+      const warm = (warming.current = warmUp(() => !playing.current && !press.current));
+      const card = () => (ready.current && app.current === a ? (a.renderer as WebGLRenderer) : undefined);
+      // The big shaders are prepared by the browser beside the game: all at once, the queue does not wait for them.
+      const beside = (name: string, f: () => Promise<void> | undefined) => warm.add(name, () => void f()?.catch((e) => console.warn("warm-up:", e)));
+      beside("auras", () => auras.warm(card));
+      beside("alerts", () => (isAlertLight(features().alertLook) ? alertLights.warm(card) : undefined));
+      beside("sky", () => (sky.current ??= new PhaseSky(host.current!)).warm());
+      beside("end button", warmButton);
       draw();
       a.ticker.add(frame);
-      offBattle = warmBattle();
+      offBattle = warmBattle(() => warm.add("stage", rehearse, true));
       // Resting (idle.ts): no touch for a while and nothing playing: draw the Field once more, then stop.
       offRest = onResting((r) => {
         if (!ready.current) return;
@@ -965,6 +1000,8 @@ export function FieldView(p: FieldProps) {
       offMotion();
       offRest();
       offBattle();
+      warming.current?.stop();
+      warming.current = undefined;
       sky.current?.destroy();
       sky.current = undefined;
       battleNow()?.wipe();
@@ -1367,16 +1404,7 @@ export function FieldView(p: FieldProps) {
       c.position.set(x, y);
     }
   }
-  function badgeTexture(unitId: string): Texture | undefined {
-    let tex = badgeTextures.get(unitId);
-    if (!tex) {
-      const c = glyphBadge(unitId);
-      if (!c) return undefined;
-      tex = Texture.from(c);
-      badgeTextures.set(unitId, tex);
-    }
-    return tex;
-  }
+  const badgeTexture = badgeTextureOf;
 
   /** Pictures of tiles as they lie flat, whatever an animation is doing with them (the effects' plates). */
   function pictureOf(target: string | Container): { canvas: HTMLCanvasElement; half: number } | undefined {
@@ -1400,6 +1428,38 @@ export function FieldView(p: FieldProps) {
     node.rotation = w.r;
     node.visible = w.visible;
     return { canvas, half: half / size };
+  }
+  /** The way of a Reveal once, unseen: a tile with a picture photographed, a plate and its light drawn on the stage. */
+  function rehearse(): void {
+    const st = battleNow();
+    if (!st || !app.current) return;
+    const g = ghost("Mecha", "M_01");
+    addUnitArt(g, "M_01", 0, 0, geo.current.size, 0);
+    const shot = pictureOf(g);
+    g.destroy({ children: true });
+    if (!shot) return;
+    const pic = st.picture(shot.canvas, shot.half);
+    st.rehearse(pic);
+    st.drop(pic);
+  }
+  /** The units lying on the Field, face up or down: each one's picture and badge ready before it is revealed. */
+  function warmUnits(state: GameState): void {
+    const warm = warming.current;
+    if (!warm) return;
+    const style = features().unitArt;
+    for (const k of sectorKeys(state))
+      // The top of each stack first: it is the next to be revealed.
+      for (const id of [...stack(state, k)].reverse()) {
+        const unitId = tile(state, id).unitId;
+        if (!unitId) continue;
+        warm.add(`${style}/${unitId}`, async () => {
+          const r = app.current?.renderer;
+          if (!r || !ready.current) return;
+          if (style !== "none") await warmUnitArt(() => (ready.current ? app.current?.renderer : undefined), style, unitId);
+          const badge = badgeTextureOf(unitId);
+          if (badge && ready.current) (r as WebGLRenderer).texture.initSource(badge.source);
+        });
+      }
   }
   /** What the gameplay effects need of the Field; undefined where their first versions play. */
   function battleEnv(): BattleEnv | undefined {
@@ -3074,6 +3134,7 @@ export function FieldView(p: FieldProps) {
     if (!a || !ready.current || !host.current || !L) return;
     const { data, state, choosable, selected, onPick, onHover, showHidden, rotate } = props.current;
     wake();
+    warmUnits(state);
     const c: Ctx = { data, state };
     // The tiles this answer changes, as they lie now, for the gameplay effects.
     const before0 = lastState.current;

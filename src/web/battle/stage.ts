@@ -429,6 +429,24 @@ export class Battle {
     this.was = b;
   }
 
+  /**
+   * One picture of everything it can draw, never shown: a graphics card finishes a shader only when it first
+   * draws with it, which held up a game's first Reveal (designer 2026-12-28).
+   */
+  rehearse(pic: Pic): void {
+    if (this.lost || this.busy || this.was || !this.warm(false)) return;
+    this.open(true);
+    this.slab({ x: 12, y: 12, size: 8, pattern: 0, top: pic, back: pic, piece: () => ({ d: [0, 0, 0.1], q: [0, 0, 0, 1] }) });
+    this.bit("under", "glow", 12, 12, 8, 8, [1, 1, 1]);
+    this.bit("over", "smoke", 12, 12, 8, 8, [1, 1, 1]);
+    this.bit("light", "glow", 12, 12, 8, 8, [1, 1, 1]);
+    this.show();
+    this.gl.flush(); // the card works on it while nothing plays; nobody waits
+    this.open(true);
+    this.canvas.style.display = "none";
+    this.was = undefined;
+  }
+
   private paintBits(s: Sheetful, w: number, h: number): void {
     if (!s.n) return;
     const gl = this.gl;
@@ -534,11 +552,13 @@ export function battleNow(): Battle | undefined {
     return undefined;
   }
 }
-/** Gets the shaders ready while nothing plays. */
-export function warmBattle(): () => void {
+/** Gets the shaders ready while nothing plays; `then` once they are. */
+export function warmBattle(then?: () => void): () => void {
   let off = false;
   const go = () => {
-    if (!off && battle() && !battleNow()) setTimeout(go, 120);
+    if (off || !battle()) return;
+    if (battleNow()) then?.();
+    else setTimeout(go, 120);
   };
   const id = setTimeout(go, 300);
   return () => ((off = true), clearTimeout(id));

@@ -14,6 +14,7 @@
 
 import type { OverloadLook } from "./features.js";
 import { filmChoice } from "./film/films.js";
+import { linkAhead } from "./shaderAhead.js";
 import { noisePicture } from "./briefing/styles/intro2/hd/scene.js";
 
 /** The order of the looks in the shader. */
@@ -180,9 +181,25 @@ export class PhaseSky {
     return true;
   }
 
-  private start(): boolean {
+  /** Made ready beside the game, long before the first Overload (its shader froze the game there). */
+  async warm(): Promise<void> {
+    if (this.gl || this.dead || this.coming) return;
+    const made = this.open();
+    if (!made) return;
+    this.coming = true;
+    const p = await linkAhead(made.gl, VS, FS);
+    this.coming = false;
+    // Needed sooner (then it was made on the spot), closed meanwhile, or not to be had (start() then says why).
+    if (this.gl || this.dead || !p) return void made.gl.getExtension("WEBGL_lose_context")?.loseContext();
+    this.ready(made.cv, made.gl, p);
+    // The card finishes a shader when it first draws with it.
+    made.gl.drawArrays(made.gl.TRIANGLES, 0, 3);
+  }
+  private coming = false;
+
+  private open(): { cv: HTMLCanvasElement; gl: WebGL2RenderingContext } | undefined {
     // "Light" films: as on a device without a graphics card, only the edge's own look.
-    if (filmChoice() === "light") return (this.dead = true), false;
+    if (filmChoice() === "light") return void (this.dead = true);
     const cv = document.createElement("canvas");
     cv.className = "phase-sky";
     cv.setAttribute("aria-hidden", "true");
@@ -194,7 +211,15 @@ export class PhaseSky {
       }
     })();
     const gl = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: !soft });
-    if (!gl) return (this.dead = true), false;
+    if (!gl) return void (this.dead = true);
+    cv.style.display = "none";
+    return { cv, gl };
+  }
+
+  private start(): boolean {
+    const made = this.open();
+    if (!made) return false;
+    const { cv, gl } = made;
     const part = (type: number, src: string) => {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
@@ -211,6 +236,11 @@ export class PhaseSky {
       this.dead = true;
       return false;
     }
+    this.ready(cv, gl, p);
+    return true;
+  }
+
+  private ready(cv: HTMLCanvasElement, gl: WebGL2RenderingContext, p: WebGLProgram): void {
     gl.useProgram(p);
     for (const u of ["tN", "tD", "size", "mid", "T", "k", "gone", "tile", "look"]) this.at[u] = gl.getUniformLocation(p, u);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -236,7 +266,6 @@ export class PhaseSky {
     this.cv = cv;
     this.gl = gl;
     this.marked = "";
-    return true;
   }
 
   private draw(o: SkyNow, mark: string): void {

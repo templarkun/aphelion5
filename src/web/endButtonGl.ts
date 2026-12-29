@@ -16,6 +16,7 @@ import { readPref } from "./briefing/prefs.js";
 import { CORONAL_REACH, type Walls } from "./coronalFx.js";
 import type { EndButton } from "./features.js";
 import { filmChoice } from "./film/films.js";
+import { linkAhead } from "./shaderAhead.js";
 
 export const BUTTON_LOOKS: readonly EndButton[] = ["sun", "reactor", "singularity", "orb", "hazard", "forge", "gate"];
 /** The most points across: soft looks need fewer. */
@@ -114,13 +115,24 @@ export class ButtonGl {
   readonly canvas: HTMLCanvasElement;
   lost = false;
   private at: Record<string, WebGLUniformLocation | null> = {};
-  constructor(private gl: WebGL2RenderingContext) {
+  /** `made`: its program, prepared beforehand (warmButton). */
+  constructor(private gl: WebGL2RenderingContext, made?: WebGLProgram) {
     this.canvas = gl.canvas as HTMLCanvasElement;
     this.canvas.setAttribute("aria-hidden", "true");
     this.canvas.addEventListener("webglcontextlost", () => {
       this.lost = true;
       one = undefined;
     });
+    const p = made ?? this.link();
+    gl.useProgram(p);
+    for (const u of ["side", "T", "k", "go", "look", "wall"]) this.at[u] = gl.getUniformLocation(p, u);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePicture(256));
+    for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
+    gl.disable(gl.BLEND);
+  }
+  private link(): WebGLProgram {
+    const { gl } = this;
     const p = gl.createProgram()!;
     const parts = ([[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const).map(([t, s]) => {
       const sh = gl.createShader(t)!;
@@ -131,12 +143,7 @@ export class ButtonGl {
     });
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(parts[1]!) || gl.getProgramInfoLog(p) || "no program");
-    gl.useProgram(p);
-    for (const u of ["side", "T", "k", "go", "look", "wall"]) this.at[u] = gl.getUniformLocation(p, u);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePicture(256));
-    for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
-    gl.disable(gl.BLEND);
+    return p;
   }
   /** `d`: the button's width in CSS px; `walls`: the Field's edges in shares of the canvas. */
   draw(o: { look: EndButton; d: number; t: number; fade: number; go: number; walls: Walls }): void {
@@ -157,13 +164,22 @@ export class ButtonGl {
 
 let one: ButtonGl | undefined;
 let failed = false;
+const context = (): WebGL2RenderingContext | null =>
+  document.createElement("canvas").getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: readPref("aphelion5.softgl") !== "1" });
+/** Gets the painter ready beside the game, before the first Overload. */
+export async function warmButton(): Promise<void> {
+  if (one || failed || filmChoice() === "light") return;
+  const gl = context();
+  if (!gl) return void (failed = true);
+  const p = await linkAhead(gl, VS, FS);
+  if (p && !one) one = new ButtonGl(gl, p);
+}
 /** The button's painter; undefined: its first version is drawn (endButtonFx.ts, coronalFx.ts). */
 export function buttonGl(): ButtonGl | undefined {
   if (failed || typeof document === "undefined" || filmChoice() === "light") return undefined;
   if (one) return one;
   try {
-    const soft = readPref("aphelion5.softgl") === "1";
-    const gl = document.createElement("canvas").getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: !soft });
+    const gl = context();
     if (!gl) return void (failed = true);
     return (one = new ButtonGl(gl));
   } catch (e) {
