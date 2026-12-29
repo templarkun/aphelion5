@@ -20,6 +20,10 @@ import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import { ENERGY_PER_COLOUR } from "../engine/rules.js";
 import type { Answer, Option, Question } from "../engine/questions.js";
 import { Briefing } from "./briefing/Briefing.js";
+import { shadersEarly } from "./shaderAhead.js";
+import { tokenProgram } from "./tokenLights.js";
+import { Auras } from "./auras.js";
+import { AlertLights } from "./alertLights.js";
 import { expeditionLog } from "./briefing/content.js";
 import { StatsPage } from "./briefing/stats/StatsPage.js";
 import { FeaturesPage } from "./briefing/FeaturesPage.js";
@@ -140,6 +144,12 @@ export function App() {
   const [box, setBox] = useState<TextBoxProps | undefined>();
   // The intro plays over the screen when the page opens: the chosen style's long one on a first visit, then its short one.
   const [intro, setIntro] = useState<IntroMode>(() => introMode(briefStyle().id));
+  // The Field's big shaders, prepared while the player is in the briefing (designer 2026-12-28: lag on a Reveal); not under the intro film.
+  useEffect(() => {
+    if (intro !== "off") return;
+    const id = setTimeout(() => void shadersEarly(() => [tokenProgram(), new Auras().programOf(), new AlertLights().programOf()]), 400);
+    return () => clearTimeout(id);
+  }, [intro]);
   // An outro looked at from System options (made-up numbers; no game is touched).
   // A page over the briefing: statistics and achievements, or the Campaign editor (Developer tools).
   const [page, setPage] = useState<"stats" | "features" | "animations" | "editor" | undefined>();

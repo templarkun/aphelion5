@@ -26,6 +26,25 @@ async function linked(gl: WebGL2RenderingContext, p: WebGLProgram): Promise<bool
   return !gl.isContextLost() && !!gl.getProgramParameter(p, gl.LINK_STATUS);
 }
 
+let early = false;
+/**
+ * The Field's big shaders, prepared once while the player is still in the briefing, on a small canvas of their own: the
+ * browser keeps them for every canvas of the page, and the mission opens without a wait. The Unit level badges stand
+ * on the Field from its first picture, so there is no quieter moment later.
+ */
+export async function shadersEarly(programs: () => { vertex?: string; fragment?: string }[]): Promise<void> {
+  if (early || typeof document === "undefined") return;
+  early = true;
+  const gl = document.createElement("canvas").getContext("webgl2");
+  if (!gl) return;
+  try {
+    for (const p of programs()) await pixiAhead(gl, p, ["aPosition", "aUV"]);
+  } catch (e) {
+    console.warn("shaders early:", e); // made when first needed, as before
+  }
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+}
+
 /**
  * For a shader PixiJS makes itself, all at once: the same program made beside the game first, so that the browser
  * then has it at hand. PixiJS links a second time with the attributes in order of their names; so does this.

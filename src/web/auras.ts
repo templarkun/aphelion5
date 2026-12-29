@@ -195,7 +195,7 @@ export class TileLights {
   end(): void {
     for (let i = this.n; i < this.pool.length; i++) this.pool[i]!.mesh.visible = false;
   }
-  private programOf(): GlProgram {
+  programOf(): GlProgram {
     const vertex = `in vec2 aPosition; in vec2 aUV; out vec2 vQ;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
 void main(){ vQ=(aUV*2.-1.)*${this.reach.toFixed(2)}; gl_Position=vec4((uProjectionMatrix*uWorldTransformMatrix*uTransformMatrix*vec3(aPosition,1.)).xy,0.,1.); }`;
