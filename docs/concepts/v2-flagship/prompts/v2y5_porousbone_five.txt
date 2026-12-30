@@ -1,3 +1,0 @@
-Use your built-in image generation tool to make exactly ONE picture (one generation only, no variations, no retries, do not draw it with code), as an edit of the attached picture. Then save it as v2y5_porousbone_five.png in the current folder. Do nothing else.
-
-Keep the attached picture exactly as it is: the same ship, shape, colours, light, camera and background. Change only one thing: the ship has six glowing violet reactor cores in a line, and there must be exactly five. Remove the smallest one, nearest the stern, and fill its place with the same dark machinery that surrounds it, without any glow. Space the remaining five evenly, each clearly smaller than the one before. Count them: one, two, three, four, five. Landscape 3:2, no text.
