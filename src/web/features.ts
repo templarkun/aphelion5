@@ -67,7 +67,7 @@ export type PlateHeight = "flat" | "low" | "high" | "stack";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
-export type UnitArt = "none" | "insignia" | "painted" | "insignia2" | "painted2";
+export type UnitArt = "none" | "insignia" | "painted" | "insignia-gpt" | "insignia-labs" | "painted-gpt" | "painted-labs";
 /** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
 export type TokenLook = "original" | "1" | "2" | "3" | "4" | TokenLight;
 export type TokenPlace = "bottom" | "middle";
@@ -269,12 +269,19 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
   { id: "shift", label: "Shift + hover", note: "hold Shift: the card of the unit under the mouse shows until you let go" },
 ];
 
+/** Choices stored before the split of 2026-12-30: Insignia 2 / Painted 2 were mostly ChatGPT pictures. */
+const OLD_UNIT_ART: Record<string, UnitArt> = { insignia2: "insignia-gpt", painted2: "painted-gpt" };
+
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
-  { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch" },
-  { id: "painted", label: "Painted", note: "hand-painted concept art with brush strokes and haze" },
-  { id: "insignia2", label: "Insignia 2", note: "a flat military-patch emblem on its own muted colour, filling the tile (after the designer's examples)" },
-  { id: "painted2", label: "Painted 2", note: "cinematic painted concept art on its own muted colour, filling the tile (after the designer's examples)" },
+  // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia and Painted: ElevenLabs only.
+  // "GPT": ChatGPT on the designer's PC, after his example pictures; "Labs": ElevenLabs gpt-image-2.6-sunburst.
+  { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch (ElevenLabs)" },
+  { id: "painted", label: "Painted", note: "painted concept art with strong outlines and wear (ElevenLabs)" },
+  { id: "insignia-gpt", label: "Insignia GPT", note: "a flat military-patch emblem filling the tile, made with ChatGPT after the designer's examples" },
+  { id: "insignia-labs", label: "Insignia Labs", note: "a flat military-patch emblem filling the tile, made with ElevenLabs" },
+  { id: "painted-gpt", label: "Painted GPT", note: "painted concept art filling the tile, made with ChatGPT after the designer's examples" },
+  { id: "painted-labs", label: "Painted Labs", note: "painted concept art filling the tile, made with ElevenLabs" },
 ];
 
 // Designer 2026-12-27: six animated tokens of the game's own for each kind (tokenLights.ts), before the four pictures.
@@ -366,7 +373,8 @@ const OLD_KEY = "aphelion5.trialLooks";
 const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none", levelLook: "pebble", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
 const subs = new Set<() => void>();
 
-function load(): Features {
+/** The choices kept in this browser (exported for the tests). */
+export function loadFeatures(): Features {
   try {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULT;
@@ -391,7 +399,7 @@ function load(): Features {
       exposure: EXPOSURES.some((x) => x.id === v.exposure) ? v.exposure! : DEFAULT.exposure,
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
-      unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : DEFAULT.unitArt,
+      unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
       shieldLook: SHIELD_LOOKS.some((x) => x.id === v.shieldLook) ? v.shieldLook! : DEFAULT.shieldLook,
@@ -404,7 +412,7 @@ function load(): Features {
   }
 }
 
-let cur: Features = typeof window === "undefined" ? DEFAULT : load();
+let cur: Features = typeof window === "undefined" ? DEFAULT : loadFeatures();
 
 export function features(): Features {
   return cur;

@@ -1237,17 +1237,20 @@ if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "
   await pg.locator("[data-mission=C1_M3]").click();
   const missionOk = noFile && maps > 3 && noF01 && fileOpen && fileClosed && threatsOk && typeRows === 4;
   if (!missionOk) console.log("mission roster", { noFile, maps, noF01, fileOpen, fileClosed, threatsOk, typeRows, width });
-  // Illustrations (designer 2026-12-27): never in "All", always on a drawn Omega unit, in a type's list and in the card.
+  // Illustrations (designer 2026-12-27): never in "All", always on a drawn unit in a type's list and in the card.
+  // Painted (the briefing's style while Features says None) holds ElevenLabs pictures only since 2026-12-30: no Omega
+  // is drawn in it yet, so the Omega box shows glyphs; S_08 is drawn.
   const pics = async (where) => pg.locator(`${where} svg[data-art]:has([data-badge=glyph])`).count();
-  const artAll = (await pics("[data-roster] [data-compact]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_01]")) === 1 && (await pics("[data-vip=omega] [data-unit=O_02]")) === 0;
-  await pg.locator("[data-filter=Sleeper]").click();
-  const artType = (await pics("[data-roster] [data-compact] [data-unit=P_15]")) === 1;
-  await pg.locator("[data-roster] [data-compact] [data-unit=P_15]").click();
-  const artCard = (await pics("[data-unit-card=P_15]")) === 1;
+  const artAll = (await pics("[data-roster] [data-compact]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_01]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_02]")) === 0;
+  await pg.locator("[data-filter=Sentinel]").click();
+  const artType = (await pics("[data-roster] [data-compact] [data-unit=S_08]")) === 1;
+  await pg.locator("[data-roster] [data-compact] [data-unit=S_08]").click();
+  const artCard = (await pics("[data-unit-card=S_08]")) === 1;
   await pg.screenshot({ path: `${out}/ui-brief-unit-art${name}.png` });
   await pg.keyboard.press("Escape");
   await pg.waitForSelector("[data-unit-card]", { state: "detached" });
   if (!artAll || !artType || !artCard) errors.push(`roster illustrations: All / Omega ${artAll}, type ${artType}, card ${artCard} (${width} px)`);
+  await pg.locator("[data-filter=Sleeper]").click(); // the type check below (the art check above uses Sentinels)
   const sleepers = await pg.locator("[data-roster] [data-compact] [data-unit]").evaluateAll((els) => els.every((e) => e.dataset.unit.startsWith("P_")) && els.length > 0);
   await pg.locator("[data-roster] [data-compact] [data-unit]").first().click();
   const card = await pg.locator("[data-unit-card] [data-lore=Sleeper]").isVisible().catch(() => false) ? await pg.locator("[data-unit-card] .bf-line").count() : 0;

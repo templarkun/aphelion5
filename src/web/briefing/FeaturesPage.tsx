@@ -21,7 +21,7 @@ import { buttonGl } from "../endButtonGl.js";
 import { isStill } from "../motion.js";
 import type { EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
-import { unitArtUrl } from "../unitArt.js";
+import { fillsTile, unitArtUrl } from "../unitArt.js";
 import { LEVEL_AT, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
 import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
@@ -380,13 +380,13 @@ function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
-/** Unit art (test batch): M_04 on its orange tile in the chosen style; None = today's tile with its glyph badge. */
+/** Unit art (test batch): M_03 (or M_04 where it has none) on its orange tile in the chosen style; None = today's tile with its glyph badge. */
 function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
-  const url = unitArtUrl(id as UnitArt, "M_04");
+  const url = unitArtUrl(id as UnitArt, "M_03") ?? unitArtUrl(id as UnitArt, "M_04");
   return (
     <g>
       <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
-      {url && (id === "insignia2" || id === "painted2") ? (
+      {url && fillsTile(id as UnitArt) ? (
         <>
           <clipPath id={`fp-art-${id}`}><path d={hexPath(C, C, R + 8, corners)} /></clipPath>
           <image href={url} x={C - R - 14} y={C - R - 14} width={2 * R + 28} height={2 * R + 28} clipPath={`url(#fp-art-${id})`} />

@@ -1,8 +1,9 @@
 """Unit art, test batch (designer 2026-12-26): turns the generated pictures into the game's files.
 
 Usage: python3 scripts/build-unit-art.py <folder of masters>
-       python3 scripts/build-unit-art.py --rekey   (takes the background out of the Insignia 2 / Painted 2 files already built)
-Masters are named <style>_<ID>.png (style = miniature, insignia, painted: transparent; insignia2, painted2:
+       python3 scripts/build-unit-art.py --rekey   (takes the background out of the GPT / Labs files already built)
+Masters are named <style>_<ID>.png (style = insignia, painted: transparent; insignia-gpt, insignia-labs, painted-gpt, painted-labs
+(once insignia2, painted2; split 2026-12-30):
 with their own flat background, kept, laid smaller on it at 512 x 512), square.
 Each is trimmed to the unit, centred on a square with a small margin, and written as
 art/units/<style>/<ID>.webp at 384 x 384 (src/web/unitArt.ts packs them into the page).
@@ -75,7 +76,7 @@ def edge_colour(im: Image.Image) -> tuple:
 
 def rekey() -> None:
     root = os.path.join(os.path.dirname(__file__), "..", "art", "units")
-    for style in ("insignia2", "painted2"):
+    for style in ("insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"):
         d = os.path.join(root, style)
         for name in sorted(os.listdir(d)):
             path = os.path.join(d, name)
@@ -93,7 +94,7 @@ def main(src: str) -> None:
             continue
         style, uid = name[:-4].split("_", 1)
         im = Image.open(os.path.join(src, name)).convert("RGBA")
-        if style.endswith("2"):
+        if style.endswith(("-gpt", "-labs")):
             # Insignia 2 / Painted 2 keep their flat background. Drawn as they come the unit looked too big
             # (designer 2026-12-27), so the picture is laid smaller (FILL of the square) on its own
             # background colour, its edge blended into it; the game still cuts the whole square to the plate.

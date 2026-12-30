@@ -29,7 +29,7 @@ describe("round 28", () => {
     // CHANGED 2026-12-26 (later): token place and four token looks after unitArt. CHANGED later: unitArt 6 (Insignia 2, Painted 2). CHANGED 2026-12-27: unitArt 5 (Miniatures removed), levelLook.
     expect(keys).toEqual(["unitArt", "levelLook", "tokenPlace", "boostLook", "shieldLook", "damageLook", "alertLook", "corners", "plateTexture", "plateBorder", "plateHeight", "tilt", "depth", "readyUnit", "readySector", "barrier", "names", "overload", "next", "gyroEnergy", "exposure", "endButton", "unitInfo"]);
     const n = Object.fromEntries(FEATURE_ROWS.map((r) => [r.key, r.list.length]));
-    expect(n).toEqual({ unitArt: 5, levelLook: 4, tokenPlace: 2, boostLook: 11, shieldLook: 11, damageLook: 11, alertLook: 7, corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, readyUnit: 15, readySector: 15, barrier: 3, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7, unitInfo: 3 }); // CHANGED round 30: overload 10
+    expect(n).toEqual({ unitArt: 7, levelLook: 4, tokenPlace: 2, boostLook: 11, shieldLook: 11, damageLook: 11, alertLook: 7, corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, readyUnit: 15, readySector: 15, barrier: 3, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7, unitInfo: 3 }); // CHANGED round 30: overload 10
     for (const r of FEATURE_ROWS) expect(new Set(r.list.map((x) => x.id)).size).toBe(r.list.length);
     expect(features().gyroEnergy).toBe("tokens");
     expect(features().exposure).toBe("strike");

@@ -12,6 +12,11 @@
  * background becomes the tile (`unitArtBox().clip`). The build lays the picture smaller on its own
  * background (designer 2026-12-27: the units looked too big), so the unit is about as big as Painted's.
  *
+ * Six styles since 2026-12-30 (designer), kept apart by where they were made: Insignia and Painted (ElevenLabs
+ * gpt-image-2.6-sunburst only), Insignia GPT / Painted GPT (ChatGPT on the designer's PC, once Insignia 2 /
+ * Painted 2), Insignia Labs / Painted Labs (ElevenLabs). The ChatGPT pictures taken out of Insignia and Painted
+ * are kept in `art/units-old/<style>/<ID>-chatgpt.webp` (not packed).
+ *
  * Pictures are drawn upright whatever the unit's facing (Miniatures, which turned with the arrows, were
  * removed 2026-12-27).
  */
@@ -22,7 +27,7 @@ const files = import.meta.glob("../../art/units/*/*.webp", { eager: true, query:
 
 const URLS = new Map<string, string>();
 for (const [path, url] of Object.entries(files)) {
-  const m = /\/art\/units\/([a-z0-9]+)\/([A-Z]_\d\d)\.webp$/.exec(path);
+  const m = /\/art\/units\/([a-z0-9-]+)\/([A-Z]_\d\d)\.webp$/.exec(path);
   if (m) URLS.set(`${m[1]}/${m[2]}`, url);
 }
 
@@ -89,6 +94,11 @@ export function unitArtIds(style: UnitArt): string[] {
   return [...URLS.keys()].filter((k) => k.startsWith(`${style}/`)).map((k) => k.slice(style.length + 1)).sort();
 }
 
+/** The styles whose pictures fill the whole tile and are cut to it (once Insignia 2 / Painted 2). */
+export function fillsTile(style: UnitArt): boolean {
+  return style.endsWith("-gpt") || style.endsWith("-labs");
+}
+
 /**
  * Where the picture sits on a tile of hexagon size `size` (the plate's radius is 0.9 size): centred a
  * little low, so the Level badge (top) and glyph badge (upper right) stay clear; a square of `side`.
@@ -97,7 +107,7 @@ export function unitArtIds(style: UnitArt): string[] {
 export function unitArtBox(size: number, style: UnitArt = "painted", unitId?: string): { dx: number; dy: number; side: number; turns: boolean; clip: boolean } {
   // (Miniatures, which turned with the unit's arrows, were removed 2026-12-27; `turns` is kept for a style that may.)
   // A picture with its own background covers the whole plate (radius 0.9 size) and is cut to it.
-  if (style === "insignia2" || style === "painted2") return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
+  if (fillsTile(style)) return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
   const flare = unitId?.startsWith("F_") ?? false;
   return { dx: 0, dy: flare ? 0 : size * 0.08, side: size * 1.32, turns: false, clip: false };
 }

@@ -2673,6 +2673,8 @@ note: screen only, no rule change. Made with ChatGPT one picture per request wit
       prompts word for word (art/units/prompts-batch3.md).
 CHANGED (designer 2026-12-27, "Painted 2 and Insignia 2 are oversized"): the background still fills the tile, but the
       unit in it is drawn smaller, about as big as in Painted (the picture is laid at 72% on its own colour).
+CHANGED (designer 2026-12-30, six styles): Insignia 2 is split into Insignia GPT and Insignia Labs, Painted 2 into
+      Painted GPT and Painted Labs (T14_ART_13); these ChatGPT pictures now show under Insignia GPT / Painted GPT.
 CHANGED (designer 2026-12-27, "remove Miniatures. I like the others more"): Miniatures are gone (T14_ART_07);
       a browser that had it chosen shows None.
 CHANGED (designer 2026-12-27, "Remove the grey background"): the pictures no longer have a background of their own;
@@ -2988,7 +2990,8 @@ then: each has its picture on the tile, as the units drawn before: B_01 one dead
       a red core and four of six cells lit; G_09 the same with a blue core and three cells lit.
 note: screen only, no rule change. Prompts in art/units/prompts-batch7.md; masters in the project files
       art/unit-art-batch7/.
-
+CHANGED (designer 2026-12-30, six styles): in Insignia 2 / Painted 2 these six now show under Insignia Labs /
+      Painted Labs, not under the GPT styles (T14_ART_13).
 
 id: T14_ART_12
 title: Unit art: twelve units in Insignia (ElevenLabs gpt-image-2.6-sunburst)
@@ -3000,6 +3003,28 @@ given: Painted, Insignia 2 or Painted 2
 then: those eight new units keep today's tile with the glyph (no picture in those styles yet).
 note: screen only, no rule change. Prompts in art/units/prompts-batch8.md; masters in the project files
       art/unit-art-batch8/.
+CHANGED (designer 2026-12-30, six styles): "Insignia 2" is now Insignia GPT, Insignia Labs, Painted GPT or Painted
+      Labs (T14_ART_13).
+
+id: T14_ART_13
+title: Unit art: six styles, ChatGPT and ElevenLabs pictures kept apart
+source: designer 2026-12-30 ("We need to split all images that came from ChatGPT and the ones that came from ElevenLabs ... Total 6 styles")
+given: Features, "Unit art": None, Insignia, Painted, Insignia GPT, Insignia Labs, Painted GPT, Painted Labs
+then: Insignia shows only ElevenLabs pictures: B_01, B_02, B_03, F_01, F_04, F_09, F_22, G_06, G_09, G_20, M_01,
+      M_02, M_03, M_04, P_04, P_07, P_11, S_08, S_19, S_24, S_25 (21 units); the other units keep today's tile.
+then: Painted shows only ElevenLabs pictures: B_01, B_02, B_03, F_01, G_06, G_09, M_03, S_08, S_25 (9 units).
+then: S_08, B_03 and F_01 in Insignia and Painted are new pictures (S_08 a black pylon of nested square frames with a
+      red drain, B_03 three dead drone husks on the light grey Bot tile, F_01 a three-coloured trefoil of light round
+      a white ring, in the middle of its tile).
+then: Insignia GPT and Painted GPT (once Insignia 2 / Painted 2) show the ChatGPT pictures: B_03, F_01, F_24, G_01,
+      G_20, G_22, M_01, M_02, M_04, O_01, P_15, S_08, S_12; Insignia Labs and Painted Labs the ElevenLabs ones: B_01,
+      B_02, G_06, G_09, M_03, S_25. All four fill the tile and are cut to its hexagon, as Insignia 2 / Painted 2 did.
+given: a browser that had Insignia 2 or Painted 2 chosen
+then: it opens with Insignia GPT or Painted GPT.
+then: the Features page shows M_03 in each style that has it, M_04 in the GPT styles.
+note: screen only, no rule change. The ChatGPT pictures taken out of Insignia and Painted are kept in
+      art/units-old/<style>/<ID>-chatgpt.webp (not in the game). From now on: GPT styles are drawn with ChatGPT on the
+      designer's PC, Insignia, Painted and the Labs styles with ElevenLabs gpt-image-2.6-sunburst (art/units/prompts-batch9.md).
 
 id: T14_LAG_01
 title: The first Reveal of a mission does not freeze the game
