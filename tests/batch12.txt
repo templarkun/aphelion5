@@ -1,0 +1,128 @@
+################################################################################
+# APHELION 5 - TEST SCENARIOS, BATCH 12: PLAY-TEST ROUND 4 (structured)
+# Written 2026-11-08 by Claude from the designer's requests of 2026-11-08. AGREED by the designer
+# 2026-11-08 and copied into the Project as
+# "claude/Test scenarios batch 12.txt". One change to the trial rule (T12_TRY_01); the
+# rest is screen only. Checked by tests/unit/energy.test.ts and scripts/ui-smoke.mjs.
+################################################################################
+
+=== FORMAT SPEC ===
+Same layout as batches 8 and 10. Screen scenarios have no map.
+
+################################################################################
+=== SECTION: TRIAL RULE, POWER NODE ===
+
+id: T12_TRY_01
+title: With the Heat module, a Power Node's energy or Heat is chosen at its Alert
+source: designer 2026-11-08 (F_01); changes H4 only while the trial rule is on
+map: M1
+given: Trial rule on, Heat module on. (0,1): fd:F_01 > fd. Ready Modules as T10_NRG_01.
+when: Reveal (0,1)
+then: no question (no energy-or-Heat choice): 1 Yellow, 1 Red and 1 Blue wait on the Power
+      Node, as T10_TRY_02. Overload starts; the Power Node gets an Alert token.
+when: tap the Power Node
+then: two pop-ups on it: "Gain" with the three energy glyphs, and "Gain 2 Heat".
+when: choose "Gain 2 Heat"
+then: its 3 energy goes back to the Supply and you gain 2 Heat (10 at most, H1).
+when: (instead) choose the energy pop-up
+then: its energy is placed at once as T10_TRY_03.
+note: Games saved before this change (save format 5) still ask at the Reveal.
+note: CHANGED 2026-11-16 (designer): 2 Heat, not 3 (Expansion1 H4). Was: "Gain 3 Heat".
+
+################################################################################
+=== SECTION: SCREEN ===
+
+id: T12_SCR_01
+title: Energy placed on a chosen Module uses the energy pop-ups
+source: designer 2026-11-08 (Modules point 2)
+given: Salvage Siphon (or Harvest Beacon, Power Relay, F_27...) asks which Module gets energy.
+then: a pop-up with the energy glyph and "+N <colour>" beside each Module it can choose; the
+      Module itself is not the button.
+
+id: T12_SCR_02
+title: Outlines for what a Module, Bay or Order affects
+source: designer 2026-11-08
+given: a Module, Bay or Order selected (its fire outline).
+then: the units and sectors it would affect have the violet outline; Modules it would affect
+      (energy, ready or exhausted) have a violet outline too. Tapped again to use it, the
+      outlines stay while it runs, and go a moment after the action menu is back.
+
+id: T12_SCR_03
+title: The Mission bar
+source: designer 2026-11-08
+given: any mission.
+then: at the right end of the Anomaly row, always in the same place, the same height as an
+      Anomaly bubble: a cell per Trophy needed (Salvage: 5 Power Nodes, then 3 Cleared
+      sectors; Eliminate: the named Omega units). A new Trophy flies from its sector into the
+      bar and its cell pops in. The Anomalies scroll sideways when they do not fit; the bar
+      does not move. Pressing it shows the full objective, the progress and the whole Trophy
+      pile. The old phase / Trophy box under the Modules is gone.
+note: CHANGED 2026-11-16 (designer): the Mission card (pressing the bar) also shows your Upgrade
+      points (the glyph bubble and "N points, spent at Mission End (10.2)") under the
+      objective; its first line reads "Mission 1 · <phase>" (not "Mission C1_M1").
+
+id: T12_SCR_04
+title: Cards for the Anomalies and the Heat bar
+source: designer 2026-11-08
+then: an Anomaly's card shows its text once (with glyphs) and has no close button. On screens
+      900 px wide or more, Anomaly bubbles and the Mission bar are twice as tall. Pressing the
+      Heat bar shows a short card on how the Heat module works.
+
+id: T12_SCR_05
+title: Upgrade points in a bubble
+source: designer 2026-11-08
+then: Upgrade points show as a glyph (a double chevron, placeholder art) and the number in a
+      bubble, under the Bays.
+note: CHANGED 2026-11-16 (designer): the bubble is no longer under the Bays; it is in the Mission
+      card (T12_SCR_03).
+
+################################################################################
+=== SECTION: ROUND 5 (designer 2026-11-08, later the same day) ===
+
+id: T12_BAY3_01
+title: V1 Bay 3 chooses any sector with no tokens (RULES CHANGE)
+source: designer 2026-11-08; company_vessels_structured.txt V1_BAY3 (the Project copy needs
+        the new text: "Choose one sector with no tokens. Look at its top 3 tiles and put them
+        back in any order. Then reveal that sector.")
+map: M1
+given: (0,0): B_02 > fd:B_01 > fd. (0,1): fd:B_01 > fd:S_12 > fd:G_05 > fd. (1,0): B_02[S1] > fd.
+when: Use Bay 3
+then: (0,0) and (0,1) are offered; (1,0) is not (its unit has a Shield token). Flares and
+      Wrecks are never offered; a Cleared sector has no tiles to look at.
+when: choose (0,0); put back B_01 (face down) on top, then B_02, then the bottom tile
+then: (0,0) is Dark, so it is revealed: B_01 on top, B_02 face up beneath it.
+note: A unit left on top is not revealed again; a face-up tile put on top is uncovered,
+      not revealed (Q2).
+note: CHANGED 2026-11-16 (designer, screen only): the put-back is played on the Field, not chosen
+      from a list of orders: the 3 tiles rise out of (0,0) (the Field shows what is left there),
+      you tap the third tile first, then B_02; B_01 goes last by itself and lies on top
+      (T13_R18_06). Same result.
+
+id: T12_X_01
+title: A Module whose X would be 0 cannot be run (RULES CHANGE, Core Rules 5.3 rev 140)
+source: designer 2026-11-08; Core Rules 5.3; T6_PAY_03 CHANGED
+map: M1
+given: Point-Defense Phaser and Accumulator Beam ready, no energy on them, energy in the Reserve.
+then: neither can be run: both are greyed out (still ready: energy can be placed on them).
+when: 1 Yellow is placed on Accumulator Beam
+then: it can be run (X = 1).
+note: A free run (G_36, P_19, F_18) of an X-cost Module would use X = 0, so such a Module is
+      not offered there (Pathfinder Array, Debris Sifter).
+      CHANGED 2026-11-10 (designer): Gyros renumbered (G_17 and G_19 removed, the rest moved down; old G_37 / G_38 are G_35 / G_36); same cards, new ids.
+
+id: T12_M01_01
+title: M_01 walks through Dark sectors (screen only, no rule change)
+source: designer 2026-11-08; Core Rules 4.2 (a Mecha may be Commanded any number of times), 8.1
+given: M_01 in (0,0). (0,-1) Dark. B_01 in (0,-2).
+when: tap M_01
+then: its usual pop-up (Attack, Scrap, its Move ability). Attack is offered even with no
+      adjacent target when it can walk to one.
+when: press Attack
+then: B_01 is red. Tap it: M_01 moves to (0,-1) (one Command, its ability), then Attacks B_01
+      (a second Command). The walk is shown sector by sector, then the Attack.
+when: (instead) press its Move ability
+then: every sector it can reach by moving again and again through Dark or Cleared sectors is
+      blue-green; a tap moves it there one sector at a time (one Command per step).
+note: Dragging M_01 offers the same places. Each step is checked by the engine like a tap
+      would be; a step that would show hidden information or end the Command phase is not
+      chained through.

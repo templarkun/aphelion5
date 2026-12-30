@@ -1,0 +1,738 @@
+/**
+ * The Features page on the Command Deck (designer 2026-11-22, option A; screen only, no rule): a
+ * card per Feature (features.ts `FEATURE_ROWS`) with a small moving preview of each choice, the one
+ * in use pressed. Opened by the sparkles button in the briefing's top bar, beside Statistics. The
+ * game's Menu keeps a short list (FeaturesMenu.tsx). Later each Feature is hidden until the player
+ * earns its achievement (`unlock` on the row: the card shows a lock and the achievement's name); for
+ * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
+ */
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Lock } from "lucide-react";
+import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
+import { PLATE_HALF, platePicture } from "../plates.js";
+import { PageShell } from "./PageShell.js";
+import { playEndBurst } from "../endBurstFx.js";
+import { battleNow, warmBattle } from "../battle/stage.js";
+import { endSplash } from "../battle/endBurst.js";
+import { ALERT_REACH, isAlertLight, paintAlert } from "../alertLights.js";
+import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura, paintAura } from "../auras.js";
+import { buttonGl } from "../endButtonGl.js";
+import { isStill } from "../motion.js";
+import type { EndButton } from "../features.js";
+import { playSelect } from "./soundHooks.js";
+import { unitArtUrl } from "../unitArt.js";
+import { LEVEL_AT, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
+import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
+import type { UnitArt } from "../features.js";
+
+const S = 100; // preview box
+const C = 50;
+const R = 34;
+
+function hexPath(cx: number, cy: number, r: number, corners: Corner): string {
+  const p = hexOutline(cx, cy, r, corners);
+  let d = "";
+  for (let i = 0; i < p.length; i += 2) d += `${i ? "L" : "M"}${p[i]!.toFixed(1)},${p[i + 1]!.toFixed(1)}`;
+  return d + "Z";
+}
+
+/** Which moving pattern sketches each ready-to-tap look. */
+type Kind = // (the looks of auras.ts are painted by their own shader, LivePreview; these stand in without a graphics card)
+  "breath" | "rise" | "orbit" | "beat" | "inward" | "glow" | "core" | "arcs" | "brackets" | "outward" | "chase" | "pond" | "lattice" | "vortex" | "aurora" | "nebula";
+const READY_KIND: Record<string, Kind> = {
+  heartbeat: "beat", arcs: "arcs", inner: "glow", converge: "inward", drift: "rise", core: "core",
+  brackets: "brackets",
+  pond: "pond", lattice: "lattice", vortex: "vortex", aurora: "aurora", nebula: "nebula",
+  thrusters: "rise", plasma: "arcs", cells: "chase", charge: "beat", phase: "outward", mist: "rise", cutter: "orbit",
+  well: "inward", circuit: "lattice", pools: "glow", landing: "chase", shutters: "beat", coil: "orbit", stardust: "rise", liquid: "orbit", lift: "outward", caustics: "nebula", iris: "core",
+};
+/** The six corners of the preview hexagon (pointy top), radius r. */
+const corners6 = (r: number) => [...Array(6).keys()].map((i) => ({ x: C + r * Math.cos((Math.PI / 3) * i - Math.PI / 2), y: C + r * Math.sin((Math.PI / 3) * i - Math.PI / 2) }));
+
+function Dots({ kind, hex }: { kind: string; hex: string }) {
+  const n = 7;
+  const dots = [...Array(n).keys()];
+  if (kind === "rise")
+    return (
+      <g>
+        {dots.map((i) => (
+          <circle key={i} className="fp-rise" cx={C - R * 0.8 + (i * R * 1.6) / (n - 1)} cy={C + R * 0.5} r={1.8} style={{ animationDelay: `${(i * 0.37) % 1.6}s` }} />
+        ))}
+      </g>
+    );
+  if (kind === "orbit")
+    return (
+      <g className="fp-spin" style={{ transformOrigin: `${C}px ${C}px` }}>
+        {[0, 2, 4].map((i) => (
+          <circle key={i} cx={C + Math.cos(i * 1.4) * (R + 3)} cy={C + Math.sin(i * 1.4) * (R + 3)} r={2} />
+        ))}
+      </g>
+    );
+  if (kind === "inward")
+    return (
+      <g>
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={hex} className="fp-inward" style={{ animationDelay: `${i * 0.6}s`, transformOrigin: `${C}px ${C}px` }} />
+        ))}
+      </g>
+    );
+  if (kind === "arcs") return <path d={hex} className="fp-arcs" />;
+  if (kind === "brackets")
+    return (
+      <g className="fp-ready fp-breath">
+        {corners6(R + 3).map((p, i) => {
+          const q = corners6(R + 3);
+          const a = q[(i + 5) % 6]!;
+          const b = q[(i + 1) % 6]!;
+          const m = (o: { x: number; y: number }) => `${p.x + (o.x - p.x) * 0.22},${p.y + (o.y - p.y) * 0.22}`;
+          return <polyline key={i} points={`${m(a)} ${p.x},${p.y} ${m(b)}`} fill="none" strokeWidth={2} />;
+        })}
+      </g>
+    );
+  if (kind === "outward" || kind === "pond")
+    return (
+      <g>
+        {[0, 1].map((i) => (
+          <path key={i} d={hex} className={kind === "pond" ? "fp-pond" : "fp-outward"} style={{ animationDelay: `${i * 1.1}s`, transformOrigin: `${C}px ${C}px` }} />
+        ))}
+      </g>
+    );
+  if (kind === "chase")
+    return (
+      <g>
+        {corners6(R).map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r={3} className="fp-chase" style={{ animationDelay: `${(i * 0.26).toFixed(2)}s` }} />
+        ))}
+      </g>
+    );
+  if (kind === "lattice")
+    return (
+      <g>
+        {[-2, -1, 0, 1, 2].flatMap((iy) =>
+          [-2, -1, 0, 1, 2].map((ix) => {
+            const x = C + (ix + (iy % 2 ? 0.5 : 0)) * 10;
+            const y = C + iy * 8.7;
+            if (Math.abs(x - C) * 0.866 + Math.abs(y - C) * 0.5 > R * 0.76) return null;
+            return <circle key={`${ix},${iy}`} cx={x} cy={y} r={1.5} className="fp-twinkle" style={{ animationDelay: `${((ix + 2) * 0.22).toFixed(2)}s` }} />;
+          }),
+        )}
+      </g>
+    );
+  if (kind === "vortex")
+    return (
+      <g className="fp-spin" style={{ transformOrigin: `${C}px ${C}px`, animationDuration: "5s" }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <circle key={i} cx={C + Math.cos(i * 1.05) * (R * (0.25 + 0.1 * i))} cy={C + Math.sin(i * 1.05) * (R * (0.25 + 0.1 * i))} r={2.2 - i * 0.2} className="fp-twinkle" style={{ animationDelay: `${i * 0.2}s` }} />
+        ))}
+      </g>
+    );
+  // Round 30: Warp, Nebula.
+  if (kind === "nebula")
+    return (
+      <g>
+        {[0, 1, 2].map((i) => (
+          <circle key={i} cx={C - 8 + i * 8} cy={C - 4 + (i % 2) * 8} r={10} className={i === 2 ? "fp-neb fp-neb-v" : "fp-neb"} style={{ animationDelay: `${i * 0.9}s` }} />
+        ))}
+        {[0, 1, 2, 3].map((i) => <circle key={`s${i}`} cx={C - 14 + i * 9} cy={C + 10 - (i % 2) * 18} r={1.2} className="fp-twinkle" style={{ animationDelay: `${i * 0.35}s` }} />)}
+      </g>
+    );
+  if (kind === "aurora")
+    return <path d={`M${C - R * 0.75},${C} q${R * 0.37},-12 ${R * 0.75},0 t${R * 0.75},0`} className="fp-aurora" />;
+  return null;
+}
+
+/** Energy Gyro reward looks (round 28; round 29 set): a green Gyro tile with "4 Yellow" shown each way. */
+function GyroPreview({ id, hex, corners }: { id: string; hex: string; corners: Corner }) {
+  const tok = (x: number, y: number, r = 4.2) => <circle cx={x} cy={y} r={r} className="fp-energy" />;
+  const bx = C + 18;
+  const by = C - 12;
+  // Four places curving round the left edges (as the Field: centred on the left side).
+  const left = (inset: number, gap: number, n = 4) =>
+    [...Array(n).keys()].map((i) => {
+      const a = Math.PI + ((i - (n - 1) / 2) * gap) / (R - inset);
+      const r = (R - inset) / Math.max(Math.abs(Math.cos(a - Math.PI)), 0.87);
+      return { x: C + Math.cos(a) * r * 0.87, y: C + Math.sin(a) * r * 0.9 };
+    });
+  const hexAt = (x: number, y: number, r: number) => [...Array(6).keys()].map((k) => `${(x + r * Math.cos((Math.PI / 3) * k - Math.PI / 2)).toFixed(1)},${(y + r * Math.sin((Math.PI / 3) * k - Math.PI / 2)).toFixed(1)}`).join(" ");
+  return (
+    <g>
+      <path d={hex} className="fp-tile fp-gyro" />
+      <path d={hexPath(bx, by, 8, corners)} className="fp-badge fp-gyrobadge" />
+      {id === "tokens" && left(6, 9.2).map((q, i) => <g key={i}>{tok(q.x, q.y)}</g>)}
+      {id === "corner" && (
+        <g>
+          <text x={C - 23} y={C - 6} className="fp-gyrotext">
+            4
+          </text>
+          {tok(C - 10, C - 10, 5)}
+        </g>
+      )}
+      {id === "ring" &&
+        [0, 1, 2, 3].map((i) => {
+          const a0 = -Math.PI / 2 + (i / 4) * Math.PI * 2 + 0.2;
+          const a1 = a0 + Math.PI / 2 - 0.4;
+          const r = 11.5;
+          return <path key={i} d={`M${bx + Math.cos(a0) * r},${by + Math.sin(a0) * r} A${r},${r} 0 0 1 ${bx + Math.cos(a1) * r},${by + Math.sin(a1) * r}`} className="fp-energyarc" />;
+        })}
+      {id === "orbit" &&
+        [0, 1, 2, 3].map((i) => {
+          const a = -Math.PI * 0.62 + (i - 1.5) * 0.62;
+          return <g key={i}>{tok(bx + Math.cos(a) * 13, by + Math.sin(a) * 13, 3.2)}</g>;
+        })}
+      {id === "pips" &&
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const a = -Math.PI / 2 + (i / 6) * Math.PI * 2;
+          return <circle key={i} cx={bx + Math.cos(a) * 12} cy={by + Math.sin(a) * 12} r={i < 4 ? 2.4 : 1.6} className={i < 4 ? "fp-energy" : "fp-pipoff"} />;
+        })}
+      {id === "honeycomb" &&
+        [
+          [0, 0],
+          [6.6, 0],
+          [3.3, -5.7],
+          [3.3, 5.7],
+        ].map(([dx, dy], i) => <polygon key={i} points={hexAt(C - 21 + dx!, C + 1 + dy!, 3.7)} className="fp-energyhex" />)}
+      {id === "chain" && (
+        <g>
+          <polyline points={left(7, 9.2).map((q) => `${q.x},${q.y}`).join(" ")} className="fp-chainlink" />
+          {left(7, 9.2).map((q, i) => (
+            <polygon key={i} points={hexAt(q.x, q.y, 3.8)} className="fp-energyhex" />
+          ))}
+        </g>
+      )}
+      {id === "string" && (
+        <g>
+          <polyline points={left(5, 8, 6).map((q) => `${q.x},${q.y}`).join(" ")} className="fp-chainlink" />
+          {left(5, 8, 6)
+            .slice(1, -1)
+            .map((q, i) => (
+              <circle key={i} cx={q.x} cy={q.y} r={2.6} className="fp-energy fp-bead" />
+            ))}
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** End the Overload button looks (round 29): a sketch of each shape, its colours and its effects. */
+function EndButtonPreview({ id }: { id: string }) {
+  const c = 50;
+  const shape = (cls: string) => {
+    if (id === "reactor") return <polygon points={[...Array(6).keys()].map((k) => `${c + 22 * Math.cos((Math.PI / 3) * k - Math.PI / 2)},${c + 22 * Math.sin((Math.PI / 3) * k - Math.PI / 2)}`).join(" ")} className={cls} />;
+    if (id === "hazard") return <polygon points={`${c},${c - 25} ${c + 25},${c} ${c},${c + 25} ${c - 25},${c}`} className={cls} />;
+    if (id === "forge") return <rect x={c - 20} y={c - 20} width={40} height={40} rx={10} className={cls} />;
+    if (id === "gate") return <circle cx={c} cy={c} r={20} className={cls} />;
+    return <circle cx={c} cy={c} r={id === "singularity" ? 12 : 21} className={cls} />;
+  };
+  const dots = (n: number, r: number, cls: string, delay = 0.13) =>
+    [...Array(n).keys()].map((i) => {
+      const a = (i / n) * Math.PI * 2;
+      return <circle key={i} cx={c + Math.cos(a) * r} cy={c + Math.sin(a) * r} r={1.7} className={cls} style={{ animationDelay: `${(i * delay).toFixed(2)}s` }} />;
+    });
+  return (
+    <g className={`fp-eob fp-eob-${id}`}>
+      <rect x={4} y={4} width={92} height={92} rx={6} className="fp-field" />
+      {id === "singularity" && (
+        <g className="fp-spin" style={{ transformOrigin: `${c}px ${c}px`, animationDuration: "2.6s" }}>
+          <ellipse cx={c} cy={c} rx={30} ry={9} className="fp-disc" />
+          {dots(10, 22, "fp-twinkle")}
+        </g>
+      )}
+      {shape("fp-eob-body")}
+      {id === "sun" && <circle cx={c} cy={c} r={30} className="fp-eob-corona" />}
+      {id === "reactor" && (
+        <g>
+          <g className="fp-spin" style={{ transformOrigin: `${c}px ${c}px`, animationDuration: "2s" }}>
+            <ellipse cx={c} cy={c} rx={13} ry={5} className="fp-eob-ring" />
+          </g>
+          <g className="fp-spin" style={{ transformOrigin: `${c}px ${c}px`, animationDuration: "3s", animationDirection: "reverse" }}>
+            <ellipse cx={c} cy={c} rx={5} ry={13} className="fp-eob-ring" />
+          </g>
+          <circle cx={c} cy={c} r={4.5} className="fp-eob-core" />
+        </g>
+      )}
+      {id === "orb" && (
+        <g>
+          <polyline points={`${c},${c} ${c + 7},${c - 6} ${c + 12},${c - 3} ${c + 17},${c - 10}`} className="fp-chain" />
+          <polyline points={`${c},${c} ${c - 8},${c + 4} ${c - 11},${c + 12}`} className="fp-chain" />
+          <circle cx={c} cy={c} r={4} className="fp-eob-core" />
+        </g>
+      )}
+      {id === "hazard" &&
+        [0, 1, 2].map((k) => <polyline key={k} points={`${c - 9},${c + 8} ${c},${c + 2} ${c + 9},${c + 8}`} className="fp-chevron" style={{ animationDelay: `${k * 0.45}s` }} />)}
+      {id === "hazard" && (
+        <g className="fp-spin" style={{ transformOrigin: `${c}px ${c}px`, animationDuration: "2.8s" }}>
+          <path d={`M${c},${c} L${c + 40},${c - 10} A41,41 0 0 1 ${c + 40},${c + 10} Z`} className="fp-sweep" />
+        </g>
+      )}
+      {id === "forge" && [0, 1, 2, 3, 4].map((i) => <circle key={i} className="fp-rise" cx={c - 14 + i * 7} cy={c - 18} r={1.6} style={{ animationDelay: `${((i * 0.37) % 1.6).toFixed(2)}s` }} />)}
+      {id === "gate" && (
+        <g>
+          <g className="fp-spin" style={{ transformOrigin: `${c}px ${c}px`, animationDuration: "1.6s", animationDirection: "reverse" }}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <circle key={i} cx={c + Math.cos(i * 1.26) * (4 + i * 2.6)} cy={c + Math.sin(i * 1.26) * (4 + i * 2.6)} r={1.6} />
+            ))}
+          </g>
+          {dots(9, 20, "fp-chase", 0.17)}
+        </g>
+      )}
+      {id === "sun" && <circle cx={c} cy={c} r={10} className="fp-eob-core" />}
+    </g>
+  );
+}
+
+/** Exposure looks (round 28): End the Overload (bottom right) and three units alone on their plates. */
+function ExposurePreview({ id, corners }: { id: string; corners: Corner }) {
+  const btn = { x: 84, y: 84 };
+  const units = [
+    { x: 26, y: 30 },
+    { x: 58, y: 22 },
+    { x: 30, y: 66 },
+  ];
+  return (
+    <g>
+      <rect x={4} y={4} width={92} height={92} rx={6} className="fp-field" />
+      {units.map((u, i) => (
+        <path key={i} d={hexPath(u.x, u.y, 11, corners)} className={`fp-tile ${id === "surge" ? "fp-surge" : ""}`} style={{ animationDelay: `${0.6 + i * 0.1}s` }} />
+      ))}
+      <circle cx={btn.x} cy={btn.y} r={8} className="fp-eo" />
+      {(id === "strike" || id === "drain") &&
+        units.flatMap((u, i) =>
+          // Round 29: a steady stream (many motes, evenly spaced), not one quick burst.
+          [0, 1, 2, 3, 4, 5].map((j) => {
+            const a = id === "strike" ? btn : u;
+            const b = id === "strike" ? u : btn;
+            return <circle key={`${i}-${j}`} cx={a.x} cy={a.y} r={1.8} className="fp-fly fp-stream" style={{ "--dx": `${b.x - a.x}px`, "--dy": `${b.y - a.y}px`, animationDelay: `${(j * 0.3 + i * 0.07).toFixed(2)}s` } as CSSProperties} />;
+          }),
+        )}
+      {id === "chain" && <polyline points={`${btn.x},${btn.y} 66,52 ${units[1]!.x},${units[1]!.y} 44,26 ${units[0]!.x},${units[0]!.y} 22,48 ${units[2]!.x},${units[2]!.y}`} className="fp-chain" />}
+      {id === "nova" && <circle cx={btn.x} cy={btn.y} r={10} className="fp-nova" style={{ transformOrigin: `${btn.x}px ${btn.y}px` }} />}
+      {id === "surge" && units.map((u, i) => <line key={i} x1={btn.x} y1={btn.y} x2={u.x} y2={u.y} className="fp-thread" />)}
+    </g>
+  );
+}
+
+/** A plate drawn as on the Field (plates.ts), with only the part this row chooses. */
+function PlatePreview({ k, id, corners }: { k: "plateTexture" | "plateBorder" | "plateHeight"; id: string; corners: Corner }) {
+  const [pic, setPic] = useState<string>();
+  useEffect(() => {
+    const f = { plateTexture: "flat", plateBorder: "none", plateHeight: "flat", corners, [k]: id } as Parameters<typeof platePicture>[4];
+    setPic(platePicture(0x9d6ae0, "unit", 6, 240, f)?.toDataURL());
+  }, [k, id, corners]);
+  const half = 38 * PLATE_HALF;
+  return pic ? <image href={pic} x={C - half} y={C - 3 - half} width={2 * half} height={2 * half} /> : <path d={hexPath(C, C - 3, 34, corners)} fill="#9d6ae0" />;
+}
+
+/** Seven sectors leaning back at the row's angle, in perspective. */
+function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
+  const a = tiltOf(id as Tilt);
+  const lay = (x: number, y: number) => {
+    const s = 190 / (190 - y * Math.sin(a) * 1.6);
+    return [C + x * s, C + y * Math.cos(a) * s] as const;
+  };
+  const r = 15;
+  const w = r * Math.sqrt(3);
+  const cells = [[-w / 2, -r * 1.5], [w / 2, -r * 1.5], [-w, 0], [0, 0], [w, 0], [-w / 2, r * 1.5], [w / 2, r * 1.5]] as const;
+  return (
+    <g>
+      {cells.map(([x, y], i) => {
+        const p = hexOutline(x, y, r * 0.9, corners);
+        let d = "";
+        for (let j = 0; j < p.length; j += 2) d += `${j ? "L" : "M"}${lay(p[j]!, p[j + 1]!).map((v) => v.toFixed(1)).join()}`;
+        return <path key={i} d={`${d}Z`} className="fp-tile" />;
+      })}
+    </g>
+  );
+}
+
+/** Unit info on PC: a unit, its card, and what opens it (right mouse button, a moment's rest, Shift). */
+function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
+  return (
+    <g>
+      <path d={hexPath(30, 34, 20, corners)} className="fp-tile" />
+      <g className="fp-infocard">
+        <rect x={54} y={16} width={38} height={32} rx={4} />
+        {[24, 31, 38].map((y, i) => (
+          <line key={y} x1={59} x2={i === 2 ? 78 : 87} y1={y} y2={y} />
+        ))}
+      </g>
+      {id === "right" && (
+        <g>
+          <rect x={20} y={60} width={22} height={32} rx={11} className="fp-key" />
+          <path d="M31,60 A11,11 0 0 1 42,71 L42,74 L31,74 Z" className="fp-keylit" />
+        </g>
+      )}
+      {id === "slow" && (
+        <g>
+          <circle cx={31} cy={76} r={14} className="fp-key" />
+          <line x1={31} y1={76} x2={31} y2={66} className="fp-hand fp-spin" style={{ transformOrigin: "31px 76px" }} />
+        </g>
+      )}
+      {id === "shift" && (
+        <g>
+          <rect x={10} y={64} width={42} height={24} rx={5} className="fp-key fp-keyon" />
+          <text x={31} y={80} textAnchor="middle" className="fp-keytext">
+            Shift
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** Unit art (test batch): M_04 on its orange tile in the chosen style; None = today's tile with its glyph badge. */
+function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = unitArtUrl(id as UnitArt, "M_04");
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url && (id === "insignia2" || id === "painted2") ? (
+        <>
+          <clipPath id={`fp-art-${id}`}><path d={hexPath(C, C, R + 8, corners)} /></clipPath>
+          <image href={url} x={C - R - 14} y={C - R - 14} width={2 * R + 28} height={2 * R + 28} clipPath={`url(#fp-art-${id})`} />
+        </>
+      ) : url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">M_04</text>}
+      <path d={hexPath(C + 22, C - 24, 8, corners)} className="fp-badge" />
+    </g>
+  );
+}
+
+const TOKEN_KIND: Partial<Record<keyof Features, TokenKind | "alert">> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
+
+/** Today's drawing of a token, sketched: amber cell, cyan hexagon, red burst, warning triangle. */
+function TokenSketch({ kind, x, y, r }: { kind: TokenKind | "alert"; x: number; y: number; r: number }) {
+  const pts = (n: number, rr: (i: number) => number, a0: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = a0 + (i * 2 * Math.PI) / n;
+      return `${x + Math.cos(a) * rr(i)},${y + Math.sin(a) * rr(i)}`;
+    }).join(" ");
+  if (kind === "boost") return <g><rect x={x - r * 0.55} y={y - r} width={r * 1.1} height={r * 2} rx={r * 0.3} fill="#101216" /><rect x={x - r * 0.38} y={y - r * 0.8} width={r * 0.76} height={r * 1.6} rx={r * 0.2} fill="#f2b630" /><rect x={x - r * 0.1} y={y - r * 0.6} width={r * 0.2} height={r * 1.2} fill="#fffbe6" /></g>;
+  if (kind === "shield") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(6, () => r, -Math.PI / 2)} fill="#0b2a4a" stroke="#6fe0ff" strokeWidth={r * 0.18} /></g>;
+  if (kind === "damage") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(14, (i) => (i % 2 ? r * 0.62 : r), -Math.PI / 2)} fill="#d8352a" stroke="#4d0d08" strokeWidth={r * 0.12} /></g>;
+  return <g><polygon points={`${x},${y - r * 1.1} ${x + r * 1.05},${y + r * 0.8} ${x - r * 1.05},${y + r * 0.8}`} fill="#15161a" /><polygon points={`${x},${y - r * 0.8} ${x + r * 0.78},${y + r * 0.6} ${x - r * 0.78},${y + r * 0.6}`} fill="#ffd21f" /><rect x={x - r * 0.08} y={y - r * 0.4} width={r * 0.16} height={r * 0.6} fill="#15161a" /></g>;
+}
+
+/** A token look (test batch): the picture big on a tile, or today's drawing sketched. */
+function TokenPreview({ kind, id, corners }: { kind: TokenKind | "alert"; id: string; corners: Corner }) {
+  const url = kind === "alert" ? undefined : tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
+  const tile = kind === "damage" || kind === "alert" ? "fp-tile fp-sentinel-tile" : "fp-tile fp-art-tile";
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className={tile} />
+      {url ? <image href={url} x={C - 30} y={C - 30} width={60} height={60} /> : <TokenSketch kind={kind} x={C} y={kind === "alert" ? C + 40 : C} r={kind === "alert" ? 11 : 20} />}
+    </g>
+  );
+}
+
+/** Token place: the M_04 painting with three Strength cells and a Shield, in a row at the bottom or across the middle. */
+function PlacePreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = unitArtUrl("painted", "M_04");
+  const y = id === "bottom" ? C + 26 : C;
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url && <image href={url} x={C - 30} y={C - 26} width={60} height={60} />}
+      {[0, 1, 2, 3].map((i) => <TokenSketch key={i} kind={i < 3 ? "boost" : "shield"} x={C + (i - 1.5) * 15} y={y} r={6} />)}
+    </g>
+  );
+}
+
+function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
+  const [live] = useState(() => liveOf(k, id));
+  if (live) return <LivePreview {...live} />;
+  return <Sketch k={k} id={id} corners={corners} />;
+}
+
+function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
+  const hex = hexPath(C, C, R, k === "corners" ? (id as Corner) : corners);
+  const tile = <path d={hex} className="fp-tile" />;
+  let body = tile;
+  if (k === "corners") body = <path d={hexPath(C, C, R + 10, id as Corner)} className="fp-tile fp-edge" />;
+  else if (k === "plateTexture" || k === "plateBorder" || k === "plateHeight") body = <PlatePreview k={k} id={id} corners={corners} />;
+  else if (k === "tilt") body = <TiltPreview id={id} corners={corners} />;
+  else if (k === "gyroEnergy") body = <GyroPreview id={id} hex={hex} corners={corners} />;
+  else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
+  else if (k === "barrier")
+    body = (
+      <g>
+        {tile}
+        <circle cx={C} cy={C} r={R + 4} className="fp-arcs" style={{ fill: "rgb(89 200 255 / 0.12)", stroke: "#59c8ff" }} />
+      </g>
+    );
+  else if (k === "endButton") body = <EndButtonPreview id={id} />;
+  else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
+  else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
+  else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "levelLook")
+    body = (
+      <g>
+        <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+        <path d={hexPath(C, C - 26, 12, id === "original" ? "original" : corners)} fill="#15161a" stroke="#ffd36b" strokeWidth={2} />
+        <text x={C - 4} y={C - 21} fill="#fff1c2" fontSize={14} fontWeight={900}>3</text>
+      </g>
+    );
+  else if (k === "tokenPlace") body = <PlacePreview id={id} corners={corners} />;
+  else if (k === "depth") {
+    const n = id === "original" ? 0 : 4;
+    const gap = id === "stack" ? 4 : 2.6;
+    body = (
+      <g>
+        {[...Array(n).keys()].reverse().map((i) => (
+          <path key={i} d={hexPath(C, C + gap * (i + 1), R, corners)} className={id === "stackHint" ? "fp-layer fp-faint" : id === "glass" ? "fp-layer fp-glass" : "fp-layer"} />
+        ))}
+        {tile}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <line key={i} x1={C - R * 0.75 + i * 6} y1={C + R * 0.62 + i * 1.2} x2={C - R * 0.75 + i * 6} y2={C + R * 0.62 + i * 1.2 - 4} className="fp-notch" />
+        ))}
+      </g>
+    );
+  } else if (k === "readyUnit" || k === "readySector") {
+    const kind = READY_KIND[id] ?? "breath";
+    body = (
+      <g>
+        <path d={hex} className={`fp-tile ${k === "readySector" ? "fp-dark" : ""}`} />
+        {(kind === "glow" || kind === "core") && <path d={kind === "core" ? hexPath(C, C, R * 0.45, corners) : hex} className="fp-glow" />}
+        <path d={hex} className={kind === "breath" || kind === "glow" ? "fp-ready fp-breath" : kind === "beat" ? "fp-ready fp-beat" : "fp-ready fp-still"} />
+        <Dots kind={kind} hex={hex} />
+      </g>
+    );
+  } else if (k === "names") {
+    body = (
+      <g>
+        {tile}
+        {id === "shown" && (
+          <text x={C - 15} y={C + 16} className="fp-name">
+            S_12
+          </text>
+        )}
+        <path d={hexPath(C + 18, C - 18, 8, corners)} className="fp-badge" />
+      </g>
+    );
+  } else if (k === "overload") {
+    body = (
+      <g>
+        <rect x={8} y={14} width={84} height={72} rx={6} className="fp-field" />
+        {/* Round 30: the plasma wave is Inflow's second part only; every other look has its own (overloadPartner.ts). */}
+        <rect x={8} y={14} width={84} height={72} rx={6} className={id === "inflow" ? "fp-plasma" : `fp-partner fp-partner-${id}`} />
+        {id === "pulsar" ? (
+          <g>
+            {[[8, 30], [8, 66], [50, 14], [92, 40], [92, 74], [50, 86]].map(([x, y], i) => (
+              <g key={i}>
+                <circle cx={x} cy={y} r={2.6} className="fp-chase" style={{ animationDelay: `${(i * 0.28).toFixed(2)}s` }} />
+                <circle cx={x} cy={y} r={6} className="fp-pulsering" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${(i * 0.28).toFixed(2)}s` }} />
+              </g>
+            ))}
+          </g>
+        ) : id === "swarm" ? (
+          <g className="fp-spin fp-slow" style={{ transformOrigin: "50px 50px" }}>
+            {[...Array(14).keys()].map((i) => (
+              <circle key={i} cx={50 + Math.cos(i * 0.18) * 38} cy={50 + Math.sin(i * 0.18) * 32} r={1.6} className="fp-twinkle" style={{ animationDelay: `${(i * 0.1).toFixed(2)}s` }} />
+            ))}
+          </g>
+        ) : id === "original" ? (
+          <rect x={8} y={14} width={84} height={72} rx={6} className="fp-beam" />
+        ) : id === "loops" ? (
+          [20, 58].map((x, i) => <path key={i} d={`M${x},86 Q${x + 11},${60 - i * 6} ${x + 22},86`} className="fp-loop" style={{ animationDelay: `${i * 0.8}s` }} />)
+        ) : id === "tempest" ? (
+          <g>
+            {[18, 50, 82].map((x, i) => <circle key={i} cx={x} cy={14} r={6} className="fp-cloud" style={{ animationDelay: `${i * 0.4}s` }} />)}
+            <polyline points="18,14 26,20 32,12 40,19 50,14" className="fp-chain" />
+          </g>
+        ) : id === "torrent" ? (
+          <rect x={8} y={14} width={84} height={72} rx={6} className="fp-torrent" />
+        ) : id === "breath" ? (
+          <rect x={8} y={14} width={84} height={72} rx={6} className="fp-breathwall" style={{ transformOrigin: "50px 50px" }} />
+        ) : id === "embers" ? (
+          [...Array(10).keys()].map((i) => <circle key={i} className="fp-rise" cx={i < 5 ? 12 + i * 2 : 88 - (i - 5) * 2} cy={84} r={1.6} style={{ animationDelay: `${((i * 0.33) % 1.6).toFixed(2)}s` }} />)
+        ) : id === "rift" ? (
+          <g>
+            <path d="M30,86 Q40,80 50,86 Q40,90 30,86 Z" className="fp-rift" />
+            <path d="M92,30 Q86,40 92,50 Q96,40 92,30 Z" className="fp-rift" style={{ animationDelay: "1.1s" }} />
+          </g>
+        ) : (
+          [0, 1, 2, 3, 4, 5].map((i) => <circle key={i} className="fp-inflow" cx={8 + (i % 3) * 42} cy={i > 2 ? 86 : 14} r={2} style={{ animationDelay: `${i * 0.3}s` }} />)
+        )}
+      </g>
+    );
+  } else if (k === "next") {
+    body = (
+      <g>
+        {tile}
+        {id === "corner" && <path d={hexPath(C - 20, C + 14, 8, corners)} className="fp-badge fp-next" />}
+        {id === "ghost" && <path d={hexPath(C, C, 20, corners)} className="fp-ghost" />}
+        {id === "behind" && (
+          <g>
+            <path d={hexPath(C + 13, C - 12, 8, corners)} className="fp-badge fp-next" />
+            <path d={hexPath(C + 19, C - 18, 8, corners)} className="fp-badge" />
+          </g>
+        )}
+        {id === "chip" && (
+          <g>
+            <rect x={C - 15} y={C + 14} width={30} height={10} rx={5} className="fp-chip" />
+            <text x={C - 11} y={C + 22} className="fp-chiptext">
+              next
+            </text>
+          </g>
+        )}
+      </g>
+    );
+  }
+  return (
+    <svg viewBox={`0 0 ${S} ${S}`} className="fp-svg" aria-hidden="true">
+      {body}
+    </svg>
+  );
+}
+
+/** The new looks and the End the Overload buttons as they really are: painted by their own shaders (2026-12-26). */
+type Live = { cv: HTMLCanvasElement; paint: (t: number, side: number) => { pic: HTMLCanvasElement; share: number } | undefined; tile?: string };
+const lives = new Set<Live>();
+let liveRaf = 0;
+let liveAt = 0;
+function liveTick(ms: number): void {
+  liveRaf = lives.size && !isStill() ? requestAnimationFrame(liveTick) : 0;
+  if (ms - liveAt < 45) return;
+  liveAt = ms;
+  for (const x of lives) paintLive(x, ms / 1000);
+}
+function paintLive(x: Live, t: number): void {
+  const r = x.cv.getBoundingClientRect();
+  if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return;
+  const side = Math.round(r.width * Math.min(2, window.devicePixelRatio || 1));
+  if (x.cv.width !== side) x.cv.width = x.cv.height = side;
+  const g = x.cv.getContext("2d")!;
+  g.clearRect(0, 0, side, side);
+  if (x.tile) {
+    g.fillStyle = x.tile;
+    const o = hexOutline(side / 2, side / 2, (side / 2 / AURA_REACH) * 0.9);
+    g.beginPath();
+    for (let i = 0; i < o.length; i += 2) g.lineTo(o[i]!, o[i + 1]!);
+    g.fill();
+  }
+  const p = x.paint(t, side);
+  if (p) g.drawImage(p.pic, (side * (1 - p.share)) / 2, (side * (1 - p.share)) / 2, side * p.share, side * p.share);
+}
+function LivePreview({ paint, tile }: { paint: Live["paint"]; tile?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const x: Live = { cv: ref.current!, paint, ...(tile ? { tile } : {}) };
+    lives.add(x);
+    paintLive(x, 4);
+    liveRaf ||= isStill() ? 0 : requestAnimationFrame(liveTick);
+    return () => void lives.delete(x);
+    // One look for as long as the tile is there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <canvas ref={ref} className="fp-live" aria-hidden="true" />;
+}
+/** How a choice is painted, where its own shader can do it here. */
+function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: string } | undefined {
+  if (k === "endButton") {
+    const gl = buttonGl();
+    return gl && { paint: (t) => (gl.lost ? undefined : (gl.draw({ look: id as EndButton, d: 60, t, fade: 1, go: 0, walls: { left: 0, top: 0, right: 1, bottom: 1 } }), { pic: gl.canvas, share: 1.45 })) };
+  }
+  if (k === "alertLook") {
+    if (!isAlertLight(id) || !paintAlert(id, 64, 4)) return undefined;
+    return { tile: "#d9575c", paint: (t, side) => { const pic = paintAlert(id, side, t); return pic && { pic, share: ALERT_REACH / AURA_REACH }; } };
+  }
+  if (k === "levelLook") {
+    if (!isLevelLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // The badge at the top of its tile, a little bigger than on the Field, with a number.
+    const cv = document.createElement("canvas");
+    return {
+      tile: "#5b6f94",
+      paint: (t, side) => {
+        const r = side * 0.105;
+        const y = side / 2 - (side / 2 / AURA_REACH) * 0.9 * 1.0 + r * 0.98;
+        const box = Math.round(r * 2 * TOKEN_REACH);
+        const pic = paintToken(id, box, t, { share: LEVEL_AT.r * 1.15 });
+        const g = cv.getContext("2d");
+        if (!pic || !g) return undefined;
+        cv.width = cv.height = side;
+        g.drawImage(pic, side / 2 - box / 2, y - box / 2);
+        g.font = `900 ${Math.round(r * 1.28)}px system-ui, sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "#fff6e0";
+        g.fillText("3", side / 2, y + r * 0.08);
+        return { pic: cv, share: 1 };
+      },
+    };
+  }
+  if (k === "boostLook" || k === "shieldLook" || k === "damageLook") {
+    if (!isTokenLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // Big enough to see what moves; on the Field they are small.
+    return { tile: k === "damageLook" ? "#d9575c" : "#5b6f94", paint: (t, side) => { const pic = paintToken(id, Math.round(side * 0.5), t); return pic && { pic, share: 0.5 }; } };
+  }
+  const look = k === "barrier" ? (id !== "original" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
+  if (!look || !isAura(look) || !paintAura(look, 64, 4)) return undefined;
+  const [colour, veil, tile] = k === "barrier" ? [BARRIER_LIGHT, VEIL.barrier, "#d9575c"] : k === "readySector" ? [SECTOR_LIGHT, VEIL.sector, "#4a6385"] : [0xffb84a, VEIL.ready, "#5b6472"];
+  return {
+    tile,
+    paint: (t, side) => {
+      const pic = paintAura(look, side, t, { colour, veil, calm: id === "light" ? barrierCalm(t % 9) : 0 });
+      return pic && { pic, share: 1 };
+    },
+  };
+}
+
+export function FeaturesPage({ onBack }: { onBack: () => void }) {
+  useEffect(warmBattle, []);
+  const [t, setT] = useState(features());
+  useEffect(() => onFeatures(() => setT(features())), []);
+  return (
+    <PageShell id="features" title="Features" sub="Looks of the Field · choose one of each" onBack={onBack}>
+      <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
+        {FEATURE_ROWS.map((r) => {
+          const locked = !!r.unlock;
+          const now = r.list.find((x) => x.id === t[r.key]);
+          return (
+            <section key={r.key} className={`bf-panel !p-4 ${locked ? "opacity-60" : ""}`} data-feature-card={r.key} data-locked={locked || undefined}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="bf-label !text-[14px]">{r.title}</h2>
+                {locked ? (
+                  <span className="flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.1em] text-amber-200">
+                    <Lock size={14} /> {r.unlock}
+                  </span>
+                ) : (
+                  <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-sky-200">{now?.label}</span>
+                )}
+              </div>
+              <p className="mt-1 text-[14px] text-sky-50/90">{r.about}</p>
+              <div className="fp-grid mt-3" role="group" aria-label={r.title}>
+                {r.list.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    disabled={locked}
+                    aria-pressed={t[r.key] === x.id}
+                    data-feature-pick={`${r.key}:${x.id}`}
+                    title={x.note}
+                    className="fp-choice"
+                    style={{ "--fp": t[r.key] === x.id ? "1" : "0" } as CSSProperties}
+                    onClick={(ev) => {
+                      playSelect();
+                      setFeatures({ [r.key]: x.id } as Partial<Features>);
+                      // Round 30: choosing a button look plays its end animation over the tile.
+                      if (r.key === "endButton" && !isStill()) {
+                        const b = ev.currentTarget.querySelector("svg, canvas")?.getBoundingClientRect();
+                        const at = b && { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width * 0.22 };
+                        const st = battleNow();
+                        if (at && st) endSplash(st, x.id as EndButton, at, { x: window.innerWidth / 2, y: window.innerHeight / 2, r: 200 });
+                        else if (at) playEndBurst(x.id as EndButton, at.x, at.y, at.r);
+                      }
+                    }}
+                  >
+                    <Preview k={r.key} id={x.id} corners={t.corners} />
+                    <span className="fp-label">{x.label}</span>
+                  </button>
+                ))}
+              </div>
+              {now && !locked && <p className="mt-2 text-[13px] text-sky-100/80">{now.note}</p>}
+            </section>
+          );
+        })}
+      </div>
+    </PageShell>
+  );
+}

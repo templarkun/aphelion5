@@ -1,0 +1,169 @@
+/* The outros (designer 2026-11-16): the film at Game End and the Campaign Debrief card.
+   Everything is prefixed ou-. The accent (--acc) and second colour (--acc2) are the Company's
+   (themes.ts); the shapes of the card and its button follow the chosen menu style (--bf-* of
+   briefing/styles/<id>/style.css; the button is the briefing's own .bf-btn). */
+
+.ou { position: fixed; inset: 0; z-index: 160; overflow: hidden; background: #02040a; color: #fff;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  animation: ou-in 0.5s ease-out both; }
+@keyframes ou-in { from { opacity: 0; } }
+:where(.ou) *, :where(.ou) *::before, :where(.ou) *::after { box-sizing: border-box; }
+:where(.ou) h2, :where(.ou) ul, :where(.ou) dl, :where(.ou) dd, :where(.ou) dt { margin: 0; padding: 0; list-style: none; }
+:where(.ou) button { font: inherit; color: inherit; cursor: pointer; }
+.ou button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ou-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* A little shade behind the captions and the Skip button, so they read over a bright picture. */
+.ou-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(1 4 10 / 0.5), transparent 16%); transition: opacity 0.6s; }
+.ou-end .ou-shade { opacity: 0.4; }
+.ou-veil { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; animation: ou-veil 0.42s ease-out both; }
+@keyframes ou-veil { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* Captions, top left. */
+.ou-hud { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); max-width: min(70vw, 520px); pointer-events: none; text-shadow: 0 1px 8px rgb(0 6 16 / 0.9); transition: opacity 0.5s; }
+.ou-end .ou-hud { opacity: 0; }
+.ou-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: rgb(var(--acc2)); }
+.ou-act { margin-top: 2px; font-size: clamp(20px, 3.4vmin, 34px); line-height: 1.1; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 0 18px rgb(var(--acc) / 0.8), 0 2px 6px rgb(0 6 16 / 0.8); animation: ou-type 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ou-sub { margin-top: 3px; font-size: clamp(13px, 1.9vmin, 16px); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(224 240 255 / 0.92); animation: ou-rise 0.35s ease-out both; }
+@keyframes ou-type { from { opacity: 0; letter-spacing: 0.6em; filter: blur(4px); } }
+@keyframes ou-rise { from { opacity: 0; transform: translateY(6px); } }
+.ou-ticks { margin-top: 9px; display: flex; gap: 5px; }
+.ou-ticks i { display: block; width: 34px; height: 3px; background: rgb(255 255 255 / 0.22); }
+.ou-ticks i.done { background: rgb(var(--acc)); }
+.ou-ticks i.on { background: #fff; box-shadow: 0 0 10px rgb(var(--acc)); animation: ou-blink 0.9s steps(2) infinite; }
+@keyframes ou-blink { 50% { opacity: 0.45; } }
+
+/* Surface Terraform's recon feed (designer 2026-11-21): a drone visor over the film, thin 1 px lines at low opacity,
+   corner ticks, a horizon elevation scale on the left, live telemetry (SurfaceTerraformOutro.tsx, surface/telemetry.ts). */
+.ou-recon { position: absolute; inset: 0; pointer-events: none; color: rgb(212 224 234 / 0.7); transition: opacity 0.6s;
+  font: 600 10.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.ou-rc { position: absolute; width: 22px; height: 22px; border: 0 solid rgb(212 224 234 / 0.4); }
+.ou-rc.tl { left: 8px; top: 8px; border-left-width: 1px; border-top-width: 1px; }
+.ou-rc.tr { right: 8px; top: 8px; border-right-width: 1px; border-top-width: 1px; }
+.ou-rc.bl { left: 8px; bottom: 8px; border-left-width: 1px; border-bottom-width: 1px; }
+.ou-rc.br { right: 8px; bottom: 8px; border-right-width: 1px; border-bottom-width: 1px; }
+.ou-elev { position: absolute; left: 8px; top: 18%; bottom: 18%; width: 14px; opacity: 0.5;
+  background: repeating-linear-gradient(180deg, rgb(212 224 234 / 0.55) 0 1px, transparent 1px 10px) left / 6px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgb(212 224 234 / 0.7) 0 1px, transparent 1px 50px) left / 14px 100% no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+.ou-elev-mark { position: absolute; left: 8px; top: 0; display: flex; align-items: center; gap: 5px; margin-top: -7px; font-size: 9.5px; color: rgb(212 224 234 / 0.6); }
+.ou-elev-mark::before { content: ""; width: 20px; height: 1px; background: rgb(240 196 120 / 0.8); }
+.ou-tel { position: absolute; left: 34px; bottom: max(14px, env(safe-area-inset-bottom)); min-width: 214px; padding: 6px 9px 7px; display: grid; gap: 1px;
+  border-left: 1px solid rgb(212 224 234 / 0.35); background: linear-gradient(90deg, rgb(4 6 8 / 0.32), transparent); }
+.ou-tel > div { display: flex; justify-content: space-between; gap: 14px; }
+.ou-tel dt { color: rgb(212 224 234 / 0.55); font-weight: 600; }
+.ou-tel dd { font-variant-numeric: tabular-nums; color: rgb(232 240 246 / 0.88); }
+.ou-tel dd[data-v="CRITICAL"], .ou-tel dd[data-v="SEVERE"] { color: rgb(240 178 96 / 0.95); }
+.ou-tel dd[data-v="NOMINAL"], .ou-tel dd[data-v="STABILIZING"] { color: rgb(178 214 236 / 0.95); }
+.ou-tel-head { margin-bottom: 2px; padding-bottom: 2px; border-bottom: 1px solid rgb(212 224 234 / 0.2); font-size: 9.5px; color: rgb(212 224 234 / 0.6); }
+/* Along the foot (a phone, or a narrow window) the card covers it: there the telemetry sits higher and goes once the card comes. */
+.ou-tel, .ou-elev-mark { transition: opacity 0.5s; }
+@media (max-width: 699px), (max-aspect-ratio: 5/4) {
+  .ou-tel { bottom: max(58px, calc(env(safe-area-inset-bottom) + 44px)); left: 26px; min-width: 190px; font-size: 9.5px; }
+  .ou-end .ou-tel, .ou-end .ou-elev-mark { opacity: 0; }
+}
+
+/* "Tap twice to skip" at the foot, as in the intro (two taps anywhere within 1 s; SkipHint.tsx). */
+.ou-skip { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 5px;
+  pointer-events: none; font-size: 11px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: rgb(224 242 254 / 0.72);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); animation: ou-rise 0.5s 0.5s ease-out both; }
+.ou-skip-again { color: #fde68a; }
+.ou-skip-track { display: block; width: 224px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.ou-skip-bar { display: block; height: 100%; border-radius: 2px; background: #fcd34d; transform-origin: left; animation: ou-skipbar 1s linear both; }
+@keyframes ou-skipbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* The Debrief card: at the side on a wide screen (700 px and wider, and wider than tall by 5:4), along the foot otherwise. See-through, so the
+   planet still shows behind it; the film keeps the glowing sector in the part it leaves open. */
+.ou-card { position: absolute; display: flex; flex-direction: column; color: var(--bf-ink, #eef6fb);
+  left: 0; right: 0; bottom: 0; max-height: 58%; padding-bottom: env(safe-area-inset-bottom);
+  background: linear-gradient(180deg, rgb(8 20 34 / 0.6), rgb(3 9 18 / 0.78)); border-top: 1.5px solid rgb(var(--acc) / 0.65);
+  backdrop-filter: blur(9px) saturate(1.2); -webkit-backdrop-filter: blur(9px) saturate(1.2);
+  box-shadow: 0 0 40px rgb(0 4 12 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  transform: translateY(104%); visibility: hidden; transition: transform 0.75s cubic-bezier(0.16, 0.9, 0.2, 1), visibility 0s 0.75s; }
+.ou-card.in { transform: none; visibility: visible; transition: transform 0.75s cubic-bezier(0.16, 0.9, 0.2, 1); }
+.ou-card::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--acc)) 30%, #fff 50%, rgb(var(--acc)) 70%, transparent); opacity: 0.9; }
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  .ou-card { left: auto; top: 16px; right: 16px; bottom: 16px; width: min(440px, 42vw); max-height: none; padding-bottom: 0;
+    border: 1.5px solid rgb(var(--acc) / 0.5); border-radius: var(--bf-panel-radius, 4px); transform: translateX(calc(100% + 32px)); }
+  .ou-card::before { left: 12%; right: 12%; }
+}
+.ou-card-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 18px 16px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.4) transparent;
+  /* Where there is more to scroll to, the foot of the list fades out instead of being cut. */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 20px), transparent); }
+.ou-foot { flex: 0 0 auto; padding: 10px 18px 14px; }
+.ou-return { width: 100%; min-height: 50px; font-size: 14px; letter-spacing: 0.14em; }
+
+.ou-label, .ou-row dt { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(var(--acc)); }
+.ou-title { font-size: clamp(22px, 3vmin, 30px); line-height: 1.15; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgb(var(--acc) / 0.7); }
+.ou-note { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--acc2)); }
+
+.ou-score { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 8px 14px; background: rgb(var(--acc) / 0.12); border-left: 3px solid rgb(var(--acc)); }
+.ou-score-n { min-width: 1.3em; font-size: clamp(44px, 7vmin, 64px); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 24px rgb(var(--acc)), 0 0 2px #fff; }
+.ou-high { display: inline-block; margin-top: 4px; padding: 2px 10px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #201400; background: linear-gradient(180deg, #ffe9a8, #f5c451); box-shadow: 0 0 16px rgb(245 196 81 / 0.6); }
+.ou-parts { margin-top: 6px !important; font-size: 14px; }
+.ou-parts li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.ou-parts b { font-variant-numeric: tabular-nums; color: #fff; }
+
+.ou-rows { margin-top: 10px !important; display: grid; gap: 9px; }
+.ou-row dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 1px; }
+.ou-row dd > b { font-size: 18px; font-weight: 800; color: #fff; }
+.ou-row dd > small { font-size: 13px; color: var(--bf-soft-ink, #cfe3ee); display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.ou-energy::before, .ou-mod::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: rgb(var(--e)); box-shadow: 0 0 6px rgb(var(--e) / 0.9); }
+.ou .y { --e: 250 204 21; } .ou .r { --e: 248 113 113; } .ou .b { --e: 96 165 250; }
+.ou-mods { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px 5px; margin-top: 4px !important; }
+.ou-mod { display: inline-flex; align-items: center; gap: 6px; padding: 1px 4px 2px 8px; font-size: 13px; line-height: 1.35; white-space: nowrap; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(var(--e) / 0.55); border-radius: var(--bf-panel-radius, 4px); }
+.ou-mod::before { margin-right: -1px; }
+.ou-mod b { padding: 0 5px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; background: rgb(var(--e) / 0.28); border-radius: 3px; }
+/* A Module run during the game but no longer held at the end. */
+.ou-mod.gone { opacity: 0.62; border-style: dashed; }
+.ou-counts { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 5px; margin-top: 4px !important; }
+.ou-counts li { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 7px 5px; background: rgb(var(--c) / 0.1); border-left: 3px solid rgb(var(--c) / 0.85); border-radius: 2px; }
+.ou-counts b { font-size: 17px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+.ou-counts span { font-size: 11.5px; line-height: 1.2; font-weight: 700; letter-spacing: 0.04em; color: var(--bf-soft-ink, #cfe3ee); }
+.ou-counts li.zero b { color: rgb(255 255 255 / 0.55); }
+.ou-missions { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; margin-top: 4px !important; }
+.ou-missions li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px 5px; background: rgb(var(--c) / 0.13); border: 1px solid rgb(var(--c) / 0.6); border-radius: var(--bf-panel-radius, 4px); }
+.ou-tag { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+.ou-pips { display: flex; gap: 2px; }
+.ou-pips i { display: block; width: 8px; height: 6px; background: rgb(255 255 255 / 0.18); }
+.ou-pips i.on { background: rgb(var(--c)); box-shadow: 0 0 6px rgb(var(--c) / 0.9); }
+
+/* The parts of the card come up one after another once it is in. */
+.ou-card.in .ou-head, .ou-card.in .ou-score, .ou-card.in .ou-parts, .ou-card.in .ou-row, .ou-card.in .ou-foot { animation: ou-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ou-card.in .ou-head { animation-delay: 0.25s; } .ou-card.in .ou-score { animation-delay: 0.4s; } .ou-card.in .ou-parts { animation-delay: 0.5s; }
+.ou-card.in .ou-row:nth-child(1) { animation-delay: 0.6s; } .ou-card.in .ou-row:nth-child(2) { animation-delay: 0.66s; } .ou-card.in .ou-row:nth-child(3) { animation-delay: 0.72s; } .ou-card.in .ou-row:nth-child(4) { animation-delay: 0.78s; }
+.ou-card.in .ou-row:nth-child(5) { animation-delay: 0.84s; } .ou-card.in .ou-row:nth-child(6) { animation-delay: 0.9s; } .ou-card.in .ou-row:nth-child(n + 7) { animation-delay: 0.96s; }
+.ou-card.in .ou-foot { animation-delay: 1.02s; }
+
+@media (max-width: 599px) {
+  .ou-card-body { padding: 12px 14px 16px; }
+  .ou-foot { padding: 8px 14px 12px; }
+  .ou-ticks i { width: 24px; }
+}
+
+/* A preview (System options > Play the outro): says so, over the film. */
+.ou-preview { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); z-index: 161; transform: translateX(-50%); padding: 3px 12px; pointer-events: none;
+  font: 800 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; color: #201400; background: #f5c451;
+  max-width: calc(100vw - 220px); overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 599px) { .ou-preview { font-size: 10px; letter-spacing: 0.08em; padding: 2px 8px; } }
+
+/* Reduced motion and the Instant speed: no movement. */
+html.still .ou, html.still .ou *, html.still .ou *::before, .ou-still, .ou-still * { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01s !important; }
+
+/* The loss outros (designer 2026-11-24, LossOutro.tsx): --acc is a muted crimson for every Company, --acc2 the Company's colour.
+   A darker card, captions without the bright glow, and a dark veil for the skip. */
+.ou-loss { background: #000; }
+.ou-loss .ou-act { text-shadow: 0 0 16px rgb(var(--acc) / 0.55), 0 2px 6px rgb(0 0 0 / 0.9); }
+.ou-loss .ou-kicker { color: rgb(var(--acc2) / 0.8); }
+.ou-loss .ou-sub { color: rgb(236 226 224 / 0.88); }
+.ou-loss .ou-card { background: linear-gradient(180deg, rgb(20 10 12 / 0.66), rgb(6 4 6 / 0.82)); }
+.ou-loss .ou-title { text-shadow: 0 0 14px rgb(var(--acc) / 0.45); }
+.ou-lore { margin: 14px 2px 2px; font-size: 13px; font-style: italic; line-height: 1.4; opacity: 0.75; }
+.ou-loss .ou-note { color: rgb(var(--acc)); }
+.ou-loss .ou-score-n { text-shadow: 0 0 18px rgb(var(--acc) / 0.7), 0 0 2px #fff; }
+.ou-veil-dark { background: #000; }
+@keyframes ou-veil-dark { 0% { opacity: 1; } 100% { opacity: 0; } }
+.ou-veil.ou-veil-dark { animation-name: ou-veil-dark; }
+
+/* Homecoming and Star Chart (designer 2026-11-27): the Company's accent on a dark page. */
+.ou-film { background: #01030a; }
+.ou-film .ou-act { text-shadow: 0 0 16px rgb(var(--acc) / 0.55), 0 2px 6px rgb(0 0 0 / 0.9); }

@@ -1,0 +1,2714 @@
+################################################################################
+# APHELION 5 - TEST SCENARIOS, BATCH 13: ROUND 6 (structured)
+# Written 2026-11-08 by Claude from the designer's requests of 2026-11-08. AGREED by the designer
+# 2026-11-22 (everything up to round 26); it goes into the Project as
+# "claude/Test scenarios batch 13.txt". New scenarios from round 27 on are in batch 14; changes to
+# the ones here are CHANGED notes (round 27: T13_ED_03, T13_R20_06; 2026-11-27 editor round: T13_ED_01, T13_ED_02, T13_ED_03, T13_ED_06). One rules ruling (I8, Core Rules 5.3 rev 141); the
+# rest is screen only (Interaction and animation, build step 3). Checked by
+# tests/unit/modules.test.ts, tests/unit/command.test.ts, tests/unit/events.test.ts and
+# scripts/ui-smoke.mjs. The outro (section THE OUTRO, T13_OUT_01-07) was added 2026-11-16;
+# Terraformer 2.0 and the game's numbers (T13_OUT_08-11, CHANGED notes on T13_OUT_01-07) 2026-11-17;
+# round 3 the same day: CHANGED notes on T13_OUT_03, 07, 08, 10. The statistics page and the
+# Campaign editor (sections STATISTICS AND ACHIEVEMENTS, CAMPAIGN EDITOR, T13_STAT_01-03,
+# T13_ED_01-09) 2026-11-18; checked by tests/unit/editor.test.ts and scripts/ui-pages.mjs.
+# Surface Terraform, the third outro (T13_OUT_12-16, CHANGED note on T13_OUT_07) 2026-11-19.
+# The same day: I17 answered (far beams, T13_OUT_17, CHANGED notes on T13_OUT_13 and T13_OUT_15),
+# and Orbital Claim, the fourth outro (T13_OUT_18-23, CHANGED notes on T13_OUT_07 and T13_OUT_12).
+# The mission celebrations (section THE MISSION CELEBRATIONS, T13_CEL_01-08, CHANGED note on
+# T13_UPG_05) 2026-11-20; checked by tests/unit/celebrate.test.ts and scripts/ui-celebrate.mjs.
+# Later the same day (I21-I23): the win's shine, Alpha Purge, Beta Breach, Mission Complete for Beta
+# (T13_CEL_09-11, CHANGED notes on T13_CEL_01, 04, 06, 07, 08). Round 3 the same day (I24, I25):
+# the energy sweep, Alpha Purge's particle walls, the same for every Company (CHANGED notes on
+# T13_CEL_04, 06, 07, 09, 11). Round 4 the same day: new cracks for Alpha Down and Beta Breach,
+# no Company name on the preview buttons (CHANGED notes on T13_CEL_01, 08, 10). Round 5 the same
+# day: Beta Breach's cracks are molten streams of particles (CHANGED note on T13_CEL_10). Round 6
+# the same day (I26, I27): the two Gamma kills and Mission Complete for Gamma (T13_CEL_12-14,
+# CHANGED notes on T13_CEL_06, 07, 08, 11).
+# Round 20, 2026-11-20 (section BIG SCREENS, ALLIED DROP, TRIAL LOOKS, T13_R20_01-07, CHANGED note
+# on T13_R18_05); checked by tests/unit/looks.test.ts and scripts/ui-looks.mjs. Round 21,
+# 2026-11-21: notches always drawn, new stack and ready-to-tap choices, tile-count words switch,
+# faster drop with fine dust (T13_R21_01-03, CHANGED notes on T13_R20_05, 06, 07). Round 22 the
+# same day: ready-to-tap split into units and sectors, unit names switch, dust from the unit's edges,
+# no message when a Mecha is put back where it was (T13_R22_01-03, CHANGED notes on T13_R21_02, 03).
+# Later the same day: Dimensional Shatter, the third Gamma kill (T13_CEL_15-16, CHANGED notes on
+# T13_CEL_07, 08, 14).
+# 2026-11-21 (later): Surface Terraform's new look, hard and gritty (CHANGED notes on T13_OUT_13,
+# 14, 17; T13_OUT_24, the recon feed).
+# 2026-11-21 (later still): every mission won has a win, Salvage too, one of three picked at random:
+# Mission Complete, Perimeter Sweep, Sector Flip (T13_CEL_17-20, CHANGED notes on T13_CEL_04, 07,
+# 08, 11, 14). I29 answered: Surface Terraform's Act 3 is "Hydrological shift" (CHANGED note on
+# T13_OUT_13).
+# Round 23, 2026-11-21: one banner for every win (CHANGED notes on T13_CEL_17, 18, 19); Campaign 1's
+# Orders (T13_R23_01-02; CHANGED notes on T13_BAY_01 here and in batches 3 and 4); a unit with arrows
+# no longer blocks the game (T13_R23_03); a walking Mecha over the sectors (T13_R23_04); the Reserve
+# with a selected Module (T13_R23_05); the Overload's edge trial look (T13_R23_06). Checked by
+# tests/unit/orders.test.ts and scripts/ui-round23.mjs.
+# Round 24, 2026-11-21: the look Order on any sector (CHANGED note on T13_R23_02); the tiles looked at
+# in a sector in a second hover bubble (T13_R24_01); the next tile's trial looks (T13_R24_02); M_03
+# with several equal ways (T13_R24_03). Checked by tests/unit/orders.test.ts,
+# tests/unit/round24.test.ts and scripts/ui-round24.mjs.
+# Round 25, 2026-11-21: trial look defaults (T13_R25_01, CHANGED note on T13_R24_02), the hover card
+# (T13_R25_02, CHANGED note on T13_R24_01), the Overhaul wrench (T13_R25_03), the Reserve card
+# (T13_R25_04), the Anomaly notice (T13_R25_05), the win then the Upgrade sheet (T13_R25_06), the
+# route screen (T13_R25_07), no Field before the mission intro (T13_R25_08). Checked by
+# scripts/ui-round25.mjs.
+# Round 26, 2026-11-22: the looked-at bubble alone on a Dark sector, with "N tiles total" (T13_R26_01,
+# CHANGED note on T13_R24_01); the Salvage milestones Grid Online and Sector Lock (T13_R26_02-04).
+# Checked by tests/unit/celebrate.test.ts, scripts/ui-round24.mjs and scripts/ui-round26.mjs.
+################################################################################
+
+=== FORMAT SPEC ===
+Same layout as batches 8, 10 and 12. Screen scenarios have no map.
+
+################################################################################
+=== SECTION: MODULES WHOSE X WOULD BE 0 (I8) ===
+
+id: T13_X_01
+title: Counter-Battery, Mirror Lattice and Backlash Beams are greyed out when their X would be 0
+source: designer 2026-11-08 (I8); Core Rules 5.3 (master rev 141)
+map: M1
+given: Counter-Battery Beam, Mirror Lattice Beam and Backlash Beam ready, enough energy.
+       Every sector holds a B_03, nothing else.
+then: Counter-Battery Beam is greyed out (no Sentinel on the Field); the other two can be run.
+when: every unit is a Sentinel instead
+then: Mirror Lattice Beam is greyed out (no Bot on the Field).
+when: the Field holds only one unit (a Wreck does not count)
+then: Backlash Beam is greyed out (fewer than 2 units).
+note: Greyed out = cannot be run; they stay ready, so energy can still be placed on them.
+
+################################################################################
+=== SECTION: BAYS AND ORDERS WITH NO UNIT ON THE FIELD (designer 2026-11-08) ===
+
+id: T13_BAY_01
+title: Bays and Orders that target units are greyed out when no unit fits them
+source: designer 2026-11-08 (play-test, I9); a rule of this program only (Core Rules unchanged)
+map: M1
+given: Company V1, every sector Dark (no unit on the Field). Enough Command tokens.
+when: list legal actions
+then: Use a Bay offers only Bay 3 (it chooses a sector). Bays 1 and 2 are greyed out and cannot
+      be used. "Deal 1 damage to all units" is greyed out; no Order is offered.
+when: Company V2 instead, same Field
+then: only Bay 3 is offered; Bays 1, 2 and 4 are greyed out (Bay 5 is [Overload]; during an
+      Overload it is greyed out too). The [Overload] Orders that target units are greyed out
+      during an Overload; "Take an Anomaly card" never is.
+note: CHANGED 2026-11-21 (designer: Campaign 1's Orders: C1_ORDER_1 is now "Deal 1 damage to one
+      Gyro or one Sleeper", 1 token, not [Overload]; new C1_ORDER_3 "Look at the top 2 tiles of one
+      sector", 1 token, not [Overload]; I30 asks to confirm the cost and [Overload]):
+      with every sector Dark, Issue an Order is offered: C1_ORDER_3 (it chooses a Dark sector,
+      no unit needed). C1_ORDER_1 (one Gyro or one Sleeper) is greyed out.
+note: Flares and Wrecks do not count as units here (effects cannot choose them, 3.2).
+      Greyed out = cannot be used; the pop-up says "No unit to target".
+when: units on the Field, but none that fits: V2 Bay 1 with no Level 3 unit, Bay 4 with no
+      Level 1 unit, Bay 2 with no two adjacent units, Bay 5 with no damaged unit; V1 Bay 2 with
+      no unit next to a Dark (or Cleared) sector; "Destroy one Level 2 Bot" with none; the
+      [Overload] Orders with no Mecha; C1_M7 with no Gamma that has an adjacent unit
+then: each of those is greyed out too (I9 (a)). See the CHANGED notes of 2026-11-08 in batch 3
+      (T3_ACT_03, T3_ACT_04, T3_ORD_02) and batch 4 (T4_ACT_01, T4_END_01, T4_CRP_01).
+
+################################################################################
+=== SECTION: WEAPON AND AURA LOOKS (screen only) ===
+
+id: T13_FX_01
+title: A Bay's shot starts at the Bay
+source: Program Spec "Weapon and aura looks"; build step 3
+then: using V1 Bay 1 on a unit: Bay 1 glows, a thin bright laser runs from Bay 1 to the unit
+      and holds for a moment, then the hit (flash, "−1"). V1 Bay 2: a pale wavy tractor beam
+      grips the unit, then it moves. V1 Bay 3: a ring of light travels to the sector and wraps
+      it, then the look card shows the tiles. An Order uses the same looks from its button.
+note: CHANGED 2026-11-09 (designer): only V1 Bay 1 keeps the laser. Every other Bay that deals
+      damage fires a rail slug (it charges, a slug with a spiral trail, two shock rings); an
+      Order that deals damage fires a missile (a curved flight with smoke, a fireball). Moves and
+      looks keep the tractor beam and the scan.
+note: CHANGED 2026-11-16 (designer): after V1 Bay 3's ring the tiles rise out of the sector and are
+      put back one by one (T13_R18_06); after V2 Bay 3's they rise out and wait to be put back
+      (T13_R18_07). No look card for them.
+
+id: T13_FX_02
+title: A Module's shot starts at the Module, in its colour
+source: Program Spec "Weapon and aura looks"; build step 3
+then: the Module card glows as it runs. Yellow: a quick bolt with a short trail to each target.
+      Red: a wide red beam with a shimmer. Blue: a wave that travels and spreads over the target.
+      A Module that moves units or looks at tiles uses the tractor beam or the scan in its colour.
+      Several targets: one shot per hit, one after the other.
+note: CHANGED 2026-11-09 (designer): an effect that hits "all" units (all units, all Level 3
+      units, all adjacent units...) plays as one fast bombing, see T13_FX_04.
+
+id: T13_FX_03
+title: Energy waiting on a Flare shows on its tile
+source: trial rule "Flare energy waits" (I2); build step 3
+given: trial rule on.
+then: a revealed Flare shows one small round token per energy waiting on it, in its colour.
+      When the energy is placed, each token flies from the Flare to its Module.
+
+id: T13_FX_04
+title: An effect on "all" units is one fast bombing
+source: designer 2026-11-09; Mission 1 Order "Deal 1 damage to all units"
+when: an effect hits two or more units at once (an Order or Bay on all units, a Module, a card
+      such as "Deal 1 damage to all Level 3 units" or "to all adjacent units", Meltdown)
+then: every target is shot at the same moment: Bays, Orders, Modules and Meltdown drop shells
+      from above onto every target; a unit's own effect fires its own shot (T13_FX_05) at all of
+      them at once. Then every hit lands at once (flash and "−1" on each), then every unit
+      destroyed bursts at once. About 1.5 s in all, whatever the number of units.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts area: shells at the same time).
+
+id: T13_FX_05
+title: Damage dealt by a unit's own effect starts at that unit, in a look of its type
+source: designer 2026-11-09
+then: Sentinel: two red plasma balls. Flare: a fiery whip. Sleeper: a thin blue needle, then
+      ripples. Gyro: a spinning green blade disc on a curve. Omega: violet lightning, then an
+      implosion. Mecha (its abilities and upgrades): a muzzle flash and a fast shell. Damage to
+      your Flagship comes the same way to the Flagship panel, which shakes and flashes red (shown
+      before you choose the Bays).
+
+id: T13_FX_06
+title: Heat Wave and Fuse tokens have their own looks
+source: designer 2026-11-09; H5, 6.6
+then: Heat Wave: the "−1 Heat" chip, then a shimmering heat ray from the Heat bar to the Bot,
+      heat haze and rising embers on it, then the hit. A Tick going off: a spark runs round a
+      shrinking spiral on its unit, then it blows. A Mortar: it blows on its unit, then (once the
+      target is chosen) a shell is lobbed high onto the adjacent unit. A Feedback: it blows,
+      then red lightning runs to the Flagship panel, which shakes.
+
+id: T13_FX_07
+title: Fuse tokens and Barriers are pieces on the tile
+source: designer 2026-11-09; 6.4, 6.6
+then: Fuse tokens are red pieces in a row near the top of the unit's tile, each its own shape
+      with a white glyph: Tick a round token with a clock face and clamps, Mortar a six-sided
+      token with a mortar round, Feedback a diamond with a lightning bolt; a small number when
+      there are several of one kind. A Barrier is a pale blue force field round the unit:
+      a shimmering bubble with arcs sliding round it and particles circling inside (still when
+      reduced motion is on). A hit stopped by the Barrier: the field flares and breaks into
+      shards, "Barrier" floats up. The text badges "BAR", "TICK", "MOR", "FB" are gone.
+
+id: T13_FX_08
+title: Each unit type has its own reveal (not Bots); Flares and Omega units the biggest
+source: designer 2026-11-09
+then: after the tile flips: Sentinel: red chevrons lock on from six sides, then its Barrier
+      snaps up. Sleeper: slow blue ripples, motes rising, two eyes open. Gyro: arcs spin up and
+      fling green sparks. Mecha: a scan line runs down the tile, sparks fly. Bot: the flip only.
+      Flare: the dark tile trembles and gathers light first; then a blinding sunburst over the
+      Field, rays, two shock rings, embers, and the whole Field shakes. Omega: it trembles and
+      gathers violet light first; then a vortex sucks light in, violet lightning leaps to every
+      sector around, the Field darkens and quakes, three shock rings.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts reveal-Omega: the flash over the Field).
+
+################################################################################
+=== SECTION: PLAY-TEST ROUND 9 (designer 2026-11-09, screen only unless said) ===
+
+id: T13_R9_01
+title: A destroyed unit never blinks out before its burst
+source: designer 2026-11-09
+then: from the first animation of an answer until its own burst, a unit that is destroyed stays
+      drawn where it was (also during a Heat Wave's chip and ray, a Bay's glow, other shots).
+
+id: T13_R9_02
+title: Heat Wave plays at once; Fuse tokens are bigger
+source: designer 2026-11-09; H5
+then: the "−1 Heat" chip floats up while the heat ray flies (not one after the other); the ray
+      takes about half a second. Fuse tokens are about half as big again as before.
+
+id: T13_R9_03
+title: Rows are chosen with bubbles over the rows; no facing card
+source: designer 2026-11-09; see batch 9 T9_CHO_06 and T9_CHO_07 CHANGED notes
+then: see those notes. Labels slide along their row so two never sit on top of each other.
+note: Checked by scripts/ui-smoke.mjs (row check).
+
+id: T13_R9_04
+title: Damage to the Flagship is placed with bubbles
+source: designer 2026-11-09; Core Rules 5.2
+given: "Your Flagship takes 2 damage" (e.g. S_12's Alert), Bays with Integrity left.
+then: no question card. A big see-through red bubble with a running outline in the middle of the
+      Field: "Your Flagship takes 2 damage", where it comes from, "0 of 2 placed". A red bubble
+      "−1 Bay n" points at each Bay that can take damage (beside it on wide screens, above it on
+      phones). Each press puts 1 damage on that Bay (its count shows on the bubble); a full Bay's
+      bubble greys out; the last press answers. "Start again" takes them back. Pressing the Bay
+      itself does nothing. Repairs (Bays chosen to repair) are unchanged.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts flagship).
+
+id: T13_R9_05
+title: Sleepers, drained Gyros and destroyed Gyros have their own effects
+source: designer 2026-11-09
+then: a Sleeper activating (woken when no Dark sector is left, or its Alert resolved): a blue
+      rune circle spins up round it and a column of light rises. A Gyro drained: it spins up,
+      green energy spirals into it and shoots away, and (discarded) it shrinks and fades; its
+      effect's shots come from where it was. A Gyro destroyed: its rings break and fly apart
+      with green sparks.
+
+id: T13_R9_06
+title: The Field is black; an Overload swirls plasma round it
+source: designer 2026-11-09
+then: the Field's background is black in both themes (empty and Cleared sectors dark). During
+      an Overload the page no longer turns pink: beams of red plasma and violet energy race
+      round the edge of the Field and sparks drift in from it (a still outline with reduced
+      motion). "End the Overload" is a proportioned flame button (wider screens up to 250 px)
+      with embers rising from it; pressed, it flashes, bursts into sparks and a shock ring, then
+      the Overload ends.
+note: CHANGED 2026-11-10 (designer): the beams go round half as fast (one lap about 10 s and
+      15 s), and "End the Overload" is round and see-through, like a small sun with energy
+      tongues glowing out of its rim (T13_R13_07).
+CHANGED 2026-12-26 (designer, play-test): the shot at your Flagship plays when you press a Bay's "−1" bubble, not
+      before the bubbles come (batch 14 T14_PT_06).
+
+################################################################################
+=== SECTION: PLAY-TEST ROUND 10 (designer 2026-11-09, screen only) ===
+
+id: T13_R10_01
+title: Units are chosen on bubbles on the units
+source: designer 2026-11-09; see batch 9 T9_CHO_04 CHANGED note
+given: "P_15: deal 1 damage to which Gyro?", "O_01: Boost which adjacent non-Mecha unit?", or any
+       effect, Module, Bay, Order, Fuse token or Overload step that chooses units (also "Which
+       Alert do you resolve next?" and Splitter Missiles' 3 damage).
+then: no banner and no card. On each unit that can be chosen, a see-through bubble on the lower
+      half of its tile: what happens to it in bold ("1 damage" red, "Boost" / "Repair" blue,
+      "Swap", "Resolve" ...), its source small below (not on phones). The bubbles spring in one
+      after another, have a running outline and breathe slowly like other ready things. Press
+      one: the others shrink away, the pressed one flashes, then the answer is sent. Several
+      units: presses select (green, ✓) and a "Confirm (n of m)" bubble at the foot of the Field
+      sends them; "Skip" or "Choose none" when the choice may be left out. Splitter Missiles:
+      each press puts 1 damage on that unit (count in a red dot), "n of 3 placed", "Start again";
+      the last one answers. A unit with two answers on it opens its usual pop-up.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts pickmany); find-save.ts pickunit for one unit.
+CHANGED 2026-12-27 (designer): new look: an icon and one or two words, no dashed outline, no source on the tile (T14_GUI_06).
+
+id: T13_R10_02
+title: Strength is shown as pips
+source: designer 2026-11-09; Core Rules 3.3
+then: no "Strength N" text. One amber power cell (sci-fi, round 11) per point of Strength
+      (Level + Shields − Damage), up to 4, in a row under the unit's name; Strength 5 or more:
+      one reactor core (a ring of lit segments) with the number in it. Flares and Wrecks have
+      none.
+
+id: T13_R10_03
+title: Shield and Damage tokens are pieces on the unit
+source: designer 2026-11-09; Core Rules 6.1, 6.2, 6.3
+then: no "S2" / "D1" / "BS1" text. Under the Strength pips, on dark round bases: Shield tokens as
+      cyan hexagonal deflectors with a crest of light (sci-fi, round 11), Bio-shields as the
+      same in green with a double helix, Damage tokens as red spiked bursts with a crack. Up to
+      4 tokens in all, one each; more than 4: one big token per kind (deflector with corner
+      brackets, ringed burst) with the number in it.
+      Shields and Damage never show together (3.3).
+
+################################################################################
+=== SECTION: PLAY-TEST ROUND 11 (screen only, designer 2026-11-09) ===
+
+id: T13_R11_01
+title: A unit's Level is a badge in the top corner
+source: designer 2026-11-09; Core Rules 3.3
+then: every unit with a Level (not Flares) shows a small dark hexagon with the Level number in
+      its tile's top corner. No word "Level", no notches. Fuse tokens sit just below it.
+note: CHANGED 2026-11-10 (designer): the badge is bigger (about a fifth of the tile's width
+      across, never under 18 px on a phone) with a gold rim, so it reads on every screen
+      (T13_R14_04).
+CHANGED (designer 2026-12-27): the badge is a small dark plate in a gold edge with rounded corners; see T14_TOK_06.
+      This black hexagon is the choice Original.
+
+id: T13_R11_02
+title: A ready Alert is a token and a pulsing rim
+source: designer 2026-11-09 (Alert variants A + B)
+then: no "ALERT" text. A yellow-black warning triangle with "!" in the tile's bottom corner
+      (under "+N beneath") pops in when the Alert is placed; the tile's rim pulses amber-red.
+      Gone once the Alert is resolved or removed. No other look and nothing to choose at setup.
+note: The tile's upper right corner is kept free for the unit glyph (a future update).
+
+id: T13_R11_05
+title: Overload: energy waves from the edge
+source: designer 2026-11-09
+given: an Overload
+then: besides the plasma ring, faint loops of energy (orange, a few violet), like the magnetic
+      loops on a sun, rise from fixed places on the Field's edge towards the Field and slowly
+      sink back (5-9 s each). They do not move along the edge or wiggle. With reduced motion:
+      none.
+note: CHANGED 2026-11-10 (designer): semi-transparent sun energy tongues instead of the loops
+      (T13_R13_06).
+
+id: T13_R11_06
+title: Removing Flagship damage on bubbles by the Bays
+source: designer 2026-11-09; Core Rules 5.2 (as T13_R9 Flagship damage)
+given: "Remove N damage from your Flagship. Choose Bays." (Anomaly reward 9.3 step 3, Modules,
+       cards that repair the Flagship)
+then: no card. A big see-through green bubble with a running outline in the middle of the Field:
+      "Repair N damage on your Flagship", its source, "Tap the bubbles by your Bays: n of N
+      repaired". A green "+1" bubble points at each damaged Bay; each press removes 1 damage
+      there (count in a dot); the last one answers; "Start again" before that.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts repair).
+
+id: T13_R11_07
+title: Frames per second
+source: designer 2026-11-09
+then: a small counter "NN FPS" in the Field's lower left corner, green at 50 or more, amber from
+      30, red below.
+
+################################################################################
+=== SECTION: DRAGGING MODULES, ORDERS AND FLARE ENERGY (screen only) ===
+
+id: T13_DRAG_01
+title: A Module or an Order is dragged onto its one target
+source: Program Spec "Interaction and animation"; build step 3 (designer 2026-11-08)
+given: Command phase; a Module you can run whose run asks next for one unit or one sector
+       (e.g. Capacitor Lance: "Deal 3 damage to one unit").
+when: drag the Module card onto the Field
+then: its targets light up (red when it deals damage); dropped on one, it runs there at once (no
+      tap, no confirm). Its X, Overclock and extra payment are those set on its pop-ups when it
+      was selected first, else none. Dropped elsewhere: nothing happens, a note says where to
+      drop it. A Module that asks something else first (a unit type, a row, several units) is
+      not dragged; tap it as before. Orders work the same way (as Bays already did).
+note: Checked by scripts/ui-smoke.mjs (find-save.ts moddrag, orderdrag).
+
+id: T13_DRAG_02
+title: Energy on a Flare is dragged onto a Module
+source: Program Spec "Interaction and animation"; build step 3 (designer 2026-11-08)
+given: a Flare's energy waits to be placed (its Reveal, or its Alert with the trial rule), with
+       two or more ready Modules of a colour.
+then: its energy sits on the Flare's tile as round tokens. Drag one onto a lit Module of its
+      colour: it is placed there (the Module shows a ring while the token is over it). Dropped
+      anywhere else, it springs back and a note says to drop it on a lit Module. The pop-ups
+      beside the Modules (and "back to the Supply") still work by tapping.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts flarechip).
+note: CHANGED 2026-11-16 (designer): the energy tokens on a Flare are as big as Damage tokens, with no
+      white rim: a border of energy sparks in the energy's colour runs round each token and a
+      glow breathes behind it (on the tile and on the tokens you drag).
+
+################################################################################
+=== SECTION: THE UPGRADE SHEET (build step 4, designer 2026-11-09) ===
+
+id: T13_UPG_01
+title: One Upgrade point per answer
+source: Core Rules 10.1 step 2, 10.2; Program Spec "The Upgrade sheet"
+given: Mission ending. Trophy pile: 9 F_01 (V1).
+when: choose V1_M04_U2
+then: one slot of V1_M04_U2 is marked (1/5) and 8 points are left; the same question comes back
+      ("mark the next slot of which upgrade?"). "Mark how many slots?" is never asked. Undo takes
+      back that one point. Saves made before this change (that answered "how many slots?") load
+      with the same marks.
+note: Program change only; the rule is the same. Batch 7 T7_UPG_01 / T7_UPG_02 CHANGED notes.
+
+id: T13_UPG_02
+title: The sheet fills the screen
+source: designer 2026-11-09
+given: Mission End with Upgrade points to spend.
+then: the Company sheet covers everything below the top bar (the Field, the Flagship panel and
+      the Modules are hidden; the top bar keeps the Reserve, Undo and Menu). Three groups, each in
+      its own colour: Flagship (cyan) with a placeholder picture of the ship and its numbered
+      Bays (health under each), each Bay's current ability and its upgrades; Mecha (amber), by
+      Mecha, with its Level, how many are in your deck and its current ability; Requisitions
+      (violet). Each upgrade card shows what kind of ability it gives (New Command, Improves
+      Passive, New Bay ability, Overload ...), its text, its id and one hexagonal slot per point.
+      Upgrades that unlock others are joined by a line (lit once unlocked); a choose-one pair
+      says "Choose one" with "or" between them. Locked: "Locked: fill <id> first"; the other of a
+      choose-one pair after a mark: "Not chosen", crossed out. Points sit at the top right as
+      tokens with the count.
+      A screen 720 px wide or less: tabs Flagship / Mecha / Requisitions (each with the number of
+      upgrades that can take a point), cards cut to two lines; a tap opens a card (whole text,
+      what it unlocks) with "Mark a slot (-1 point)".
+
+id: T13_UPG_03
+title: Marking a slot
+source: designer 2026-11-09
+given: the Upgrade sheet with points.
+then: upgrades that can take a point breathe and their next slot pulses; the rest are dimmed.
+      Wide screens: a tap on the card marks its next slot; or drag a point token from the pool
+      onto the card (cards that can take it stay lit while dragging; dropped elsewhere the token
+      flies back). The point flies from the pool (or from where it was dropped) into the slot
+      with a trail, the slot fills with sparks and a ring, the card jolts and its meter grows.
+note: Checked by scripts/ui-smoke.mjs (find-save.ts upgrade).
+
+id: T13_UPG_04
+title: An upgrade fills up
+source: designer 2026-11-09
+when: the last slot of an upgrade is marked
+then: a flash, two shockwaves, turning light rays and a burst of embers from the card, and a
+      banner "UPGRADE ONLINE" with its id and what it gives (Bay N / the Mecha). The card stays
+      gold-edged with "Online: yours for good" and a slow sheen; the line to the upgrades it
+      unlocks lights up. A Flagship upgrade makes its Bay flare on the ship picture; a Mecha
+      upgrade spins the Mecha's badge. A Requisition says "REQUISITION RECEIVED" (with the
+      Module gained, for Take one Module); a Repeatable one shows full for a moment, then empties.
+
+id: T13_UPG_05
+title: Finishing the sheet
+source: Core Rules 10.1 step 2; designer 2026-11-04
+then: Done with points left: a box says they will be lost: "Keep spending" goes back, "Finish
+      and lose N" closes the sheet. Spending the last point (or no upgrade can take another):
+      the sheet stays with "Continue", so the last effects finish, then Mission End goes on.
+      Developer mode only: Menu -> "Developer: win this mission (+12 points)" goes straight to
+      Mission End with 12 Upgrade points, to try the sheet (a tool, not a rule).
+note: CHANGED 2026-11-20 (designer, the mission celebrations): in a mission whose objective has a
+      win celebration (Eliminate Alpha: Mission 1), winning the mission, with the Developer tool
+      too, first plays it (T13_CEL_04, about 5 s, two taps skip it); the sheet opens after it.
+
+################################################################################
+=== SECTION: THE REMAINING EVENT LOOKS AND THE ANIMATION SETTINGS (build step 5) ===
+# Written 2026-11-10. Screen only; no rule changes. The engine reports a few more events for the
+# looks (turned, tokens, uncovered, overload, overhaul); every earlier test still passes.
+
+id: T13_S5_01
+title: A unit turns
+source: Program Spec "How things look when they happen" (Turn); E10, 3.7
+when: an effect turns a unit (for example "turn this unit clockwise by 2")
+then: its arrows sweep round to the new facing, 0.15 s per side, clockwise for a clockwise turn.
+note: Checked by tests/unit/events.test.ts.
+
+id: T13_S5_02
+title: Boost, Shields, Bio-shields and Damage removed
+source: Program Spec (Boost, Hit stopped); Core Rules 6.2, 6.3
+then: a Boost: a rising gold light with chevrons and "+1"; a Shield it gives forms as a cyan hex
+      bubble round the unit (a Bio-shield: green). Damage removed by an effect (not a Boost):
+      green repair sparks rise with "+1" (more at once, e.g. EMP Burst: "+N"). The same change by
+      one effect on several units plays at once.
+note: Checked by tests/unit/events.test.ts.
+
+id: T13_S5_03
+title: Barriers and Fuse tokens placed or removed; an Alert cancelled
+source: Program Spec (Tick, Mortar, Feedback and other tokens); Core Rules 6.4-6.6
+then: a Barrier placed: its force field drops onto the unit; removed by an effect: the field
+      fades up and away (a Barrier stopping a hit still shatters, as before). A Tick, Mortar or
+      Feedback token drops on with a small bounce; Fuse tokens removed fade up and away. An Alert
+      cancelled by an effect: its warning triangle fades up and away.
+note: Checked by tests/unit/events.test.ts.
+
+id: T13_S5_04
+title: A tile is uncovered
+source: Program Spec (Uncover); Core Rules 3.4
+when: the top unit leaves a sector and the tile beneath is face up
+then: a face-down-coloured tile slides away and the uncovered unit is simply there: no flip, no
+      flash, so it reads differently from a Reveal.
+
+id: T13_S5_05
+title: Overload start and end
+source: Program Spec (Overload starts, Overload End); Core Rules 9.1, 9.2
+then: an Overload starts: the Field tints red and a ripple crosses it from the centre (0.8 s);
+      then the Alert tokens pop in one by one; the plasma ring stays round the Field.
+      The Overload ended: the ripple runs back in while the red tint and the plasma ring fade.
+note: Checked by tests/unit/events.test.ts and scripts/ui-smoke.mjs (find-save.ts overloadstart).
+
+id: T13_S5_06
+title: Overhaul
+source: Program Spec (Overhaul); Core Rules 8.8
+then: green-gold repair light sweeps over the Flagship panel and it glows green; the Reserve's
+      energy chips fly in as before.
+
+id: T13_S5_07
+title: Animation settings
+source: Program Spec "Timing"
+then: Menu -> Animation speed: Slow (half speed), Normal, Fast (double), Instant (nothing plays,
+      the board shows the result). Reduced motion: "As the device" (default), On, Off. On: shakes,
+      flashes and flying pieces become a short fade of the tiles; glows and rings are drawn still;
+      the screen's other animations stop. Both are kept in this browser. Slow and Fast change the
+      Field's animations; the energy chips and Upgrade points keep their own speed (Instant and
+      Reduced motion skip them).
+note: Checked by scripts/ui-smoke.mjs.
+
+################################################################################
+=== SECTION: PLAY-TEST ROUND 13 (designer 2026-11-10, screen only) ===
+
+id: T13_R13_01
+title: Overhaul is a Flagship button like the Bays
+source: designer 2026-11-10; Core Rules 8.8
+given: the Command phase, any layout
+then: Overhaul is a square button like a Bay's (a wrench over a gear, "Overhaul" under it),
+      below the Bays; above it one hexagonal cell per Overhaul slot, used ones dimmed. Wide
+      screens: its text to the left ("Overhaul: repair the Flagship, refill your energy, swap a
+      Module, reset up to 2 units." and "1 of 2 slots left"). Phones: it sits after the Bays
+      along the bottom of the Field. Pressed while not Crippled: the "Overhaul now?" question as
+      before (T9 Overhaul confirm).
+
+id: T13_R13_02
+title: A Crippled Flagship must Overhaul: the screen makes it obvious
+source: designer 2026-11-10; Core Rules 5.2, 8.8
+given: every Bay at 0 Integrity, an empty Overhaul slot
+then: a big see-through red bubble in the middle of the Field (the look of "Your Flagship
+      takes 2 damage"): "Your Flagship is Crippled. Every Bay is at 0 Integrity. You must
+      Overhaul before anything else. rules 5.2 and 8.8". A red bubble "Overhaul, N slots left"
+      sits beside the Overhaul button and points at it (above it on phones); the button burns
+      with a red running outline and throbs. Pressing the bubble or the button Overhauls at
+      once (no confirm).
+note: Checked by scripts/ui-smoke.mjs at 1400 and 390 px (find-save.ts crippled).
+CHANGED 2026-12-27 (designer): the red notice is the bar at the foot of the Field, not a bubble in the middle (T14_GUI_01).
+
+id: T13_R13_03
+title: Overhaul's Module is chosen on bubbles beside the Modules
+source: designer 2026-11-10; Core Rules 8.8 step 4
+given: an Overhaul, two or more Modules
+then: no card. The big bubble (blue) in the middle of the Field: "Put one of your Modules on
+      the bottom of the Module deck. Tap a bubble beside one of your Modules. Overhaul · rule
+      8.8". Beside each Module a blue "To the bottom" bubble points at it (inside its right end
+      on phones, the Modules scrolled into view); pressing it answers. The same for every other
+      question that chooses a Module (Tractor Beam "Make ready", Salvage Siphon "Choose" ...).
+note: Checked by scripts/ui-smoke.mjs.
+CHANGED 2026-12-27 (designer): the question is the bar at the foot of the Field; the tags beside the Modules are dark glass (T14_GUI_01).
+
+id: T13_R13_04
+title: No question cards or banners during a mission
+source: designer 2026-11-10
+given: any question while the Field shows that was a card or a slim banner
+then: the big see-through bubble asks it inside the Field (blue; red for warnings). Answers
+      that are not things on the screen are bubbles inside it: Yes / No (e.g. "Reveal a unit?
+      (0 of up to 3 so far)", Overclock, "pay 1 more ... energy"), "Choose one" options and unit
+      types, "Confirm" lists, an amount with − and + and Confirm (X, Strata Shifter), energy
+      colours to gain ("+1 Yellow", "+1 Red", "+1 Blue", with "Start again"), "Back to the
+      Supply". Energy placed on or taken off Modules keeps its pop-ups beside the Modules; energy
+      or damage split on Modules or Bays gets "+1" bubbles beside them. The big bubble sits in
+      the middle when the answer is outside the Field or inside the bubble, at the top of the
+      Field when the answer is on the Field (M_03's "click a unit to Attack it, or a sector to
+      Move there first", a Flare's energy tokens). While you press anywhere else it turns almost
+      transparent. Before a mission (setup, Mission Preparation without a Field, Mission End)
+      the card stays.
+
+id: T13_R13_05
+title: Sectors are chosen on bubbles
+source: designer 2026-11-10 (as T9_CHO_04 CHANGED)
+given: "Reveal which Dark sector?" from an effect, "V1_BAY2: move it where?", "Teleport it to
+       which Dark sector?", "Allied Drop: place M_01 on which Dark sector?"
+then: no banner. A bubble on each sector that can be chosen: "Reveal", "Move", "Teleport",
+      "Look", "Take", "Put here" or "Choose", with its source; pressing it (or the sector)
+      chooses it. Several: select, "Confirm" at the foot of the Field; "Skip" when allowed.
+CHANGED 2026-12-27 (designer): new look, the source is in the line at the foot; "Reveal a unit?" is asked on the sectors at once (T14_GUI_05, 06).
+
+id: T13_R13_06
+title: Overload: a plasma wave round the edge and slower beams
+source: designer 2026-11-10 (T13_R11_05 and T13_R9_06 CHANGED)
+given: an Overload
+then: round the Field's edge a slow plasma wave like stellar wind and coronal mass ejections:
+      soft wisps of golden-yellow and white energy leave the edge, drift into the Field, swell,
+      bend and fade, over a soft glow along the edge that breathes slowly. No flames, no
+      flicker. It fades in when the Overload starts and out when it ends. The four beams round
+      the edge go half as fast as before. With reduced motion: none.
+note: CHANGED 2026-11-10 (designer, third request): the plasma wave and the coronal waves
+      effect swapped places; the coronal waves are now round "End the Overload" (T13_R13_07).
+note: CHANGED 2026-11-16 (designer): the four beams racing round the edge are twice as big (thicker,
+      longer, bigger heads) and half see-through.
+
+id: T13_R13_07
+title: "End the Overload" is a small round sun with the coronal waves effect
+source: designer 2026-11-10; Core Rules 9.2
+given: an Overload with no Alert left
+then: near the Field's lower right corner a round, see-through button "End the Overload",
+      glowing like a small sun. Round it the "coronal waves effect": glowing arcs of solar
+      plasma (coronal loops) stand on its rim with plasma streaming slowly along them; each arc
+      rises, billows and sinks over 9-15 s and dissolves and forms again in place; a glowing
+      band round the rim, and wisps that drift out from it, expand and fade. Colours from deep
+      orange through amber to white-hot where the light overlaps. No flicker. Nothing is cut
+      off by a straight edge: near the Field's edge the glow shrinks and fades before it. Size:
+      about 64 px on a phone (under 600 px wide), 100-150 px on a tablet, 110-172 px on a PC
+      (1280 px wide or more). Pressed: it flashes, bursts into sparks and a shock ring, then
+      the Overload ends. With reduced motion: the glow stands still.
+note: CHANGED 2026-11-10 (designer, third request): the coronal waves instead of the plasma
+      wave (swapped with the Field's edge); the button sits a little further from the corner so
+      the arcs have room.
+note: CHANGED 2026-11-16 (designer): the button never covers a sector: it goes to the free place
+      nearest the Field's lower right corner where the whole round button misses every sector;
+      if there is none at its full size it is made smaller (not under 56 px) until it fits.
+      Worked out again whenever the Field changes size.
+
+id: T13_R13_08
+title: An Alert with no effect fizzles
+source: designer 2026-11-10; Core Rules 6.5
+given: an Alert is resolved and its effect changes nothing on the board (S_02 with no damaged
+       unit next to it, S_03 already at Strength 3, a Power Node with no energy waiting ...)
+then: a fizzle on the unit: a spark at its heart sputters and gutters out, a few weak sparks
+      hop up and fall back blinking, a grey puff of smoke curls away and "no effect" fades in
+      above it and out (1 s). Not for a Mecha's Alert (you Command it) or an Omega. No rule
+      change: the engine reports a display event ("fizzled") when the board did not change.
+note: tests/unit/events.test.ts (find-save.ts fizzle makes a save one tap before one).
+
+################################################################################
+=== SECTION: PLAY-TEST ROUND 14 (designer 2026-11-10, screen only) ===
+
+id: T13_R14_01
+title: Heat chips show below the top bar
+source: designer 2026-11-10; Heat module H1, H5-H7
+given: the Heat module; Heat is paid (Heat Wave, Meltdown avoided) or gained (Overclock, a
+       Power Node, Meltdown)
+then: paid: a "−N Heat (rule)" chip leaves the Heat counter and sinks into the Field as it
+      fades. Gained: a "+N Heat (rule)" chip (amber) rises out of the Field into the Heat
+      counter. Both stay below the top bar and on the screen; neither is hidden by the bar.
+note: No rule change: the engine now also reports Heat gained (a display event).
+
+id: T13_R14_02
+title: A unit's card text shows above "End the Overload"
+source: designer 2026-11-10
+given: an Overload with no Alert left, a phone
+when: hold a unit next to "End the Overload"
+then: the card text bubble shows on top of the button, not under it.
+
+id: T13_R14_03
+title: Smaller unit pop-ups on phones
+source: designer 2026-11-10 (batch 11 pop-up bubbles)
+given: a screen under 600 px wide
+when: tap a unit or Dark sector with actions
+then: its pop-up bubbles are 96 px wide (120 px on tablets and PCs, as before); the text is
+      about as big as on a tablet.
+note: CHANGED 2026-11-10 (designer): the text a little bigger than in round 14.
+
+id: T13_R14_04
+title: Level badges read on every screen
+source: designer 2026-11-10 (T13_R11_01 CHANGED)
+then: the Level badge in each unit's top corner is about a fifth of the tile's width across
+      (never under 18 px), with a bright gold rim and a bigger number. Fuse tokens sit lower,
+      under it.
+
+################################################################################
+=== SECTION: ROUND 15 (designer 2026-11-10, screen only) ===
+
+id: T13_R15_01
+title: Each unit's glyph badge in the tile's upper right corner
+source: designer 2026-11-10 (I10)
+given: any unit face up on the Field
+then: in the tile's upper right corner a small badge: a solid hexagon in the unit type's
+      colour (white for a Bot, red for a Sentinel ...), the empty hexagon frame (Unit.png) over
+      it, and the unit's own glyph (B_03.png for B_03 ...) in the middle, at the size the
+      designer drew it against the frame. G_01-G_04 use G_01's glyph, G_05-G_06 G_05's,
+      G_07-G_09 G_07's. A unit with no glyph yet shows the coloured hexagon and frame only. The
+      unit's name moves a little left to stay clear of it.
+
+id: T13_R15_02
+title: A unit shown small appears as its glyph badge
+source: designer 2026-11-10 (I10)
+given: a question, pop-up or card that names a unit, e.g. setup's Threat columns
+       ("A: S_12, S_12, F_08, G_22"), the look card after Bay 3, the Mission card's Trophy pile
+then: each unit name is replaced by its glyph badge (the name shows on hover and is read out).
+note: Units shown big (on the Field) will get the designer's unit illustrations later.
+
+id: T13_R15_03
+title: Energy glyphs
+source: designer 2026-11-10
+then: every energy token shows the designer's glyph (yellow.png, red.png, blue.png) in place of
+      the letters Y, R, B: the Reserve in the top bar, energy pop-ups by the Modules, the
+      Power Node's Alert pop-ups, the energy waiting on a Flare (on its tile and the tokens you
+      drag), the Upgrade sheet.
+
+id: T13_R15_04
+title: Flagship damage bubbles point at their Bays on phones
+source: designer 2026-11-10 (T13_R9 Flagship damage)
+given: a phone (Bays in a row under the Field); the Flagship takes damage (or is repaired)
+then: every "−1" (or "+1") bubble sits above its own Bay and points down at it; none sits
+      beside a Bay pointing sideways at the wrong one.
+
+################################################################################
+=== SECTION: ROUND 16 (designer 2026-11-10, screen only) ===
+
+id: T13_R16_01
+title: A unit's card text, line by line
+source: designer 2026-11-10 (batch 9 card text bubble)
+given: a face-up unit on the Field
+when: hover over it (mouse) or hold it 0.5 s (touch)
+then: the bubble shows, each on its own line: "Type. Level N. Strength N." in bold (a Flare
+      shows only "Flare."); one line per trigger with the trigger's name in bold and its
+      effect ("Drain: ...", "Destroyed: ...", "Alert: ..." for Sentinels, Flares and
+      Sleepers, "Passive: ..." / "Command: ..." for Mecha, "At Overload: ..." for Omega
+      units); a description when there is one (an Omega unit's role, "A Wreck."); then "N
+      tiles beneath" in bold ("No tiles beneath" when it is alone). No [1] [2] [3] step
+      numbers. Example G_24: "Gyro. Level 1. Strength 1." / "Drain: Boost all other units in
+      a row through this unit." / "Destroyed: Deal 1 damage to all units in a row through
+      this unit."
+
+id: T13_R16_02
+title: Shorter Mecha pop-up labels
+source: designer 2026-11-10 (batch 9 T9_ACT_02 CHANGED)
+when: tap a Mecha
+then: its Attack bubble says "Attack" (no "one hit of N"). M_05's Jump bubble says "Jump" in
+      bold and "Jump over units to Dark space" in small text; the full rule stays on its card.
+
+id: T13_BRF_01
+title: Intro: the approach once, then a fly-by
+source: designer 2026-11-13; CHANGED 2026-11-14 (designer): the terminal boot, glitches and
+        log lines are gone; a space scene instead; skip window 1 second;
+        CHANGED 2026-11-15 (designer): this film is now the intro of the style "intro1"
+        (T13_STY_01); a new player gets the style "intro2" (T13_STY_02) unless they choose
+        this one; the button reads "Replay the full intro of intro1"
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): this film is only in the Animations gallery now
+        ("Ringed planet"); System options' button reads "Replay the Intro" and plays the capital ship
+given: the style "intro1" chosen (System options > Style), its long intro not yet seen in
+       this browser
+then: about 10 seconds: stars in several depths, nebula and dust; the Company ship flies from
+      beside the camera on glowing engine trails towards a ringed planet that turns slowly and
+      has a bright rim of atmosphere; brackets close on the planet with "ORBIT LOCK"; the
+      Aphelion 5 mark and name come up; the view dives in and the Campaign step is there.
+      One tap shows "TAP AGAIN TO SKIP" with a bar that runs out in 1 second; a second tap
+      inside that second skips the intro; after the second has passed a tap only shows the hint
+      again. On later visits a fly-by of about 1.5 seconds. System options (the gear): "Play
+      the intro when the game opens" and "Replay the full intro". With reduced motion one still
+      picture shows briefly. No sound.
+
+id: T13_BRF_02
+title: Command briefing replaces the start screen
+source: designer 2026-11-13; CHANGED 2026-11-14 (designer): three steps (the Threat left the
+        briefing), unit roster, bigger Mecha, brighter look, faster confirmations, no sound;
+        CHANGED again 2026-11-14 (designer): roster without Bots and Energy Gyros, Omega
+        effects written out, compact "All", type filter opens the units, Vessel in two tabs;
+        CHANGED again 2026-11-14 (designer, round 3): roster without F_01, no unit names in
+        the cards or under the Mecha, mission buttons open and close, mission maps and mission
+        unit roster, two-column Campaign step on big screens, "NO HARDWARE";
+        CHANGED again 2026-11-14 (designer, round 4): Campaign cards one per row on big
+        screens; no unit names in the Campaign unit roster;
+        CHANGED 2026-11-15 (designer): the look described in the last two lines (dust, marks,
+        light streaks, hopping sparks) is the style "intro1"; the style "intro2" has its own
+        (T13_STY_03); the layout and every word are the same in both; System options also
+        holds "Style"
+given: no game shown (first visit, or "Leave" from a game)
+then: three steps in order: Campaign, Vessel, Modules. Campaign: Campaign 1 and seven places
+      "Classified". On tablets in landscape and PCs (1024 px and wider) the Campaign cards
+      stand on the left, one per row; on the right the briefing file, then the unit roster.
+      On a phone: the cards in a sliding row, then the briefing file, then the unit roster.
+      The briefing file: the road of missions (2X/2Y and 4X/4Y as forks), each mission button
+      with its map drawn faintly behind it. No mission is open at first and no mission file
+      shows. A tap on a mission opens its file (objective, event, Mission Order, the Field:
+      number of sectors and a small map with the Omega sectors in gold, and the mission's unit
+      roster: the Omega units on the Field from the start, the mission deck with F_01, and the
+      units of Threat A to D, with the number of copies when more than one; no Bots, no Energy
+      Gyros); a tap on the same mission closes it again.
+      The unit roster shows the units of the Campaign as tiles, without the Bots, the Energy
+      Gyros G_01-G_09 (they are in every Campaign) and F_01: the three Omega units
+      (Alpha, Beta, Gamma) in their own gold-rimmed place on top, each with its effects
+      written out beside it (no crown, no "priority targets", no unit name); then a filter button per type
+      (Sentinels, Flares, Sleepers, Gyros). "All" shows small tiles, no names; on a
+      phone only the glyphs. A type filter shows only that type, each unit opened with its
+      effects written out, no names. A tap on a unit opens its card (no unit name: type, Level, tiles in the box,
+      every effect text, and where in the Campaign it comes from); a tap outside, the cross or
+      Esc closes it, the arrows step to the next unit. "Confirm campaign" plays the lock
+      animation (under half a second) and opens Vessel.
+      Vessel: V1 and V2 and three places "Under Construction"; a sheet with upgrade marks asks
+      Veteran or Fresh here (7.1 step 3); two tabs: "Flagship" (the wireframe and its numbers:
+      Integrity, Bays, Overhauls, Upgrades, starting energy, on the left on tablets and PCs;
+      the Company trait and the Bays with their abilities on the right) and "Mecha" (each
+      starting Mecha as a big tile, no name, with its Level, how many you start with, its Command,
+      Expend or Passive ability and how many upgrades its sheet offers; a tap opens its card).
+      Modules: six sockets, the empty ones "NO HARDWARE"; the Heat chip plugs in and out by a tap; none is allowed; "Launch
+      command sequence" starts the game (under a second). Auto-answer, Developer mode, the
+      seed, Import and Paste a save, and Resume game are under System options (the gear).
+      Dust, small marks and light streaks drift behind the panels and lean with the pointer;
+      sparks hop off the chosen Campaign card, a glow drifts down from the chosen Company card.
+note: CHANGED 2026-11-16 (designer): "Confirm campaign" (and "Confirm vessel", Launch) animations
+      take twice as long (the lock under a second; a step leaving and the next coming in twice
+      as slow). In a mission's unit roster the tiles are as big as in "All" (smaller on a
+      phone); the Threats are never combined: Threat A to D each show their units one by one
+      (four tiles), all four Threats in one row when they fit, else four buttons "Threat A" ...
+      "Threat D" that show that Threat's units; on a phone the mission deck is one row. "All"
+      in the Campaign unit roster: one row per unit type (Sentinels, Flares, Sleepers, Gyros)
+      on every screen.
+note: CHANGED 2026-11-16 (designer, round 19): "Confirm campaign", "Confirm vessel" and Launch play
+      the logo gate (T13_R19_01) instead of the lock rings / armour doors; Launch reads the
+      loadout back first, then the gate closes over the briefing and opens on the Threat screen.
+
+id: T13_BRF_03
+title: The Threat screen at Mission Preparation
+source: designer 2026-11-14 (I12 answered: the Threat is chosen at each Mission Preparation,
+        Core Rules 7.2 step 3; replaces the Threat step of the briefing); CHANGED again
+        2026-11-14 (designer): four columns in one row on tablets and PCs, two on a phone;
+        CHANGED again 2026-11-14 (designer, round 3): no unit names, copies instead,
+        "ALREADY IN THIS MISSION'S DECK"; CHANGED again 2026-11-14 (designer, round 4):
+        the columns show every copy one by one, never combined
+given: a game just launched from the briefing (or any later Mission Preparation, step 3)
+then: the Threat screen fills the screen under the top bar: the steps of this preparation
+      (Threat, Module, Allied Drop when the mission has one), the mission and its objective,
+      the four Threat columns A to D (one row of four on tablets and PCs, two rows of two
+      with smaller tiles on a phone), each with all its units as tiles, one by one (two
+      copies = two tiles, never combined), no unit names (a tap on a unit opens its
+      card), and a button "Add this Threat"; a row "ALREADY IN THIS MISSION'S DECK" (tiles
+      with their copies under them, no names).
+      Nothing is chosen at first and "Confirm Threat" is locked.
+when: add A, B and C
+then: each column added answers with a particle effect, stronger each time; the Threat Level
+      box says "3 · Siege, up to +3 points"; Level 1 is light blue, 2 amber, 3 orange,
+      4 crimson; at 3 and 4 the screen shakes and embers rise. "Remove" takes a column back.
+when: press "Confirm Threat"
+then: the mission is prepared with columns A, B, C ("Threat Level Siege: columns A, B, C" in
+      the log) and the Module screen follows (T13_BRF_05).
+note: CHANGED 2026-11-16 (designer): the four Threat columns always stand side by side in one row.
+      Wide screens: each column's units in one row, sized to fit. Phones: each column's units
+      one under another, "+ Add" at its foot.
+note: CHANGED 2026-11-16 (designer, round 19): "Confirm Threat" plays the logo gate (T13_R19_01,
+      "THREAT LOCKED", the Threat Level and columns); the Module screen is behind the doors.
+
+id: T13_BRF_04
+title: Later missions ask the Threat the same way
+source: designer 2026-11-14 (replaces the Threat plan, which is gone)
+given: Mission 1 won, the Upgrade sheet closed
+when: the next Mission Preparation reaches step 3
+then: the same Threat screen shows for that mission, with that mission's units in the four
+      columns and nothing chosen. Undo and the Menu in the top bar still work.
+
+id: T13_BRF_05
+title: Module draw and Ally on their own screens before the Field
+source: designer 2026-11-14 (screen only; Core Rules 7.2 steps 6 and 9, 7.3)
+given: Mission 1 of Campaign 1, the Threat just confirmed
+then: the Module screen, in the same look as the Threat screen: the three Modules drawn, each
+      exactly as a Module card looks in the game's Modules panel (name, energy bar, effect
+      text, coloured rim), with its cost, colour and phase under it; your Modules below.
+      "Keep this Module" is locked until one is tapped; the tapped one gets the fire outline.
+when: tap one and press "Keep this Module"
+then: "keep <name>" in the log; the Ally screen follows (Mission 1's event is an Allied Drop):
+      each other Company with its Mecha as tiles (a tap opens a Mecha's card) and its trait,
+      and the Allied Drops of the Campaign with their Levels (Level 1, 2 and 3). The Field is
+      still hidden.
+when: tap a Company and press "Choose this Ally"
+then: "your Ally: <id>" in the log. If more than one Mecha can come, the Allied Drop screen
+      shows them as big tiles with Level and ability; "Drop this Mecha". Only then the Field
+      shows, and the Mecha is placed on a Dark sector there.
+note: CHANGED 2026-11-16 (designer): the tapped Module's outline glows round the outside of the card;
+      its coloured left edge stays visible. Bigger text on big screens. No unit names on the
+      Ally and Allied Drop screens (under a Company's Mecha, on the Mecha to drop).
+note: CHANGED 2026-11-16 (designer, round 19): each confirm plays the logo gate (T13_R19_01:
+      "MODULE ACQUIRED", "ALLY CONFIRMED", "MECHA DROPPED"); after the last screen the mission
+      intro plays (T13_R19_02), then the Field. Text sizes: T13_R19_03.
+
+################################################################################
+=== SECTION: STYLES OF THE INTRO AND THE MENU (intro1, intro2) ===
+
+id: T13_STY_01
+title: Two styles to switch between; intro1 is the look made first
+source: designer 2026-11-14 / 2026-11-15 (screen only, no rule change)
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): there is no "Style" choice any more; every player
+        has intro2, also one who had chosen intro1. This scenario is replaced by T14_BEG_02
+given: the briefing (no game shown), System options open (the gear)
+then: under "Style - intro and menu look" two choices: "intro1" (Bright command deck: the
+      ringed planet, blue glass, round buttons) and "intro2" (Capital ship: the sunrise
+      horizon, dark glass plates, cut corners). A player who never chose has intro2.
+when: tap "intro1"
+then: the menu changes look at once: exactly as it was before the styles (intro, colours,
+      background, lock rings, sparks; T13_BRF_01, T13_BRF_02). Nothing moves: every card,
+      button and word is in the same place and the same size in both styles.
+when: close and open the page again
+then: the chosen style is still chosen. Each style's long intro plays once, the first time
+      that style is used in this browser; after that its short one. "Replay the full intro of
+      <style>" plays the chosen style's long intro. "Play the intro when the game opens"
+      switches the intros of every style off or on.
+note: The Threat, Module and Ally screens of Mission Preparation follow the chosen style too.
+
+id: T13_STY_02
+title: intro2: the capital ship over the sunrise horizon
+source: designer 2026-11-14 (a massive capital-class Company vessel, not a flat rocket;
+        layered exhaust; three-quarters rear view past the ship to the planet's curved horizon)
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): it is every player's intro, and waits for a tap first (T14_BEG_01)
+given: the style "intro2", its long intro not yet seen in this browser
+then: about 10 seconds. It opens from black close on the stern: an angular armoured ship with
+      plating seams, four drive bells and two drive pods on pylons, radiator fins. The drives
+      light with a flash: each has a white-hot core with bright knots in it, a cyan stream
+      round it, and soft blue-white dust that swells and drifts back past the camera across
+      the screen. The camera pulls back to show the whole ship from behind and above its
+      starboard side: stepped citadel, command tower with a lit bridge, a mast with a turning
+      radar bar, a communications dish, a sensor array, turrets, lit hangar mouths, rows of
+      windows, running lights, small craft passing. The ship rises and sinks slowly and rolls
+      gently. Beyond and below it the planet fills the picture: its huge curved edge with the
+      sunrise on it, lit cloud near the edge, the night side under the ship with a few points
+      of lava, the ground sliding slowly towards the camera; the sun stands just over the edge.
+      Brackets close on a point of the horizon with "ORBIT LOCK"; the Aphelion 5 mark and
+      name come up low on the right (in the middle on a phone); the ship burns away and the
+      picture washes out into the Campaign step.
+      Two taps within 1 second skip it, as in intro1. On later visits about 1.5 seconds: the
+      ship, then the burn away. With reduced motion one still picture. No sound.
+      On a phone held upright the ship is seen more from behind, running up the screen.
+note: CHANGED 2026-12-24 (designer): the film is redrawn in high detail, see T14_ANIM_06. What is
+      described here is the first version, kept in the Animations gallery; it also plays where the
+      computer cannot draw the new one. Length and moments are the same in both.
+
+id: T13_STY_03
+title: intro2: the menu in the same style, the layout unchanged
+source: designer 2026-11-14 ("change the menu selection screen's style, colours, animations,
+        effects to reflect the new intro; keep the layout")
+        CHANGED 2026-12-24 (designer: "Intro2 is the only one"): it is the only look of the menu
+given: the style "intro2", the briefing shown
+then: deep space behind the panels: stars, along the foot of the screen the planet's dark
+      curve with its lit edge and the sunrise low on the right, soft blue-white exhaust dust
+      drifting from right to left, now and then a thin ion trail; all of it leans a little
+      with the pointer and rushes for a moment when the step changes. Panels are dark glass
+      with square corners, two corners marked in ion cyan; white text. The chosen card has a
+      bar of light down its left edge. Buttons have two cut corners; the main button (Confirm,
+      Launch) is white-hot cyan. A step comes in from below with a brief flare; cards slide
+      in from the left. A tap on a button throws slivers of light.
+when: press "Confirm campaign"
+then: two armour doors slide in from the sides and meet across the middle of the screen, a
+      seam of light runs down the join, "CAMPAIGN LOCKED" stands on them; under half a
+      second, then the Vessel step. "Launch command sequence": a square box, the bar fills
+      like a stream of plasma.
+note: Same steps, cards, texts and sizes as T13_BRF_02; only the look differs.
+note: CHANGED 2026-11-16 (designer): the armour doors and the step change take twice as long (the
+      doors under a second).
+note: CHANGED 2026-11-16 (designer, round 19): no armour doors; every style plays the logo gate on a
+      confirm (T13_R19_01), in its own colours (intro2: dark steel doors, cut-corner word box).
+
+################################################################################
+=== SECTION: ROUND 18 (designer 2026-11-16) ===
+
+id: T13_R18_01
+title: Pressing a "1 damage" bubble no longer breaks the screen (bug fix)
+source: designer 2026-11-16 (P_15 crashed the game)
+given: an Overload; P_15's Alert is resolved: "deal 1 damage to which Bot?"
+when: press the "1 damage" bubble on a Bot
+then: the hit plays and the next question comes ("... to which Sleeper?" and so on, one per
+      unit type on the Field), each on its own bubbles. The screen never goes blank. Should a
+      screen error ever happen again, a card says so, shows the error text, and "Carry on"
+      goes on from the same question (the game is kept).
+note: Checked by scripts/ui-smoke.mjs (find-save.ts pickdamage).
+
+id: T13_R18_02
+title: Mission names
+source: designer 2026-11-16
+then: the top bar and the Menu say "Mission 1" (phones under 600 px wide: "M1"); "Mission 2X"
+      / "M2X" for an alternative route. Never "C1_M1".
+
+id: T13_R18_03
+title: Anomaly glyphs in the rulebook colours, Sleepers are "Z"
+source: designer 2026-11-16
+then: in the Anomaly bubbles and cards each unit type is a small hexagon in its colour as on
+      the Field (Bots white, Sleepers blue, Sentinels red, Flares yellow, Gyros green, Mecha
+      orange, Omega violet), the Unit frame (the empty hexagon of the unit glyphs) on it, then
+      the letter: B, S, F, Z (Sleeper; "P" was its old name), G, M. A Cleared sector is a hexagon
+      in the Field's Cleared sector colour with no frame and no letter.
+
+id: T13_R18_04
+title: Overload: no "last Alert" line
+source: designer 2026-11-16
+given: an Overload with one Alert left
+when: tap that unit
+then: its pop-up shows its actions only (T9_ACT_07 CHANGED).
+
+id: T13_R18_05
+title: Upgrade points in the Mission card
+source: designer 2026-11-16
+then: the Flagship panel no longer shows the Upgrade points bubble (the Ally line stays). Press
+      the Mission bar: under the objective, "Upgrade points" with the bubble and "N points,
+      spent at Mission End (10.2)".
+CHANGED (designer 2026-11-20): the Ally line is gone from the Flagship panel too (T13_R20_04).
+
+id: T13_R18_06
+title: V1 Bay 3: the tiles leave the sector and are put back one by one
+source: designer 2026-11-16 (screen only; the rule is unchanged: V1_BAY3)
+given: the V1 Flagship; Bay 3 used on a sector with 4 or more tiles
+then: after the scan ring, the Field dims except that sector. Its top 3 tiles rise out of it
+      and stand in a row as units (tile, glyph, Level, arrows; "was on top", "2nd", "3rd"
+      under them). The sector shows what is left: its fourth tile where it was (face down:
+      "? N tiles"), or a Cleared sector if nothing is left. Mouse over a unit, or hold it
+      0.5 s on a touch screen: its card text (type, Level, Strength, effects). No list of
+      orders to choose from.
+when: tap one unit
+then: it flies onto the sector and lies on top there.
+when: tap another
+then: it flies onto the sector on top of the first; the last one flies there by itself, lies
+      on top and the sector is revealed (8.5): "put them back" is answered with that order (the
+      last one put back is the top).
+note: With fewer than 2 tiles there is nothing to order (as before). Checked by
+      scripts/ui-smoke.mjs (find-save.ts bay3-V1).
+
+id: T13_R18_07
+title: Every effect like it is shown the same way
+source: designer 2026-11-16 ("this behaviour should be applied to all similar abilities and effects")
+then: V2 Bay 3 (look at the top 3 tiles of a Dark sector), V2_P3 / V2_P3A (look at the top 4 /
+      5): the tiles rise out of the sector in the same way, with their order ("on top", "2nd"
+      ...) and their card text on hover or hold; "Put them back" (or your next action) sends
+      them back as they were, the top one last. Gravity Well (Module 71): the tiles taken stand
+      in the same row; tap them one by one, each flies face down onto the chosen sector (from
+      the bottom up); the last one goes by itself. Looks at single tiles or at several
+      sectors (Seismic Sonar, Gravity Well's first look ...) keep the look card.
+
+id: T13_R18_08
+title: Mission roster and Threat screen (see T13_BRF_02, T13_BRF_03, T13_BRF_05 CHANGED)
+source: designer 2026-11-16
+given: Campaign step, Mission 1 open
+then: PC: "Threat A" to "Threat D" side by side in one row, four tiles each (S_12, S_12, F_08,
+      G_22 for A: S_12 twice). Phone: four buttons "Threat A" ... "Threat D"; a press shows
+      that Threat's four tiles. Mission deck in one row on a phone.
+when: launch; the Threat screen
+then: PC and tablet: four columns in a row, each with its four tiles in one row; phone: four
+      narrow columns in a row, the tiles one under another, "+ Add" at the foot of each.
+
+id: T13_R18_09
+title: Power Node with the Heat module gives 2 Heat (RULES CHANGE)
+source: designer 2026-11-16; Expansion1 H4 (the Project copy needs: "or gain 2 Heat tokens instead")
+given: Heat module; a Power Node's Alert (or its Reveal in games saved before 2026-11-08)
+then: the choice is its energy or "Gain 2 Heat" (two Heat chips). Games saved before this
+      change keep 3 Heat, so they replay as they were played.
+note: Batch 7 T7_HEAT_02 and batch 12 T12_TRY_01 CHANGED.
+
+id: T13_R18_10
+title: M_02's arrows point straight left and straight right (RULES CHANGE)
+source: designer 2026-11-16; unit_list_structured.txt M_02 "arrows: 1,4" (was 1,3; the Project copy
+        needs it)
+map: M1
+given: Command phase. (0,0): M_02 > fd.
+when: Command M_02: Expend
+then: 1 damage to every unit on its lines of fire: straight left ((0,-1), (0,-2) ...) and
+      straight right ((0,1), (0,2) ...). M_02 is destroyed. Its tile shows the two arrows on
+      its flat left and right sides.
+note: Batch 1 T_GEO_05 and batch 5 T5_MCH_01 CHANGED.
+
+################################################################################
+=== SECTION: ROUND 19 (designer 2026-11-16, screen only, no rule change) ===
+
+id: T13_R19_01
+title: The logo gate between setup screens
+source: designer 2026-11-16 ("return the old transition with the game's logo ... add more effects
+        to look dramatic")
+given: the briefing, Campaign step
+when: press "Confirm campaign"
+then: about 2 seconds. Two blast doors (hexagon plating, a striped band and a lit lip on each)
+      slam shut from the top and the bottom; the screen shakes, a seam of light runs along the
+      join, a flash, a shock wave, light rays and sparks burst from the middle. On the join the
+      game's mark builds itself: two dashed rings fly in from big and small and lock, the
+      hexagon draws itself round the "5", its two orbits spin with the gold aphelion point
+      running round, brackets snap shut; "CAMPAIGN LOCKED" with the Campaign's name under it.
+      Behind the closed doors the Vessel step is put in place; then the mark flies at you and
+      fades, a second flash and a white ring go out, and the doors open on the Vessel step.
+      Taps wait until the doors are open.
+then: the same gate on "Confirm vessel" ("VESSEL LOCKED"), on Launch ("LAUNCH", after the loadout
+      is read back), on "Confirm Threat" ("THREAT LOCKED"), "Keep this Module" ("MODULE
+      ACQUIRED"), "Choose this Ally" ("ALLY CONFIRMED") and "Drop this Mecha" ("MECHA DROPPED").
+      Back and the step tabs keep the plain slide. Both styles use it in their own colours.
+      Slow / Fast in the Menu's settings change its length; Instant or reduced motion: no gate.
+note: CHANGED 2026-12-25 (designer: "Upgrade mission intro and logo gate"): where fast graphics are there the gate is the
+      3D one of T14_GATE_01, 2.0 seconds; what is written here is its first version.
+
+id: T13_R19_02
+title: A short mission intro before the Field
+source: designer 2026-11-16 ("before each mission starts and the gameplay Field appears, show a
+        short intro")
+given: the last Mission Preparation screen (Module, Ally or Allied Drop) confirmed
+then: once the gate opens, about 5 seconds over the whole screen: stars rush out from the
+      middle; "Campaign 1 · Sector A5-01" types in; "MISSION 1" slams down with a shock wave and
+      a shake; the Company's name; the mission's Field draws itself sector by sector (Omega
+      sectors gold); the objective, the Threat (Level name and columns) and the event rise in
+      one by one; "Deploying to the Field" and a bar fills; then a ring of light opens from the
+      middle and the Field shows through it. "Tap to skip" at the foot: a tap goes straight to the
+      ring. Every later mission the same, with its own name, Field and Threat. Loading a saved
+      game in the middle of a mission shows no intro. Instant or reduced motion: none.
+note: CHANGED 2026-12-25 (designer, as T13_R19_01): where fast graphics are there the intro is the 3D one with your Flagship,
+      T14_DEPLOY_01; what is written here is its first version.
+
+id: T13_R19_03
+title: Module draw: text sizes
+source: designer 2026-11-16
+given: the Module draw screen of a Mission Preparation
+then: Phone: the three Modules to choose from in big type (name, effect text, the cost line);
+      your Modules below in middle type; no other sizes mixed in. Tablet: as before.
+      PC (1280 px and wider): your Modules as big as the three drawn, three to a row.
+
+################################################################################
+=== SECTION: THE OUTRO (designer 2026-11-16, screen only, no rule change) ===
+
+id: T13_OUT_01
+title: The outro plays when the last mission is won
+source: designer 2026-11-16 ("we start creating the game's outro, what the player sees when the
+        game ends ... after the last mission is won"); Core Rules 10.3 (unchanged)
+given: Mission 7 of Campaign 1 won; its Mission End is done and the Upgrade sheet closed, so the
+       game is over and scored (10.3)
+then: the outro of the player's Company covers the whole page (no "Game over" card, no top bar):
+      a film of about 11.5 seconds, then the Campaign Debrief card (T13_OUT_04). The score was
+      already worked out and the high score written by the game before the film starts; the
+      film changes nothing.
+when: instead the game is lost or conceded
+then: no outro: the plain "Game over" card with the score, as before (batch 8 T8_END_01).
+note: Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs (find-save.ts won: a
+      Developer-mode game with every mission won by the Developer shortcut).
+note: CHANGED 2026-11-17 (designer): the film is now Terraformer 2.0, about 15 seconds
+      (T13_OUT_08). 1.0 is kept only in System options (T13_OUT_11).
+note: CHANGED 2026-11-24 (designer): a lost or conceded game no longer keeps the plain card: it
+      plays a loss outro (batch 14 T14_LOSS_01).
+
+id: T13_OUT_02
+title: The Terraformer outro, act by act
+source: designer 2026-11-16 ("the corporation permanently claiming and reshaping the hostile alien
+        planet ... 4 chronological acts")
+given: the Terraformer outro, Normal speed, a Campaign of 7 missions won
+then: Act 1, 0 - 2.5 s, "ORBITAL DEPLOYMENT": from under the belly of the Company's ship (its
+      own outline: Ko and Van's broad hull with wings and one long bay; Kew'n X2's twin hulls
+      with a bay in each), high over the dark curve of the planet with its glowing rifts. The
+      bay doors slide apart; lamps come on in the hold one after another; light falls out.
+      7 pylons hang there (one for every mission won); from about 1.35 s they let go one by one,
+      light their engines and dive towards the planet.
+then: Act 2, 2.5 - 5.5 s, "ATMOSPHERIC ENTRY": the camera follows them down. Each pylon's nose
+      burns white inside a bow of plasma edged in the Company's colour; sparks are torn off
+      behind; long trails of fire and vapour curve away over the night side.
+then: Act 3, 5.5 - 8.5 s, "PLANETARY IMPACT": the pylons hit one after another, about every
+      0.36 s from 5.6 s, jumping from side to side of the sector, the middle one last. Each hit:
+      a flash, a shake of the picture, rock thrown up, a beam of light into the sky, and a
+      shock wave ring running out over the curve of the planet. Behind each wave the ground
+      changes for good: the rifts and their embers go out; a six-sided energy grid, rings and
+      spokes round each pylon, lit conduits between the pylons with pulses running along
+      them, domes and thousands of small lights come on, in the Company's colours. Each pylon
+      carries the tag of its mission ("M1" ... "M7", "M2X" for a route).
+then: Act 4, from 8.5 s, "ORBITAL DAWN": the camera rises and pulls back into a slow drift; the
+      sun comes over the edge of the planet beyond the glowing sector; at 9.3 s the Campaign
+      Debrief slides in. The film is over at 11.5 s; the picture keeps drifting slowly under
+      the card for as long as it is shown.
+note: The captions (top left: the vessel's name, the act, one line, four ticks) are flavour, not
+      rules. Fewer or more missions won: that many pylons (1 to 12).
+note: CHANGED 2026-11-17 (designer): this is Terraformer 1.0, kept as it was to compare; it no
+      longer plays after a won game (T13_OUT_11). The film that plays is 2.0 (T13_OUT_08).
+
+id: T13_OUT_03
+title: Skip
+source: designer 2026-11-16 ("with a [SKIP] button")
+given: the film is playing
+then: a "[ SKIP ]" button at the top right (44 px high at least).
+when: press it (or Escape)
+then: a short white veil, then the end of the film at once: every pylon down, the sector lit,
+      the sun up, and the Debrief card slides in. The button is gone. Nothing is lost: the
+      score and the card are the same.
+note: CHANGED 2026-11-17: in Terraformer 2.0 the end of the film is every pylon anchored with
+      its beam, the storm cleared over the sector (ocean and green land), the sun up.
+note: CHANGED 2026-11-17 round 3 (designer: "Tap twice to skip", same as in the intro): no Skip
+      button. "TAP TWICE TO SKIP" at the foot of the film (both versions). One tap anywhere (or
+      Escape, Enter, Space) shows "TAP AGAIN TO SKIP" over a bar that runs out in 1 second; a
+      second tap inside that second skips (the veil, then the end of the film as above); after
+      the second has passed, a tap only shows the hint again.
+
+id: T13_OUT_04
+title: The Campaign Debrief card
+source: designer 2026-11-16 ("a translucent, sleek Corporate Debrief Overlay slides in cleanly on
+        the side without obscuring the glowing planet, displaying passed-in stats (Campaign Name,
+        Vessel, Modules, Threat Levels Conquered, Total Turns) and a RETURN TO COMMAND DECK
+        button"); Core Rules 10.3 for the score
+given: the film has reached 9.3 s (or was skipped)
+then: a see-through card slides in: at the right side on a wide screen (700 px and wider and
+      at least 5:4; at most 440 px or 42% of the width), along the foot on an upright phone or
+      tablet (at most 58% of the height).
+      The film slides its picture so the glowing sector and the sun stay in the open part.
+      On it, top to bottom: "CAMPAIGN DEBRIEF"; the Campaign's name; its sector line and
+      "CAMPAIGN COMPLETE"; the FINAL SCORE, big, counting up to the game's own score, with
+      "NEW HIGH SCORE" ("NEW VETERAN * HIGH SCORE") when one was written; the lines that add up
+      to it ("N Threat columns in 7 missions +N", "The whole campaign completed +5", "Heat
+      module -2" when used); VESSEL: the Company's name, "Fresh campaign" or "Veteran
+      campaign"; THREAT LEVELS CONQUERED: the number of Threat columns in all, and one cell per
+      mission won with its tag and 1 to 4 pips in that Level's colour; MODULES: how many, how
+      many of each colour, and each one's name; TOTAL TURNS (see note); and the button
+      "RETURN TO COMMAND DECK".
+then: every number is the finished game's: the score and its lines are the ones the game worked
+      out (10.3), the missions and Threat columns the ones played, the Modules the ones held.
+note: TOTAL TURNS: the Core Rules have no turns. Until the designer says what it counts (open
+      question I13) it shows the number of Overloads of the whole Campaign.
+note: The card's shape follows the chosen menu style (intro1: round corners and a round button;
+      intro2: cut corners); its accent colour is the Company's.
+note: CHANGED 2026-11-17 (designer, I13 answered): "TOTAL TURNS" is renamed "OVERLOADS" (the
+      Overloads of the whole Campaign). The card has more rows, see T13_OUT_10. The film's
+      Debrief comes at 13.2 s in Terraformer 2.0 (9.3 s in 1.0). Both versions show the same
+      card.
+
+id: T13_OUT_05
+title: Return to Command Deck
+source: designer 2026-11-16
+given: the Debrief card
+when: press "RETURN TO COMMAND DECK"
+then: the logo gate closes over the outro ("COMMAND DECK", the Campaign's name; T13_R19_01), the
+      command briefing is put in place behind the doors, the doors open on its Campaign step.
+      The finished game is gone (no "Resume game"); the Campaign card shows the new high score
+      when one was written.
+
+id: T13_OUT_06
+title: One outro per Company, in the Company's colours
+source: designer 2026-11-16 ("We will have several Outro ... one Outro for each upcoming Company.
+        I will later decide which company will have which outro")
+given: the list of outros (src/web/outro/index.ts): "terraformer" so far
+then: every Company gets the Terraformer outro until the designer deals them out
+      (OUTRO_OF_COMPANY: Company -> outro, empty for now). Each Company's film uses its own
+      colours (placeholders the designer can change, themes.ts: Ko and Van ion cyan and amber;
+      Kew'n X2 violet and mint; a Company with none: gold) and its own ship outline.
+note: Every outro takes the same four things (the Company's colours, its vessel, the Debrief's
+      numbers, what to do when the player is done), so they can be swapped freely.
+note: CHANGED 2026-11-17 (designer): the list is "terraformer2" (Terraformer 2.0) and
+      "terraformer" (1.0). Every Company gets 2.0 until the designer deals them out; 1.0 is only
+      in System options to compare. Same colours and ship outlines in both.
+
+id: T13_OUT_07
+title: Speed, reduced motion, and a preview
+source: designer 2026-11-16 (the same settings as the intro, the gate and the mission intro)
+given: Menu > settings: speed Slow / Fast
+then: the film takes twice as long / half as long.
+given: reduced motion on (or speed Instant)
+then: no film and no "Tap twice to skip": one still picture of the film's end (the lit sector under the
+      risen sun) and the Debrief card at once.
+given: the briefing, System options (the gear)
+when: press "Play the outro (<the Company chosen on the Vessel step>)"
+then: that Company's outro plays with sample numbers, marked "PREVIEW - SAMPLE NUMBERS" at the
+      top; Return to Command Deck comes back to the briefing. No game is started or changed.
+note: Silent, like the intro: playBayDoorsOpen, playReentryStreak, playTerraformShockwave (once per
+      hit) and playVictoryResolve in soundHooks.ts are empty and already called at their moments.
+      On a machine that cannot keep up, the film is drawn with fewer points (softer), not slower.
+note: CHANGED 2026-11-17 (designer): System options lists both versions: "Play Terraformer 2.0
+      (<Company>)" and "Play Terraformer 1.0 (<Company>)"; the badge names the version
+      ("PREVIEW - TERRAFORMER 2.0 - SAMPLE NUMBERS"). The still picture of reduced motion is
+      2.0's end. 2.0 also calls playRetroThrust (once per pylon, as its thrusters light).
+note: CHANGED 2026-11-19 (designer): System options lists three: "Play Terraformer 2.0
+      (<Company>)", "Play Surface Terraform (<Company>)" and "Play Terraformer 1.0 (<Company>)"
+      (T13_OUT_12). A won game still plays 2.0.
+note: CHANGED 2026-11-19 (designer, later the same day): System options lists four: "Play
+      Terraformer 2.0 (<Company>)", "Play Surface Terraform (<Company>)", "Play Orbital Claim
+      (<Company>)" and "Play Terraformer 1.0 (<Company>)" (T13_OUT_18). A won game still plays 2.0.
+note: CHANGED 2026-11-27 (designer): System options lists six victory outros: Terraformer 2.0,
+      Surface Terraform, Orbital Claim, Homecoming, Star Chart and Terraformer 1.0 (batch 14
+      T14_WIN_01-03), then the two loss outros. A won game still plays 2.0.
+
+id: T13_OUT_08
+title: Terraformer 2.0, act by act
+source: designer 2026-11-17 ("visually it currently reads too much like an orbital missile
+        bombardment rather than industrial terraforming ... refine the pacing, silhouette geometry,
+        and impact physics"; "Copy TerraformerVictoryOutro.tsx ... All modifications do to a new
+        copy; name it TerraformerVictoryOutro2.0.tsx")
+given: Terraformer 2.0, Normal speed, a Campaign of 7 missions won
+then: Act 1, 0 - 4.2 s, "ORBITAL DEPLOYMENT": under the belly of the Company's ship the bay doors
+      slide apart over a lit hold where the 7 pylons lie across the bay. From 1.75 s, one after
+      another, each is lowered out of the bay on its cradle (0.7 s), let go, and drifts free for
+      1.2 s, spreading out in a fan under the ship while it slowly turns upright (spike down,
+      mast up) and turns about its own axis. Then its braking thrusters light: four blue-white
+      plumes from the thrusters at its top, firing down and a little outwards past the wings.
+      All seven are lit by 4.1 s.
+then: Act 2, 4.2 - 9.0 s, "CONTROLLED DESCENT": the camera follows them down, slow and heavy:
+      gently away at first, faster through the high air, braking hard into a hover over the
+      sector at 8.4 s, just above the deck of toxic storm clouds (rust red and ash grey, red
+      glows and lightning inside it). In the upper air (about 6.3 s) their wings open a little;
+      no fire, only a pale glow at the spike's tip. Their beacons blink.
+then: Act 3, 9.0 - 12.2 s, "ANCHOR LOCK": one after another, about every 0.42 s from 9.15 s,
+      each sinks on its thrusters through the deck (their wash thins the cloud round it in a pale
+      cyan swirl) and anchors gently, spike into the ground; its thrusters fade, its wings open
+      wide. 0.35 s later it fires a blue-green beam straight up through the clouds; where the
+      beam pierces the deck, soft emerald and cyan rings and swirling fronts spread out, the
+      storm clears behind them, and beneath it the dark ash ground turns to deep blue ocean and
+      green and teal land, with thin white clouds curling over it. No grid, no explosions.
+      Each pylon carries the tag of its mission ("M1" ... "M7", "M2X" for a route).
+then: Act 4, from 12.2 s, "ORBITAL DAWN": the camera rises and pulls back; the sun comes over the
+      edge of the planet beyond the cleared sector; at 13.2 s the Campaign Debrief slides in. The
+      film is over at 15 s; the picture keeps drifting slowly under the card.
+note: Deployment and descent (first pylon out of the bay to first anchor) take about 7.4 s,
+      3.15 s longer than 1.0 (designer: 2.5 to 4 s longer). Fewer or more missions won: that many
+      pylons (1 to 12). Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+note: CHANGED 2026-11-17 round 3 (designer: "once they start to brake, push them down"): the
+      plumes fire down (they pointed up before).
+note: CHANGED 2026-12-24 (designer: better visuals, longer victory outros): redrawn in high detail with two more
+      scenes, Debrief at 18.8 s; see batch 14 T14_ANIM_15. The film described here is kept as "Terraformer 2.0, first version".
+
+id: T13_OUT_09
+title: Terraformer 2.0: the pylon
+source: designer 2026-11-17 ("articulated, multi-layered vertical atmospheric processors / drill
+        rigs")
+then: each pylon is a solid, lit from one side: from the bottom up, a heavy conical anchor spike,
+      an anchor collar, the cylindrical reactor core with a glowing reactor ring in the Company's
+      colour, four solar / radiator wings hinged under the head (folded along the core, a little
+      open in the air, wide open once anchored), the head with four braking thrusters, and a
+      mast with the beam emitter. Light and shade run across the cylinder; a metal rim of light
+      along the edge away from the light; blinking status beacons on the hull.
+
+id: T13_OUT_10
+title: The Debrief shows the game's numbers
+source: designer 2026-11-17 ("rename it [Total Turns]. And also display this data: a. Expansion
+        used (if any) b. How many times each Module ran during the game. c. How many Units were
+        destroyed: Omega units, Bots, Sentinels, Gyro, Sleepers d. How many Flares, Sleepers were
+        triggered. And how many Gyros were drained.")
+given: a won Campaign
+then: the Debrief rows, top to bottom: VESSEL; EXPANSION ("Heat module", or "None");
+      THREAT LEVELS CONQUERED; OVERLOADS (the Overloads of the whole Campaign); UNITS DESTROYED
+      (the total, then Omega, Bots, Sentinels, Gyros, Sleepers, each with its number, in the
+      unit type's colour); TRIGGERED AND DRAINED (Omega triggered, Sentinels triggered, Flares
+      triggered, Sleepers triggered, Gyros drained); MODULES (how many held, how many of each colour, the runs in all, then each
+      Module with "xN", the times it ran; Modules run during the game but no longer held come
+      last, dashed and paler).
+then: a unit destroyed counts once, when it is destroyed (a Wreck when it is made); a Flare or
+      Sleeper "triggered" is its Alert resolved (its effect carried out; Wrecks not counted); a
+      Gyro drained in the Command phase or by an Alert counts; a Module run counts each time it
+      is run (paid or free).
+note: CHANGED 2026-11-17 round 3 (designer): Omega and Sentinels triggered added (their Alert
+      resolved, as for Flares and Sleepers; Wrecks not counted).
+note: The game counts these as it is played and keeps them with the game (a save replays them,
+      older saves too), for a statistics and achievements page later (docs/next-sessions.md
+      item 10). Checked by tests/unit/outro.test.ts.
+
+id: T13_OUT_11
+title: Terraformer 1.0 stays in the menu
+source: designer 2026-11-17 ("leave this version in the menu for me to see")
+given: the briefing, System options
+then: "Play Terraformer 1.0 (<Company>)" plays the 1.0 film exactly as before (T13_OUT_02), with
+      the same Debrief card as 2.0 (T13_OUT_10). It never plays after a real game.
+
+id: T13_OUT_12
+title: Surface Terraform: a third outro, in System options
+source: designer 2026-11-19 ("a third victory outro, next to Terraformer 1.0 and 2.0 ... a direct
+        continuation after our capital ship drops 7 orbital terraformer pylons onto the alien
+        planet"; "Keep 2.0 as the default after a won game until I say otherwise")
+given: the briefing, System options (the gear)
+then: three outro buttons: "Play Terraformer 2.0 (<Company>)", "Play Surface Terraform
+      (<Company>)", "Play Terraformer 1.0 (<Company>)". Surface Terraform plays with sample
+      numbers, marked "PREVIEW - SURFACE TERRAFORM - SAMPLE NUMBERS"; Return to Command Deck plays
+      the gate and comes back to the briefing. No game is started or changed.
+given: a won Campaign (T13_OUT_01)
+then: Terraformer 2.0 plays, as before. Surface Terraform never plays after a real game until the
+      designer says so (or gives it to a Company).
+note: Screen only, no rule. Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+note: CHANGED 2026-11-19 (designer): a fourth button, "Play Orbital Claim (<Company>)", between
+      Surface Terraform and 1.0 (T13_OUT_18).
+
+id: T13_OUT_13
+title: Surface Terraform, act by act
+source: designer 2026-11-19 (the four acts, 11-13 seconds)
+given: Surface Terraform, Normal speed
+then: the camera stands on the planet's surface at the near end of a rugged valley, looking across
+      it to the horizon. The picture is in layers (sky, distant mountains, the valley floor, the
+      jagged ridges at its sides, rocks in front); the camera drifts slowly sideways, so the near
+      layers move more than the far ones.
+then: Act 1, 0 - 3.0 s, "SPIRE IGNITION": a barren wasteland: dark jagged volcanic ridges, dusty
+      red and ash ground cracked with dry canyon beds and a few glowing vents, a thick toxic
+      amber-grey sky with red lightning, ash blowing, a smoking volcano far off. Three terraformer
+      spires stand anchored deep in the rock: a far one on the horizon, the great one in the
+      middle distance, a nearer one to its right. One after another (0.85, 1.2, 1.5 s) their
+      radiator wings flare open and, about half a second later, each fires a cyan-emerald beam
+      straight up into the clouds; where a beam meets the clouds they glow.
+then: Act 2, 3.0 - 6.5 s, "ATMOSPHERIC CLEANSING": over the great spire, where its beam pierces
+      the clouds, a clear-sky vortex turns and opens, spiralling outwards, pushing the storm back
+      to the horizon: behind it a deep cerulean sky, the alien sun low over the valley and two
+      pale moons. Condensation rain falls through the valley (heaviest about 4.9 s, gone by 8 s)
+      with bright mist; at about 5 s, as the opening reaches the sun, golden sunlight and rays
+      break through onto the ridges. The camera looks up a little at the opening sky.
+then: Act 3, 6.5 - 10.0 s, "BIOSPHERE BLOOM": from the spires' feet water runs down the dry
+      canyon beds, shimmering and reflecting the sky, and fills pools and a lake. From the same
+      places green, teal and glowing life spreads over the barren rock like a tide (a glowing
+      front where it is passing; glowing flowers light up as it reaches them): over the valley
+      floor, up the lower slopes of the ridges, over the rocks in front; the distant mountains
+      turn green and blue with snow on their peaks; the volcano stops smoking; what is left of
+      the storm at the horizon turns to white cloud. From 7.3 s flocks of sky creatures glide in
+      round the spires. All of the valley is alive by 10 s.
+then: Act 4, from 10.0 s, "LIVING WORLD": a slow panoramic drift over the living, sunlit valley,
+      the spires humming on the horizon (their beams and lights pulse gently); at 10.6 s the
+      Debrief card slides in (T13_OUT_15). The film is over at 12.5 s; the picture keeps drifting
+      slowly under the card.
+note: Always three spires, whatever the number of missions won (I17 asks about the other four
+      pylons). Every moving thing is worked out from the time alone, so the same moment always
+      looks the same. Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+note: CHANGED 2026-11-19 (designer, I17: "Show the other four too, as thin beams far off beyond
+      the horizon"): three spires near the camera, and the other pylons far off beyond the
+      horizon as thin beams (T13_OUT_17). The caption after the spires: "3 terraformer spires
+      online · 4 more beyond the horizon".
+note: CHANGED 2026-11-21 (designer: "completely overhaul its visual direction ... hard, gritty
+      sci-fi inspired by Dune, Mass Effect, and Homeworld"; timing, acts, act names, speed, skip,
+      Debrief and sound hooks unchanged). Now: Act 1, an oppressive ochre and rust dust storm, low
+      visibility, dust howling sideways over a dark basalt valley (ridges of jagged, fractured
+      strata, no triangle peaks); the three spires power up with stark amber strobes, open their
+      radiator fins and fire wide, diffused, pale ion plumes that slowly punch into the storm.
+      Act 2, the plumes carve a turbulent eye in the storm over the great spire; a cold steel-blue
+      sky shows through, and a small hard white sun breaks through in shafts of light over the
+      ridges, with a long thin blue lens streak; condensation rain; the dust thins. Act 3, water
+      runs dark down the canyon beds and fills the pools, catching sharp, shimmering glints of the
+      sky; from the spires' feet the basalt turns wet and mineral-rich (dark slate, olive and wet
+      obsidian; mineral stains down the faces; puddles holding the sky); mist hugs the valley
+      floor; the far ranges turn from dusty ochre to cold blue haze. No plants, flowers,
+      sparkles, birds or creatures anywhere. Act 4, a slow, heavy pan over the cold, clear
+      frontier, the spires venting steady vapour plumes that bend off on the wind. Over the whole
+      film: film grain, a vignette, faint colour fringes at the edges, and the recon feed
+      (T13_OUT_24). Captions under the act names: "Radiator fins open · N of 3 ion plumes firing",
+      "The plumes carve an eye in the storm · sunlight breaks through", "Water returns · the
+      basalt turns wet and mineral-rich", "<Campaign> · a frontier made habitable".
+note: CHANGED 2026-11-21 (designer, I29): Act 3 is called "HYDROLOGICAL SHIFT" (was "BIOSPHERE
+      BLOOM"); Act 4 keeps "LIVING WORLD".
+note: CHANGED 2026-12-24 (designer: better visuals, longer victory outros): redrawn in high detail with a flight down
+      the river and out to sea, Debrief at 18.0 s; see batch 14 T14_ANIM_16. The film described here is kept as
+      "Surface Terraform, first version".
+
+id: T13_OUT_14
+title: Surface Terraform: the spires
+source: designer 2026-11-19 ("central cylindrical reactor core + unfolded radiator wings, matching
+        the orbital drop units")
+then: each spire is the pylon of Terraformer 2.0 (T13_OUT_09), drawn the same way, now standing
+      upright with its anchor spike buried in the rock and a broken mound round its foot: reactor
+      core with its glowing ring in the Company's colour, the four radiator wings (a little open
+      at first, flaring wide open in Act 1), blinking beacons, the emitter on top that fires the
+      beam. Glowing seams run from its foot into the ground. The thrusters stay off.
+note: CHANGED 2026-11-21 (designer: "massive, brutalist industrial megastructures"): the spires
+      are no longer 2.0's pylons. Each is a dark gunmetal tower in stepped tiers (a wide plinth,
+      a battered base block with buttresses and amber slit windows, a shaft, a collar with a thin
+      band in the Company's colour, an emitter housing, masts), with two banks of segmented
+      radiator fins that slide out in Act 1 and glow dull hot between them, amber hazard strobes
+      (stark double flashes, faster while powering up), and heat shimmer over the emitter and the
+      fins. Lit dimly by the storm, then by the cold sun from the left. No glowing seams.
+
+id: T13_OUT_15
+title: Surface Terraform: the Debrief, skipping, speed, reduced motion
+source: designer 2026-11-19 ("Build it the exact same way our existing Terraformer outro is built")
+then: the same Campaign Debrief card as the other outros (T13_OUT_04, T13_OUT_10), sliding in at
+      the side on a wide screen and along the foot on a phone; the picture turns so the valley and
+      the spires stay in the part the card leaves open.
+then: "Tap twice to skip" at the foot (T13_OUT_03): two taps or key presses within 1 s jump to the
+      living valley behind a short white veil and bring the Debrief.
+then: Slow / Fast speed: the film takes twice as long / half as long. Reduced motion or Instant: no
+      film, no "Tap twice to skip": one still picture of the living valley and the Debrief at once.
+      On a machine that cannot keep up, the picture is drawn with fewer points (softer), not slower.
+note: CHANGED 2026-11-19 (I17): the still picture also shows the far beams beyond the horizon.
+
+id: T13_OUT_16
+title: Surface Terraform: sound hooks
+source: designer 2026-11-19 ("Wire silent sound hooks into soundHooks.ts (playSpireIgnition(),
+        playAtmosphereClear(), playWaterFlow(), playVictoryResolve())")
+then: the film is silent. soundHooks.ts holds empty functions, already called at their moments:
+      playSpireIgnition (once for each spire as it fires its beam: 1.4, 1.75, 2.05 s),
+      playAtmosphereClear (the vortex starts to open, 3.15 s), playWaterFlow (the water starts to
+      run, 6.6 s), playVictoryResolve (the living world, 10.0 s; also when the film is skipped,
+      and at once with reduced motion). Skipping silences the hooks not yet played except
+      playVictoryResolve.
+
+id: T13_OUT_17
+title: Surface Terraform: the other pylons, far off beyond the horizon
+source: designer 2026-11-19 (I17: "You are correct. Show the other four too, as thin beams far off
+        beyond the horizon.")
+given: a Campaign of 7 missions won (Campaign 1; the preview's sample numbers)
+then: besides the three spires, 4 thin cyan-emerald beams rise from far beyond the horizon, behind
+      the distant mountains (their feet hidden), up through the storm into the sky; where each
+      meets the far clouds they glow. They fire one after another after the three spires (from
+      2.2 s, 0.18 s apart), all within Act 1, and stay on to the end, faint against the blue sky.
+      They hardly move as the camera drifts (they are very far). The caption reads "3 terraformer
+      spires online · 4 more beyond the horizon".
+given: a Campaign with a different number of missions won
+then: as many far beams as missions won less the three spires (one pylon per mission, as in 2.0,
+      at least one and at most twelve): none for three missions or fewer.
+note: Silent: no sound hook for the far beams (playSpireIgnition stays one per spire). Screen
+      only, no rule. Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+note: CHANGED 2026-11-21 (designer: "the 3 foreground/midground and 4 background spires"): the
+      far pylons now show as hazy spire silhouettes far off on the plain (same number as before:
+      missions won less three, 4 in Campaign 1), each with an amber strobe on its crown; their
+      feet are lost in the haze at the horizon. Each fires a thin ion plume at the same moments
+      as before, up through the storm into the sky, venting vapour in Act 4.
+
+=== SECTION: ORBITAL CLAIM, THE FOURTH OUTRO (designer 2026-11-19, screen only, no rule change) ===
+
+id: T13_OUT_18
+title: Orbital Claim: a fourth outro, in System options
+source: designer 2026-11-19 ("start building a standalone Campaign Victory Outro ...
+        OrbitalClaimOutro.tsx, depicting Ending: The Orbital Claim & Extraction Beacon"; earlier
+        the same day: "Keep 2.0 as the default after a won game until I say otherwise")
+given: the briefing, System options (the gear)
+then: four outro buttons: "Play Terraformer 2.0 (<Company>)", "Play Surface Terraform
+      (<Company>)", "Play Orbital Claim (<Company>)", "Play Terraformer 1.0 (<Company>)". Orbital
+      Claim plays with sample numbers, marked "PREVIEW - ORBITAL CLAIM - SAMPLE NUMBERS"; Return to
+      Command Deck plays the gate and comes back to the briefing. No game is started or changed.
+given: a won Campaign (T13_OUT_01)
+then: Terraformer 2.0 plays, as before. Orbital Claim never plays after a real game until the
+      designer says so (or gives it to a Company).
+note: Screen only, no rule. Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+
+id: T13_OUT_19
+title: Orbital Claim, act by act
+source: designer 2026-11-19 (the four acts, 10-12 seconds; "triumphant corporate-military conquest
+        and territorial annexation")
+given: Orbital Claim, Normal speed
+then: Act 1, 0 - 3.0 s, "EXTRACTION BEACON": low orbit over the night side of the planet of the
+      intro, its curved edge ahead with the first light of the sun on it; round the liberated
+      sector fires still glow under drifting smoke and lightning flickers in the clouds on the
+      night side. Thin brackets mark the sector: "SECTOR LIBERATED", "BEACON ARMED". At 0.7 s a
+      beam in the Company's main colour fires from the sector straight up through the clouds (a
+      ring of light runs out through them) and the air into space ("BEACON ... KM" counts up),
+      ringed by rings of ionised dust that rise along it and fade.
+then: Act 2, 3.0 - 6.5 s, "GEOSTATIONARY LOCK": the camera rises along the beam, looking up it. The
+      Company's Flagship glides in from astern, high over the beam, slowing (main drives dimming,
+      the forward thrusters braking), and comes to rest over the beacon at 5.4 s; a reticle closes
+      on the clamps under its belly ("GEOSTATIONARY APPROACH", "RANGE ... M"). At 5.65 s the four
+      clamps lock on the beam with a crisp flash (a burst and a star of light, a faint flash over
+      the picture): "TETHER LOCKED", "CLAMPS 4 / 4". From then on the beam is one tether of light
+      from the ground to the ship's belly, brighter; small thrusters puff now and then to hold
+      the ship on station.
+then: Act 3, 6.5 - 9.5 s, "TERRITORY ANNEXATION": the camera swings out and up to look down on
+      ship, tether and ground. From the tether point twelve small relay satellites fly out one
+      after another and snap into a lattice of two rings round the tether, each with a small
+      flash ("RELAY LATTICE n / 12"); thin lines of light join them. From 7.6 s a wave of
+      see-through hexagonal borders in the Company's colour sweeps out over the curve of the
+      ground from the sector (bright at its front, faint lines of light from the lattice down to
+      it, "GRID SWEEP n%") until the whole region is under the grid by 9.4 s; the seven hexagons of
+      the sector itself are edged in the Company's second colour. The fires and lightning die
+      down. At 8.9 s "ASSET SECURED" locks in beside the tether (brackets close in, a bright rule,
+      "SECTOR ANNEXED · ORBITAL TETHER STABLE").
+then: Act 4, from 9.5 s, "GEOSTATIONARY VIGIL": the camera settles into a slow orbital drift round
+      the tether, the Flagship standing guard over the claimed grid under the stars; at 10.1 s
+      the Debrief card slides in (T13_OUT_21). The film is over at 11.5 s; the picture keeps
+      drifting slowly under the card.
+note: Every moving thing (camera, ship, beam, rings, satellites, the grid) is worked out from the
+      time alone, so the same moment always looks the same. The readings beside the brackets are
+      looks only. Checked by tests/unit/outro.test.ts and scripts/ui-smoke.mjs.
+
+id: T13_OUT_20
+title: Orbital Claim: the Flagship
+source: designer 2026-11-19 ("multi-layered capital ship hull geometry (matching the player's
+        chosen vessel palette/silhouette)"; "deep volumetric shading, armor panel lines, bridge
+        lights, and soft station-keeping thruster plumes (no flat clipart shapes)")
+given: the Company chosen on the Vessel step
+then: the Flagship is a lit solid ship, drawn like the intro's capital ship, in the Company's
+      outline from the Vessel screen: Support Vessel Of Ko and Van (V1) one broad deep hull with
+      short swept wings, a raised spine and a tall bridge tower; Kew'n X2 (V2) two long hulls joined
+      by struts round a hexagonal pod with the bridge dome on top. Hull plating in the Company's
+      hull colour with seams and lighter and darker plates, the Company's paint stripes, rows of
+      lit windows, a lit bridge, running lights (green to starboard, red to port), drive glow in
+      the Company's main colour, and under the belly the clamp housing with its four jaws.
+note: A stand-in until the designer's ship art. A Company without an outline of its own gets V1's.
+
+id: T13_OUT_21
+title: Orbital Claim: the Debrief, skipping, speed, reduced motion
+source: designer 2026-11-19 ("Build it the exact same way our existing Terraformer outros are built")
+then: the same Campaign Debrief card as the other outros (T13_OUT_04, T13_OUT_10), sliding in at
+      the side on a wide screen and along the foot on a phone; the picture moves and turns so the
+      ship, the tether and the planet stay in the part the card leaves open.
+then: "Tap twice to skip" at the foot (T13_OUT_03): two taps or key presses within 1 s jump to the
+      claimed region behind a short white veil and bring the Debrief.
+then: Slow / Fast speed: the film takes twice as long / half as long. Reduced motion or Instant: no
+      film, no "Tap twice to skip": one still picture of the Flagship over the claimed grid and the
+      Debrief at once. On a machine that cannot keep up, the picture is drawn with fewer points
+      (softer), not slower.
+
+id: T13_OUT_22
+title: Orbital Claim: sound hooks
+source: designer 2026-11-19 ("Wire silent sound hooks into soundHooks.ts (playSkyBeamFire(),
+        playOrbitalLock(), playGridSweep(), playVictoryResolve())")
+then: the film is silent. soundHooks.ts holds empty functions, already called at their moments:
+      playSkyBeamFire (the beacon fires, 0.7 s), playOrbitalLock (the clamps lock, 5.65 s),
+      playGridSweep (the grid starts to sweep out, 7.6 s), playVictoryResolve (the vigil, 9.5 s;
+      also when the film is skipped, and at once with reduced motion). Skipping silences the hooks
+      not yet played except playVictoryResolve.
+
+id: T13_OUT_23
+title: Orbital Claim: on a phone
+source: designer 2026-11-19 (every screen works on PC and phones)
+given: a phone (390 px wide, held upright)
+then: the camera stands nearer, so the Flagship fills most of the narrow picture's width and the
+      tether runs down its height; the readings move to the other side of the tether when they
+      would run off the picture. With the Debrief along the foot, the ship and the tether stay in
+      the top part.
+
+id: T13_OUT_24
+title: Surface Terraform: the recon feed
+source: designer 2026-11-21 ("Mass Effect recon-feed HUD overlay (subtle and diegetic)")
+given: Surface Terraform, Normal speed
+then: the film is framed as a drone's visor: thin, faint corner ticks; on the left a faint
+      elevation scale with a mark that follows the horizon ("HRZ · EL 0350 M"); and a small block
+      of telemetry ("RECON FEED · DRONE 03", a clock T+00:00.00 counting the film's time):
+      ATMOS O2 02.4% until the eye opens (3.15 s), rising to 20.1% by 10 s; PARTICULATE
+      CRITICAL, then SEVERE (from about 3.75 s), CLEARING (5.9 s), NOMINAL (8.2 s); SURFACE H2O
+      00.0% until the water starts (6.6 s), rising to 31.6% by 9.4 s; SECTOR BIOME DORMANT, then
+      STABILIZING (6.5 s). CRITICAL and SEVERE in amber, NOMINAL and STABILIZING in pale blue.
+then: on a wide screen the telemetry sits at the lower left and stays beside the Debrief card; on
+      a phone it sits a little higher and goes when the card comes up along the foot.
+note: Screen flavour only: none of these numbers is a game number. The same moment always reads
+      the same. Checked by tests/unit/outro.test.ts.
+
+=== SECTION: STATISTICS AND ACHIEVEMENTS (designer 2026-11-18, screen only, no rule change) ===
+
+id: T13_STAT_01
+title: Every finished game is kept
+source: designer 2026-11-17/18 ("Write somewhere that the game collects and saves these numbers";
+        "create ... Statistics and achievements page")
+given: a game reaches Game End (10.3): won, lost or conceded
+then: the profile keeps a record of it: date, Campaign, Company, Fresh or Veteran, result, score,
+      missions completed with their Threat columns, Heat module or not, Developer mode or not,
+      and the game's own counts (Overloads, Module runs, units destroyed per type, Alerts resolved
+      per type, Gyros drained). The record travels with the save file (Export save, Paste a save).
+note: Display only: no rule reads it. Records start with games finished from this version on.
+
+id: T13_STAT_02
+title: The statistics page
+given: the briefing; press the chart button in the top bar (left of the gear)
+then: a page in the menu style with three tabs. STATISTICS: games, won, lost, conceded, best
+      score, missions done, Threat columns conquered, Overloads; units destroyed per type;
+      Omega, Sentinels, Flares, Sleepers triggered and Gyros drained; Modules run (most run first,
+      a bar in the Module's colour); games and wins per Vessel. GAMES: every finished game, newest
+      first (date, Campaign, Vessel, Fresh / Veteran, Heat, result, score); pressing one shows its
+      missions and numbers. "Command deck" goes back to the briefing as it was.
+then: games played in Developer mode are listed (marked "Developer") but never counted in the
+      totals or the achievements.
+CHANGED (designer 2026-11-22, round 29): Best score first; Lost and Conceded one box "Lost /
+      Conceded"; no Overloads under "Triggered and drained"; every box, unit row and Vessel opens into
+      its numbers per Campaign; the game under way counts after each Mission End (batch 14
+      T14_R29_06-08).
+
+id: T13_STAT_03
+title: Achievements
+given: the ACHIEVEMENTS tab
+then: each achievement shows its name, what to do, and either "Earned <date of the game that
+      earned it>" or a bar with how far along (e.g. "77 / 100").
+note: The list is a PLACEHOLDER (I16): the designer gives the real achievements.
+
+=== SECTION: CAMPAIGN EDITOR (designer 2026-11-17/18, Developer tools, no rule change) ===
+
+id: T13_ED_01
+title: Opening the editor
+source: designer 2026-11-17 (palette, missions and Threats, map tool), answers C1-C5 2026-11-18
+given: the briefing, System options
+then: "Developer tools > Campaign editor" is offered only while "Developer mode" is ticked.
+when: press it
+then: a page with three parts side by side on a wide screen (Palette, Campaign, the open mission),
+      tabs for them on a tablet or phone. The draft is kept in this browser: leaving and coming
+      back finds it as it was. "New / Import": New campaign, Start from C1 (a copy named C2),
+      a file chosen or pasted (a Campaign file, or an editor file).
+note: CHANGED 2026-11-27 (designer): the Campaign column is in this order: Campaign id, Missions,
+      Campaign Orders, Omega units. Hovering a unit tile with the mouse, or holding it 0.5 s, shows
+      its card text in the game's bubble (T14_ED_02). The open mission has "Play this mission"
+      (T14_ED_04).
+
+id: T13_ED_02
+title: The palette
+given: "Add units", a type chosen
+then: every unit of that type not yet chosen is shown as its tile with its id and dev price; a tap
+      adds it ("Add every <type>" adds them all). Mecha are never offered (they come with the
+      Company). O_01, O_02, O_03 are always in the palette (C2). A unit used in a mission cannot
+      be taken out of the palette until it is taken out there.
+note: CHANGED 2026-11-27 (designer): Bots are never offered either (every mission's deck already
+      holds all 30, 7.1 step 5); the types are Sentinel, Flare, Sleeper, Gyro.
+
+id: T13_ED_03
+title: dev_price on every unit, and the sums
+source: designer 2026-11-18 ("dev_price ... should be displayed for each unit. And the sum must be
+        calculated for each mission roster (separately from the threat roster) and for each threat
+        roster (separately from the others). And also for the whole campaign (except threat roster
+        sums).")
+then: every unit tile in the editor shows its dev_price under its id (Omega units: the price set
+      on the Campaign; none set: "–").
+then: the open mission shows "Mission roster Σ" = its deck plus its Omega units placed; each
+      Threat column shows its own Σ; the Campaign shows "Whole Campaign Σ" = every mission roster
+      added up, no Threat column. Tiles with no price (G_00, Omega with no price) count as nothing
+      and are listed beside the sum ("no price: 6× G_00").
+note: dev_price is never shown to players (only in Developer tools). Open: C6 (G_00), C7 (Campaign
+      1's Omega prices), C8 (both alternative routes are in the Campaign's sum).
+note: CHANGED 2026-11-22 (designer, C8): "Whole Campaign Σ" counts each route pair (2x / 2y,
+      4x / 4y) once, by its first mission, the "X path"; the label reads "Whole Campaign (X path)"
+      (T14_R27_02).
+note: CHANGED 2026-11-27 (designer, C6): G_00 counts 0.7 per tile in every sum and its tile shows
+      0.7; it is no longer listed under "no price" (T14_ED_01).
+note: CHANGED 2026-11-27 (designer, C7): Campaign 1's Omega units have prices: O_01 -3.3,
+      O_02 -14, O_03 -26 (data/Campaign1.txt); started from Campaign 1 they count in the sums and are
+      not listed under "no price" (T14_ED_08).
+
+id: T13_ED_04
+title: Copies are limited
+source: designer 2026-11-18 (C1: "All copies are limited. The editor allows only available
+        copies.")
+given: a mission
+then: a unit's copies used by the mission (its deck, its Omega units placed on every gold sector,
+      and all four Threat columns together) never go past the copies that exist: the deck's "+"
+      stops there ("0 of 10 free"), and a used-up unit is greyed out in the Threat column's Add
+      list. G_00 (a tile from the Energy deck) shares the Energy deck's 42 tiles with the Energy
+      Gyros G_01-G_09 the mission names.
+then: Campaign 1 (Start from C1) breaks no limit.
+
+id: T13_ED_05
+title: Deck and Threat columns
+then: DECK: every palette unit, the three Omega units and G_00, each with "- n +" and "n of N
+      free"; the tiles in all. THREATS: four columns A-D side by side (two by two on a tablet, one
+      above the other on a phone); "Add" opens the palette, a tap adds that tile (one copy each, a
+      repeated tile is several copies); tapping a tile in the column takes it out.
+
+id: T13_ED_06
+title: The map tool
+then: a hex grid laid out as the Field (Core Rules 3.8). SECTORS: tap or drag over hexagons to add
+      or take away sectors; (0, 0), marked with a ring, always stays. OMEGA SECTORS: a tap marks a
+      sector gold or unmarks it; the Omega units ticked above ("on every gold sector, one of each")
+      stand there, as the Campaign file's format has it. Mirror (left-right), Clear, Copy a map
+      from another mission. Under it: the sector count and how the deck is dealt (7.2 step 5:
+      tiles over the sectors without an Omega unit, how many each, how many get one more).
+note: CHANGED 2026-11-27 (designer): the grid shows 3 rings round (0, 0) plus one more ring at
+      first (was 5); it still grows two rings beyond the map as sectors are added (T14_ED_03).
+
+id: T13_ED_07
+title: Objective, event and Order
+source: designer 2026-11-18 (C4: "a way to choose the energy type and the amount. Take Modules.
+        Take Anomaly. Call for Ally. Remove damage from Flagship.")
+then: OBJECTIVE: Salvage, or Eliminate N of one Omega unit (8.2). EVENT (7.2 step 9): None; Gain
+      energy (Yellow, Red, Blue and "your choice", each with its amount); Take Modules (N from the
+      top of the Module deck); Take an Anomaly card (N); Call for an Ally (Allied Drop, Level);
+      Remove damage from your Flagship (N). The event's words are shown under it. ORDER: the
+      mission may have its own Order (Command tokens, Overload only or not, effect).
+note: The game already plays Campaign 1's events (Allied Drop, gain energy of your choice, take
+      the top Module); the new ones are listed on the Check tab as "needs programming".
+
+id: T13_ED_08
+title: Effects from blocks or text
+source: designer 2026-11-18 (C3: the second and third way)
+given: an Omega unit's Destroyed or At Overload effect, or an Order's effect
+then: BLOCKS: steps one after another, each an action (Deal N damage to, Destroy, Boost, Place a
+      token on, Swap with another unit, Teleport to a Dark sector, Deal N damage to / Remove N
+      damage from your Flagship, Gain / Lose N energy, Gain / Lose N Command tokens) and, where
+      it chooses units: how many (this unit, one, all, two to five different), other, damaged /
+      undamaged, Level, which units (unit, non-Mecha, non-Bot, Bot, Mecha, Sentinel, Sleeper,
+      Gyro, Omega, Alpha, Beta, Gamma unit) and where (anywhere, adjacent, in a row through this
+      unit, in one horizontal row of your choice). Omega effects may start "If adjacent to ...".
+      The card text is written under it ("Deal 1 damage to all Gyros.", "[1] ... [2] ..." for
+      several steps). Orders have no "this unit", "other", "adjacent" or "row through this unit".
+then: TEXT: free words, marked "Needs programming" (and listed on the Check tab).
+
+id: T13_ED_09
+title: Check and export
+then: CHECK lists, for the mission and for the Campaign: errors (copies past the limit, an
+      alternative route without its partner, a mission number used twice, no (0, 0), an empty
+      deck, a gold sector off the map, gold sectors with no Omega unit chosen or the other way
+      round, an Order with no effect, an Omega unit with no Level, a Campaign id not like C2),
+      warnings (sectors that get no tile, an Eliminate the deck cannot meet without Threats, an
+      Omega on (0, 0), an Omega unit with no dev price, an id already in the game) and what needs
+      programming.
+then: EXPORT shows the Campaign file (the Campaign1.txt format, mission ids C2_M1 ..., Campaign
+      Orders C2_ORDER_1 ...; additions written in its header: Omega dev_price, event_energy,
+      take_modules, take_anomaly, remove_damage) with Copy and Download, and the editor file
+      (keeps the blocks) with Copy and Download.
+note: Campaign 1 exported by the editor is read back by the game's own reader unchanged
+      (tests/unit/editor.test.ts). Not built yet: playing an edited Campaign in the game.
+
+################################################################################
+=== SECTION: THE MISSION CELEBRATIONS (designer 2026-11-20) ===
+# Written 2026-11-20. Screen only; no rule changes. Two pieces, built separately: the kill (the last
+# required Omega unit destroyed) and the win (the mission won, Core Rules 8.2). The engine reports
+# the win as a display event ("won", events.ts). Several pieces are planned for each kind of mission
+# (Eliminate Alpha, Beta more spectacular, Gamma more still; Salvage); built so far: the kill "Alpha
+# Down" and the win "Mission Complete", for Eliminate Alpha missions (Campaign 1: Mission 1). Other
+# missions show nothing new yet. Words "MISSION COMPLETE" and "ALPHA ELIMINATED · 6 / 6" to try (I20).
+
+id: T13_CEL_01
+title: The kill plays when the last required Alpha is destroyed
+source: designer 2026-11-20 (I18: "the moment when the last required Alpha is destroyed (or when
+        it becomes a Wreck). The last required means, in Mission 1 that is the 6th of 8")
+map: M1
+given: Mission 1 (Eliminate 6 Alpha units). 5 O_01 in the Trophy pile (or on the Field as
+       Wrecks, 4.8). An O_01 on the Field.
+when: an action destroys that O_01 (it becomes a Wreck: its Destroyed effect waits on an Alert)
+then: after the shot and the hit, the kill plays, about 4.5 s (Normal speed), centred on the unit:
+      1 (0-0.8 s) the Field zooms in on it and the rest darkens (the screen outside the Field too);
+      the hit's sparks hang almost still; red targeting brackets close in and lock.
+      2 (0.8-2.2 s) violet light through cracks in the tile, the glyph flares and collapses into a
+      bright core, then bursts: shards, a violet shock ring, sparks, a small shake.
+      3 (2.2-3.6 s) the Wreck stays where it was, smoking; a label beside it (below it on a phone)
+      "ALPHA DOWN · 5 / 6" turns to "6 / 6".
+      4 (3.6-4.5 s) the zoom eases back to the whole Field; the game goes on (the Wreck's Alert
+      still has to be resolved). The questions on the Field wait until it is over.
+then: the 7th O_01 destroyed (the 6th already counted), or any other unit: no kill.
+note: The number counted is the objective's own (8.2): units of its type in the Trophy pile, plus
+      those on the Field as Wrecks. Silent hooks: playTargetLock, playOmegaBreak, playKillConfirmed.
+note: CHANGED 2026-11-20 (designer, I21): this is Alpha Down, one of two kills for Alpha; the other
+      is Alpha Purge (T13_CEL_09). Which one plays in a mission: T13_CEL_07.
+note: CHANGED 2026-11-20 (designer: the cracks looked like plain SVG lines): act 2's cracks are
+      fractures of violet light: each a tapered wedge (wide where it starts, sharp at its tip)
+      with finer branches and twigs, a dark split edge either side, a pale core, a soft bloom
+      along the main ones, a bright point running at each growing tip, motes of light leaking out
+      and drifting up.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (batch 14 T14_KILL_07). What is written
+      above is now "Alpha Down, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_02
+title: Several Alphas destroyed by one blow
+source: designer 2026-11-20 (the plan agreed that day)
+map: M1
+given: 4 O_01 counted. Several O_01 on the Field with 1 Strength left.
+when: Order "Deal 1 damage to all units"
+then: the shots and hits land together, the other units burst together as before; then the kill
+      plays on the one that makes 6 (the game destroys them one after another, in its order).
+
+id: T13_CEL_03
+title: One tap, two taps
+source: designer 2026-11-20 ("skippable by double-tap (like intros/outros)")
+given: the kill or the win playing
+then: "Tap twice to skip" at the foot. One tap: "Tap again to skip" with a bar that runs out in 1 s;
+      the piece goes on. A second tap within 1 s (or Escape, Enter or Space twice) skips it: the
+      Field is shown as it now is. Taps while it plays never press anything in the game.
+then: one tap during the shot and hit before the kill finishes them (as any animation); the kill
+      then plays from its start.
+
+id: T13_CEL_04
+title: The win plays when the mission is won
+source: designer 2026-11-20 (I18: "the moment when the mission is actually won (according to the
+        rules)"); Core Rules 8.2
+map: M1
+given: the 6th O_01's Wreck resolves (its Destroyed effect), so it goes to the Trophy pile; the
+       objective is met and checked before the next Command phase action (an Overload under way
+       finishes first)
+then: the Field's animations of that answer play, the Trophy flies from the sector it left into
+      the Mission bar (its cell fills as it lands), then the win, about 5 s:
+      1 (0-1.0 s) the Field dims a little; the Mission bar's cells flare one after another and the
+      last one bursts; the bar turns gold.
+      2 (1.0-2.2 s) a ring in the Company's colour sweeps across the Field from that sector,
+      lighting each sector's edge as it passes; the units still there only shiver.
+      3 (2.2-3.8 s) "MISSION COMPLETE" slams in across the middle of the Field, "ALPHA ELIMINATED ·
+      6 / 6" under it, and six Alpha badges drop into a row, 0.1 s apart, each with sparks.
+      4 (3.8-5.0 s) sparks drift up; everything fades.
+      Then the Upgrade sheet opens (or, with no points to spend, the next mission's preparation;
+      after the last mission, the outro). Until then the Field shows the board as it was won.
+note: Silent hooks: playTrophyLand, playWinShockwave, playMissionComplete.
+note: CHANGED 2026-11-20 (designer, I23: the ring stopped at its full size and faded there, which
+      looked out of place): act 2 is now a shine. A broad band of light in the Company's colour
+      (a bright white middle, a fainter band just behind it) sweeps across the whole Field, away
+      from that sector through the Field's middle, as light over polished metal. It comes in from
+      beyond one edge and goes out beyond the other, so it never stands still on the Field. Each
+      sector's edge lights as the band reaches it, with a glint on its top corner; the units still
+      shiver. The hook is playWinSweep (was playWinShockwave). Also for Beta missions (T13_CEL_11).
+note: CHANGED 2026-11-20 (designer, I24: the shine looked like a detergent advert): act 2 is now
+      an energy sweep, the same way across the Field. A crackling front of energy made of
+      particles (they ride along it and flicker), a thin white-hot core, short filaments
+      crackling off it; behind it a faint ionised wake with violet in it and three ripples; it
+      throws off a spray of particles, a few running ahead, most left behind to fade. Each
+      sector's edge is traced by a thin line of energy from the side the front reaches first,
+      both ways round, a bright particle at each end, throwing off sparks; then it fades. No glint
+      on the hexes. It comes in from beyond one edge and leaves beyond the other with its whole
+      wake. The colours are the same for every Company (cyan energy, violet in the wake; I25): no
+      Company colour in Mission Complete any more, the line under the banner too.
+note: CHANGED 2026-11-21 (designer): Mission Complete is now one of three wins, picked at random
+      for each mission won (T13_CEL_07, 17-19), for Eliminate Alpha, Beta and Gamma missions and for
+      Salvage missions. For a Salvage mission the line reads "POWER NODES 5 / 5 · CLEARED 3 / 3",
+      with five Power Node badges and three Cleared sector badges. The Field's dim is now drawn by
+      the Field itself (its tiles darken a little), the same look.
+note: CHANGED 2026-12-25: a new 3D film, 7.2 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Mission Complete, first version" (Animations gallery; T14_WIN_15).
+
+id: T13_CEL_05
+title: Both in one answer
+source: designer 2026-11-20 ("In case two coincide, one animation can continue with the other")
+given: one answer both destroys the 6th Alpha and wins the mission (its Wreck resolves in the
+       same answer, e.g. the last Alert of an Overload)
+then: the kill plays (acts 1-3); as its camera pulls out, the Wreck resolves and its Trophy flies
+      to the Mission bar; then the win goes on from its act 1. "Tap twice to skip" stays at the
+      foot all the way; two taps skip the rest of both.
+
+id: T13_CEL_06
+title: Speed and reduced motion
+source: designer 2026-11-20 (the plan)
+given: Menu > settings: speed Slow / Fast
+then: both pieces take twice as long / half as long (the Trophy's flight keeps its own speed).
+given: reduced motion on (or speed Instant)
+then: the kill: a still close-up of the Wreck with "ALPHA DOWN · 6 / 6" for about 1.5 s; the win:
+      the banner and badges still over the dimmed Field for about 1.5 s. Two taps skip them too.
+note: CHANGED 2026-11-20: Alpha Purge's still: the Wreck with a cold glowing edge, a few motes,
+      "ALPHA PURGED · 6 / 6". Beta Breach's still: the scorched sector (what lies beneath shows),
+      a few embers and smoke, "BETA DOWN · 3 / 3".
+note: CHANGED 2026-11-20 (I24): Alpha Purge's still also has a few particles rising over the Wreck
+      (no lines).
+note: CHANGED 2026-11-20 round 6 (I26): the Gamma kills' stills: Event Horizon, the board tilted,
+      the crater with its violet rim and a few sparks, "GAMMA DOWN · 2 / 2"; Field Array, the
+      sector seen from above with what lies beneath, "GAMMA DOWN · 2 / 2".
+
+id: T13_CEL_07
+title: Which piece plays (several of a kind)
+source: designer 2026-11-20 (I19: "one at random each mission, same one again if the save is
+        reloaded")
+then: with several pieces for one kind (none yet), one is picked for each mission from the game's
+      seed and the mission: the same game and mission always give the same one, a reload too. The
+      game's own random numbers are never used.
+note: CHANGED 2026-11-20 (I21): Alpha now has two kills, Alpha Down and Alpha Purge; each Alpha
+      mission plays one of them, picked this way (over many games both come up).
+note: CHANGED 2026-11-20 (designer, I25): every kill and win looks the same whatever the Company's
+      vessel, and the pick is the same for every Company: Alpha Down or Alpha Purge can come up for
+      V1 and for V2.
+note: CHANGED 2026-11-20 round 6 (I26): Gamma has two kills, Event Horizon and Field Array; each
+      Gamma mission plays one of them, picked this way.
+note: CHANGED 2026-11-21: Gamma has three kills: Event Horizon, Field Array and Dimensional Shatter
+      (T13_CEL_15); each Gamma mission plays one of them, picked this way (over many games all three
+      come up). A game saved during a Gamma mission may now get another of the three on reload.
+note: CHANGED 2026-11-21 (designer): wins too: every mission won plays one of three wins (Mission
+      Complete, Perimeter Sweep, Sector Flip), picked this way (over many games all three come up,
+      for every kind of mission). A game saved during a mission may now get another win on reload.
+note: CHANGED 2026-12-25: the pick is the same; the piece picked plays in 3D (batch 14 T14_KILL_07-10).
+
+id: T13_CEL_08
+title: The Developer tool and the preview
+source: designer 2026-11-20 (the plan)
+given: Developer mode, Mission 1, Menu -> "Developer: win this mission (+12 points)"
+then: the win plays (no kill), its wave from the middle of the Field; the line under the banner
+      gives the true count ("ALPHA ELIMINATED · 2 / 6"), a badge for each Alpha destroyed and an
+      empty place for each one not; then the Upgrade sheet.
+given: the briefing, System options
+then: "Mission celebrations · Eliminate Alpha": "Play the kill: Alpha Down (<Company>)", "Play the
+      win: Mission Complete (<Company>)", "Play both together (<Company>)", each on a made-up
+      Mission 1 Field (five Alphas in the Trophy pile, the sixth destroyed by a Mecha's shell, its
+      Wreck boosting the Sentinel beside it), with a Close button; back to System options at the
+      end. No game is started or changed.
+note: CHANGED 2026-11-20: the Developer tool's win now has the shine (T13_CEL_04), from the left
+      edge of the Field (no sector to start from). System options has one button per piece:
+      "Mission celebrations · Eliminate Alpha": Play Alpha Down / Alpha Purge / Mission Complete /
+      Alpha Down, then Mission Complete / Alpha Purge, then Mission Complete; "Mission
+      celebrations · Eliminate Beta": Play Beta Breach / Mission Complete / Beta Breach, then
+      Mission Complete; each with (<Company>). The Beta ones use the same made-up Field, called
+      Mission 3: two Betas in the Trophy pile, the third on the Field. On both Fields the unit
+      destroyed already carries Damage tokens, so the Mecha's 2 damage is enough.
+note: CHANGED 2026-11-20 (designer, I25): the buttons no longer name the Company ("Play Alpha
+      Purge", with no Company name after it): the celebrations are the same for every
+      Company. The line under them says so.
+note: CHANGED 2026-11-20 round 6 (I26, I27): also "Mission celebrations · Eliminate Gamma": Play
+      Event Horizon / Field Array / Mission Complete / Event Horizon, then Mission Complete / Field
+      Array, then Mission Complete, on the same made-up Field called Mission 7: one Gamma in the
+      Trophy pile, the second on the Field (already carrying 23 Damage tokens).
+note: CHANGED 2026-11-21: "Mission celebrations · Eliminate Gamma" also has "Dimensional Shatter"
+      and "Dimensional Shatter, then Mission Complete" (15 buttons in all).
+note: CHANGED 2026-11-21: each Eliminate group has three win buttons (Mission Complete, Perimeter
+      Sweep, Sector Flip); the "..., then Mission Complete" buttons stay. New group "Mission
+      celebrations · Salvage": Play Mission Complete / Perimeter Sweep / Sector Flip, on the same
+      made-up Field called Mission 2 (four Power Nodes in the Trophy pile, three Cleared sectors, the
+      fifth Power Node taken from the Field). 24 buttons in all.
+
+id: T13_CEL_09
+title: Alpha Purge, the second kill for Alpha
+source: designer 2026-11-20 (I21: "Create an alternative one more version for Alpha unit")
+map: M1
+given: as T13_CEL_01, and the mission picked Alpha Purge (T13_CEL_07)
+when: an action destroys the 6th O_01
+then: about 4.5 s (Normal speed), centred on the unit:
+      1 (0-0.8 s) the Field zooms in on it and the rest darkens; six wall panels of a cold blue
+      containment cage fly in from all sides and lock round the tile: its corners light up with a
+      flash.
+      2 (0.8-1.62 s) the cage closes in; arcs of light crackle from its corners into the unit; the
+      tile glows violet, its glyph white; then the cage crushes it to a point.
+      3 (1.62-3.6 s) a pillar of light fires straight up out of the sector to the top of the Field,
+      a flat flare streaks sideways, the sector's outline flashes, motes rise up the pillar, a
+      small jolt. The pillar thins away; the Wreck forms again under a scan line running down the
+      tile, its edge glowing cold for a while; a label beside it "ALPHA PURGED · 5 / 6" turns to
+      "6 / 6".
+      4 (3.6-4.5 s) the zoom eases back.
+then: one tap does not skip it, two taps do (T13_CEL_03); the speed and reduced motion as T13_CEL_06.
+note: Silent hooks: playTargetLock (the cage locks), playPurgeBeam (the pillar), playKillConfirmed.
+note: CHANGED 2026-11-20 (designer, I24: the panels looked like flat blocks): the cage's six walls
+      are energy walls made of particles. In act 1 each wall's particles stream in from outside
+      as a swirling cloud (drawn long while they fly) and settle along the wall, where they flow
+      to and fro and flicker over a faint plane of light; at the lock a ring of particles flashes
+      out round the cage and sparks fly from its corners, and each corner keeps a glow with three
+      particles circling it. In act 2 the particles seethe and turn white as the cage closes and
+      crushes; each arc strikes with a few sparks. At the purge the walls' particles are flung up
+      the pillar of light; the sector's outline flash sheds particles; the motes rising up the
+      pillar are particles too.
+note: CHANGED 2026-12-25: a new 3D film, 4.9 seconds, plays in its place (batch 14 T14_KILL_07). What is written
+      above is now "Alpha Purge, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_10
+title: Beta Breach, the kill for Beta (more spectacular than Alpha's)
+source: designer 2026-11-20 ("create an animation for destroying Beta unit ... more spectacular
+        than destroying an alpha unit")
+map: M1
+given: Mission 3 (Eliminate 3 Beta units): 2 O_02 in the Trophy pile, an O_02 on the Field. Or
+       Mission 5 (Eliminate 1 Beta unit): an O_02 on the Field.
+when: an action destroys that O_02 (it has no Destroyed effect, so it leaves no Wreck and goes
+      straight to the Trophy pile, 4.8)
+then: about 6.2 s (Normal speed), centred on the unit, the sectors round it kept in view:
+      1 (0-1.0 s) the Field zooms in and the rest darkens; a red reticle of two turning rings and
+      four chevrons closes in and locks with a flash.
+      2 (1.0-2.9 s) the Beta fights the lock: three surges, each a throb of violet light, a beat of
+      the tile, arcs lashing out at the sectors round it (those units shiver) and a harder shake;
+      hot orange cracks spread over it; three small blasts break out on its edge; then its core
+      sucks the light in.
+      3 (2.9-3.9 s) the breach: the whole Field flashes white; a fireball (white, orange, violet);
+      two shock fronts race off the screen; big shards fly, some at the camera; the units round it
+      are knocked back and spring home; a heavy shake; embers rain.
+      4 (3.9-5.3 s) the sector is left scorched and smoking, its edge glowing and cooling; what
+      lies beneath shows again; a bigger label "BETA DOWN · 2 / 3" turns to "3 / 3" (Mission 5:
+      "0 / 1" to "1 / 1").
+      5 (5.3-6.2 s) the zoom eases back.
+then: one tap does not skip it, two taps do (T13_CEL_03); the speed and reduced motion as T13_CEL_06.
+note: Silent hooks: playTargetLock, playBetaSurge (each surge), playBetaDetonation, playKillConfirmed.
+note: CHANGED 2026-11-20 (designer: the cracks looked like plain SVG lines; a style of their own,
+      not Alpha's): act 2's cracks are molten fissures: wider and rougher than Alpha's, charred at
+      the edge, deep red to orange to white-hot inside (whiter as the core heats), glowing knots
+      where they fork, pulsing, brighter at each surge; embers spit out of them again and again,
+      arcing and falling.
+note: CHANGED 2026-11-20 round 5 (designer: the molten fissures felt too static and fixed, "more
+      fluid particles, less stiff"): act 2 has no drawn cracks at all. A churning pool of molten
+      droplets fills in its middle; molten streams made of particles ooze out of it along curving
+      ways that keep creeping and swaying while they grow (never a fixed shape); the particles
+      stream outwards along them, dull red at the edge, orange to white-hot inside (hotter at each
+      surge and as the core heats); each stream's front is a swelling bulb of white-hot droplets
+      with drops running ahead; streams split as they go; a soft charred trail under them; a fully
+      grown stream pools glowing at its end; embers spit out of them, arcing, swaying and falling.
+note: CHANGED 2026-12-25: a new 3D film, 6.8 seconds, plays in its place (batch 14 T14_KILL_08). What is written
+      above is now "Beta Breach, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_11
+title: Mission Complete for Beta missions
+source: designer 2026-11-20 (I22: Mission Complete also for Beta missions, until a Beta win is built)
+map: M1
+given: Mission 3; the 3rd O_02 destroyed. A Beta goes straight to the Trophy pile, so the mission
+       is usually won in the same answer (8.2: checked before the next Command phase action)
+then: Beta Breach plays; as its camera pulls out the Trophy flies into the Mission bar; then
+      Mission Complete (T13_CEL_04) with "BETA ELIMINATED · 3 / 3" and three Beta badges, the
+      shine starting from the Beta's sector. Mission 5: "BETA ELIMINATED · 1 / 1", one badge.
+note: CHANGED 2026-11-20 (I24): the energy sweep (T13_CEL_04) in place of the shine.
+      Then the Upgrade sheet.
+then: Gamma missions (Mission 7) and Salvage missions show neither piece yet.
+note: CHANGED 2026-11-20 round 6 (I26, I27): Gamma missions now have both pieces (T13_CEL_12-14);
+      Salvage missions still show neither.
+note: CHANGED 2026-11-21: Salvage missions now have the wins too (T13_CEL_20); the win after
+      Beta Breach is any of the three (T13_CEL_07).
+
+id: T13_CEL_12
+title: Event Horizon, the first kill for Gamma (the board tilts into 3D)
+source: designer 2026-11-20 (I26: "spectacular and epic ... change perspective or use sectors in
+        some unusual way"; both plans chosen)
+map: M1
+given: Mission 7 (Eliminate 2 Gamma units): one O_03 in the Trophy pile, an O_03 on the Field, and
+       the mission picked Event Horizon (T13_CEL_07)
+when: an action destroys that O_03 (it has no Destroyed effect: no Wreck, straight to the Trophy
+      pile, 4.8)
+then: about 8 s (Normal speed), centred on the unit:
+      1 (0-1.3 s) the Field zooms in and the camera swings down: the whole board tilts back and is
+      seen in 3D from a low angle, the near sectors bigger; hexagonal brackets slam onto the Gamma
+      and lock with a flash.
+      2 (1.3-3.85 s) the Gamma collapses into a black sphere with a disc of particles whirling round
+      it (its far side bent up over the top); faint lines of the board's space sag into a well
+      round it; the six sectors round it, then the twelve beyond them, lift off the board, turn
+      towards the camera, wobble and are pulled in, streams of light torn off them spiralling into
+      the disc; the Gamma itself falls into the sphere, spinning.
+      3 (3.85-5.3 s) the sphere shrinks to a point; a frozen, darkened moment; a flash, a jet of
+      light fires straight up, and a flat ring of light races out over the board past its edge:
+      every sector it passes flips over like a card (its back shows for a moment) and lands face up.
+      4 (4.7-6.0 s) the lifted sectors drop back into place one by one, with dust; the Gamma's sector
+      is a dark crater with a violet rim over what lay beneath, fading; the label "GAMMA DOWN · 1 / 2"
+      turns to "2 / 2" (Mission 7).
+      5 (6.6-8.0 s) the board turns flat again as the zoom eases back.
+then: one tap does not skip it, two taps do (T13_CEL_03); the speed and reduced motion as T13_CEL_06.
+      Nothing on the board changes: the sectors only look lifted and flipped.
+note: Silent hooks: playTargetLock, playGammaCollapse, playGammaJet, playSectorLand (each landing),
+      playKillConfirmed.
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Event Horizon, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_13
+title: Field Array, the second kill for Gamma (the whole Field is the weapon)
+source: designer 2026-11-20 (I26)
+map: M1
+given: as T13_CEL_12, and the mission picked Field Array (T13_CEL_07)
+then: about 8.2 s (Normal speed):
+      1 (0-1.5 s) the Field dims a little; from its edge inwards, ring by ring, every sector's edge
+      is traced by energy from a corner and lights up, with particles running round it and an
+      emitter waking in its middle. The zoom closes in slowly until act 3.
+      2 (1.4-3.45 s) beams of particles leap from each sector to its neighbour one ring nearer the
+      Gamma, a lattice tightening on it; the Gamma raises a dome of hexagonal shield cells made of
+      shimmering particles; the beams strike it, the cells crack one by one and burst into sparks;
+      the shield breaks with a ring of light.
+      3 (3.55-5.5 s) the camera turns to a side view: the Field seen nearly edge-on; the beams lift
+      the Gamma out of its sector as a tall column (the tile on top); four blades of light sweep
+      across it and cut it into slices, the cut faces white-hot, cooling to orange; the slices slide
+      apart.
+      4 (5.4-6.85 s) the camera returns to the view from above as the slices fall into the sector,
+      which caves in to a hole full of stars, then shows what lay beneath; the lattice crumbles into
+      falling sparks; the label "GAMMA DOWN · 1 / 2" turns to "2 / 2".
+      5 (7.2-8.2 s) the zoom eases back.
+then: one tap does not skip it, two taps do; the speed and reduced motion as T13_CEL_06.
+note: Silent hooks: playArrayArm, playTargetLock, playLatticeLock, playGammaCut, playKillConfirmed.
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Field Array, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_14
+title: Mission Complete for Gamma missions
+source: designer 2026-11-20 (I27: yes, until a Gamma win of its own is built; to be looked at again)
+map: M1
+given: Mission 7; the 2nd O_03 destroyed (the mission is usually won in the same answer)
+then: the Gamma kill plays; as its camera pulls out the Trophy flies into the Mission bar; then
+      Mission Complete (T13_CEL_04) with "GAMMA ELIMINATED · 2 / 2" and two Gamma badges, the energy
+      sweep starting from the Gamma's sector. Then the Upgrade sheet.
+note: CHANGED 2026-11-21: also after Dimensional Shatter (T13_CEL_15); Mission Complete waits for
+      its pull-back (from 6.9 s).
+note: CHANGED 2026-11-21: the win is any of the three (T13_CEL_07, 17-19), not only Mission
+      Complete.
+
+id: T13_CEL_15
+title: Dimensional Shatter, the third kill for Gamma (the tile breaks out of the flat board)
+source: designer 2026-11-21 ("break the flat tabletop illusion": an unstable dimensional breach,
+        shattered in slow motion, then the whole Field cleansed)
+map: M1
+given: Mission 7 (Eliminate 2 Gamma units): one O_03 in the Trophy pile, an O_03 on the Field, and
+       the mission picked Dimensional Shatter (T13_CEL_07)
+when: an action destroys that O_03 (no Wreck, straight to the Trophy pile, 4.8)
+then: 8.0 s (Normal speed), centred on the unit, lower on the screen than the other kills (the
+      shards fly up above it):
+      1 (0-2.2 s) reactor criticality: for 0.2 s everything is held still on the killing blow (a
+      stark white flash on the tile, a light star, the screen jolted and frozen); then the zoom,
+      the board tilts back into 3D, and a tremor grows faster and harder. The tile darkens;
+      crimson fractures with white-hot cores spread from its middle out to its six edges (main
+      spokes first, the joining rings fainter and later), bright points running at their tips,
+      rays of light leaking up out of them; motes from the sectors round it spiral in and loose
+      chips hop in towards it; in its core a tiny dark singularity forms in a ring of light; the
+      sectors round it shiver and lean in; every sector's edge glows a growing threat crimson.
+      2 (2.2-4.8 s) the shatter: a flash, and the tile bursts upwards into 28-36 shards (fewer on
+      a slow machine), cut along the fractures; time slows almost to a stop (bullet time: the
+      world dims): the shards hang near the top of the burst, slowly tumbling in perspective, dark
+      glass with violet tops and dying circuit traces, glowing broken faces, rim-lit; sparks hang
+      in the air as points; the burst's ring hangs on the board; arcs of plasma flicker between
+      the shards and down to the core; under them a jagged rift into dark space (drifting dark
+      matter, far stars) tears open and pulses, a black core with a swirling corona hanging over
+      it. At the end the core implodes: light pours into a white-gold point, the shards are drawn
+      in, their rims turning gold.
+      3 (4.8-6.6 s) time snaps back: a blinding white-gold flash and fireball; the shards are
+      blasted away and burn up into vapour; a searing white-cyan ring of particles races over the
+      whole Field and past its edge, then a distortion wave with its colours split (red, green,
+      blue fringes) that lifts the sectors as it passes; as the first ring reaches each sector its
+      edge flares white and turns from crimson to the cleared colour (cyan), throwing off sparks;
+      the darkness round the unit lifts; the label "GAMMA DOWN · 1 / 2" turns to "2 / 2".
+      4 (6.6-8.0 s) purified: the Gamma's sector is a smouldering crater (an ember-gold rim cooling,
+      sparks, golden and cyan embers rising) over what lay beneath; holographic telemetry types in
+      over it, "TARGET NEUTRALIZED // SECTOR CLEAR", with brackets, a ruler of ticks and a scan
+      line; the board turns flat as the zoom eases back and the cyan edges settle and fade.
+then: one tap does not skip it, two taps do (T13_CEL_03); the speed setting stretches or shortens it
+      (every moving thing is worked out from the time alone, so a slow frame rate skips frames but
+      never changes where anything is). Nothing on the board changes: the sectors only look lifted.
+then: the same for every Company (I25): one cleared colour (cyan, Mission Complete's), not the
+      Company's (open question I28).
+note: Silent hooks: playBossCoreCritical (0.2 s), playSlowMoShatter (2.2 s), playDimensionalRift
+      (2.3 s), playCataclysmShockwave (4.8 s), playKillConfirmed (the count), playSectorPurified
+      (6.6 s).
+note: CHANGED 2026-12-25: a new 3D film, 9 seconds, plays in its place (batch 14 T14_KILL_09). What is written
+      above is now "Dimensional Shatter, first version" (Animations gallery; T14_KILL_10).
+
+id: T13_CEL_16
+title: Dimensional Shatter with reduced motion or the speed Instant
+source: designer 2026-11-21
+given: as T13_CEL_15, with reduced motion (the device's setting or Menu > Settings) or the speed
+       Instant
+then: 2 s of light only, nothing moves or shakes and nothing flies: the close-up of the crater with
+      the label "GAMMA DOWN · 2 / 2" and the telemetry; the plasma core flashes white-gold once and
+      fades; then the sectors' edges light up ring by ring from the Gamma outwards, crimson to cyan.
+      Then the win (still picture) or the next screen.
+
+
+=== SECTION: BIG SCREENS, ALLIED DROP, TRIAL LOOKS (designer 2026-11-20, screen only, no rule change) ===
+
+id: T13_CEL_17
+title: Perimeter Sweep, the second win
+source: designer 2026-11-21 ("precision aerospace victory telemetry")
+map: M1
+given: any mission won (Eliminate Alpha, Beta, Gamma, or Salvage), and the mission picked Perimeter
+       Sweep (T13_CEL_07)
+then: after the Field's animations and the Trophy's flight, 5.0 s:
+      1 (0-1.0 s) the Field dims by about a third; the Mission bar's cells charge from the bottom and
+      ignite left to right, each with a hard flash and a steady glow; the last overcharges and bursts
+      in a starburst of rays with spark trails; the bar turns gold.
+      2 (1.0-2.2 s) a crisp ring of energy (a white core, a cyan body, particles riding it) sweeps out
+      from the sector the unit left (the middle after the Developer tool) right off the Field's
+      edges. As it crosses each sector its edge flashes white, cyan, gold, then stays as a thin
+      "secured" border with short gold ticks at its corners; the units recoil a little, away from
+      the ring, and settle (the tiles do not move).
+      3 (2.2-3.8 s) "MISSION COMPLETE" slams in with a tight bounce and a red / blue fringe on its
+      edges for a moment; the line under it ("ALPHA ELIMINATED · 6 / 6"; Salvage "POWER NODES 5 / 5
+      · CLEARED 3 / 3") types in letter by letter behind a block caret; the badges, each in a hexagonal
+      stamped-metal frame, drop one by one 0.1 s apart and land hard with a spark puff.
+      4 (3.8-5.0 s) embers drift up over the dimmed Field while everything fades; then the Upgrade
+      sheet (or the next screen).
+note: Silent hooks: onTrophyCellIgnite(index, of), onMissionBarBurst, onVictoryWave,
+      onVictoryBannerSlam, onBadgeDrop(index, of), onUpgradeSheetOpen.
+note: The same picture pieces as the other wins: the banner over the Field (no Debrief card: that
+      card is the Campaign's, at the end of the game).
+note: CHANGED 2026-11-21 (designer: "I like the standard banner. Make it standard for all mission
+      wins"): act 3 shows the same banner as Mission Complete (T13_CEL_04): "MISSION COMPLETE"
+      slams in, the line under it fades in, the badges drop in one by one; no typing, caret,
+      stamped frames or colour fringe. Its moments stay as above (2.2-3.8 s).
+note: CHANGED 2026-12-25: a new 3D film, 7.3 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Perimeter Sweep, first version" (Animations gallery; T14_WIN_15).
+
+id: T13_CEL_18
+title: Sector Flip, the third win
+source: designer 2026-11-21
+map: M1
+given: any mission won, and the mission picked Sector Flip (T13_CEL_07)
+then: after the Field's animations and the Trophy's flight, 5.2 s:
+      1 (0-1.0 s) the Field dims; the Mission bar's cells light in sequence; the last pulses with a
+      ring and locks; the bar turns gold.
+      2 (1.0-3.1 s) in a wave across the Field, column by column (at most 0.16 s apart; starting on
+      the side of the sector the unit left), each sector, a heavy plate, lifts a little off the
+      board, its dark shadow and its empty slot left beneath; it turns a full 360° top over bottom,
+      its bevelled metal edge and then its underside (dark machined metal, cyan circuit traces to
+      the corners, three gold chevrons) showing on the way round; right side up again its rim
+      flashes, and it drops fast and lands hard: a small ring, dust and sparks at its rim, a
+      1-2 px jolt of the whole board. The units stay on their tiles all the way. Cleared sectors
+      have no plate: their edge lights as the wave passes. Every sector ends with a thin cyan
+      "secured" rim.
+      3 (3.1-4.2 s) a card enters over the middle of the Field (dark glass, a 1 px cyan line, light
+      from above): "OMEGA TARGETS CLEARED" (Salvage: "SALVAGE SECURED"), "MISSION COMPLETE", the
+      line ("ALPHA ELIMINATED · 6 / 6"), and the badges popping in.
+      4 (4.2-5.2 s) fine motes drift over the board while everything fades; then the Upgrade sheet.
+note: Silent hooks: onAltWinTrophyLock, onSectorLift(index, of), onSectorSlam(index, of),
+      onAltWinDebrief, onUpgradeSheetOpen.
+note: CHANGED 2026-11-21 (designer: "I like the standard banner. Make it standard for all mission
+      wins"): act 3 shows the same banner as Mission Complete (T13_CEL_04): "MISSION COMPLETE"
+      slams in, the line under it fades in, the badges drop in one by one; no typing, caret,
+      stamped frames or glass card, no "OMEGA TARGETS CLEARED" / "SALVAGE SECURED" line. Its moments stay as
+      above (3.1-4.2 s).
+note: CHANGED 2026-12-25: a new 3D film, 7.4 seconds, plays in its place (T14_WIN_14). What is written above is now
+      "Sector Flip, first version" (Animations gallery; T14_WIN_15).
+
+id: T13_CEL_19
+title: The new wins: speed, reduced motion, slow machines, skip
+source: designer 2026-11-21
+given: speed Slow / Fast
+then: Perimeter Sweep and Sector Flip take twice as long / half as long.
+given: reduced motion on (or speed Instant)
+then: about 1.5 s of a still picture: Perimeter Sweep, the lit Mission bar, every sector with its
+      secured border, the banner, the line and the stamped badges; Sector Flip, every sector with its
+      secured rim and the card with its badges; nothing spins, shakes or flies. Then the next screen.
+given: a slow machine (under about 40 frames a second)
+then: fewer particles, no blur (shadows, glow passes); the same timing, the flips and slams too.
+given: two taps (or key presses) within 1 s at any moment
+then: the win ends at once and the next screen opens.
+note: CHANGED 2026-11-21: the still pictures show the standard banner (T13_CEL_17, 18 notes).
+
+id: T13_CEL_20
+title: Salvage missions have a win too
+source: designer 2026-11-21 ("Mission Complete animations suitable for every mission ending ...
+        and Salvage missions")
+map: M2X
+given: a Salvage mission (Mission 2); the answer that brings the 5th Power Node into the Trophy
+       pile with 3 Cleared sectors on the Field (8.2)
+then: the Power Node's Trophy flies in, then one of the three wins (T13_CEL_07), its wave from the
+      sector the Power Node left: "MISSION COMPLETE", "POWER NODES 5 / 5 · CLEARED 3 / 3", five
+      Power Node badges and three Cleared sector badges. No kill piece (none for Salvage). A lost or
+      conceded game shows no win.
+
+id: T13_R20_01
+title: Setup screens bigger on a big PC screen
+source: designer 2026-11-20
+given: the window 1600 px wide or wider (a PC screen in a full window); then an iPad (up to about
+       1370 px) and a phone
+then: on the big screen every setup screen (Campaign, Vessel, Modules, the Threat, Module and Ally
+      screens of each Mission Preparation, System options, unit cards, the statistics page and the
+      Campaign editor) is 1.35 times bigger: words, buttons, panels, tiles. The space behind them and
+      the sparks are not. On the iPad and the phone nothing changes.
+
+id: T13_R20_02
+title: Campaign roster tiles on a big PC screen
+source: designer 2026-11-20
+given: a window 1600 px wide or wider; Campaign step, Unit roster
+then: the "All" tiles and the Omega tiles are 1.5 times the size they were before this round
+      (the 1.35 of T13_R20_01 included); a type tab (Sentinels, Flares ...) shows its tiles as big
+      as the Vessel step's Mecha tiles. Phones and iPads unchanged.
+
+id: T13_R20_03
+title: The game bigger on a big PC screen
+source: designer 2026-11-20
+given: a window 1600 px wide or wider; a game on the Field
+then: the top bar, the Flagship panel (Bays, Orders, Overhaul) and the Modules panel are 1.25 times
+      bigger, their columns wider; the Menu and the big question bubble in the Field 1.2 times; the
+      card text bubble on hover and the cards of the Anomalies, Mission bar and Heat bar about 1.45
+      times. The Anomaly bubbles and the Mission bar keep their height (60 px); only the words and
+      glyphs inside grow. Not changed: the Field itself and the units' action pop-ups.
+      Below 1600 px nothing changes.
+
+id: T13_R20_04
+title: No Ally line in the Flagship panel
+source: designer 2026-11-20
+then: the Flagship panel no longer shows "Ally V1" / "Ally V2" (T13_R18_05 CHANGED).
+
+id: T13_R20_05
+title: Allied Drop: the Mecha shown, then dropped
+source: designer 2026-11-20
+map: M1
+given: Mission Preparation, Allied Drop (7.3): "Allied Drop: place M_01 on which Dark sector?"
+then: the "Put here" bubbles are on the Dark sectors as before, and the Mecha's tile (its glyph and
+      Level, no name) hovers in the corner of the Field furthest from the sectors, under "Allied
+      Drop" and above "Choose where it lands".
+when: press "Put here" on a sector
+then: the card goes; the Mecha falls onto that sector from above (big and see-through, getting
+      smaller and solid, its shadow growing), squashes and settles; the Field gives a small jolt and
+      dust rolls out from under the tile and drifts up (about 1.2 s). A Mecha with arrows asks its
+      facing first; it drops when its facing is kept.
+note: New display event "dropped" (engine events.ts); no rule change. A tap skips it, as the other
+      Field animations.
+CHANGED (designer 2026-11-21): the fall is 20% faster (0.5 s) and the dust is many fine grains
+      (T13_R21_03).
+
+id: T13_R20_06
+title: Trial looks in the Menu (temporary)
+source: designer 2026-11-20
+given: a game on the Field; Menu > "Trial looks (temporary)"
+then: three rows of choices, the one in use pressed, "Original" being the look before:
+      Tile corners: Original (sharp), Soft, Rounded, Pebble, Bevelled (cut flat). Every hexagon of
+      the Field follows: units, Dark sectors, Cleared plates, glows and outlines.
+      Stack depth: Original (the number only), Stack (thin tile edges under the tile, one per tile
+      under it, up to 12), Stack strong (thicker), Thick slab (a solid side that grows with the
+      tiles, a faint line per tile), Shadow (it floats higher with more tiles), Notches (one notch
+      per tile along its two lower edges). The numbers ("+7 beneath", "10 tiles") stay.
+      Ready to tap: Original (hairline edge breathing), Glow breath (the whole tile), Halo (soft
+      light round the outside), Edge runner (a spark with a tail runs round the edge), Twin runners
+      (two, chasing), Corner wave (the corners light one after another), Ripple (rings drift out).
+when: press a choice
+then: the Field is drawn again at once with it; the choice is kept in this browser (also after a
+      reload); it is not in the save.
+note: To be removed once the designer has chosen (docs/next-sessions.md item 13).
+CHANGED (designer 2026-11-21): Notches are part of the game now, not a choice (T13_R21_01); the
+      Stack depth row is Original, Stack, Stack fine, Stack hint; the Ready row is Original, Glow
+      breath and six new ones; a fourth row switches the tile-count words (T13_R21_02).
+note: CHANGED 2026-11-22 (designer): "trial looks" are now "Features", a permanent part of the
+      game. The Menu entry is "Features" (no "temporary"); the rows, choices and defaults are the same,
+      and a browser keeps the choices it made before. This applies to every scenario here that names
+      Menu > "Trial looks (temporary)" (T13_R20_07, T13_R21_02, T13_R22_01, T13_R23_06, T13_R24_02,
+      T13_R25_01) (T14_R27_03).
+
+id: T13_R20_07
+title: Trial looks: the stack depth tells few from many
+source: designer 2026-11-20
+given: Stack depth "Stack"; one sector with 2 tiles, another with 7
+then: the sector with 7 shows clearly more tile edges under it than the one with 2 (the one with
+      2 shows one edge under its top tile; a Dark sector of 2 shows two).
+CHANGED (designer 2026-11-21): "Stack strong" is gone; the same holds for "Stack fine" and
+      "Stack hint" (more lines under the sector with 7). The notches show it in every look.
+
+################################################################################
+=== SECTION: ROUND 21 (2026-11-21) ===
+
+id: T13_R21_01
+title: Notches show how many tiles a sector holds
+source: designer 2026-11-21 (screen only; was the trial look "Notches")
+given: a sector whose unit has 3 tiles beneath it; a Dark sector of 9 tiles; a unit alone
+then: the unit shows 3 notches along its two lower edges, starting at the bottom point and
+      spreading out to both sides; the Dark sector 9 (white); the unit alone none. Up to 12 are
+      drawn. Shown with every Trial look choice.
+
+id: T13_R21_02
+title: Trial looks (temporary), second set
+source: designer 2026-11-21
+given: a game on the Field; Menu > "Trial looks (temporary)"
+then: Stack depth: Original (flat, the notches only), Stack (as before), Stack fine (the same,
+      closer together and softer), Stack hint (only faint hairlines under the lower edges).
+      Ready to tap: Original, Glow breath (as before), and new: Embers (tiny sparks rise from the
+      edge and fade), Heartbeat (the edge beats twice, then rests), Inner glow (a soft light
+      breathes inside the edge), Fireflies (a few motes drift slowly round the edge, twinkling),
+      Glitter edge (the edge made of points of light that twinkle), Draw in (faint rings close in
+      from the edge to the middle).
+      Tile-count words: Shown (as before) / Hidden: no "+N beneath" or "alone" on units and no
+      "N tiles" on Dark sectors (the card text on hover still says "N tiles beneath").
+note: A choice saved before this round that no longer exists (Thick slab, Shadow, Notches, Halo,
+      the runners, Corner wave, Ripple) falls back to Original.
+CHANGED (designer 2026-11-21, round 22): the Ready row is split into units and sectors, and a row
+      for unit names is added (T13_R22_01).
+CHANGED (designer 2026-11-21, round 25): the tile-count words row is gone; the words are hidden for
+      good (T13_R25_01).
+
+id: T13_R21_03
+title: Allied Drop: faster fall, fine dust
+source: designer 2026-11-21
+given: Allied Drop (7.3), a sector chosen
+then: the Mecha falls in 0.5 s (20% faster than before); on contact many small grains of dust
+      spray out low along the ground and slow down at once, a few are thrown up and fall back, and
+      a fine haze rises and thins out; about 1 s after contact all is gone. No big flakes and no
+      ring line.
+CHANGED (designer 2026-11-21, round 22): the dust comes only from the unit's edges, finer and
+      shorter (T13_R22_02).
+
+################################################################################
+=== SECTION: ROUND 22 (2026-11-21) ===
+
+id: T13_R22_01
+title: Trial looks: ready to tap for units and for sectors, unit names
+source: designer 2026-11-21
+given: a game on the Field; Menu > "Trial looks (temporary)"
+then: two Ready rows:
+      Units: Original, Embers, Heartbeat, Fireflies, Glitter edge, and new: Gather (specks of light
+      are drawn in to the edge, which flares), Aura (a slow swirl of fine particles just outside
+      the edge), Current (fine particles flow round the edge), Arcs (now and then a small spark of
+      electricity jumps along part of the edge).
+      Dark and Cleared sectors: Glow breath (the first choice, used until another is chosen),
+      Embers, Inner glow, Glitter edge, Draw in, and new: Dust in light (lit specks drift slowly
+      over the plate), Tide (a wave of light rolls slowly round the edge), Core (a soft light
+      breathes in the middle), Haze (fine particles seep out a little way from the edge).
+      A unit ready to be tapped uses the Units choice; a Dark or Cleared sector the sectors choice.
+      New row "Unit names on the tiles": Shown / Hidden (no B_03, S_12 ... on the tiles; the glyph,
+      Level and marks stay).
+note: a Ready choice made before this round is not kept: units start on Original, sectors on
+      Glow breath.
+
+id: T13_R22_02
+title: Allied Drop: dust from under the unit's edges
+source: designer 2026-11-21
+given: Allied Drop (7.3), a sector chosen
+then: as the Mecha lands, very fine dust puffs out from all six edges of the tile, a short way,
+      low, as if the Dark sector were a little dusty and the unit heavy; none lands on the tile;
+      gone about 1 s later. The Field's jolt is a little smaller.
+
+id: T13_R22_03
+title: A Mecha put back where it was taken from: no message
+source: designer 2026-11-21 (screen only)
+given: the Command phase; a Mecha that can move
+when: drag it off its sector and let go over its own sector again (or, after M_03 / M_06's
+      Passive, tap its own sector)
+then: it floats back to its place; no red "cannot go there" message. Let go anywhere else that is
+      not lit: the message shows as before.
+
+################################################################################
+=== SECTION: ROUND 23 ===
+
+id: T13_R23_01
+title: Campaign 1 Order: 1 damage to one Gyro or one Sleeper
+source: designer 2026-11-21 (Campaign1.txt C1_ORDER_1, replaces "[Overload] Teleport a Mecha to a
+        Dark sector"); cost and timing to be confirmed (I30)
+map: M1
+given: the Command phase, a Gyro or a Sleeper on the Field, 1 Command token or more
+when: Issue an Order, C1_ORDER_1 (the Orders panel: "1 token")
+then: choose one Gyro or one Sleeper (one only: chosen by itself); it takes 1 damage (6.1). 1 Command
+      token spent.
+given: no Gyro and no Sleeper on the Field (Wrecks and Flares do not count)
+then: C1_ORDER_1 is greyed out, "No unit to target" (I9).
+given: an Overload under way
+then: C1_ORDER_1 is not offered (it is not [Overload]).
+
+id: T13_R23_02
+title: Campaign 1 Order: look at the top 2 tiles of one sector
+source: designer 2026-11-21 (Campaign1.txt, new C1_ORDER_3); cost and timing to be confirmed (I30)
+map: M1
+given: the Command phase, 1 Command token or more
+when: Issue an Order, C1_ORDER_3
+then: choose one Dark sector (as V2 Bay 3); its top 2 tiles (1 if only one) lift out of it on the
+      Field, "Order: you looked at the top 2 tiles", then "Put them back" puts them back unchanged.
+      1 Command token spent. Never greyed out (it needs no unit).
+note: CHANGED 2026-11-21 (round 24, designer): any sector, Dark or with a unit (not Cleared). A unit's
+      sector: its top 2 tiles are the unit itself and the tile under it (as V1 Bay 3 reads "top 3
+      tiles"; I31 asks); they lift out and go back unchanged. Games saved in format 9 keep the Dark
+      sector only (save format 10).
+      Was: "one sector" read as one Dark sector (I30 asked).
+      Games saved before this change keep the old Orders (C1_ORDER_1 [Overload] Teleport a Mecha,
+      no C1_ORDER_3), so they replay the same (save format 9).
+
+id: T13_R23_03
+title: A unit with arrows revealed no longer blocks the game
+source: designer 2026-11-21 (bug report with a save: tests/fixtures/save-2026-11-21-facing-stuck.json)
+map: M2X
+given: a Reveal that turns up a unit with arrows (P_09 in the designer's save); the turn buttons on
+       it, the next question already shown (the facing shown is kept by the next action, 3.7)
+when: drag a Mecha (M_01) to a lit sector; or tap a Dark sector and Reveal; or any other action
+      (Heat Wave, a Module, a Bay, an Order, End the Overload)
+then: the facing shown is kept, then the action is done. Before: a drag found no targets and other
+      actions were ignored, so an Overload could get stuck with no way out.
+
+id: T13_R23_04
+title: A Mecha walking over several sectors stays on top
+source: designer 2026-11-21 (screen only)
+given: M_01 walks several sectors (or any unit moves one or more sectors)
+then: it moves over every sector it passes, never under one.
+
+id: T13_R23_05
+title: The Reserve counts down while a Module is selected
+source: designer 2026-11-21 (screen only)
+given: the Command phase; tap a Module you can run (it is selected; its bar fills from the Reserve)
+then: as each energy chip leaves the Reserve bubble, that colour's number drops by one.
+when: tap elsewhere (the Module is let go)
+then: the chips fly back; as each arrives, the number rises by one, back to where it was.
+when: tap the selected Module (it runs)
+then: the Reserve keeps the lower numbers (now really paid).
+
+id: T13_R23_06
+title: Overload: trial look of the Field's edge
+source: designer 2026-11-21 (TEMPORARY trial look)
+given: Menu > Trial looks (temporary) > "Overload: the Field's edge (animation)"
+then: Original: as before (energy drifting in from the edge, and plasma beams racing round it).
+      Inflow: the energy drifting in stays; the racing beams are gone; instead, streams of energy
+      particles (orange, some violet) flow in from all along the edge towards the middle, each a
+      short bright trail that curls a little and fades, with faint sparks lifting off the edge.
+      Kept in this browser; the first choice is Original.
+
+################################################################################
+=== SECTION: ROUND 24 ===
+
+id: T13_R24_01
+title: The tiles looked at in a sector, in a second hover bubble
+source: designer 2026-11-21 (screen only)
+given: you have looked at face-down tiles of a sector (a Bay 3, an Order, a Module), and they are still
+       face down in it
+when: hover the sector (touch: hold 0.5 s)
+then: beside the card text bubble (under it on a narrow Field) a second bubble "Looked at in this
+      sector": one line per tile from the top down to the deepest one looked at: where it is ("Top",
+      "2nd" ... for a Dark sector; "1st beneath", "2nd beneath" ... under a unit), its glyph, its type
+      and Level; a tile in between not looked at shows "?" "not looked at".
+      A Dark sector's card text is now only "Dark sector. N tiles." (the tiles looked at are in the
+      second bubble).
+given: no tile looked at in that sector
+then: only the card text bubble.
+CHANGED (designer 2026-11-21, round 25): with the mouse, a Dark or Cleared sector with nothing
+      looked at in it shows no bubble at all (a long tap still shows "Dark sector. N tiles."); no
+      bubble while tiles are in the hand (T13_R25_02).
+CHANGED (designer 2026-11-22, round 26): on a Dark sector with tiles looked at, only the second
+      bubble shows (no "Dark sector. N tiles."); every second bubble ends with "N tiles total"
+      (T13_R26_01).
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (T14_INFO_01-04); touch as before.
+
+id: T13_R24_02
+title: The sector's next tile on the Field (trial look)
+source: designer 2026-11-21 (TEMPORARY trial look)
+given: Menu > Trial looks (temporary) > "A sector's next tile, once you have looked at it"; a sector
+       whose next tile you have looked at (the tile under a unit, or a Dark sector's top tile)
+then: Original: nothing new (a Dark sector keeps "? B_01").
+      Corner: that tile's glyph badge in the lower left corner of the tile, with a small down mark.
+      Peek: its badge just inside the tile's lower left edge, tilted along it, as if showing beneath.
+      Ghost: its glyph large and faint inside the tile, behind the words.
+      Chip: a small dark "next" chip with its glyph at the foot of the tile.
+      Kept in this browser; the first choice is Original.
+CHANGED (designer 2026-11-21, round 25): Original and Peek are gone; Corner is the first choice
+      (T13_R25_01).
+
+id: T13_R24_03
+title: M_03 Attacks at once when its ways there end the same
+source: designer 2026-11-21 (bug report with a save: tests/fixtures/save-2026-11-21-m03-ways.json)
+given: M_03 can reach a unit only after its Passive move (to an adjacent Dark sector), and more than one
+       Dark sector would do (the designer's save: O_01 at (-1,2))
+when: drag M_03 onto that unit (or tap it among M_03's red targets)
+then: it moves and Attacks at once; no question about which sector to move to.
+given: the ways there would not end the same (the board after them differs)
+then: as before: the sectors it may move to light up, tap one.
+
+################################################################################
+=== SECTION: ROUND 25 ===
+# Round 25, 2026-11-21 (designer): trial look defaults, hover rules, the Overhaul wrench, the Reserve
+# card, the Anomaly notice, the route screen, two screen fixes (T13_R25_01-08; CHANGED notes on
+# T13_R24_01, T13_R24_02). I28, I30-I33 answered.
+
+id: T13_R25_01
+title: Trial looks: new defaults, two choices and one row gone
+source: designer 2026-11-21 (TEMPORARY trial looks)
+given: a browser that never chose a trial look
+then: Tile corners: Pebble. A sector's next tile: Corner. The tile-count words ("+N beneath", "alone",
+      "N tiles") are never shown, and their row is gone from Menu > Trial looks.
+      "A sector's next tile" offers Corner, Ghost and Chip only (Original and Peek are gone); a
+      browser that had chosen one of those two gets Corner.
+      Every other choice is still offered.
+
+id: T13_R25_02
+title: The hover card: plain Dark sectors, tiles in the hand
+source: designer 2026-11-21 (screen only)
+given: the mouse rests on a Dark sector or a Cleared sector with no tile looked at in it
+then: no bubble.
+given: the same sector held 0.5 s on a touch screen
+then: its card ("Dark sector. N tiles.", or the Cleared sector's line), as before.
+given: a Dark sector with tiles looked at in it, or a sector with a unit
+then: the bubbles as before (T13_R24_01).
+given: tiles are in the hand (V1 Bay 3 putting tiles back, "Put them back" after a look at the top
+       tiles of a sector, or a look card on the Field)
+then: no hover bubble at all, so nothing covers the tiles or "Put them back".
+CHANGED 2026-12-26: with the mouse the card opens as chosen under Features, "Unit info on PC" (batch 14 T14_INFO_01-04): with Slower hover and Shift + hover a plain Dark or Cleared sector still shows nothing; a right-click on one shows its card.
+
+id: T13_R25_03
+title: Overhaul is a small wrench beside the Flagship heading
+source: designer 2026-11-21 (I32 answered: (a))
+given: a game on a PC or tablet
+then: the Flagship heading has, at its right end, one small hexagon per Overhaul slot (used ones dim)
+      and a small wrench button; the big Overhaul button is gone. Phones: the same small wrench and
+      slots in the Bays' row at the foot of the Field.
+when: press the wrench while Overhaul is legal and the Flagship is not Crippled
+then: the "Overhaul now?" card with Confirm (8.8).
+given: Crippled (5.2)
+then: the wrench burns with the red running outline and the Field's bubble points at it; a press
+      Overhauls at once.
+
+id: T13_R25_04
+title: Tapping a Reserve colour
+source: designer 2026-11-21 (I33 answered: (c))
+when: tap one of the three Reserve bubbles in the top bar (not while the Reserve is being chosen from)
+then: the bubble glows and a small card opens under it: that colour's energy in your Reserve, on your
+      Modules and left in the Supply (of 15); a line on how paying works (a Module is paid in its own
+      colour: the energy on it first, then the Reserve, 8.6); with the Heat module also how Overclock
+      gives Heat (2 extra energy of the Module's colour for 1 Heat, then 1 extra Yellow for 1 more, H6).
+      Every ready Module of that colour whose cost the energy on it plus the Reserve covers glows in
+      that colour (Overload Modules too; the card says they run only in an Overload); if none, the
+      card says so.
+when: tap anywhere else, press Escape, or tap the same bubble again
+then: the card closes and the Modules stop glowing.
+
+id: T13_R25_05
+title: A notice when an Anomaly can be claimed
+source: designer 2026-11-21 (screen only)
+given: Overload End step 3 (9.3): the Field meets one or more of your Anomaly cards
+then: besides the glowing cards with Claim and the "Decline all" button, a bubble in the Field says
+      "An Anomaly is ready to claim" (or "N Anomalies are ready to claim") and how: press Claim on one
+      (to the bottom of the deck, choose a reward) or Decline all. It goes with the answer.
+CHANGED 2026-12-27 (designer): Claim is a tag that hangs under the card and points at it; "Decline all" is "Keep the cards" in the bar (T14_GUI_02).
+
+id: T13_R25_06
+title: The win, then the Upgrade sheet at once
+source: designer 2026-11-21 (bug report)
+given: a mission is won and its win celebration plays
+when: it ends (or is skipped)
+then: the Upgrade sheet is there in the same picture; no question bubbles show on the Field for a
+      moment before it.
+
+id: T13_R25_07
+title: Choosing the next mission's route on its own screen
+source: designer 2026-11-21 (screen only; the rule is 7.2 step 1)
+given: the next mission number has two missions (Mission 2X / 2Y, 4X / 4Y)
+then: before the Threat screen, a screen in the briefing's look: the steps ribbon starts with "Route";
+      "Mission N: choose your route"; one card per route (its Field, objective, mission event, Mission
+      Order, number of sectors); the road of missions with every mission of the Campaign (won ones
+      ticked "won", the skipped one greyed "skipped", the two routes "choose now", the rest ahead); a
+      tap on any mission there opens its file (objective, event, Order, Field, units), again closes it.
+when: tap a route card
+then: it is selected and its whole file shows below, with its unit roster.
+when: "Take this route"
+then: the logo gate ("ROUTE LOCKED"), then the Threat screen of that mission; the other route is
+      skipped for this campaign. The Field is not shown in between.
+given: the next mission has only one mission
+then: no route screen, as before (Threat first).
+CHANGED (designer 2026-11-22, round 29): tapping a route card also selects that mission in the road of
+      missions, its file opening there (batch 14 T14_R29_04).
+
+id: T13_R25_08
+title: No Field picture before the mission intro
+source: designer 2026-11-21 (bug report)
+given: the last Mission Preparation screen of a mission after the first (e.g. the Module draw of
+       Mission 2X)
+when: confirm it
+then: the gate closes and opens onto the mission intro's black space at once; the Field never shows
+      before the intro (only when the intro's ring opens onto it at the end).
+
+################################################################################
+=== SECTION: ROUND 26 (designer 2026-11-22) ===
+# The looked-at bubble on Dark sectors, the Salvage milestones (T13_R26_01-04). Screen only.
+################################################################################
+
+id: T13_R26_01
+title: A Dark sector with tiles looked at: only "Looked at in this sector", with the total
+source: designer 2026-11-22 (screen only)
+given: a Dark sector of 10 tiles; you have looked at its top 3
+when: hover it with the mouse (touch: hold 0.5 s)
+then: one bubble only, "Looked at in this sector": Top, 2nd, 3rd with glyph, type and Level, then a
+      line "10 tiles total". No "Dark sector. 10 tiles." bubble.
+given: a sector with a unit, and tiles under it looked at
+then: the unit's card text and, beside it, "Looked at in this sector" ending with "N tiles total"
+      (every tile of the sector, the unit counted).
+
+id: T13_R26_02
+title: Salvage: Grid Online when the fifth Power Node is taken
+source: designer 2026-11-22 (screen only)
+given: a Salvage mission (8.2), 4 Power Nodes in the Trophy pile
+when: the fifth Power Node goes to the Trophy pile (Overload End step 4, 9.3), whether or not three
+      sectors are Cleared yet
+then: on the Field, about 4.6 s (two taps skip it): the Field zooms in on the sector it left and the
+      rest darkens; energy of the three colours circles the Power Node; four streams of particles pour
+      in from the top (the four already taken); it ignites into a column of energy up towards the
+      Mission bar, with a flash and a ring; a label "POWER NODES · 4 / 5" turns to "5 / 5"; the zoom
+      eases back. Reduced motion or Instant: a still picture.
+given: three sectors were already Cleared (the mission is won by this answer)
+then: Grid Online first, then the mission's win.
+note: CHANGED 2026-12-25: a new 3D film, 5.7 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Grid Online, first version" (Animations gallery; T14_SALV_08).
+
+id: T13_R26_03
+title: Salvage: Sector Lock when the third sector is Cleared, five Power Nodes taken
+source: designer 2026-11-22 (screen only)
+given: a Salvage mission, 5 Power Nodes in the Trophy pile, 2 Cleared sectors
+when: a third sector becomes Cleared (its last tile leaves)
+then: on the Field, about 4.6 s (two taps skip it): a small zoom on the sector just Cleared, a ring
+      of particles scans it; beams of particles leap to the other two Cleared sectors; they lock: their
+      edges flash, particles fill the triangle between them, a ring goes out; "CLEARED · 2 / 3" turns
+      to "3 / 3"; then the mission's win plays.
+given: fewer than 5 Power Nodes in the Trophy pile
+then: no Sector Lock when the third sector is Cleared (Grid Online plays later, when the fifth Power
+      Node comes in).
+given: the fifth Power Node and the third Cleared sector in the same answer
+then: Grid Online only.
+note: CHANGED 2026-12-25: a new 3D film, 5.7 seconds, plays in its place (T14_SALV_07). What is written above is now
+      "Sector Lock, first version" (Animations gallery; T14_SALV_08).
+
+id: T13_R26_04
+title: Previews of the Salvage milestones
+source: designer 2026-11-22 (screen only)
+when: System options > Mission celebrations · Salvage
+then: four more buttons: "Grid Online (5th Power Node)", "Sector Lock (3rd Cleared sector)", and each
+      of them then Mission Complete, on the made-up Mission 2 Field.
+
+id: T13_LAG_01
+title: The game stays as quick late in a mission as at its start
+source: designer 2026-11-22 (lag after a few minutes of play; screen only, no rule change)
+given: a game with 100 or more answers played (a few minutes of play)
+when: the mouse moves over the Field (or a long tap), a pop-up opens, a Mecha moves, a unit is
+      revealed
+then: as smooth as in a game just started. (Before, the Undo button worked out "can I undo?" by
+      playing the whole game again from its start on every screen update; it now remembers the
+      answer from the last move.)
+then: Undo is offered and refused exactly as before (back to the last new hidden information).
+
+id: T13_LAG_02
+title: The Field rests when nothing on it moves
+source: designer 2026-11-22 (iPad hot while idle; screen only)
+given: nothing animating: no move, reveal, drag, Overload, celebration
+then: the Field draws itself 30 times a second while ready glows or Alerts breathe, 10 times a
+      second when nothing on it changes (it was 60 times a second all the time); anything that
+      starts moving (a tap, a drag, a new answer, an animation) is at full speed at once.
+CHANGED (designer 2026-11-22, round 28): the second bubble is one small row of glyphs, always
+      right under the card text (never beside it): an eye, "top" (Dark sector) or "under" (a unit's
+      sector), the tiles from the top down with an arrow between each ("?" for one not looked at), then
+      a small hexagon with the sector's number of tiles. No words for type and Level (T14_R28_07).
+CHANGED (designer 2026-11-22, round 28): a fourth choice, Behind (T14_R28_05).
+CHANGED (designer 2026-11-22, round 28): on a tablet (the narrow Flagship column, 900-1279 px)
+      the slots and the wrench sit on their own line under "Flagship"; the column no longer scrolls
+      sideways (T14_R28_08).
+CHANGED (designer 2026-11-22, round 28): the bubble is the small row of glyphs of T13_R24_01's
+      round 28 note; the total is a number beside a small hexagon (T14_R28_07).
