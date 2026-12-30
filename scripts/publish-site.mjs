@@ -2,7 +2,7 @@
 // dist-site/ and pushes it as one ordinary commit to the branch gh-pages, which holds nothing but the
 // built page. `npm run publish:site`. Never force-pushes; nothing changed = nothing pushed.
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,6 +18,8 @@ if (online) git(["fetch", "--depth", "1", "origin", BRANCH]);
 git(["worktree", "add", "--detach", "--no-checkout", dir, online ? "FETCH_HEAD" : "HEAD"]);
 try {
   if (!online) git(["checkout", "--orphan", "site-first"], dir);
+  // Nothing of the project itself, nor of the page before: only what was just built.
+  for (const f of readdirSync(dir)) if (f !== ".git") rmSync(join(dir, f), { recursive: true, force: true });
   cpSync("dist-site", dir, { recursive: true });
   git(["add", "-A", "-f", "."], dir);
   if (online && git(["diff", "--cached", "--name-only"], dir) === "") console.log("The web page is already up to date.");
