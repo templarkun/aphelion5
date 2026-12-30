@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: 3a70ae4
-date: 2026-12-29
-result: every group passed (groups run two at a time); round30 (the "hazard" End the Overload animation, also missed 2026-12-28), deploy (tapping the Mission intro at 390 px, 2795 ms) and effects (a tap ending an Omega's Reveal) each missed once on timing and passed when run again alone (npm run check: 733 tests passing)
+commit: a4ceb1d
+date: 2026-12-30
+result: every group passed (groups run two at a time) except deploy, which failed twice: the check itself timed the Mission intro wrongly (it noticed the start 1 to 2.5 s late on the slow machine; the film runs its full 5.2 s). The check now uses the page's own clock (scripts/ui-deploy.mjs) and passed twice (npm run check: 742 tests passing)
