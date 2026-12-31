@@ -170,12 +170,14 @@ export function SoundboothPage({ data, onBack, backLabel, onCopy, onFilm, busy }
   useEffect(() => {
     const root = scroller.current?.closest(".bf-scroll");
     if (!root || typeof IntersectionObserver === "undefined") return;
+    // What still peeks out behind the chips (one row or two) is not in view.
+    const chips = root.querySelector<HTMLElement>(".ag-nav")?.offsetHeight ?? 54;
     const io = new IntersectionObserver(
       (es) => {
         const top = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (top) setHere((top.target as HTMLElement).dataset.boothGroup!);
       },
-      { root, rootMargin: "-60px 0px -60% 0px" },
+      { root, rootMargin: `-${chips + 6}px 0px -60% 0px` },
     );
     root.querySelectorAll("[data-booth-group]").forEach((el) => io.observe(el));
     return () => io.disconnect();
