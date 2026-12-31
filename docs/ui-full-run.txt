@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: a4ceb1d
-date: 2026-12-30
-result: every group passed (groups run two at a time) except deploy, which failed twice: the check itself timed the Mission intro wrongly (it noticed the start 1 to 2.5 s late on the slow machine; the film runs its full 5.2 s). The check now uses the page's own clock (scripts/ui-deploy.mjs) and passed twice (npm run check: 742 tests passing)
+commit: 4647b18
+date: 2026-12-31
+result: every group passed (groups run two at a time) except round30, which failed twice on different End the Overload looks: the check itself looked for the button's splash on a timer and missed its 0.44 s on the slow machine. The check now reacts to the page's changes (scripts/ui-round30.mjs) and passed twice (npm run check: 743 tests passing)

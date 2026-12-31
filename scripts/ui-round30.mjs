@@ -56,11 +56,15 @@ export async function round30Check(browser, url, out) {
       await pg.evaluate(() => {
         window.__end = { look: null, lit: -1 };
         // CHANGED 2026-12-26: the button and its splash by the graphics card.
-        setInterval(() => {
+        // CHANGED 2026-12-31: also looked at on every change of the page: the two are together for 0.44 s only,
+        // and on a slow machine a timer alone could come after the Overload had ended.
+        const look = () => {
           const b = document.querySelector(".end-overload.going");
           const fx = document.querySelector("canvas.battle-fx");
           if (b?.querySelector("canvas.eo-gl") && fx && fx.style.display !== "none") window.__end = { look: b.dataset.eoLook, lit: 1000 };
-        }, 20);
+        };
+        setInterval(look, 20);
+        new MutationObserver(look).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
         const c = document.createElement("canvas");
         c.width = 160;
         c.height = 100;
