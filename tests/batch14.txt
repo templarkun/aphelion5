@@ -3025,6 +3025,24 @@ then: the Features page shows M_03 in each style that has it, M_04 in the GPT st
 note: screen only, no rule change. The ChatGPT pictures taken out of Insignia and Painted are kept in
       art/units-old/<style>/<ID>-chatgpt.webp (not in the game). From now on: GPT styles are drawn with ChatGPT on the
       designer's PC, Insignia, Painted and the Labs styles with ElevenLabs gpt-image-2.6-sunburst (art/units/prompts-batch9.md).
+CHANGED (designer 2026-12-31): more ElevenLabs pictures (T14_ART_14): Insignia now 22 units (S_12 added), Painted 12
+      (M_01, M_02, M_04 added), Insignia Labs and Painted Labs 11 each (B_03, M_01, M_02, M_04, S_12 added).
+
+id: T14_ART_14
+title: Unit art batch 10: fourteen more ElevenLabs pictures
+source: designer 2026-12-31 ("New image to generate: Painted: M_04, M_01, M_02 / Insignia: S_12 / Painted Labs: M_01, M_04, S_12, B_03, M_02 / Insignia Labs: M_01, S_12, B_03, M_02"; M_04 for Insignia Labs too: "add it")
+given: Features, "Unit art": Painted
+then: M_01 (four-legged scout walker, one round eye), M_02 (squat walker, two barrels left and right, glowing red core)
+      and M_04 (siege walker, one long rail cannon) show their painted pictures.
+given: Features, "Unit art": Insignia
+then: S_12 shows a black-and-white emblem with red seams: a spiked crusher with two claws crossed in an X.
+given: Features, "Unit art": Insignia Labs or Painted Labs
+then: B_03 (three dead drone husks, on the light grey Bot tile), M_01, M_02, M_04 and S_12 show their pictures, filling
+      the tile and cut to its hexagon.
+then: the GPT styles are unchanged.
+note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, quality high, one take each
+      (art/units/prompts-batch10.md; masters in the project files art/unit-art-batch10/).
+
 
 id: T14_LAG_01
 title: The first Reveal of a mission does not freeze the game
