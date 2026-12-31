@@ -1615,6 +1615,7 @@ then: Momentum (only outside an Overload) crossfades in over about 2 s instead o
       at full volume for its whole length.
 note: CHANGED T14_MUS_07 above: a short sting no longer starts another piece.
 note: CHANGED 2026-12-19 (later): the end of an Overload goes back to command music in 2 s, see T14_MUS_10.
+note: CHANGED 2026-12-31: Echo removed; one of three plays (the first sting, Pulse, Momentum).
 
 id: T14_MUS_10
 title: Ambience: three beds, ship sounds now and then; fast back from an Overload
@@ -1643,6 +1644,8 @@ then: the ship sounds are sensor ping, comms, coolant vent, reactor swell, hull 
       (as T14_MUS_10); in an Overload only reactor swell, coolant vent, power shift.
 then: the Overload pool is A3, A3 soft, C (Overload A removed).
 note: CHANGED T14_MUS_05 (and T14_MUS_02): Overload A is no longer in the pool.
+note: CHANGED 2026-12-31: Power shift removed; in an Overload only reactor swell and coolant vent. Comms 10 dB and
+      coolant vent 3 dB quieter.
 
 id: T14_ANIM_06
 title: The capital ship intro in high detail; the first version kept for comparison
@@ -2453,6 +2456,8 @@ source: designer 2026-12-25 ("there still would be enough to place them in rotat
 given: the sound effects' volume above 0
 then: every gameplay sound has at least 3 versions; one is picked at random each time, never the same twice in a row.
       The list of sounds, with where each is used, is src/web/soundList.ts.
+note: CHANGED 2026-12-31: the designer picks the versions; a sound may have fewer than 3 left (Repair one; Turn, Upgrade point
+      and Back two), see T14_GSND_04.
 
 id: T14_GSND_02
 title: Sounds of the setup screens and the Upgrade sheet
@@ -3128,3 +3133,14 @@ source: designer 2026-12-29 ("Both: button now, web page after")
 given: the game's own web page, added to the home screen
 when: it is opened from there
 then: it fills the screen by itself, and the full-screen button is not shown.
+
+id: T14_GSND_04
+title: The designer's first Soundbooth list
+source: designer 2026-12-31 ("Aphelion 5, Soundbooth changes"; no rule change)
+given: a game, or the Soundbooth
+then: the versions turned off there are gone for good, and are no longer on the cards; their numbers are not used again.
+then: new versions are heard among the kept ones: Fizzle 7-12, Mecha lands 5-9 (under half a second), Hit 5-12 (short),
+      Wreck 7-11 (under 0.8 s), Boost 7-11 (short), Barrier 6-9, Gyro drained 7-12 (no high notes), Omega revealed 8-12,
+      Uncovered 7-11, Heat Wave 7-11, Threat added 7-10 (short), Mission Complete 4-9 (electronic).
+then: the kills' Implosion has new versions 2-5 and the win Flyover's Jump away 2-5; the outros Void Seal and Star Chart
+      sound exactly as before.

@@ -8,11 +8,11 @@ import { GAME_SOUNDS, GAME_SOUND_NAMES } from "../../src/web/soundList.js";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the gameplay's sounds", () => {
-  it("every one is listed once, says where it is used, and has 3 versions or more to pick from at random", () => {
+  it("every one is listed once, says where it is used, and has a version left (the designer picks which stay)", () => {
     expect(new Set(GAME_SOUND_NAMES).size).toBe(GAME_SOUND_NAMES.length);
     for (const s of GAME_SOUNDS.flatMap((g) => g.sounds)) {
       expect(s.where.length, s.name).toBeGreaterThan(5);
-      expect(SOUNDS[`sfx-${s.name}`]?.length ?? 0, s.name).toBeGreaterThanOrEqual(3);
+      expect(SOUNDS[`sfx-${s.name}`]?.length ?? 0, s.name).toBeGreaterThanOrEqual(1);
     }
   });
   it("the packs hold exactly the small copies, byte for byte (npm run build:packs)", () => {
@@ -38,7 +38,7 @@ describe("the gameplay's sounds", () => {
     expect(y[0]).toBe(PARTS[b!]![1] % 251);
   });
   it("two versions of each are unpacked ahead, the rest when first played", () => {
-    expect(["sfx-hit", "sfx-hit-2", "sfx-hit-3", "music-theme", "ambient-field", "ambient-film-rain"].map(unpackedAhead)).toEqual([true, true, false, false, true, false]);
+    expect(["sfx-hit", "sfx-hit-10", "sfx-hit-3", "music-theme", "ambient-field", "ambient-film-rain"].map(unpackedAhead)).toEqual([true, true, false, false, true, false]);
   });
   it("every one is played somewhere in the game's screen", () => {
     const code = (readdirSync("src/web", { recursive: true }) as string[])

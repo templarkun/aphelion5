@@ -51,7 +51,6 @@ const NAMES: Record<string, string> = {
   "music-wave-waypoint": "Waypoint",
   "music-sting-omega": "Omega down (sting)",
   "music-sting-omega-pulse": "Omega down: Pulse",
-  "music-sting-omega-echo": "Omega down: Echo",
   "music-lift-momentum": "Momentum",
 };
 export function trackName(file: string): string {
@@ -69,7 +68,7 @@ export const BEDS = () => filesStarting("ambient-").filter((f) => !f.startsWith(
 /** Short sounds of the ship played now and then in play (designer 2026-12-19). */
 export const ONESHOTS = () => filesStarting("ambient-oneshot-");
 /** The ones that also fit an Overload (the reactor under strain). */
-export const OVERLOAD_ONESHOTS = ["ambient-oneshot-reactor-swell", "ambient-oneshot-coolant-vent", "ambient-oneshot-power-shift"];
+export const OVERLOAD_ONESHOTS = ["ambient-oneshot-reactor-swell", "ambient-oneshot-coolant-vent"];
 export const WAVES = () => filesStarting("music-wave-");
 export const OVERLOADS = () => filesStarting("music-overload-");
 

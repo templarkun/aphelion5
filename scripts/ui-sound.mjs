@@ -228,7 +228,7 @@ export async function soundCheck(browser, url, out) {
     if (!np || !/Overload/.test(np) || copyBtn !== 1) fails.push(`now playing: "${np}", copy buttons ${copyBtn}`);
     // Ambience (designer 2026-12-19): one of the three beds; a ship sound on demand, in an Overload only a reactor one.
     const shot = await pg.evaluate(() => window.__ambientShot());
-    if (!/^ambient-(field|bridge|hull)$/.test(ov.bed ?? "") || !/^ambient-oneshot-(reactor-swell|coolant-vent|power-shift)$/.test(shot ?? "")) fails.push(`ambience: bed ${ov.bed}, Overload shot ${shot}`);
+    if (!/^ambient-(field|bridge|hull)$/.test(ov.bed ?? "") || !/^ambient-oneshot-(reactor-swell|coolant-vent)$/.test(shot ?? "")) fails.push(`ambience: bed ${ov.bed}, Overload shot ${shot}`);
     await pg.locator(".menu").screenshot({ path: `${out}/ui-sound-menu.png` });
     await pg.locator(".menu-wrap > button").click();
     if (inMenu !== 3 || !stillOpen) fails.push(`menu: sliders ${inMenu}, open after a slider tap ${stillOpen}`);

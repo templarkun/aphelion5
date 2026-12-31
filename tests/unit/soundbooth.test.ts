@@ -108,6 +108,6 @@ describe("the Soundbooth's changes", () => {
     hooks.playVoidCollapse();
     hooks.playImplosion();
     hooks.playCelebrationSound("sky-beam");
-    expect(log).toEqual(["film:void-collapse", "void-collapse", "sky-beam"]);
+    expect(log).toEqual(["film:void-collapse", "implosion", "sky-beam"]);
   });
 });

@@ -508,7 +508,7 @@ const flyover: WinFilm = {
     if (c(0.9)) snd("ship-descend", 1);
     if (c(1.7)) (snd("deep-swell", 2), snd("deep-drop", -2));
     if (c(3.3)) snd("jump-charge", 1);
-    if (c(4.5)) (snd("chart-jump", 2), snd("deep-boom"));
+    if (c(4.5)) (snd("jump-away", 1), snd("deep-boom"));
   },
   make(set) {
     const K = 0.62;

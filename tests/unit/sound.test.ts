@@ -12,7 +12,7 @@ describe("sound", () => {
     expect(made.sort()).toEqual(up.sort());
   });
   it("groups versions under one name and knows the first batch", () => {
-    expect(SOUNDS["sfx-hit"]).toEqual(["sfx-hit", "sfx-hit-2", "sfx-hit-3", "sfx-hit-4"]);
+    expect(SOUNDS["sfx-hit"]).toEqual(["", "-10", "-11", "-12", "-3", "-4", "-5", "-6", "-7", "-8", "-9"].map((v) => `sfx-hit${v}`));
     const missing = FIRST_20.filter((n) => !SOUNDS[`sfx-${n}`]);
     expect(missing).toEqual([]);
   });

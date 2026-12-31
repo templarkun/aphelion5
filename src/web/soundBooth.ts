@@ -104,12 +104,12 @@ export const CELEBRATION_SOUNDS: Record<string, string[]> = {
   alphaErase: ["sat-snap", "grid-sweep", "starlight-return", "deep-drop"],
   alphaBurnout: ["spire-ignition", "forge-thrum", "forge-ignite", "deep-drop"],
   alphaTether: ["hull-impact", "seal-thrum", "hull-breach", "deep-drop"],
-  betaBreach: ["sat-snap", "seal-thrum", "void-collapse", "void-release", "terraform-shockwave", "deep-boom"],
+  betaBreach: ["sat-snap", "seal-thrum", "implosion", "void-release", "terraform-shockwave", "deep-boom"],
   betaBarrage: ["sat-snap", "hull-impact", "terraform-shockwave", "shield-block", "deep-drop", "siege-lance", "deep-boom"],
   betaCryo: ["sat-snap", "atmosphere-clear", "forge-keystone", "terraform-shockwave", "starlight-return", "deep-boom"],
-  gammaHorizon: ["sat-snap", "void-drone", "void-collapse", "void-release", "deep-boom", "mecha-land"],
+  gammaHorizon: ["sat-snap", "void-drone", "implosion", "void-release", "deep-boom", "mecha-land"],
   gammaArray: ["claim-build", "sky-beam", "terraform-shockwave", "shield-block", "deep-drop", "seal-lance-fire", "void-release", "deep-boom"],
-  gammaShatter: ["hostile-surge", "hull-breach", "deep-drop", "void-drone", "void-collapse", "void-release", "deep-boom", "starlight-return"],
+  gammaShatter: ["hostile-surge", "hull-breach", "deep-drop", "void-drone", "implosion", "void-release", "deep-boom", "starlight-return"],
   salvageNodes: ["claim-build", "home-stream", "deep-swell", "sky-beam", "deep-boom", "grid-sweep"],
   salvageFusion: ["escort-spiral", "deep-swell", "forge-ignite", "deep-boom", "home-shell", "deep-drop"],
   salvageCascade: ["claim-build", "forge-thrum", "orbital-lock", "deep-swell", "siege-lance", "deep-boom"],
@@ -129,7 +129,7 @@ export const CELEBRATION_SOUNDS: Record<string, string[]> = {
   armillary: ["claim-build", "forge-ignite", "deep-drop", "escort-spiral", "orbital-lock", "deep-boom"],
   aurora: ["home-wave", "deep-swell", "world-wave", "jump-charge", "world-dawn", "deep-boom"],
   circuitTrace: ["chart-charge", "deep-drop", "claim-build", "deep-swell", "sky-beam", "deep-boom"],
-  flyover: ["ship-descend", "deep-swell", "deep-drop", "jump-charge", "chart-jump", "deep-boom"],
+  flyover: ["ship-descend", "deep-swell", "deep-drop", "jump-charge", "jump-away", "deep-boom"],
 };
 /** The names of the celebrations' sounds on their cards. */
 const BORROWED: Record<string, string> = {
@@ -137,7 +137,7 @@ const BORROWED: Record<string, string> = {
   "hull-impact": "Heavy blow",
   "hull-breach": "Great burst",
   "terraform-shockwave": "Shock wave",
-  "void-collapse": "Implosion",
+  "implosion": "Implosion",
   "void-release": "Release",
   "void-drone": "Void drone",
   "sky-beam": "Pillar of light",
@@ -166,7 +166,7 @@ const BORROWED: Record<string, string> = {
   "ship-descend": "Ship comes down",
   "constellation-link": "Link",
   "chart-charge": "Charge",
-  "chart-jump": "Jump away",
+  "jump-away": "Jump away",
   "jump-charge": "Drive charging",
   "star-ignite": "Ping",
 };

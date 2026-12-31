@@ -116,7 +116,7 @@ export async function boothCheck(browser, url, out) {
     if (found < 4 || found > 12) fail(`the search finds ${found}`);
     await pg.locator("[data-booth-find]").fill("");
     // The music group, then Reset (two presses).
-    await pg.locator('[data-booth-group="music"]').scrollIntoViewIfNeeded();
+    await pg.locator('[data-booth-group="music"]').evaluate((e) => e.scrollIntoView({ block: "start" }));
     await pg.waitForTimeout(300);
     if ((await pg.locator("[data-booth-jump=music]").getAttribute("aria-current")) !== "true") fail("the Music chip is not lit");
     await pg.screenshot({ path: `${out}/ui-booth-music${name}.png` });

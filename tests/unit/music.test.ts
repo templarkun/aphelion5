@@ -7,7 +7,7 @@ import { gameData } from "../../src/web/data.js";
 describe("music", () => {
   it("has the theme, the waves, the Overload pool, the sting and the ambient bed", () => {
     expect(SOUNDS[THEME]).toBeDefined();
-    expect(STINGS()).toEqual(["music-sting-omega", "music-sting-omega-echo", "music-sting-omega-pulse"]);
+    expect(STINGS()).toEqual(["music-sting-omega", "music-sting-omega-pulse"]);
     expect(LIFTS()).toEqual(["music-lift-momentum"]);
     expect(SOUNDS[AMBIENT]).toBeDefined();
     expect(WAVES()).toEqual(["music-wave-drift", "music-wave-halo", "music-wave-meridian", "music-wave-orbit", "music-wave-vigil", "music-wave-waypoint"]);
@@ -46,7 +46,7 @@ describe("music", () => {
   });
   it("has three ambient beds and the ship sounds; the Overload ones are among them", () => {
     expect(BEDS()).toEqual(["ambient-bridge", "ambient-field", "ambient-hull"]);
-    expect(ONESHOTS()).toEqual(["ambient-oneshot-airlock-cycle", "ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-hull-settle", "ambient-oneshot-power-shift", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
+    expect(ONESHOTS()).toEqual(["ambient-oneshot-airlock-cycle", "ambient-oneshot-comms", "ambient-oneshot-coolant-vent", "ambient-oneshot-hull-settle", "ambient-oneshot-reactor-swell", "ambient-oneshot-sensor-ping"]);
     for (const f of OVERLOAD_ONESHOTS.filter((x) => ONESHOTS().includes(x))) expect(ONESHOTS()).toContain(f);
     expect(TIMING.shotQuiet[0]).toBeLessThan(TIMING.shotFull[0]);
   });

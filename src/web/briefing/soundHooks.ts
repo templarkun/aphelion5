@@ -420,7 +420,7 @@ export function playTargetLock(): void {
 }
 /** Beta Breach and the Gamma kills: all light is drawn into a point, just before the blast. */
 export function playImplosion(): void {
-  cel("void-collapse");
+  cel("implosion", -2);
 }
 /** Kill, Act 2: the unit bursts into shards with a shock ring. */
 export function playOmegaBreak(): void {

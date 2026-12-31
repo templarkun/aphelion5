@@ -104,7 +104,7 @@ function unpacker(): BaseAudioContext | undefined {
  */
 export function unpackedAhead(name: string): boolean {
   if (name.startsWith("music-") || name.startsWith("ambient-film-")) return false;
-  return !name.startsWith("sfx-") || Number(/-(\d+)$/.exec(name)?.[1] ?? 1) <= 2;
+  return !name.startsWith("sfx-") || (SOUNDS[name.replace(/-\d+$/, "")] ?? []).indexOf(name) < 2;
 }
 /** Unpacks those files, a few at a time, so the first play of each is instant. */
 let unpacking = false;
