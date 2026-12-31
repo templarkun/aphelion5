@@ -17,8 +17,14 @@ const GPT = ["B_03", "F_01", "F_24", "G_01", "G_20", "G_22", "M_01", "M_02", "M_
 // batch 8 (Insignia only) and batch 9 (S_08, B_03, F_01 in Insignia and Painted)
 const BATCH8 = ["F_04", "F_09", "F_22", "G_20", "M_01", "M_02", "M_04", "P_04", "P_07", "P_11", "S_19", "S_24"];
 const BATCH9 = ["B_03", "F_01", "S_08"];
+// Batch 10 (2026-12-31): ElevenLabs, per style as the designer listed them
+const B10_INSIGNIA = ["S_12"];
+const B10_PAINTED = ["M_01", "M_02", "M_04"];
+const B10_LABS = ["B_03", "M_01", "M_02", "M_04", "S_12"];
 const unitsOf = (s: string) =>
-  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9] : s === "painted" ? [...LABS, ...BATCH9] : s.endsWith("-gpt") ? GPT : LABS).sort();
+  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA]
+    : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED]
+    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS]).sort();
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first and the default", () => {
