@@ -13,7 +13,9 @@ const FILLS = ["insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"] a
 // ElevenLabs gpt-image-2.6-sunburst: batch 7 (2026-12-28) in every ElevenLabs style
 const LABS = ["B_01", "B_02", "G_06", "G_09", "M_03", "S_25"];
 // ChatGPT on the designer's PC (2026-12-26 / 27): the GPT styles
-const GPT = ["B_03", "F_01", "F_24", "G_01", "G_20", "G_22", "M_01", "M_02", "M_04", "O_01", "P_15", "S_08", "S_12"];
+const GPT = ["B_03", "F_01", "F_24", "G_01", "G_20", "G_22", "M_01", "M_02", "M_04", "O_01", "P_15", "S_08", "S_12",
+  // batch 11 (2026-12-31)
+  "G_04", "G_06", "G_25", "P_04", "P_05", "P_07", "S_01", "S_11", "S_24"];
 // batch 8 (Insignia only) and batch 9 (S_08, B_03, F_01 in Insignia and Painted)
 const BATCH8 = ["F_04", "F_09", "F_22", "G_20", "M_01", "M_02", "M_04", "P_04", "P_07", "P_11", "S_19", "S_24"];
 const BATCH9 = ["B_03", "F_01", "S_08"];
@@ -21,10 +23,14 @@ const BATCH9 = ["B_03", "F_01", "S_08"];
 const B10_INSIGNIA = ["S_12"];
 const B10_PAINTED = ["M_01", "M_02", "M_04"];
 const B10_LABS = ["B_03", "M_01", "M_02", "M_04", "S_12"];
+// Batch 11 (2026-12-31): every one of 15 units in every style where it was missing
+const B11_INSIGNIA = ["G_04", "G_22", "G_25", "P_05", "P_15", "S_01", "S_11"];
+const B11_PAINTED = ["G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_11", "S_12", "S_24"];
+const B11_LABS = ["F_01", "G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_08", "S_11", "S_24"];
 const unitsOf = (s: string) =>
-  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA]
-    : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED]
-    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS]).sort();
+  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA]
+    : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED]
+    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS]).sort();
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first and the default", () => {
@@ -54,7 +60,7 @@ describe("unit art test batch", () => {
       }
     }
     expect(unitArtUrl("none", "M_01")).toBeUndefined();
-    expect(unitArtUrl("painted", "S_01")).toBeUndefined();
+    expect(unitArtUrl("painted", "P_22")).toBeUndefined();
     expect(existsSync("art/units/prompts.md")).toBe(true);
   });
 

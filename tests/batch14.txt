@@ -3047,6 +3047,22 @@ then: B_03 (three dead drone husks, on the light grey Bot tile), M_01, M_02, M_0
 then: the GPT styles are unchanged.
 note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, quality high, one take each
       (art/units/prompts-batch10.md; masters in the project files art/unit-art-batch10/).
+CHANGED (designer 2026-12-31): batch 11 (T14_ART_15) filled every missing picture of 15 units: Insignia now 29 units,
+      Painted 24, Insignia Labs and Painted Labs 24 each, Insignia GPT and Painted GPT 22 each.
+
+id: T14_ART_15
+title: Unit art batch 11: 15 units in every style where a picture was missing
+source: designer 2026-12-31 ("New images to generate: S_01, S_08, S_12, S_24, S_11, P_04, P_07, P_15, G_20, G_22, G_25, F_01, G_06, G_04, P_05 In every style, but only the illustrations that are currently missing.")
+given: Features, "Unit art": any of the six styles
+then: S_01, S_08, S_12, S_24, S_11, P_04, P_07, P_15, G_20, G_22, G_25, F_01, G_06, G_04 and P_05 each show a picture
+      in every style (S_08, S_12, F_01, G_20, G_22, P_15 keep the pictures they had where they had one).
+then: S_01 is a pylon with three barrels firing up; S_11 a drill spike pointing down with an hourglass waist;
+      G_25 a notched ring with an amber core; G_04 an Energy Gyro with a yellow core and all six cells lit; P_05 a
+      Sleeper coiled like a nautilus shell on four short legs; no Sleeper carries a weapon.
+then: Insignia and Painted pictures sit on the tile's own colour; the Labs and GPT pictures fill the tile, cut to its hexagon.
+note: screen only, no rule change. 45 ElevenLabs gpt-image-2.6-sunburst pictures (1:1, 1K, quality high, one take
+      each; art/units/prompts-batch11.md; masters in the project files art/unit-art-batch11/) and 18 ChatGPT pictures
+      drawn on the designer's PC (art/units/prompts-batch11-gpt.md; masters on branch claude/art-batch11).
 
 
 id: T14_LAG_01
