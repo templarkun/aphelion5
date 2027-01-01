@@ -3196,3 +3196,15 @@ then: new versions are heard among the kept ones: Fizzle 7-12, Mecha lands 5-9 (
       Uncovered 7-11, Heat Wave 7-11, Threat added 7-10 (short), Mission Complete 4-9 (electronic).
 then: the kills' Implosion has new versions 2-5 and the win Flyover's Jump away 2-5; the outros Void Seal and Star Chart
       sound exactly as before.
+CHANGED 2027-01-01 (the designer's second Soundbooth list): Fizzle 7-12 and some other new versions are gone again, see
+      T14_GSND_05.
+
+id: T14_GSND_05
+title: The designer's second Soundbooth list
+source: designer 2027-01-01 ("Aphelion 5, Soundbooth changes"; no rule change)
+given: a game, or the Soundbooth
+then: 42 versions of 16 sounds turned off there are gone for good, and are no longer on the cards; their numbers are not
+      used again.
+then: an Alert that changes nothing is heard as a classic magical fizzle, Fizzle 13-17 (falling in pitch, at most 1.4 s),
+      among the kept 2 and 3.
+then: a unit that gains a Shield is heard as one of 1 and 8-13; each new one is over within 0.65 s.
