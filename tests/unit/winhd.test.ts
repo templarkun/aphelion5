@@ -1,12 +1,15 @@
 // The high-detail mission wins (designer 2026-12-25; src/web/celebrate/hd/win.ts): a film for every win,
 // its moments in order, its sounds all there and without a voice, and the first versions kept.
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { GALLERY_ITEMS, shotsOf } from "../../src/web/briefing/gallery.js";
 import { WIN_FILMS } from "../../src/web/celebrate/hd/winFilms.js";
 import { WinSet } from "../../src/web/celebrate/hd/win.js";
 import { MOST } from "../../src/web/celebrate/hd/stage.js";
 import { FIRST, WIN_PIECES, pickPiece } from "../../src/web/celebrate/pieces.js";
+
+/** Every sound of the game; a sound may have lost its first version (the one without a number). */
+const SOUND_FILES = [...readdirSync("art/audio"), ...readdirSync("art/audio/game")];
 
 const asked = vi.hoisted(() => [] as string[]);
 vi.mock("../../src/web/briefing/soundHooks.js", async (real) => ({ ...(await real<object>()), playCelebrationSound: (name: string) => void asked.push(name) }));
@@ -55,7 +58,7 @@ describe("high-detail mission wins", () => {
       const names = [...asked];
       expect(names.length, p.id).toBeGreaterThan(1);
       for (const n of names) {
-        expect(existsSync(`art/audio/sfx-${n}.mp3`) || existsSync(`art/audio/game/sfx-${n}.mp3`), `${p.id}: ${n}`).toBe(true);
+        expect(SOUND_FILES.some((f) => f.replace(/(-\d+)?\.mp3$/, "") === `sfx-${n}`), `${p.id}: ${n}`).toBe(true);
         expect(n, p.id).not.toBe("asset-secured");
       }
     }

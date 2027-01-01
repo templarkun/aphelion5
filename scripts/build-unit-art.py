@@ -18,6 +18,9 @@ MARGIN = 0.04
 SIDE2 = 512  # Insignia 2 / Painted 2: the square with its background
 FILL = 0.72  # how much of that square the picture as drawn takes (the unit about as big as Painted's)
 
+HOLES = "--holes" in sys.argv  # also key big enclosed patches of the background (e.g. inside O_01's loop)
+
+
 def key_background(sq: Image.Image, back: tuple) -> Image.Image:
     """Insignia 2 / Painted 2: the flat background is made see-through, so the tile's own type colour shows behind the
     unit (designer 2026-12-27: the grey-brown backgrounds darkened every colour). Only background joined to the
@@ -44,6 +47,25 @@ def key_background(sq: Image.Image, back: tuple) -> Image.Image:
         if (grown == reach).all():
             break
         reach = grown
+    if HOLES:
+        rest = (dist < 26) & ~reach
+        while rest.any():
+            ys, xs = np.nonzero(rest)
+            blob = np.zeros_like(rest)
+            blob[ys[0], xs[0]] = True
+            while True:
+                g = blob.copy()
+                g[1:, :] |= blob[:-1, :]
+                g[:-1, :] |= blob[1:, :]
+                g[:, 1:] |= blob[:, :-1]
+                g[:, :-1] |= blob[:, 1:]
+                g &= rest
+                if (g == blob).all():
+                    break
+                blob = g
+            rest &= ~blob
+            if blob.sum() > dist.size * 0.004:
+                reach |= blob
     # a ring of 2 pixels round the background for the soft edge
     ring = reach.copy()
     for _ in range(2):
@@ -136,6 +158,7 @@ def main(src: str) -> None:
         print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
 
 if __name__ == "__main__":
+    sys.argv = [a for a in sys.argv if a != "--holes"]
     if sys.argv[1] == "--rekey":
         rekey()
     else:

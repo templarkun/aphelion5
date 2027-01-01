@@ -3064,6 +3064,28 @@ note: screen only, no rule change. 45 ElevenLabs gpt-image-2.6-sunburst pictures
       each; art/units/prompts-batch11.md; masters in the project files art/unit-art-batch11/) and 18 ChatGPT pictures
       drawn on the designer's PC (art/units/prompts-batch11-gpt.md; masters on branch claude/art-batch11).
 
+CHANGED (designer 2027-01-01): batch 12 (T14_ART_16) redrew S_01, M_02 and P_07 in Painted and added O_01 to Insignia,
+      Painted, Insignia Labs and Painted Labs.
+
+CHANGED (designer 2027-01-01, later): the prompt-only Painted S_01 was too thin; it is drawn again with the Painted Labs
+      S_01 attached as a reference, as wide and heavy as that one (the thin one kept in art/units-old/painted/S_01-b12).
+
+id: T14_ART_16
+title: Unit art batch 12: the designer's picks redrawn into Painted, O_01 in every style
+source: designer 2027-01-01 ("S_01 from Painted Labs, into Painted ... M_02 from Painted GPT, into Painted ... P_07 from Painted Labs, into Painted. P_07 from Painted GPT, into Painted ... Some of the styles don't have O_01, generate it.")
+given: Features, "Unit art": Painted
+then: S_01 stands upright seen from the front, broad and heavy on three wide feet, its three barrels firing straight up
+      (as in Painted Labs).
+then: M_02 is a heavy walker standing low on four legs, its two barrels pointing left and right (as in Painted GPT).
+then: P_07 has the pose of the Painted Labs P_07 (a hunched shell curling into a spiral, two thick legs).
+given: Features, "Unit art": any of the six styles
+then: O_01 (the Alpha) shows a picture in every style: a violet crystal creature coiled like the letter alpha round a bright core.
+note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, quality high, one take each
+      (art/units/prompts-batch12.md; masters in the project files art/unit-art-batch12/). The two P_07 were drawn with the
+      liked picture attached as a reference; the second one (from Painted GPT) is kept as an alternative, not in the game.
+      The pictures replaced are in art/units-old/painted/ (S_01-b11, M_02-b10, P_07-b11).
+
+
 
 id: T14_LAG_01
 title: The first Reveal of a mission does not freeze the game
@@ -3178,3 +3200,15 @@ then: new versions are heard among the kept ones: Fizzle 7-12, Mecha lands 5-9 (
       Uncovered 7-11, Heat Wave 7-11, Threat added 7-10 (short), Mission Complete 4-9 (electronic).
 then: the kills' Implosion has new versions 2-5 and the win Flyover's Jump away 2-5; the outros Void Seal and Star Chart
       sound exactly as before.
+CHANGED 2027-01-01 (the designer's second Soundbooth list): Fizzle 7-12 and some other new versions are gone again, see
+      T14_GSND_05.
+
+id: T14_GSND_05
+title: The designer's second Soundbooth list
+source: designer 2027-01-01 ("Aphelion 5, Soundbooth changes"; no rule change)
+given: a game, or the Soundbooth
+then: 42 versions of 16 sounds turned off there are gone for good, and are no longer on the cards; their numbers are not
+      used again.
+then: an Alert that changes nothing is heard as a classic magical fizzle, Fizzle 13-17 (falling in pitch, at most 1.4 s),
+      among the kept 2 and 3.
+then: a unit that gains a Shield is heard as one of 1 and 8-13; each new one is over within 0.65 s.
