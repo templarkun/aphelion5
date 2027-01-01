@@ -27,10 +27,12 @@ const B10_LABS = ["B_03", "M_01", "M_02", "M_04", "S_12"];
 const B11_INSIGNIA = ["G_04", "G_22", "G_25", "P_05", "P_15", "S_01", "S_11"];
 const B11_PAINTED = ["G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_11", "S_12", "S_24"];
 const B11_LABS = ["F_01", "G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_08", "S_11", "S_24"];
+// Batch 12 (2027-01-01): O_01 in the four ElevenLabs styles (S_01, M_02, P_07 redrawn in Painted)
+const B12 = ["O_01"];
 const unitsOf = (s: string) =>
-  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA]
-    : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED]
-    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS]).sort();
+  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
+    : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
+    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12]).sort();
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first and the default", () => {
