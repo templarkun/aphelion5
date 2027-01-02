@@ -47,7 +47,7 @@ import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
 import { glowClock, glowMesh, glowTexture } from "./gemGlow.js";
-import { isArrowLight, isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
+import { tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { buryStep, dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
@@ -2917,7 +2917,6 @@ export function FieldView(p: FieldProps) {
     // An Overload fills the space round the board and burns along the Field's edge (phaseSky.ts).
     const olLook = features().overload;
     let skyShows = false;
-    let groundMoves = false;
     const box = host.current;
     if (box) {
       sky.current ??= new PhaseSky(box);
@@ -2925,7 +2924,7 @@ export function FieldView(p: FieldProps) {
       const spots = () => [...nodes.current.keys()].map((k) => place(k)).filter((x) => x !== undefined);
       const mark = `${nodes.current.size}:${geo.current.size.toFixed(1)}:${tiltAngle().toFixed(3)}`;
       ground.current ??= new Ground(box);
-      groundMoves = ground.current.update({ w: box.clientWidth, h: box.clientHeight, t: now / 1000, look: features().ground, overload: inIt, edge: olLook, still: stillRef.current, spots, mark });
+      ground.current.update({ w: box.clientWidth, h: box.clientHeight, t: now / 1000, look: features().ground, overload: inIt, edge: olLook, still: stillRef.current, spots, mark });
       const shows = sky.current.update({
         w: box.clientWidth,
         h: box.clientHeight,
@@ -2997,9 +2996,7 @@ export function FieldView(p: FieldProps) {
     }
     alertLights.end();
     // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
-    const F = features();
-    const tokensMove = isLevelLight(F.levelLook) || isArrowLight(F.arrowLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
-    if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
+    tokenClock(stillRef.current ? 4 : now / 1000);
     glowClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
@@ -3090,7 +3087,7 @@ export function FieldView(p: FieldProps) {
         L.under.children.length > 0 ||
         (st.phase === "overload" && !still);
       playing.current = player.current.busy || !!d || shook || !!stage?.busy || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
-      const fps = fast ? 0 : still ? 10 : ambient ? 30 : tokensMove || groundMoves ? 20 : 10;
+      const fps = fast ? 0 : still ? 10 : ambient ? 30 : 20;
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
     }
@@ -3175,7 +3172,7 @@ export function FieldView(p: FieldProps) {
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
-    // Token pictures and animated tokens drawn (Features tokenSet, boostLook, shieldLook, damageLook), for the browser check.
+    // Attack arrows, and Strength, Shield and Damage pieces drawn (Feature tokenSet), for the browser check.
     el.dataset.arrows = `${features().arrowLook} ${[...nodes.current.values()].reduce((a, n) => a + (n.arrows?.children.length ?? 0), 0)}`;
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.

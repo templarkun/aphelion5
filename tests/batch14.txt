@@ -2671,6 +2671,7 @@ note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units
 CHANGED 2026-12-27 (designer: "I don't like the look"): the four Alert pictures are gone; six animated Alerts instead
       (T14_TONE_04). Strength, Shields and Damage as above.
 CHANGED 2026-12-27 (designer): six animated tokens more for each kind, before the pictures (T14_TOK_02-04).
+CHANGED 2027-01-02 (designer): every separate look and the pictures in art/tokens/ are gone; one family instead (T14_TOK_08).
 
 id: T14_ART_05
 title: Unit art: Insignia 2 and Painted 2, after the designer's own example pictures
@@ -2847,7 +2848,7 @@ then: each piece is a small solid token with a shape, border and material of its
 then: a Bio-shield is the Shield look in green.
 then: Original stays the default; the four pictures of each kind can still be chosen.
 CHANGED 2027-01-02 (designer): Bolt, Plasma bead, Turbine, Buckler, Gate, Shot through, Leak, Burr, Original and ten of the pictures removed;
-      the others only in a Mixed set (T14_TOK_08); the gloss once in ten seconds (T14_TOK_10).
+      all of them removed later that day (T14_TOK_08); the gloss once in ten seconds (T14_TOK_10).
 
 id: T14_TOK_03
 title: Animated tokens: place and number
@@ -2899,14 +2900,13 @@ note: screen only, no rule change. An Allied Drop keeps its own heavier dust.
 id: T14_TOK_08
 title: One family of icons for Strength, Shields and Damage
 source: designer 2027-01-02 ("Those 3 icons should all be of one family ... Damage should look based on a strength icon look")
-given: Features, "Strength, Shields and Damage": Diamond (default), Splinter, Arrowhead, Slant, Spark or Mixed
+given: Features, "Strength, Shields and Damage": Diamond (default), Splinter, Arrowhead, Slant or Spark
 then: Strength is an amber piece of that shape; a boosted one is the same piece in a shell of blue light (green: a Bio-shield);
       a damaged one is the same piece dark, cracked in two, its heat gone.
-given: Mixed
-then: Strength (Amber gem, Spearhead, Ingot), Shields (Aegis, Hex weave, Bubble, Ice crystal) and Damage (Molten rock, Red shard,
-      Torn plate, Cracked shard, Impact) are each chosen in their own row.
-given: a look that was removed is stored in the browser
-then: the Diamond family shows; in a Mixed set, the default of that kind.
+given: Mixed, or a separate look of Strength, Shields or Damage, is stored in the browser
+then: the Diamond family shows.
+CHANGED 2027-01-02, later (designer: "Mix doesn't look as good. Remove mixed and all individual options"): the Mixed set and its
+      three rows are gone.
 
 id: T14_TOK_09
 title: Count the icons: that is the Strength

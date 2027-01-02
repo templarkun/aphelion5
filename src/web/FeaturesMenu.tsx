@@ -31,9 +31,6 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   levelLook: "Unit level badge: look",
   arrowLook: "Attack arrows: look",
   tokenSet: "Strength, Shields and Damage: icon family",
-  boostLook: "Mixed set: Strength",
-  shieldLook: "Mixed set: Shields",
-  damageLook: "Mixed set: Damage",
   alertLook: "Alert: look",
 };
 

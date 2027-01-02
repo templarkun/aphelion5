@@ -95,7 +95,7 @@ From raw/tokens_boost.png:
 
 > A square sheet of four clearly different designs for one small sci-fi game token, in a 2x2 grid, each centred in its own quarter and filling about 70% of it, with wide empty space between them so they never touch. Boost: a +1 strength power-up token, bright gold and white. Top-left: a stack of three glowing upward chevrons. Top-right: a power cell with a plus-shaped glowing core. Bottom-left: a rising arrow made of energy. Bottom-right: a starburst power core with a plus shape in its centre. Each token must read at 20-30 pixels on a coloured hexagon tile: bold simple silhouette, layered soft shading, a glowing part, slightly 3D, premium game UI quality; not a flat circle. Background: one perfectly flat, solid pure magenta colour (#FF00FF) everywhere: no shadow, no gradient, no floor, so it can be cut out cleanly. The tokens contain no magenta or pink. No text, no numbers, no letters, no grid lines, no frame.
 
-### tokens/damage_1.png to damage_4.png (3 and 4 removed 2027-01-02)
+### tokens/damage_1.png to damage_4.png (removed 2027-01-02)
 
 From raw/tokens_damage.png:
 

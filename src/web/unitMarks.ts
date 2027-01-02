@@ -6,16 +6,15 @@
  *   It IS a point of Strength: the plain pieces do not count it again (until 2027-01-02 they did);
  * - a broken piece: one Damage token (6.1), a point of Strength that is gone.
  * Plain + boosted = Strength now. Shields and Damage never sit on a unit together (3.3).
- * The three are one family (Feature tokenSet, tokenLights.ts FAMILIES); "mixed": each kind by its own Feature.
+ * The three are one family (Feature tokenSet, tokenLights.ts FAMILIES).
  * The pieces sit in one row along the tile's bottom (Feature tokenPlace, designer 2026-12-26) or across its middle.
  * Level (3.3, designer 2026-11-09): a small badge with the number in the tile's top corner (`addLevel`).
  */
 
 import { titleFont } from "./fonts.js";
-import { type Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { type Container, Graphics, Text } from "pixi.js";
 import { features } from "./features.js";
-import { type TokenKind, tokenTexture } from "./tokenArt.js";
-import { ARROW_AT, LEVEL_AT, type Piece as LightPiece, familyPiece, isArrowLight, isLevelLight, isTokenLight, tokenMesh } from "./tokenLights.js";
+import { ARROW_AT, LEVEL_AT, familyPiece, isArrowLight, isLevelLight, tokenMesh } from "./tokenLights.js";
 import type { Tokens } from "../engine/state.js";
 
 const number = (node: Container, n: number, x: number, y: number, px: number, fill = 0x1d1d1f, outline = 0) => {
@@ -43,45 +42,13 @@ interface Piece {
   big: boolean;
 }
 
-/** The look of a kind chosen in Features: an animated piece, or a picture (Mixed, Damage only). */
-function chosen(kind: Kind): { own: LightPiece } | { pic: Texture } {
-  const f = features();
-  const k: TokenKind = kind === "bio" ? "shield" : kind;
-  if (f.tokenSet !== "mixed") return { own: familyPiece(f.tokenSet, k) };
-  const look = k === "boost" ? f.boostLook : k === "damage" ? f.damageLook : f.shieldLook;
-  if (isTokenLight(look)) return { own: look };
-  const pic = tokenTexture(k, look);
-  return pic ? { pic } : { own: "shard" }; // the picture could not be loaded
-}
-
-/**
- * One piece at (x, y). `r` is the piece's inner size: an animated piece is a little bigger, a picture fills a
- * circle of about 1.3 r.
- */
-function drawPiece(node: Container, g: Graphics, p: Piece, x: number, y: number, r: number, at = 0): void {
-  const look = chosen(p.kind);
-  if ("own" in look) {
-    const m = tokenMesh(look.own, x, y, r * (p.big ? 1.55 : 1.42), { bio: p.kind === "bio", big: p.big, at });
-    m.label = `token-${p.kind}`;
-    node.addChild(m);
-    if (p.big) number(node, p.n, x, y, r * (p.n > 9 ? 1.25 : 1.6), 0xffffff, Math.max(1.5, r * 0.3));
-    return;
-  }
-  const sp = new Sprite({ texture: look.pic, anchor: 0.5 });
-  const side = r * (p.big ? 3.0 : 2.7);
-  sp.width = side;
-  sp.height = side;
-  sp.position.set(x, y);
-  sp.eventMode = "none";
-  sp.label = `token-${p.kind}`;
-  node.addChild(sp);
-  if (p.big) {
-    // The number on a small dark plate at the picture's lower right, so the picture still shows.
-    const nx = x + r * 0.95;
-    const ny = y + r * 0.8;
-    g.circle(nx, ny, r * 0.62).fill({ color: 0x101216, alpha: 0.92 }).stroke({ width: 1, color: 0xffffff, alpha: 0.7 });
-    number(node, p.n, nx, ny, r * 0.82, 0xffffff);
-  }
+/** One piece at (x, y), of the family chosen in Features. `r` is the piece's inner size; what is drawn is a little bigger. */
+function drawPiece(node: Container, p: Piece, x: number, y: number, r: number, at = 0): void {
+  const look = familyPiece(features().tokenSet, p.kind === "bio" ? "shield" : p.kind);
+  const m = tokenMesh(look, x, y, r * (p.big ? 1.55 : 1.42), { bio: p.kind === "bio", big: p.big, at });
+  m.label = `token-${p.kind}`;
+  node.addChild(m);
+  if (p.big) number(node, p.n, x, y, r * (p.n > 9 ? 1.25 : 1.6), 0xffffff, Math.max(1.5, r * 0.3));
 }
 
 /** What to draw for a unit of this Strength (3.3) and tokens: its own points left, boosted ones, lost ones. */
@@ -116,10 +83,6 @@ export function piecesOf(groups: { kind: Kind; n: number }[], most: number): Pie
  * (biggest first). `strength` undefined (Flares, Wrecks): no Strength.
  */
 export function addUnitMarks(node: Container, strength: number | undefined, t: Tokens, cx: number, cy: number, size: number, turn = 0): void {
-  const g = new Graphics();
-  g.eventMode = "none";
-  g.label = "unit-marks";
-  node.addChild(g);
   const pieces = piecesOf(strengthGroups(strength, t), 5);
   // Drawn a little bigger while there is room.
   const k = pieces.length <= 4 ? 1.17 : 1;
@@ -127,7 +90,7 @@ export function addUnitMarks(node: Container, strength: number | undefined, t: T
   const step = size * 0.25 * k;
   const y = cy + size * (features().tokenPlace === "bottom" ? 0.46 : 0.02);
   // The shine runs over the row piece by piece, a quarter of a second apart; each unit has its own moment (`turn`, 0..1).
-  pieces.forEach((p, i) => drawPiece(node, g, p, cx + (i - (pieces.length - 1) / 2) * step, y, r, (turn + i * 0.025) % 1));
+  pieces.forEach((p, i) => drawPiece(node, p, cx + (i - (pieces.length - 1) / 2) * step, y, r, (turn + i * 0.025) % 1));
 }
 
 /**

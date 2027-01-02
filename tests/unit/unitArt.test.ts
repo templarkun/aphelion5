@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { FEATURE_ROWS, features, loadFeatures, setFeatures } from "../../src/web/features.js";
 import { artTileColour, BOT_ART_TILE, briefingArt, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
-import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
-import { FAMILIES, TOKEN_LIGHTS } from "../../src/web/tokenLights.js";
+import { FAMILIES } from "../../src/web/tokenLights.js";
 import { piecesOf, strengthGroups } from "../../src/web/unitMarks.js";
 
 // Six styles (designer 2026-12-30), kept apart by where the pictures were made; Painted GPT and Painted Labs removed 2027-01-02.
@@ -171,40 +170,29 @@ describe("unit art test batch", () => {
 
 // Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
 describe("token looks and place", () => {
-  // CHANGED 2027-01-02 (designer): one family for Strength, Shields and Damage; the looks he listed are gone.
-  it("offers families of three matching pieces, and the looks that are left in a Mixed set", () => {
+  // CHANGED 2027-01-02 (designer): one family for Strength, Shields and Damage; every separate look and the Mixed set are gone.
+  it("offers families of three matching pieces only", () => {
     const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id);
-    expect(ids("tokenSet")).toEqual([...FAMILIES, "mixed"]);
-    expect(ids("boostLook")).toEqual([...TOKEN_LIGHTS.boost]);
-    expect(ids("shieldLook")).toEqual([...TOKEN_LIGHTS.shield]);
-    expect(ids("damageLook")).toEqual([...TOKEN_LIGHTS.damage, "1", "2"]);
+    expect(ids("tokenSet")).toEqual([...FAMILIES]);
+    for (const k of ["boostLook", "shieldLook", "damageLook"]) expect(FEATURE_ROWS.some((r) => r.key === k)).toBe(false);
     expect(features().tokenSet).toBe("diamond");
     expect(features().tokenPlace).toBe("bottom");
   });
 
-  it("reads a removed look that was stored as one that is left, and keeps one that is", () => {
+  it("reads a stored Mixed set as Diamond, and keeps a stored family", () => {
     const old = globalThis.localStorage;
     const store = (v: object) => Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => JSON.stringify(v) }, configurable: true });
-    const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id as string);
     try {
-      for (const gone of ["original", "bolt", "plasmabead", "turbine", "buckler", "gate", "breachhole", "leak", "burr", "3", "4"]) {
-        store({ boostLook: gone, shieldLook: gone, damageLook: gone, v: 3 });
-        const f = loadFeatures();
-        expect(f.tokenSet).toBe("diamond");
-        for (const k of ["boostLook", "shieldLook", "damageLook"] as const) expect(ids(k)).toContain(f[k]);
+      store({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2", v: 5 });
+      expect(loadFeatures().tokenSet).toBe("diamond");
+      expect(loadFeatures()).not.toHaveProperty("boostLook");
+      for (const f of FAMILIES) {
+        store({ tokenSet: f, v: 5 });
+        expect(loadFeatures().tokenSet).toBe(f);
       }
-      store({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2", v: 3 });
-      expect(loadFeatures()).toMatchObject({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "crystal", damageLook: "2" });
     } finally {
       Object.defineProperty(globalThis, "localStorage", { value: old, configurable: true });
     }
-  });
-
-  it("has the two pictures that are left, and none for an animated look", () => {
-    expect(tokenArtKeys()).toEqual(["damage_1", "damage_2"]);
-    for (const k of tokenArtKeys()) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
-    expect(tokenArtUrl("shield", "crystal")).toBeUndefined();
-    expect(tokenArtUrl("damage", "2")).toBeTruthy();
   });
 
   it("shows one icon for each point of Strength: a Boost is not counted twice (3.3, 6.2)", () => {

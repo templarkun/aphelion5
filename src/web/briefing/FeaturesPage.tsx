@@ -29,8 +29,7 @@ import { isStill } from "../motion.js";
 import type { DarkLook, EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { fillsTile, unitArtUrl } from "../unitArt.js";
-import { ARROW_AT, LEVEL_AT, familyPiece, isArrowLight, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
-import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
+import { ARROW_AT, LEVEL_AT, familyPiece, isArrowLight, isFamily, isLevelLight, paintToken, TOKEN_REACH, type TokenKind } from "../tokenLights.js";
 import type { UnitArt } from "../features.js";
 
 const S = 100; // preview box
@@ -495,8 +494,6 @@ const P07_PICTURES: Record<string, string | undefined> = {
   b: (import.meta.glob("../../../art/p07/B.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>)["../../../art/p07/B.webp"],
 };
 
-const TOKEN_KIND: Partial<Record<keyof Features, TokenKind | "alert">> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
-
 /** A token sketched, where its shader cannot be drawn: amber diamond, one in a blue shell, a dark broken one; the Alert's warning triangle. */
 function TokenSketch({ kind, x, y, r }: { kind: TokenKind | "alert"; x: number; y: number; r: number }) {
   const gem = `${x},${y - r * 1.1} ${x + r * 0.74},${y} ${x},${y + r * 1.1} ${x - r * 0.74},${y}`;
@@ -506,14 +503,12 @@ function TokenSketch({ kind, x, y, r }: { kind: TokenKind | "alert"; x: number; 
   return <g><polygon points={`${x},${y - r * 1.1} ${x + r * 1.05},${y + r * 0.8} ${x - r * 1.05},${y + r * 0.8}`} fill="#15161a" /><polygon points={`${x},${y - r * 0.8} ${x + r * 0.78},${y + r * 0.6} ${x - r * 0.78},${y + r * 0.6}`} fill="#ffd21f" /><rect x={x - r * 0.08} y={y - r * 0.4} width={r * 0.16} height={r * 0.6} fill="#15161a" /></g>;
 }
 
-/** A token look: the picture big on a tile, or a sketch. */
-function TokenPreview({ kind, id, corners }: { kind: TokenKind | "alert"; id: string; corners: Corner }) {
-  const url = kind === "alert" ? undefined : tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
-  const tile = kind === "damage" || kind === "alert" ? "fp-tile fp-sentinel-tile" : "fp-tile fp-art-tile";
+/** An Alert look, sketched on its tile. */
+function AlertPreview({ corners }: { corners: Corner }) {
   return (
     <g>
-      <path d={hexPath(C, C, R + 8, corners)} className={tile} />
-      {url ? <image href={url} x={C - 30} y={C - 30} width={60} height={60} /> : <TokenSketch kind={kind} x={C} y={kind === "alert" ? C + 40 : C} r={kind === "alert" ? 11 : 20} />}
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-sentinel-tile" />
+      <TokenSketch kind="alert" x={C} y={C + 40} r={11} />
     </g>
   );
 }
@@ -583,7 +578,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "fonts") return <FontPreview id={id as FontPick} />;
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
-  else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "alertLook") body = <AlertPreview corners={corners} />;
   else if (k === "arrowLook")
     body = (
       <g>
@@ -816,9 +811,8 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
     };
   }
   if (k === "tokenSet") {
-    const row = (["boost", "shield", "damage"] as const).map((kind) => (isFamily(id) ? familyPiece(id, kind) : features()[`${kind}Look`]));
-    if (!paintToken("diamond-boost", 64, 4)) return undefined;
-    // Strength, a boosted one and a broken one (Mixed: what the three rows below say; a picture is left to its own row).
+    if (!isFamily(id) || !paintToken("diamond-boost", 64, 4)) return undefined;
+    // Strength, a boosted one and a broken one.
     const cv = document.createElement("canvas");
     return {
       tile: "#5b6f94",
@@ -827,18 +821,13 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
         if (!g) return undefined;
         cv.width = cv.height = side;
         const box = Math.round(side * 0.27);
-        row.forEach((look, i) => {
-          const pic = paintToken(isTokenLight(look) || isFamily(id) ? (look as Parameters<typeof paintToken>[0]) : "shard", box, t, { at: i * 0.025 });
+        (["boost", "shield", "damage"] as const).forEach((kind, i) => {
+          const pic = paintToken(familyPiece(id, kind), box, t, { at: i * 0.025 });
           if (pic) g.drawImage(pic, side / 2 - box / 2 + (i - 1) * box * 0.76, side / 2 - box / 2);
         });
         return { pic: cv, share: 1 };
       },
     };
-  }
-  if (k === "boostLook" || k === "shieldLook" || k === "damageLook") {
-    if (!isTokenLight(id) || !paintToken(id, 64, 4)) return undefined;
-    // Big enough to see what moves; on the Field they are small.
-    return { tile: k === "damageLook" ? "#d9575c" : "#5b6f94", paint: (t, side) => { const pic = paintToken(id, Math.round(side * 0.5), t); return pic && { pic, share: 0.5 }; } };
   }
   const look = k === "barrier" ? (id !== "original" ? "barrier" : undefined) : k === "readyUnit" || k === "readySector" ? id : undefined;
   if (!look || !isAura(look) || !paintAura(look, 64, 4)) return undefined;

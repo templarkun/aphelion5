@@ -15,11 +15,10 @@ import { startFonts } from "./fonts.js";
 import { loadGlyphs } from "./glyphs.js";
 import { loadGlows } from "./gemGlow.js";
 import { startUnitArt } from "./unitArt.js";
-import { loadTokenArt } from "./tokenArt.js";
 
 startUnitArt(); // the units' pictures are files beside the page, fetched in the background
 // The other art pictures are inside the page; load them before the first drawing.
-void Promise.all([loadGlyphs(), loadGlows(), loadTokenArt(), startFonts()]).then(() =>
+void Promise.all([loadGlyphs(), loadGlows(), startFonts()]).then(() =>
   createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
