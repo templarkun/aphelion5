@@ -1,14 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { verbOf } from "../../src/web/askWords.js";
-import { features, FEATURE_ROWS } from "../../src/web/features.js";
+import { features, FEATURE_ROWS, loadFeatures } from "../../src/web/features.js";
 import { markOf } from "../../src/web/markOf.js";
 
 const mark = (prompt: string, onUnit: boolean) => markOf(prompt, verbOf(prompt).label, onUnit);
 
 describe("animated symbols on units and sectors (SectorMarks.tsx, designer 2027-01-02)", () => {
-  it("is a Feature to try; the buttons stay the default", () => {
-    expect(features().choiceLook).toBe("buttons");
-    expect(FEATURE_ROWS.find((r) => r.key === "choiceLook")!.list.map((x) => x.id)).toEqual(["buttons", "symbols"]);
+  it("is the default; the buttons stay a Feature", () => {
+    expect(features().choiceLook).toBe("symbols");
+    expect(FEATURE_ROWS.find((r) => r.key === "choiceLook")!.list.map((x) => x.id)).toEqual(["symbols", "buttons"]);
+  });
+  it("comes to those who had the old default stored, and keeps a choice made since", () => {
+    const stored = (v: number) => {
+      vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ choiceLook: "buttons", v }) });
+      const c = loadFeatures().choiceLook;
+      vi.unstubAllGlobals();
+      return c;
+    };
+    expect([stored(4), stored(5)]).toEqual(["symbols", "buttons"]);
   });
   it("shows what will happen: the amount, the unit put there, a move", () => {
     expect(mark("Heavy Plasma Cannon: 4 damage to which unit?", true)).toEqual({ kind: "damage", amount: "4" });

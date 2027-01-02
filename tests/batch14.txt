@@ -3410,11 +3410,11 @@ when: a button is chosen, or "Play it" / "Play again" is pressed
 then: a small Field opens in the card, the button on it is pressed and its damage and the Overload's end follow.
 
 id: T14_SYM_01
-title: Animated symbols instead of the buttons, to try (Features, "Choosing a unit or sector (to choose)")
+title: Animated symbols instead of the buttons (Features, "Choosing a unit or sector")
 source: designer 2027-01-02 ("those kinds of classic buttons don't look right in our design. I don't even have to press the
       button, as the whole sector registers the choice ... instead of buttons, I think we should show players animations")
-given: Features, "Choosing a unit or sector": Buttons (default, as before) or Animated symbols
-when: Animated symbols is chosen and a question asks for a unit or a sector
+given: Features, "Choosing a unit or sector": Animated symbols (default, designer 2027-01-02) or Buttons (as before)
+when: a question asks for a unit or a sector
 then: no button lies on the units and sectors; each that can be chosen shows a small animation of what will happen there:
       damage = a target closing in with the amount in it; Allied Drop = the Mecha settling into the sector; a move =
       chevrons running from the unit that moves into the sector; Reveal = a tile turning over; look = an eye; swap, Boost,
@@ -3425,7 +3425,7 @@ note: screen only, no rule change.
 
 id: T14_SYM_02
 title: Choosing with the symbols
-given: Animated symbols is chosen and a question asks for a unit or a sector
+given: a question asks for a unit or a sector
 when: the mouse rests on one that can be chosen, or a finger presses it
 then: its symbol locks on and grows a little, the others fade back.
 when: the unit or sector itself is pressed
