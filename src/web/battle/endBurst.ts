@@ -1,7 +1,7 @@
 /**
  * End the Overload, pressed (designer 2026-12-26: the splash of each button kept and upgraded). Short: the
  * button draws itself together (endButtonGl.ts `go`), lets go in its own way, and a front of its light runs
- * out over the board and hands over to Exposure or the Overload's end (phase.ts). It lingers by itself on the
+ * out over the board and hands over to Exposure (exposure.ts) or the Overload's end (phase.ts). It lingers by itself on the
  * stage, over the panels too: the game goes on at END.hand, while the front is still running.
  * The first versions (endBurstFx.ts) play where this stage cannot be drawn. Looks only.
  */

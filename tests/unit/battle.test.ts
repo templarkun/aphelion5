@@ -10,9 +10,10 @@ import { touched } from "../../src/web/battle/pictures.js";
 import type { Battle, Pic } from "../../src/web/battle/stage.js";
 import { type FiredLook, FLIGHT, attackScene, shotScene } from "../../src/web/battle/shots.js";
 import { ENERGY, comet, dropScene, heatFlow, meltdown, overhaul, struck, upOnline, upSlot, wayOf } from "../../src/web/battle/house.js";
-import { EXPOSURE, exposureScene, overloadScene } from "../../src/web/battle/phase.js";
+import { overloadScene } from "../../src/web/battle/phase.js";
+import { EXPOSURE, conduit, exposureScene } from "../../src/web/battle/exposure.js";
 import { SKY_LOOKS, clearing } from "../../src/web/phaseSky.js";
-import { OVERLOADS } from "../../src/web/features.js";
+import { END_BUTTONS, OVERLOADS } from "../../src/web/features.js";
 import { chainOrder } from "../../src/web/exposureFx.js";
 import { alertScene, fizzleScene, fuseScene, revealScene } from "../../src/web/battle/units.js";
 import { gameData } from "../../src/web/data.js";
@@ -93,7 +94,7 @@ function all(env: BattleEnv): [string, Step][] {
   return out;
 }
 
-/** Exposure in each look, at two units. */
+/** Exposure of each End the Overload button, at two units. */
 const exposures = (env: BattleEnv): [string, Step][] =>
   (Object.keys(EXPOSURE) as (keyof typeof EXPOSURE)[]).map((look) => [look, exposureScene(env, look, { from: () => ({ x: 600, y: 500, r: 50 }), keys: ["0,0", "1,1"], order: chainOrder, seed: 3 })]);
 
@@ -182,6 +183,13 @@ describe("Gameplay effects", () => {
     const { env } = paper();
     for (const [what, step] of exposures(env)) expect(step.ms, what).toBeLessThanOrEqual(1900);
     for (const f of Object.values(EXPOSURE)) expect(f(12)).toBeLessThanOrEqual(1.9);
+    // Every button has its own; the Reactor's conduits start at the button and end at the unit, wherever it stands.
+    expect(Object.keys(EXPOSURE).sort()).toEqual(END_BUTTONS.map((x) => x.id).sort());
+    for (const to of [{ x: 300, y: 40 }, { x: 110, y: 700 }, { x: 100, y: 100 }]) {
+      const way = conduit({ x: 100, y: 100 }, to);
+      expect([way[0], way.at(-1)]).toEqual([{ x: 100, y: 100 }, to]);
+      expect(way.every((q) => Number.isFinite(q.x + q.y))).toBe(true);
+    }
   });
 
   it("fills the space round the board in an Overload, and leaves the board itself clear", () => {

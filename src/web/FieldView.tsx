@@ -19,7 +19,8 @@
 
 // PixiJS without eval(): the published page (and app wrappers) may forbid it.
 import { ENERGY, comet, dropScene, heatFlow, meltdown, overhaul, struck } from "./battle/house.js";
-import { exposureScene, overloadScene } from "./battle/phase.js";
+import { overloadScene } from "./battle/phase.js";
+import { exposureScene } from "./battle/exposure.js";
 import { Glows } from "./glows.js";
 import { onResting, poke, startResting } from "./idle.js";
 import "pixi.js/unsafe-eval";
@@ -2377,9 +2378,9 @@ export function FieldView(p: FieldProps) {
           else break;
         }
         // Exposure (9.3 step 2, designer 2026-11-22, round 28): energy between End the Overload and every
-        // unit alone on its plate, in the look chosen (exposureFx.ts), then the hits as usual.
+        // unit alone on its plate, in the look of the button (battle/exposure.ts), then the hits as usual.
         if (e.rule === "9.3") {
-          const look = shownExposure.look ?? features().exposure;
+          const look = shownExposure.look ?? features().endButton;
           const button = () => (Number.isFinite(endOverloadAt.x) ? endOverloadAt : undefined);
           if (B) {
             // Its light bursts out of each of them as the hits land: no second blast.
