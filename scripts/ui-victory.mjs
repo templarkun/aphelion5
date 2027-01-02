@@ -20,6 +20,9 @@ async function open(browser, url, w, h, reduced = false) {
   await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 15000 });
   return pg;
 }
+/** The whole check takes about 35 minutes without a graphics card: UI_FILMS=homecoming,starchart checks those films only, so that it can run in parts. */
+const FILMS = (process.env.UI_FILMS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const wanted = (id) => !FILMS.length || FILMS.includes(id);
 const attr = (pg, k) => pg.locator("[data-outro]").getAttribute(k).catch(() => null);
 
 /** What each film must have shown by the end (sample numbers: 7 missions won). */
@@ -41,7 +44,7 @@ const SHOTS = { homecoming: [1.0, 5.2, 6.6, 9.6, 12.5, 14.2, 16.3, 17.7], starch
 export async function victoryCheck(browser, url, out) {
   const fails = [];
   const errors = [];
-  for (const id of Object.keys(DONE)) {
+  for (const id of Object.keys(DONE).filter(wanted)) {
     for (const [w, h] of [[1400, 900], [390, 844]]) {
       const pg = await open(browser, url, w, h);
       pg.on("pageerror", (e) => errors.push(`${id} ${w}: ${e.message}`));
@@ -84,7 +87,7 @@ export async function victoryCheck(browser, url, out) {
       await pg.close();
     }
   }
-  for (const id of Object.keys(DONE)) {
+  for (const id of Object.keys(DONE).filter(wanted)) {
     const pg = await open(browser, url, 1400, 900, true);
     pg.on("pageerror", (e) => errors.push(`${id} still: ${e.message}`));
     await playOutro(pg, id);
@@ -99,7 +102,7 @@ export async function victoryCheck(browser, url, out) {
   // The high-detail films (designer 2026-12-24), drawn here without a graphics card ("aphelion5.softgl"), so
   // slowly: each must draw, not fall back to its first version, at its big moments and as the still picture.
   const HD = { signal: [1.6, 4.4, 6.4, 7.0, 8.2, 10], surface: [2.4, 6.2, 8.6, 11.6, 13.4, 17.6], terraformer2: [1.6, 3.8, 9.5, 11.8, 14.6, 18.4], starchart: [1.9, 4.8, 8.4, 11.5, 13, 18.4], sunforge: [2.9, 9.6, 12.7, 16.7, 25], voidseal: [3.4, 12.2, 15.3, 16.6, 24], homecoming: [0.7, 6.6, 9.6, 16.4, 17.8], withdrawal: [1.4, 3.4, 5.8, 6.4, 7.5, 9.4], orbital: [1.8, 5.8, 8.2, 12.8, 18.4] };
-  for (const id of Object.keys(HD))
+  for (const id of Object.keys(HD).filter(wanted))
     for (const [name, w, h, reduced] of [["", 1000, 640, false], ["-phone", 390, 800, false], ["-still", 1000, 640, true]]) {
       const pg = await open(browser, url, w, h, reduced);
       const fell = [];

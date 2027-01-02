@@ -156,7 +156,7 @@ function ModulePick({ data, state, q, steps, setAcc, onAnswer }: { data: GameDat
     if (sent) return;
     playSelect();
     const col = moduleDef(c, Number(id)).colour;
-    choose(el, MOD_RGB[col]!);
+    choose(el.querySelector(".module") ?? el, MOD_RGB[col]!); // round the card, not the words under it
     setPick(id);
     setAcc(MOD_RGB[col]!);
   };
