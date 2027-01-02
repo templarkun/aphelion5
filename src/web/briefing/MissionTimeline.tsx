@@ -31,9 +31,9 @@ export function MissionTimeline({ data, campaign, focus, onFocus, status, hideFi
   return (
     <div>
       <div className="bf-scroll -mx-1 px-1 pb-2">
-        <ol className="m-0 flex min-w-max list-none items-center p-0" aria-label="Missions of this Campaign">
+        <ol className="m-0 flex min-w-max list-none items-center p-0 pt-1" aria-label="Missions of this Campaign">
           {groups.map((g, gi) => (
-            <li key={g[0]!.number} className="bf-rise flex items-center" style={{ "--i": gi + 2 } as React.CSSProperties}>
+            <li key={g[0]!.number} className={`bf-rise flex items-center ${gi > 0 ? "flex-1" : ""}`} style={{ "--i": gi + 2 } as React.CSSProperties}>
               {gi > 0 && <Link fork={g.length > 1 || groups[gi - 1]!.length > 1} />}
               <div className="flex flex-col gap-2">
                 {g.map((x) => (
@@ -178,8 +178,8 @@ function useWidth(ref: React.RefObject<HTMLElement | null>): number {
 
 function Link({ fork }: { fork: boolean }) {
   return (
-    <span className="relative block h-px w-5 bg-white/60 sm:w-7" aria-hidden="true">
-      {fork && <span className="absolute -top-[5px] left-1/2 h-[11px] w-[11px] -translate-x-1/2 rotate-45 border-2 border-amber-300 bg-indigo-800" />}
+    <span className="rd-link" aria-hidden="true">
+      {fork && <span className="rd-fork" />}
     </span>
   );
 }
@@ -196,20 +196,22 @@ function Node({ m, on, final, status, onPick }: { m: MissionDef; on: boolean; fi
       data-mission={m.id}
       data-status={status}
       title={`${missionLabel(m)}: ${objectiveShort(m)}${status ? ` (${STATUS_WORD[status]})` : ""}`}
-      className={`bf-panel relative flex w-[78px] flex-col items-center gap-0.5 overflow-hidden !px-1 !py-2 ${on ? "bf-sel" : ""} ${status === "skipped" ? "opacity-45 grayscale" : ""} ${status === "open" ? "bf-route-open" : ""}`}
+      className={`bf-panel rd-node !px-1 !py-1.5 ${on ? "bf-sel" : ""} ${status === "skipped" ? "opacity-45 grayscale" : ""} ${status === "open" ? "bf-route-open" : ""}`}
     >
       {status === "done" && (
         <span className="absolute right-0.5 top-0.5 z-[1] grid h-[18px] w-[18px] place-items-center rounded-full bg-emerald-400 text-indigo-950" aria-hidden="true">
           <Check size={13} strokeWidth={3} />
         </span>
       )}
-      <MissionMap m={m} className={`pointer-events-none absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] ${on ? "opacity-80" : "opacity-55"}`} fill="rgb(186 230 253 / 0.35)" stroke="rgb(224 242 254 / 0.7)" />
-      <Icon size={18} className={`relative ${final ? "text-amber-300" : "text-acc"}`} />
-      <span className="relative text-lg font-extrabold leading-none text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">
-        {String(m.number).padStart(2, "0")}
-        {m.route !== "single" && <span className="text-amber-300">{m.route.split(" ")[0]!.toUpperCase()}</span>}
+      <span className="flex items-center gap-1.5">
+        <Icon size={16} className={final ? "text-amber-300" : "text-acc"} />
+        <span className="text-lg font-extrabold leading-none text-white">
+          {String(m.number).padStart(2, "0")}
+          {m.route !== "single" && <span className="text-amber-300">{m.route.split(" ")[0]!.toUpperCase()}</span>}
+        </span>
       </span>
-      <span className="relative text-[11px] font-bold uppercase text-sky-100 [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">{objectiveShort(m)}</span>
+      <MissionMap m={m} className="rd-map pointer-events-none" fill="rgb(var(--acc) / 0.2)" stroke="rgb(var(--acc) / 0.75)" />
+      <span className="text-[11px] font-bold uppercase leading-tight text-sky-100">{objectiveShort(m)}</span>
       {status && status !== "later" && <span className={`relative text-[10px] font-extrabold uppercase tracking-wider ${status === "open" ? "text-amber-300" : status === "done" ? "text-emerald-300" : "text-sky-200"}`}>{STATUS_WORD[status]}</span>}
     </button>
   );

@@ -225,7 +225,8 @@ export function Briefing(p: BriefingProps) {
         </button>
         <div className="hidden min-w-0 flex-1 items-center gap-x-5 text-[14px] text-sky-100 md:flex">
           <span className="truncate">
-            Campaign <b className="text-white">{loreOf(campaign).title}</b>
+            {/^campaign/i.test(loreOf(campaign).title) ? "" : "Campaign "}
+            <b className="text-white">{loreOf(campaign).title}</b>
           </span>
           {reached >= 1 && (
             <span className="truncate">

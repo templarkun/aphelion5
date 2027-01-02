@@ -1,0 +1,50 @@
+/* The Campaign screen's own pieces (designer 2027-01-02): the planet, the road of missions, the Campaign list. Colours
+   come from the style (--acc, --bf-*); no fonts are set here. Shared shapes are in briefing.css. */
+
+/* The planet: its canvas is 1.5 times its box, so the air glows out over the plate's edge. */
+.cg { position: relative; aspect-ratio: 1; cursor: grab; touch-action: pan-y; border-radius: 50%; }
+.cg:active { cursor: grabbing; }
+.cg canvas { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; pointer-events: none; display: block; }
+.cd-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+.cd-file > .cg-place { width: 132px; margin: 2px 4px 0 0; }
+.cd-file > .cd-words { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .cd-file > .cg-place { width: 250px; grid-column: 2; grid-row: 1 / span 2; margin: -8px 18px 6px 0; }
+  .cd-file > .cd-words { grid-column: 1; }
+}
+@media (min-width: 1024px) { .cd-file > .cg-place { width: 318px; margin: -96px 26px 0 0; } }
+
+/* The road: light runs along each link to the next mission. */
+.rd-link { position: relative; display: block; flex: 1 1 auto; min-width: 20px; height: 12px; }
+.rd-link::before, .rd-link::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-radius: 2px; }
+.rd-link::before { height: 2px; margin-top: -1px; background: rgb(var(--acc) / 0.5); box-shadow: 0 0 8px rgb(var(--acc) / 0.55); }
+.rd-link::after { height: 4px; margin-top: -2px; background: linear-gradient(90deg, transparent, rgb(var(--acc)) 70%, #fff) no-repeat 0 0 / 22px 100%; filter: drop-shadow(0 0 5px rgb(var(--acc))); animation: rd-run 4.2s linear infinite; animation-delay: calc(var(--i, 0) * 0.6s - 4.2s); }
+@keyframes rd-run { 0% { background-position: -22px 0; opacity: 1; } 16%, 100% { background-position: calc(100% + 24px) 0; } 15% { opacity: 1; } 17%, 100% { opacity: 0; } }
+.rd-fork { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; rotate: 45deg; border: 2px solid rgb(252 211 77); background: rgb(var(--bf-indigo-900)); box-shadow: 0 0 9px rgb(252 211 77 / 0.6); z-index: 1; }
+/* A mission: number, its Field, what to do there; nothing lies over anything else. */
+.rd-node { width: 88px; display: flex; flex-direction: column; align-items: center; gap: 3px; overflow: hidden; }
+.rd-node .rd-map { width: 72px; height: 44px; filter: drop-shadow(0 0 5px rgb(var(--acc) / 0.35)); transition: filter 0.2s, transform 0.25s; }
+.rd-node:hover .rd-map, .rd-node.bf-sel .rd-map { filter: drop-shadow(0 0 9px rgb(var(--acc) / 0.9)); transform: scale(1.06); }
+
+/* The chosen Campaign: a scanner sweeping behind its words. */
+.cd-camp { overflow: hidden; }
+.cd-camp > * { position: relative; }
+.cd-camp > .cd-scan { position: absolute; right: -46px; top: 50%; width: 190px; height: 190px; margin-top: -95px; border-radius: 50%; pointer-events: none; opacity: 0.75;
+  background: repeating-radial-gradient(circle, transparent 0 22px, rgb(var(--acc) / 0.2) 23px, transparent 25px);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.cd-scan::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 62%, rgb(var(--acc) / 0.55) 99%, transparent); animation: bf-spin 5s linear infinite; }
+/* Campaigns still to come: small, quiet, a signal that now and then almost comes through. */
+.cd-locked { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cd-locked::after { content: ""; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(100deg, transparent 20%, rgb(var(--acc) / 0.04) 35%, rgb(var(--acc) / 0.22) 50%, rgb(var(--acc) / 0.04) 65%, transparent 80%); animation: cd-signal 9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 0.35s); }
+@keyframes cd-signal { 0%, 70% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+
+/* The step you are on is lit, not greyed like one you cannot press. */
+.brief nav button[aria-current="step"]:disabled { opacity: 1; border-color: rgb(var(--acc)); background: linear-gradient(0deg, rgb(var(--acc) / 0.24), transparent 85%); text-shadow: 0 0 14px rgb(var(--acc) / 0.8); }
+.brief nav button[aria-current="step"] .bg-white { background: rgb(var(--acc)); box-shadow: 0 0 14px rgb(var(--acc) / 0.8); }
+
+/* The glint of the main button passes behind its words (they were washed out while it crossed). */
+:root[data-bf-style="intro2"] .bf-btn.bf-primary:not(:disabled)::after { z-index: -1; }
+/* The Omega units: dark glass with a gold edge, violet only as a glow. */
+:root[data-bf-style="intro2"] .bf-vip { border-width: 1px; border-color: rgb(245 196 81 / 0.75); background: radial-gradient(90% 160% at 0% 50%, rgb(150 92 220 / 0.38), transparent 70%), linear-gradient(180deg, rgb(28 24 52 / 0.9), rgb(16 16 36 / 0.92)); box-shadow: inset 3px 0 0 rgb(245 196 81 / 0.9), 0 0 22px rgb(245 196 81 / 0.16); }
+
+html.still .rd-link::after, html.still .cd-locked::after { display: none; }

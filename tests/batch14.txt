@@ -3361,3 +3361,27 @@ then: the third waits in the hand ("tap to finish"); each press of "Return the l
 when: tap the third
 then: it lies on top and the sector is revealed; from then on nothing can be returned.
 note: the top bar's Undo cannot be used here: it never goes past a look at face-down tiles.
+
+id: T14_MENU_01
+title: Campaign screen: the planet and its missions
+source: designer 2027-01-02 ("Look at the main campaign menu design. See if you can tweak things or upgrade the look"; no rule change)
+given: the Command Deck, step Campaign
+then: a planet turns slowly beside the briefing file; every mission stands on it as a point of light, the last one gold,
+      joined by a road with light running from each mission to the next (both alternative routes).
+when: a mission is tapped in the road of missions, or its point of light on the planet
+then: the planet turns to it and its Field is laid out on the ground, sector by sector, gold where an Omega unit starts;
+      its file opens below as before. Tapped again: the file closes and the planet shows the whole road.
+then: dragging turns the planet; with reduced motion it stands still; without a graphics card it is a plain dark ball.
+
+id: T14_MENU_02
+title: The road of missions is easy to read
+source: as T14_MENU_01
+then: each mission shows its number, its map and its objective one below the other, nothing over anything else;
+      on a PC the road is as wide as its plate, on a phone it scrolls sideways. The route screen shows the same road.
+
+id: T14_MENU_03
+title: Menu background and small fixes
+source: as T14_MENU_01
+then: behind every menu page: coloured gas, shafts of sunlight and fine dust, leaning a little with the mouse.
+then: the step you are on is lit (it was greyed out); the words of Confirm campaign stay readable while its glint passes;
+      the seven Campaigns still to come are small, two to a row on a PC.
