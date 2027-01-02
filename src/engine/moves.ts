@@ -10,7 +10,7 @@ import { ENERGY_COLOURS, type EnergyColour } from "../data/units.js";
 import { fromKey, isFacing, key } from "../geometry/hex.js";
 import { type Effect, type RunCtx, ask, log } from "./effect.js";
 import { type Ctx, describe, fieldMap, isUnit, isWreck, sectorOf, sectorState, stack, tile, topTileId, unitDef, unitType } from "./field.js";
-import type { SectorKey, TileId } from "./state.js";
+import { type SectorKey, type TileId, hasAnyToken } from "./state.js";
 import { afterTopTileLeaves, checkSleepers, placeAlert, placeBarrier, returnTokens } from "./tokens.js";
 import { powerNodeChoice } from "./heat.js";
 import { emit } from "./events.js";
@@ -91,10 +91,15 @@ export function bury(c: Ctx, id: TileId, rule = "glossary"): boolean {
     log(c, `${describe(c, id)} has nothing beneath it: Bury does nothing`, rule);
     return false;
   }
+  const had = { tokens: hasAnyToken(tile(c.state, id).tokens), alert: tile(c.state, id).tokens.alert };
   returnTokens(c, id);
   const i = st.length - 1;
   [st[i - 1], st[i]] = [st[i]!, st[i - 1]!];
   log(c, `${tile(c.state, id).unitId} is buried in (${k})`, rule);
+  const up = st[i]!;
+  // What lies face down stays unknown: the event names it only when it is face up.
+  const shown = tile(c.state, up).faceUp ? { unitId: tile(c.state, up).unitId ?? "?", type: unitType(c, up) } : {};
+  emit(c, { kind: "buried", tile: id, unitId: tile(c.state, id).unitId ?? "?", type: unitType(c, id), sector: k, beneath: { tile: up, ...shown }, ...had, deeper: st.length - 2, rule });
   afterTopTileLeaves(c, k);
   return true;
 }

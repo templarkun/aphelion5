@@ -5,9 +5,9 @@
  * Screen only; placeholders until the designer's art.
  */
 
-import { Graphics, Text } from "pixi.js";
+import { type Container, Graphics, Text } from "pixi.js";
 import type { GameEvent } from "../engine/events.js";
-import { type Step, easeOut, easeOutBack } from "./anim.js";
+import { type Step, easeInOut, easeOut, easeOutBack } from "./anim.js";
 import { type FxEnv, drawOverloadRing } from "./revealFx.js";
 import { alongOutline, hexOutline } from "./features.js";
 
@@ -149,6 +149,52 @@ export function uncoverStep(e: GameEvent & { kind: "uncovered" }, env: FxEnv): S
       look(e.sector).alpha = Math.min(1, 0.4 + p);
     },
     end: () => g.destroy(),
+  };
+}
+
+/**
+ * A unit is buried (glossary; designer 2027-01-02): it is drawn out to the side, the tile beneath comes up, it slides
+ * in under that one. `unit` and `next` are pictures of the two tiles, made for this step.
+ */
+export function buryStep(e: GameEvent & { kind: "buried" }, env: FxEnv, unit: Container, next: Container, side: 1 | -1, drop: () => void): Step {
+  const rim = new Graphics();
+  const word = new Text({ text: "Buried", style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(14, env.size() * 0.34), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x000000, width: 4 } } });
+  word.anchor.set(0.5);
+  for (const x of [rim, word, unit, next]) x.eventMode = "none";
+  let under = false;
+  return {
+    ms: 1700,
+    hides: [e.sector],
+    start: () => {
+      drop();
+      env.fx.addChild(next, unit, rim, word);
+    },
+    frame: (p, look) => {
+      const c = env.centre(e.sector);
+      const s = env.size();
+      look(e.sector).alpha = 0;
+      const goes = easeInOut(Math.min(1, Math.max(0, (p - 0.12) / 0.28)));
+      const back = easeInOut(Math.min(1, Math.max(0, (p - 0.52) / 0.32)));
+      const up = Math.min(1, Math.max(0, (p - 0.38) / 0.14)) * (1 - easeOut(Math.min(1, Math.max(0, (p - 0.86) / 0.14))));
+      if (!under && p > 0.5) {
+        under = true;
+        env.fx.addChild(next, word);
+      }
+      const x = c.x + side * 1.6 * s * (goes - back);
+      const big = under ? 1 - 0.04 * back : 1 + 0.08 * Math.min(1, p / 0.12);
+      unit.position.set(x, c.y);
+      unit.scale.set(big);
+      next.position.set(c.x, c.y - 0.16 * s * up);
+      next.scale.set(1 + 0.08 * up);
+      rim.clear();
+      if (!under) rim.poly(hex(x, c.y, s * 0.94 * big)).stroke({ width: 3, color: 0xffffff, alpha: 0.7 });
+      word.position.set(x, c.y + 0.7 * s);
+      word.alpha = Math.min(1, Math.max(0, (p - 0.15) * 10)) * (1 - Math.min(1, Math.max(0, (p - 0.64) * 10)));
+    },
+    end: () => {
+      for (const x of [rim, word, unit, next]) if (!x.destroyed) x.destroy({ children: true });
+      drop();
+    },
   };
 }
 

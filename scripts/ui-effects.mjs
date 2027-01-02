@@ -171,8 +171,65 @@ export async function effectsCheck(browser, url, out) {
     }
   };
 
-  // FX_ONLY=twins: that check alone.
-  await Promise.all(process.env.FX_ONLY === "twins" ? [twins()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins(), pictures()]);
+  // A unit that buries itself (designer 2027-01-02: "happens too quick, and it's unclear what happening"): its clock is
+  // moved by hand; "Buried" is read on it for the time it takes, a tap ends it, and the game goes on.
+  const buried = async () => {
+    const file = `${out}/bury-save.json`;
+    if (!existsSync(file)) return;
+    const plan = JSON.parse(readFileSync(`${file}.plan.json`, "utf8"));
+    for (const tapped of [false, true]) {
+      const pg = await open(1200, 820);
+      await pg.getByRole("button", { name: "System options" }).click();
+      await pg.getByRole("button", { name: "Paste a save…" }).click();
+      await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
+      await pg.getByRole("button", { name: "Load" }).click();
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForTimeout(2000);
+      const box = await pg.locator(".field").boundingBox();
+      const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
+      const at = { x: box.x + s[plan.sector][0], y: box.y + s[plan.sector][1] };
+      await pg.mouse.click(at.x, at.y);
+      await pg.waitForTimeout(400);
+      await pg.evaluate(() => (window.__fxClock = performance.now()));
+      const t0 = await pg.evaluate(() => window.__fxClock);
+      await pg.locator(".popup [role=menuitem]").first().click({ timeout: 5000 }).catch(() => fails.push("bury: no Alert in the pop-up"));
+      if (!(await pg.waitForSelector('.field[data-anim="1"]', { timeout: 5000 }).then(() => true, () => false))) fails.push("bury: nothing plays");
+      const clock = (ms) => pg.evaluate((now) => new Promise((r) => ((window.__fxClock = now), requestAnimationFrame(() => requestAnimationFrame(r)))), t0 + ms);
+      let read = 0;
+      let far = 0;
+      for (let ms = 50; ms <= 3600; ms += 50) {
+        await clock(ms);
+        const r = await pg.evaluate(() => {
+          const e = document.querySelector(".battle-tag.buried");
+          if (!e || Number(e.style.opacity) < 0.6) return undefined;
+          const b = e.getBoundingClientRect();
+          return b.left + b.width / 2;
+        });
+        if (r === undefined) continue;
+        read += 50;
+        if (Math.abs(r - at.x) > far) {
+          far = Math.abs(r - at.x);
+          await pg.screenshot({ path: `${out}/ui-bury.png` });
+        }
+        if (tapped && read >= 200) break;
+      }
+      if (tapped) {
+        await pg.evaluate(() => (window.__fxClock = undefined));
+        await pg.mouse.click(box.x + 6, box.y + box.height - 6);
+        if (!(await pg.waitForFunction(() => !document.querySelector(".battle-tag"), null, { timeout: 1500 }).then(() => true, () => false))) fails.push("bury: a tap does not end it");
+      } else {
+        if (read < 800) fails.push(`bury: "Buried" can be read for ${read} ms only`);
+        if (far < 60) fails.push(`bury: the unit is drawn out ${Math.round(far)} px only`);
+        await pg.evaluate(() => (window.__fxClock = undefined));
+      }
+      if (!(await pg.waitForFunction(() => document.querySelector(".field")?.dataset.anim === "0" && document.querySelector(".game")?.dataset.prompt, null, { timeout: 15000 }).then(() => true, () => false))) fails.push("bury: the game does not go on");
+      await pg.close();
+    }
+  };
+
+  // FX_ONLY=twins or bury: that check alone.
+  const alone = { twins, bury: buried }[process.env.FX_ONLY];
+  await Promise.all(alone ? [alone()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins(), pictures(), buried()]);
   return fails.length ? `failed (${[...new Set(fails)].slice(0, 12).join(" | ")})` : "ok";
 }
 

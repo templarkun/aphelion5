@@ -57,6 +57,14 @@
    "row": 13,
    "print": "6c8c1870cfc8"
   },
+  "fx-bury": {
+   "row": 172,
+   "print": "39eaf95a5505"
+  },
+  "fx-bury-unit": {
+   "row": 173,
+   "print": "c2ffe60d1040"
+  },
   "fx-destroyed-bot": {
    "row": 14,
    "print": "f7324a7b06a2"

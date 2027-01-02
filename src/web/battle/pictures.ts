@@ -16,7 +16,7 @@ export type Photograph = (target: string | Container) => { canvas: HTMLCanvasEle
 export function touched(events: readonly GameEvent[]): string[] {
   const out = new Set<string>();
   for (const e of events) {
-    if (e.kind === "revealed" || e.kind === "uncovered" || (e.kind === "destroyed" && !e.wreck) || (e.kind === "activated" && e.how === "drain")) out.add(e.sector);
+    if (e.kind === "revealed" || e.kind === "uncovered" || e.kind === "buried" || (e.kind === "destroyed" && !e.wreck) || (e.kind === "activated" && e.how === "drain")) out.add(e.sector);
     else if (e.kind === "moved") out.add(e.from).add(e.to);
     else if (e.kind === "attack") out.add(e.from);
     else if (e.kind === "swapped") out.add(e.from).add(e.to);
@@ -29,6 +29,8 @@ export class TilePictures {
   private shots = new Map<string, NonNullable<ReturnType<Photograph>>>();
   private fresh = new Map<string, Pic | undefined>();
   private units = new Map<string, Pic | undefined>();
+  /** Units about to be buried, without their tokens (by tile). */
+  private bares = new Map<string, Pic>();
   /** Given back once nothing shows them any more. */
   private spent: Pic[] = [];
 
@@ -38,10 +40,10 @@ export class TilePictures {
   }
 
   /** A new answer. `busy`: the last one's effects still play and need theirs. */
-  before(events: readonly GameEvent[], take: Photograph, busy: boolean): void {
+  before(events: readonly GameEvent[], take: Photograph, busy: boolean, bare?: (sector: string, tile: string) => ReturnType<Photograph>): void {
     if (!events.length) return;
     const b = battleNow();
-    const gone = [...this.old.values(), ...this.fresh.values(), ...this.units.values()].filter((p): p is Pic => p !== undefined);
+    const gone = [...this.old.values(), ...this.fresh.values(), ...this.units.values(), ...this.bares.values()].filter((p): p is Pic => p !== undefined);
     if (!busy && !b?.busy) {
       for (const p of [...this.spent, ...gone]) b?.drop(p);
       this.spent = [];
@@ -52,6 +54,7 @@ export class TilePictures {
     this.old.clear();
     this.fresh.clear();
     this.units.clear();
+    this.bares.clear();
     this.shots.clear();
     for (const k of touched(events)) {
       const shot = take(k);
@@ -61,10 +64,17 @@ export class TilePictures {
         this.shots.set(k, shot);
       }
     }
+    for (const e of events) {
+      const p = e.kind === "buried" && e.tokens ? this.make(bare?.(e.sector, e.tile)) : undefined;
+      if (p && e.kind === "buried") this.bares.set(e.tile, p);
+    }
   }
   /** The same picture as a plain one, for a stand-in on the Field. */
   shot(k: string): ReturnType<Photograph> {
     return this.shots.get(k);
+  }
+  without(tile: string): Pic | undefined {
+    return this.bares.get(tile);
   }
   was(k: string): Pic | undefined {
     return this.old.get(k);
@@ -84,11 +94,12 @@ export class TilePictures {
   }
   clear(): void {
     const b = battleNow();
-    for (const p of [...this.spent, ...this.old.values(), ...this.fresh.values(), ...this.units.values()]) if (p) b?.drop(p);
+    for (const p of [...this.spent, ...this.old.values(), ...this.fresh.values(), ...this.units.values(), ...this.bares.values()]) if (p) b?.drop(p);
     this.spent = [];
     this.old.clear();
     this.shots.clear();
     this.fresh.clear();
     this.units.clear();
+    this.bares.clear();
   }
 }

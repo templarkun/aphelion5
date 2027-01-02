@@ -3,7 +3,7 @@
 // a size that is not a number, the game may not wait long, and nothing goes on for ever.
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { NodeLook, Step } from "../../src/web/anim.js";
-import { DESTROY, destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "../../src/web/battle/acts.js";
+import { BURY, buryScene, DESTROY, destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "../../src/web/battle/acts.js";
 import { DEMOS, demoBoards, HERE } from "../../src/web/battle/demos.js";
 import type { BattleEnv } from "../../src/web/battle/fx.js";
 import { touched } from "../../src/web/battle/pictures.js";
@@ -77,6 +77,7 @@ function all(env: BattleEnv): [string, Step][] {
   out.push(["swap", swapScene(env, { from: "0,0", to: "0,1", typeA: "Mecha", typeB: "Bot", seed: 2 })]);
   out.push(["turn", turnScene(env, { sector: "0,1", by: -2, type: "Mecha", here: true, seed: 2 })]);
   out.push(["uncover", uncoverScene(env, { sector: "0,1", type: "Gyro", seed: 2 })]);
+  for (const nextType of ["Bot", undefined]) out.push([`buried under ${nextType ?? "a Dark tile"}`, buryScene(env, { sector: "0,1", type: "Sentinel", pic: () => pic, bare: () => pic, next: () => pic, nextType, deep: () => pic, tokens: true, alert: true, side: 1, mark: true, seed: 2 })]);
   out.push(["wreck", wreckScene(env, { sector: "0,1", actor, seed: 2 })]);
   for (const change of ["shield", "bioShield", "repair", "barrier", "barrierGone", "tick", "mortar", "feedback", "fuseGone", "alertGone"] as const) out.push([`token ${change}`, tokenScene(env, { sector: "0,1", change, n: 1, boost: false, actor, seed: 3 })]);
   out.push(["boost", tokenScene(env, { sector: "0,1", change: "repair", n: 1, boost: true, actor, seed: 3 })]);
@@ -136,7 +137,9 @@ describe("Gameplay effects", () => {
     const { env, loose } = paper();
     for (const [what, step] of all(env)) {
       const legs = what === "walk" ? 3 : 1;
-      expect(step.ms, what).toBeLessThanOrEqual(1100 * legs ** 0.2);
+      // A Bury is shown slowly on purpose (designer 2027-01-02: too quick, unclear what happens).
+      if (what.startsWith("buried")) expect(step.ms, what).toBe(BURY.s * 1000);
+      else expect(step.ms, what).toBeLessThanOrEqual(1100 * legs ** 0.2);
       const n = loose.length;
       step.start?.();
       step.frame(1, looks());

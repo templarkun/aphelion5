@@ -61,6 +61,12 @@ export type GameEventBody =
   | { kind: "overhaul" }
   /** A face-up tile is uncovered (3.4): the tile above left, no Reveal. */
   | { kind: "uncovered"; tile: TileId; unitId: string; type: string; sector: SectorKey }
+  /**
+   * A unit was buried (glossary): its tokens went back, then it changed places with the tile right beneath it, both
+   * keeping their faces. `beneath`: that tile, now on top; its unit only when it lies face up. `tokens`: it lost
+   * some; `alert`: an Alert among them. `deeper`: tiles under those two. Screen only (designer 2027-01-02).
+   */
+  | { kind: "buried"; tile: TileId; unitId: string; type: string; sector: SectorKey; beneath: { tile: TileId; unitId?: string; type?: string }; tokens: boolean; alert: boolean; deeper: number; rule?: string }
   /** Allied Drop (7.3): the Ally's Mecha is put on its Dark sector (display only, designer 2026-11-20). */
   | { kind: "dropped"; tile: TileId; unitId: string; sector: SectorKey }
   /** One energy went onto a Module (4.6, 5.3). `auto`: it went there by itself (only one Module could take it). */

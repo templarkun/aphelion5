@@ -3350,6 +3350,29 @@ then: with a mouse the buttons stay on the unit; with Turn bar everywhere the ba
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
 note: CHANGED 2027-01-02: the designer chose "Turn bar on touch screens only"; it is the default now (was: On the unit).
 
+id: T14_BURY_01
+title: A Bury can be followed: what was buried, what came up, where it went
+source: designer 2027-01-02 ("Units -> Bury effect -> happens too quick, and it's unlear what happening at all. Upgrade the look.");
+      Core Rules glossary (Bury), 3.4
+given: a Sentinel with tokens on a Dark tile; an effect Buries it
+then: in about 2 seconds, one after the other: its tokens fly off it (an Alert goes out in smoke); the unit, outlined in its own
+      colour and marked "Buried", is drawn out to the side; the tile beneath it rises; the unit slides in under that
+      tile; the tile comes down on it and the unit's colour glows round the edge for a moment.
+then: when the tile beneath lies face up, that unit is seen coming up, and the small mark of the next tile (Features, "Next
+      tile") lights up as the buried unit.
+then: a face-down tile stays face down and unnamed until something Reveals it.
+then: nothing beneath: Bury does nothing and nothing plays.
+then: a tap ends it at once; the speed setting and Reduced motion apply as to every effect.
+note: screen only, no rule change.
+
+id: T14_BURY_02
+title: S_05 and S_11: the Bury first, then the Reveal
+source: designer 2027-01-02, as T14_BURY_01; S_11
+given: S_11 with a ready Alert on a face-down Mecha of Strength 2 or less
+when: its Alert is resolved
+then: S_11 stays in sight until it is drawn out and buried; then the Dark tile (not S_11) turns over, with S_11 seen beneath it;
+      the Mecha takes 2 damage and bursts while it is the tile in sight; then S_11 lies there again, uncovered.
+
 id: T14_END_01
 title: The End the Overload button and its damage animation are one choice
 source: designer 2027-01-02 ("Every Overload button look should get a thematic exposure damage animation. Combine them into one
