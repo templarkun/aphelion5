@@ -31,9 +31,9 @@ describe("round 28", () => {
     const n = Object.fromEntries(FEATURE_ROWS.map((r) => [r.key, r.list.length]));
     expect(n).toEqual({ unitArt: 5, p07: 2, ground: 6, // Painted GPT and Painted Labs removed 2027-01-02; P_07 A / B to choose
       levelLook: 4, arrowLook: 4, tokenPlace: 2, tokenSet: 6, boostLook: 3, shieldLook: 4, damageLook: 5, // CHANGED 2027-01-02: families; the looks the designer listed removed
-      alertLook: 7, corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, darkLook: 4, readyUnit: 15, readySector: 15, barrier: 3, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7, unitInfo: 3, turnUnit: 3 }); // CHANGED round 30: overload 10
+      alertLook: 7, corners: 5, plateTexture: 5, plateBorder: 5, plateHeight: 4, tilt: 4, depth: 5, darkLook: 3, readyUnit: 15, readySector: 15, barrier: 3, names: 2, overload: 10, next: 4, gyroEnergy: 8, exposure: 5, endButton: 7, unitInfo: 3, turnUnit: 3 }); // CHANGED round 30: overload 10
     for (const r of FEATURE_ROWS) expect(new Set(r.list.map((x) => x.id)).size).toBe(r.list.length);
-    expect(features().darkLook).toBe("plain"); // until the designer chooses (2027-01-02)
+    expect(features().darkLook).toBe("plain"); // the designer kept Plain, Nebula, Orbits (2027-01-02)
     expect(features().gyroEnergy).toBe("tokens");
     expect(features().exposure).toBe("strike");
   });

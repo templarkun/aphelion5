@@ -76,8 +76,8 @@ export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "
 export type PlateTexture = "flat" | "worn" | "brushed" | "cells" | "glass";
 export type PlateBorder = "none" | "bevel" | "steel" | "dark" | "lit";
 export type PlateHeight = "flat" | "low" | "high" | "stack";
-/** The picture on Dark sectors (darkArt.ts, designer 2027-01-02): samples to choose from. */
-export type DarkLook = "plain" | "nebula" | "static" | "orbits";
+/** The picture on Dark sectors (darkArt.ts, designer 2027-01-02). */
+export type DarkLook = "plain" | "nebula" | "orbits";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
@@ -203,7 +203,6 @@ export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
 export const DARK_LOOKS: { id: DarkLook; label: string; note: string }[] = [
   { id: "plain", label: "Plain", note: "one even grey" },
   { id: "nebula", label: "Nebula", note: "dim clouds and a few stars; neighbouring sectors join into one picture" },
-  { id: "static", label: "Static", note: "faint broken scan lines, a sensor with no signal" },
   { id: "orbits", label: "Orbits", note: "thin orbits round a small sun, the same on every sector, as on the back of a card" },
 ];
 export const READY_SECTORS: { id: ReadySector; label: string; note: string }[] = [
@@ -576,7 +575,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "plateHeight", title: "Plate height", about: "How thick the plates are: their side shows under the lower edges.", list: PLATE_HEIGHTS },
   { key: "tilt", title: "Board tilt", about: "The whole board leans back, its far rows a little smaller. It lies flat for the big celebrations, then leans back again.", list: TILTS },
   { key: "depth", title: "Stack depth", about: "How deep a sector's stack looks: a few tiles or many, at a glance. Not shown while Plate height is on.", list: DEPTHS },
-  { key: "darkLook", title: "Dark sectors (to choose)", about: "The picture on a sector whose top tile is face down.", list: DARK_LOOKS },
+  { key: "darkLook", title: "Dark sectors", about: "The picture on a sector whose top tile is face down.", list: DARK_LOOKS },
   { key: "readyUnit", title: "Ready to tap: units", about: "The animation on a unit you can use now.", list: READY_UNITS },
   { key: "readySector", title: "Ready to tap: sectors", about: "The animation on a Dark or Cleared sector you can use now.", list: READY_SECTORS },
   { key: "barrier", title: "Barrier", about: "The field round a unit that has a Barrier.", list: BARRIERS },
