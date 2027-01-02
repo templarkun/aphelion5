@@ -114,7 +114,7 @@ export async function pagesCheck(browser, url, out) {
       await pg.locator('[data-feature-pick="endButton:sun"]').click();
       await pg.locator("[data-action=page-back]").click();
       const back = (await pg.locator("[data-page=features]").count()) === 0;
-      if (!(cards === 28 && picks === 149 && svgs === 149 && pressed === "true" && kept === "round" && back && sw <= w + 2))
+      if (!(cards === 29 && picks === 151 && svgs === 151 && pressed === "true" && kept === "round" && back && sw <= w + 2))
         fails.push(`features at ${w} px: cards ${cards}, picks ${picks}, previews ${svgs}, pressed ${pressed}, kept ${kept}, back ${back}, width ${sw}`);
     }
 
