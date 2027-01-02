@@ -675,6 +675,7 @@ then: every energy token shows the designer's glyph (yellow.png, red.png, blue.p
       the letters Y, R, B: the Reserve in the top bar, energy pop-ups by the Modules, the
       Power Node's Alert pop-ups, the energy waiting on a Flare (on its tile and the tokens you
       drag), the Upgrade sheet.
+CHANGED 2027-01-02 (designer): the three pictures are redrawn as yellow.svg, red.svg, blue.svg; see T14_NRG_01.
 
 id: T13_R15_04
 title: Flagship damage bubbles point at their Bays on phones

@@ -6,7 +6,8 @@
  *   2. Unit.png (the empty hexagon that stands for any unit),
  *   3. the unit's own glyph (B_03.png ...), centred, at the same scale as Unit.png (the designer's
  *      pictures are cropped; their sizes against Unit.png are kept, so a one-dot Bot stays small).
- * Energy Gyros share a glyph: G_01 for G_01-G_04, G_05 for G_05-G_06, G_07 for G_07-G_09.
+ * Energy Gyros share a glyph: G_01 for G_01-G_04, G_05 for G_05-G_06, G_07 for G_07-G_09; these three are
+ * the energy icons of `art/energy/` (yellow, red, blue).
  * A unit with no glyph yet shows layers 1 and 2 only.
  *
  * The badge is drawn once per unit onto a canvas; the Field uses it as a texture and the panels as
@@ -16,17 +17,22 @@
 type Colour = "Yellow" | "Red" | "Blue";
 
 const unitFiles = import.meta.glob("../../art/glyphs/*.png", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
-const energyFiles = import.meta.glob("../../art/energy/*.png", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
+const energyFiles = import.meta.glob("../../art/energy/*.svg", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
 
 const byName = (files: Record<string, string>) => {
   const out: Record<string, string> = {};
-  for (const [path, url] of Object.entries(files)) out[path.replace(/^.*\//, "").replace(/\.png$/, "")] = url;
+  for (const [path, url] of Object.entries(files)) out[path.replace(/^.*\//, "").replace(/\.(png|svg)$/, "")] = url;
   return out;
 };
-const UNIT_URL = byName(unitFiles);
 const ENERGY_URL = byName(energyFiles);
+/** The Energy Gyros' glyphs are the energy icons themselves (one set of SVGs since 2027-01-02). */
+const GYRO_ENERGY: Record<string, string> = { G_01: "yellow", G_05: "red", G_07: "blue" };
+/** Their width and height on the badge, in Unit.png's points (the icon's margin is inside the picture). */
+const GYRO_SIZE = 148;
+const UNIT_URL = byName(unitFiles);
+for (const [name, colour] of Object.entries(GYRO_ENERGY)) if (ENERGY_URL[colour]) UNIT_URL[name] = ENERGY_URL[colour];
 
-/** The energy glyph picture for a colour (yellow.png, red.png, blue.png). */
+/** The energy glyph picture for a colour (yellow.svg, red.svg, blue.svg): the whole round token, the shapes with their margin. */
 export function energyGlyphUrl(colour: Colour): string | undefined {
   return ENERGY_URL[colour.toLowerCase()];
 }
@@ -127,7 +133,7 @@ export function glyphBadge(unitId: string): HTMLCanvasElement | undefined {
   const name = glyphName(unitId);
   const img = name ? images.get(name) : undefined;
   if (name && img?.complete && img.naturalWidth) {
-    const [gw, gh] = pngSize(UNIT_URL[name]!);
+    const [gw, gh] = GYRO_ENERGY[name] ? [GYRO_SIZE, GYRO_SIZE] : pngSize(UNIT_URL[name]!);
     x.drawImage(img, (fw - gw) / 2, (fh - gh) / 2, gw, gh);
   }
   badges.set(unitId, c);

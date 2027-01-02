@@ -133,14 +133,15 @@ button.mini { min-height: 0; padding: 0 8px; line-height: 1.4; }
 .glyph { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; flex: none; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2); }
 /* Round 29 (designer): Yellow energy tokens a lighter, lemon yellow, apart from the Flare's gold. */
 .glyph.yellow { background: #ffec6e; } .glyph.red { background: var(--red); } .glyph.blue { background: var(--blue); }
-/* Energy glyphs (designer 2026-11-10): the designer's pictures in place of the letters Y, R, B. */
+/* Energy glyphs (designer 2026-11-10): the designer's pictures in place of the letters Y, R, B. SVG since
+   2027-01-02, each drawn on the whole round token (its own margin inside), gaps wide enough for a phone. */
 /* :where() keeps this weak, so tokens placed with position: fixed (Flare energy) stay fixed. */
 :where(.glyph.yellow, .glyph.red, .glyph.blue) { position: relative; }
 .glyph.yellow, .glyph.red, .glyph.blue { color: transparent; font-size: 0 !important; }
-.glyph.yellow::after, .glyph.red::after, .glyph.blue::after { content: ""; position: absolute; inset: 20%; background: center / contain no-repeat; pointer-events: none; }
-.glyph.yellow::after { background-image: url("../../art/energy/yellow.png"); }
-.glyph.red::after { background-image: url("../../art/energy/red.png"); }
-.glyph.blue::after { background-image: url("../../art/energy/blue.png"); }
+.glyph.yellow::after, .glyph.red::after, .glyph.blue::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat; pointer-events: none; }
+.glyph.yellow::after { background-image: url("../../art/energy/yellow.svg"); }
+.glyph.red::after { background-image: url("../../art/energy/red.svg"); }
+.glyph.blue::after { background-image: url("../../art/energy/blue.svg"); }
 /* A unit shown small (designer 2026-11-10): its glyph badge in place of its name. */
 .unit-glyph { display: inline-block; height: 1.7em; width: auto; vertical-align: middle; margin: 0 1px; }
 .module.energy-target { box-shadow: 0 0 0 2px var(--pop), 0 0 14px color-mix(in srgb, var(--pop) 45%, transparent); }

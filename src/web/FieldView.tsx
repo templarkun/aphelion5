@@ -293,15 +293,16 @@ function addNextTile(node: Container, unitId: string | undefined, cx: number, cy
 function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "Blue", cx: number, cy: number, size: number): void {
   const look = features().gyroEnergy;
   const col = ENERGY_HEX[colour] ?? 0x888888;
-  const tex = energyTexture(colour);
   const g = new Graphics();
   g.eventMode = "none";
   g.label = "gyro-energy";
   node.addChild(g);
-  const glyph = (x: number, y: number, h: number, alpha = 1) => {
+  // `r`: the radius of the token under it (the picture is the whole token, margin and all).
+  const glyph = (x: number, y: number, r: number, alpha = 1) => {
+    const tex = energyTexture(colour, r);
     if (!tex) return;
     const sp = new Sprite({ texture: tex, anchor: 0.5, x, y });
-    sp.scale.set(h / Math.max(tex.width, tex.height));
+    sp.scale.set((r * 2) / Math.max(tex.width, tex.height));
     sp.alpha = alpha;
     sp.eventMode = "none";
     node.addChild(sp);
@@ -348,7 +349,7 @@ function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "B
     for (const q of along(r * 1.45, n, r * 2.3)) {
       g.circle(q.x, q.y, r * 1.18).fill({ color: 0x0b0f17, alpha: 0.5 });
       g.circle(q.x, q.y, r).fill({ color: col }).stroke({ width: 1, color: 0xffffff, alpha: 0.6 });
-      glyph(q.x, q.y, r * 1.3);
+      glyph(q.x, q.y, r);
     }
   } else if (look === "corner") {
     // The number and the energy glyph in the upper left corner.
@@ -358,7 +359,7 @@ function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "B
     const y = cy - size * 0.5;
     num(String(n), x, y, h * 0.95, 1);
     g.circle(x + h * 0.55, y, h * 0.48).fill({ color: col }).stroke({ width: 1, color: 0xffffff, alpha: 0.6 });
-    glyph(x + h * 0.55, y, h * 0.62);
+    glyph(x + h * 0.55, y, h * 0.48);
   } else if (look === "ring") {
     // One lit segment per energy round the unit's glyph badge (upper right).
     const R = badge.h * 0.68;
@@ -381,7 +382,7 @@ function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "B
       const y = badge.y + Math.sin(a) * R;
       g.circle(x, y, r * 1.22).fill({ color: 0x0b0f17, alpha: 0.55 });
       g.circle(x, y, r).fill({ color: col }).stroke({ width: 0.9, color: 0xffffff, alpha: 0.65 });
-      glyph(x, y, r * 1.25);
+      glyph(x, y, r);
     }
   } else if (look === "pips") {
     // Pip ring (round 29): a ring of pips round the glyph badge, one lit and glowing per energy.
@@ -446,13 +447,19 @@ function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "B
 }
 
 const energyTextures = new Map<string, Texture>();
-function energyTexture(col: "Yellow" | "Red" | "Blue"): Texture | undefined {
-  const have = energyTextures.get(col);
+/** The energy icon on a round token of radius `r`, drawn from its SVG at the very size it shows, so a tiny one stays sharp. */
+function energyTexture(col: "Yellow" | "Red" | "Blue", r: number): Texture | undefined {
+  const px = Math.max(8, Math.round(r * 2 * Math.min(4, window.devicePixelRatio || 1)));
+  const key = `${col}:${px}`;
+  const have = energyTextures.get(key);
   if (have) return have;
   const img = energyGlyphImage(col);
   if (!img) return undefined;
-  const tex = Texture.from(img);
-  energyTextures.set(col, tex);
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = px;
+  cv.getContext("2d")!.drawImage(img, 0, 0, px, px);
+  const tex = Texture.from(cv);
+  energyTextures.set(key, tex);
   return tex;
 }
 
@@ -3404,10 +3411,10 @@ export function FieldView(p: FieldProps) {
             const x0 = spots.x[i]!;
             tok.circle(x0, y0, r).fill({ color: ENERGY_HEX[col] ?? 0x888888 }).stroke({ width: 1, color: 0x000000, alpha: 0.35 });
             // The energy's glyph on the token (designer 2026-11-10).
-            const g = energyTexture(col);
+            const g = energyTexture(col, r);
             if (g) {
               const sp = new Sprite({ texture: g, anchor: 0.5, x: x0, y: y0 });
-              const k = (r * 1.25) / Math.max(g.width, g.height);
+              const k = (r * 2) / Math.max(g.width, g.height);
               sp.scale.set(k);
               marks.addChild(sp);
             }

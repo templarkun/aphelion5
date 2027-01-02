@@ -3611,3 +3611,12 @@ then: eight choices, each written in its own fonts: Tektur + Saira (chosen at fi
 when: one is chosen while a mission is open
 then: the whole screen changes at once, the words on the Field too, and the choice is kept in this browser.
 then: "Font licenses" at the foot of the Features page opens the fonts' names and license.
+
+id: T14_NRG_01
+title: Energy icons that stay clear when small
+source: designer 2027-01-02 ("3 energy icons should be made as an SVG ... On small screens, the yellow energy triangles are
+      too close to each other, so they almost merge"); screen only, no rule change
+then: on a phone and on a PC the four triangles of Yellow, the five diamonds of Red and the six dots of Blue are each seen
+      apart, in the middle of their round token: the Reserve, the energy pop-ups by the Modules, the energy on a Flare, and
+      the small tokens beside an Energy Gyro on the Field.
+then: the glyph badge of an Energy Gyro (G_01-G_09) shows the same icon.
