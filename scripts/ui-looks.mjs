@@ -136,7 +136,27 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 145 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:unit" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 151 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:unit" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+  }
+
+  // 4b. The ground round the sectors (designer 2027-01-02, samples): none unless chosen; each choice is drawn, in an
+  //     Overload under its sky; None takes it away again.
+  if (existsSync(`${out}/alert-save.json`)) {
+    const pg = await open(browser, url, 1100, 700);
+    watch(pg);
+    await pg.evaluate(() => localStorage.setItem("aphelion5.softgl", "1"));
+    await paste(pg, `${out}/alert-save.json`);
+    const at = () => pg.evaluate(() => { const c = document.querySelector(".field-ground"); return c && c.style.display !== "none" && document.querySelector(".field.has-ground") ? c.dataset.look : "none"; });
+    const seen = [await at()];
+    await pg.getByRole("button", { name: /Menu/ }).click();
+    await pg.locator(".features-menu summary").click();
+    for (const g of ["highlands", "painted", "dust", "survey", "faults", "none"]) {
+      await pg.locator(`[data-feature="ground:${g}"]`).click();
+      await pg.waitForFunction((g) => { const c = document.querySelector(".field-ground"); return g === "none" ? c?.style.display === "none" : c?.style.display !== "none" && c?.dataset.look === g; }, g, { timeout: 30000 }).catch(() => {});
+      seen.push(await at());
+    }
+    await pg.close();
+    if (seen.join() !== "none,highlands,painted,dust,survey,faults,none") fails.push(`ground: ${seen}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
