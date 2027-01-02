@@ -100,6 +100,10 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
 .field { flex: 1; min-height: 160px; position: relative; overflow: hidden; background: #000; }
 .field canvas { position: absolute; inset: 0; }
 .field canvas.phase-sky { width: 100%; height: 100%; pointer-events: none; }
+/* The planet's ground (ground.ts), behind everything; the Overload's sky shines on it. */
+.field.has-ground { isolation: isolate; }
+.field canvas.field-ground { width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+.field.has-ground canvas.phase-sky { mix-blend-mode: screen; }
 .empty-field { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 20px; }
 .q-banner .prompt, .q-card .prompt { font-weight: 600; margin: 2px 0 8px; }
 .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
