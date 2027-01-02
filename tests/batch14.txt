@@ -3297,14 +3297,15 @@ then: the ground stands still.
 note: on a device without a graphics card, or with films on Light, the Field stays black.
 
 id: T14_DARK_01
-title: Dark sectors without "?", and a faint picture to choose
+title: Dark sectors without "?", and a faint picture as a Feature
 source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")
 given: a Field with Dark sectors, one whose top tile you have looked at
 then: a Dark sector you have not looked at shows no writing; the one you looked at shows its unit's id, without a "?".
-given: Features, "Dark sectors (to choose)": Plain (default), Nebula, Static or Orbits
+given: Features, "Dark sectors": Plain (default), Nebula or Orbits
 then: Plain: one even colour, as before. The others: a faint picture in the same colour on every Dark sector.
 then: the picture on a sector stays the same whatever tiles lie in it, so it tells nothing about them.
 note: screen only, no rule change.
+CHANGED 2027-01-02 (designer: "I like Nebula and Orbits. Put them in the Features for me to choose. Also leave Plain"): Static is gone; anyone who had it chosen sees Plain.
 
 id: T14_TURN_01
 title: New turn buttons on a unit just revealed or placed
