@@ -3300,3 +3300,25 @@ then: no button lies on the unit; it has a light blue outline, and a bar with it
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+
+id: T14_BAY3_01
+title: V1 Bay 3: units in the hand show their illustration and glyph
+source: designer 2027-01-02 ("when Units are displayed, they should have an illustration (and Glyph)"; no rule change)
+given: V1 Bay 3 used on a sector with 3 or more tiles
+then: each of the 3 units shows its illustration on its tile, its glyph as a badge at the upper right, its Level and arrows;
+      a unit with no picture yet shows its glyph in the middle. The style is the one under Features, "Unit art" (Painted for None).
+then: a unit put back lies on the sector with its picture too, and the units in the hand never cover that sector.
+then: the same pictures wherever tiles are shown this way (V2 Bay 3, V2_P3 / V2_P3A, an Order's look, Gravity Well).
+
+id: T14_BAY3_02
+title: V1 Bay 3: return the last unit put back
+source: designer 2027-01-02 ("an option to undo the placement/return the last placed unit (other than just an undo in the bar menu)"; no rule change)
+given: V1 Bay 3, 3 units in the hand
+then: "Return the last unit" is shown, greyed out.
+when: put one unit back, then press "Return the last unit" (or tap the sector)
+then: that unit flies back to its place in the hand; nothing is revealed, no Integrity is paid again.
+when: put two units back
+then: the third waits in the hand ("tap to finish"); each press of "Return the last unit" gives back one unit, the latest first.
+when: tap the third
+then: it lies on top and the sector is revealed; from then on nothing can be returned.
+note: the top bar's Undo cannot be used here: it never goes past a look at face-down tiles.
