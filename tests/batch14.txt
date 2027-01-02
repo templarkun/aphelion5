@@ -3546,6 +3546,26 @@ then: every Bay button shows a painted picture of its weapon or tool with its na
       what happens, with its diamonds at the foot. Greyed out, selected (fire outline) and dragged as before.
 then: on tablets and phones the buttons show the pictograms.
 
+id: T14_WARN_01
+title: The sign on a unit that can be Attacked
+source: designer 2027-01-02 (the brackets "look weak; it's hard to see them, and they look dated")
+given: a Mecha is dragged, or its Attack was tapped
+then: every unit it can Attack has a burning red edge, heavy jaws on its six corners and a gun sight closing on it from
+      the left and the right, one beat about every second. It is readable on every tile colour and on a phone.
+then: the unit's Level, Strength and glyph stay uncovered.
+then: with reduced motion the sign stands still.
+note: screen only, no rule change. Replaces the four thin corner brackets.
+
+id: T14_WARN_02
+title: The sign on a Mecha about to be destroyed
+source: designer 2027-01-02, as above; Core Rules 4.2 (an Attack destroys the Mecha)
+when: a dragged Mecha is held over a unit it can Attack
+then: the jaws spring open round it and lock; the Mecha's tile breaks open in molten cracks and burns from its edge inwards,
+      embers rising. The damage it will deal stands beside it as before.
+when: it is pulled away again without letting go
+then: its tile is whole at once.
+note: screen only, no rule change. Replaces the thin dark line.
+
 id: T14_FONT_01
 title: The game's own fonts
 source: designer 2027-01-02 ("Tektur + Saira are the default fonts"); screen only, no rule change
