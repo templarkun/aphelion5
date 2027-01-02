@@ -1001,6 +1001,8 @@ then: V2 Bay 3 (look at the top 3 tiles of a Dark sector), V2_P3 / V2_P3A (look 
       in the same row; tap them one by one, each flies face down onto the chosen sector (from
       the bottom up); the last one goes by itself. Looks at single tiles or at several
       sectors (Seismic Sonar, Gravity Well's first look ...) keep the look card.
+note: CHANGED 2027-01-02 (designer): Gravity Well's last tile no longer goes by itself, it is tapped
+      too, and "Return the last tile" brings tiles back before that, see T14_BAY3_03.
 
 id: T13_R18_08
 title: Mission roster and Threat screen (see T13_BRF_02, T13_BRF_03, T13_BRF_05 CHANGED)

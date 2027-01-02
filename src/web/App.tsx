@@ -729,7 +729,7 @@ function GameScreen(p: GameProps) {
     setMusicMode(outroOn || introRings ? "off" : musicPhase === "setup" || musicPhase === "preparation" ? "menu" : musicPhase === "overload" || musicPhase === "overloadEnd" ? "overload" : "play");
   }, [outroOn, introRings, musicPhase]);
   // Tiles in the hand put back one by one (V1 Bay 3, Gravity Well; designer 2026-11-16): StackPicker.
-  const stackQ = stackAskOf(q, s);
+  const stackQ = stackAskOf(q, s, feats.stackOrder);
   const lookAsk = !stackQ ? lookAskOf(look, s) : undefined;
   const [stackShow, setStackShow] = useState<{ sector: string; stack: string[] } | undefined>();
   const shownState = useMemo(() => {
@@ -1552,12 +1552,12 @@ function GameScreen(p: GameProps) {
           <FlagshipDamage total={damageQ.total} from={/^\d/.test(damageQ.rule) ? `rule ${damageQ.rule}` : `from ${damageQ.rule}`} buckets={damageQ.buckets} split={split} onAdd={addSplit} onSub={subSplit} repair={/^Remove/.test(damageQ.prompt)} />
         ) : stackQ && q?.kind === "option" && hasField ? (
           <StackPicker
-            key={`${stackQ.kind}:${stackQ.sector}`}
+            key={`${stackQ.kind}:${stackQ.sector}:${feats.stackOrder}`}
             data={data}
             state={s}
             ask={stackQ}
-            q={q}
-            onAnswer={(value) => send({ kind: "option", value })}
+            order={feats.stackOrder}
+            onAnswer={(values) => onAnswer(values.map((value) => ({ kind: "option", value })))}
             onShow={(sector, stack) => setStackShow(stack ? { sector, stack } : undefined)}
             info={(t) => <HoverInfo data={data} state={s} sector={stackQ.sector} tileId={t} />}
           />

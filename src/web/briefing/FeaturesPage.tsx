@@ -373,6 +373,28 @@ function TurnPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** Three plates over a sector, numbered in the order you pick them; the newest one on its way in. */
+function StackOrderPreview({ id, corners }: { id: string; corners: Corner }) {
+  const top = id === "top";
+  // From the bottom up.
+  return (
+    <g>
+      <path d={hexPath(C, C + 20, 30, corners)} className="fp-tile" />
+      {[0, 1, 2].map((i) => {
+        const pick = top ? 3 - i : i + 1;
+        return (
+          <g key={i} transform={`translate(0 ${4 - i * 15})`}>
+            <g className={pick === 3 ? (top ? "fp-slide" : "fp-drop") : undefined}>
+              <path d={hexPath(C, C + 4, 24, corners)} className="fp-tile" style={{ stroke: "#5ad1ff", strokeWidth: 1.5 }} />
+              <text x={C} y={C + 23} textAnchor="middle" fontSize={10} fontWeight={700} fill="#e9f8ff">{pick}</text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 function ChoicePreview({ id, corners }: { id: string; corners: Corner }) {
   const spots = [{ x: 27, y: 34, mark: { kind: "damage", amount: "2" }, words: "2 damage" }, { x: 73, y: 34, mark: { kind: "put" }, words: "Put here" }, { x: 50, y: 74, mark: { kind: "move" }, words: "Move" }] as const;
   return (
@@ -556,6 +578,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
   else if (k === "choiceLook") body = <ChoicePreview id={id} corners={corners} />;
+  else if (k === "stackOrder") body = <StackOrderPreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "fonts") return <FontPreview id={id as FontPick} />;
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
