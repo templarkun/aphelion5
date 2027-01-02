@@ -36,7 +36,7 @@
  * - arrowLook (designer 2027-01-02: "upgrade the looks"): the arrows on a unit's sides (tokenLights.ts ARROW_LIGHTS,
  *   unitMarks.ts addArrow).
  * - turnUnit (designer 2027-01-02): the turn buttons of a unit just revealed or placed: on the unit, or the
- *   turn bar (TurnUnit.tsx), on touch screens or everywhere.
+ *   turn bar (TurnUnit.tsx), on touch screens (the default, chosen the same day) or everywhere.
  * - choiceLook (designer 2027-01-02): what marks a unit or sector you can choose: a button with words, or an
  *   animated symbol of what will happen there (SectorMarks.tsx). Buttons stay the default until the designer picks.
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
@@ -303,8 +303,8 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
 const OLD_UNIT_ART: Record<string, UnitArt> = { insignia2: "insignia-gpt", painted2: "painted", "painted-gpt": "painted", "painted-labs": "painted" };
 
 export const TURN_UNITS: { id: TurnUnitMode; label: string; note: string }[] = [
-  { id: "unit", label: "On the unit", note: "two small buttons on the unit itself" },
   { id: "touch", label: "Turn bar on touch", note: "on a touch screen two large buttons in a free part of the Field, so a tap on the unit is always its action; with a mouse, on the unit" },
+  { id: "unit", label: "On the unit", note: "two small buttons on the unit itself, on every screen" },
   { id: "bar", label: "Turn bar everywhere", note: "the turn bar with a mouse too" },
 ];
 
@@ -405,7 +405,7 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "unit", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
@@ -431,6 +431,8 @@ export function loadFeatures(): Features {
     if (!v.v && v.barrier === "shield") delete v.barrier;
     // Painted became the default unit art on 2027-01-02 (designer); None was stored with every other choice before.
     if ((v.v ?? 0) < 3 && v.unitArt === "none") delete v.unitArt;
+    // The turn bar became the default on touch screens the same day (designer); "On the unit" was stored with every other choice.
+    if ((v.v ?? 0) < 4 && v.turnUnit === "unit") delete v.turnUnit;
     return {
       corners: CORNERS.some((x) => x.id === v.corners) ? v.corners! : DEFAULT.corners,
       depth: DEPTHS.some((x) => x.id === v.depth) ? v.depth! : DEFAULT.depth,
@@ -478,7 +480,7 @@ export function features(): Features {
 export function setFeatures(t: Partial<Features>): void {
   cur = { ...cur, ...t };
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...cur, v: 3 }));
+    localStorage.setItem(KEY, JSON.stringify({ ...cur, v: 4 }));
   } catch {
     // Storage blocked: the choice lasts until the page closes.
   }
