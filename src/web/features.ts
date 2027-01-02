@@ -37,6 +37,8 @@
  *   unitMarks.ts addArrow).
  * - turnUnit (designer 2027-01-02): the turn buttons of a unit just revealed or placed: on the unit, or the
  *   turn bar (TurnUnit.tsx), on touch screens (the default, chosen the same day) or everywhere.
+ * - choiceLook (designer 2027-01-02): what marks a unit or sector you can choose: a button with words, or an
+ *   animated symbol of what will happen there (SectorMarks.tsx). Buttons stay the default until the designer picks.
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
@@ -93,6 +95,9 @@ export type TokenPlace = "bottom" | "middle";
 /** How a unit is turned: buttons on it, the turn bar on touch screens only, the turn bar everywhere. */
 export type TurnUnitMode = "unit" | "touch" | "bar";
 
+/** A unit or sector you can choose: a button with words, or an animated symbol. */
+export type ChoiceLook = "buttons" | "symbols";
+
 export interface Features {
   corners: Corner;
   depth: Depth;
@@ -114,6 +119,7 @@ export interface Features {
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   turnUnit: TurnUnitMode;
+  choiceLook: ChoiceLook;
   unitArt: UnitArt;
   p07: P07Pick;
   levelLook: LevelLook;
@@ -311,6 +317,11 @@ export const TURN_UNITS: { id: TurnUnitMode; label: string; note: string }[] = [
   { id: "bar", label: "Turn bar everywhere", note: "the turn bar with a mouse too" },
 ];
 
+export const CHOICE_LOOKS: { id: ChoiceLook; label: string; note: string }[] = [
+  { id: "buttons", label: "Buttons", note: "a button with words on every unit or sector you can choose" },
+  { id: "symbols", label: "Animated symbols", note: "no buttons: a target with the damage in it, the unit settling, chevrons that lead from the unit; tap the sector itself. One line at the foot says it in words" },
+];
+
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
   // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia: ElevenLabs only.
@@ -403,7 +414,7 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "touch", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -439,6 +450,7 @@ export function loadFeatures(): Features {
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       turnUnit: TURN_UNITS.some((x) => x.id === v.turnUnit) ? v.turnUnit! : DEFAULT.turnUnit,
+      choiceLook: CHOICE_LOOKS.some((x) => x.id === v.choiceLook) ? v.choiceLook! : DEFAULT.choiceLook,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
@@ -590,4 +602,5 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "endButton", title: "Overload End button", about: "The look of the End the Overload button: its shape, colour, and the effects inside and round it.", list: END_BUTTONS },
   { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
   { key: "turnUnit", title: "Turning a unit", about: "Where the turn buttons of a unit you just revealed are.", list: TURN_UNITS },
+  { key: "choiceLook", title: "Choosing a unit or sector (to choose)", about: "What shows on the units and sectors you can choose: where to deal damage, put, move, Reveal and so on.", list: CHOICE_LOOKS },
 ] as FeatureRow[];

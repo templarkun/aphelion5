@@ -266,3 +266,52 @@ html.still :is(.hud, .ask-btn, .hud-socket, .point-bubble, .bay-hit-bubble, .ene
 @keyframes turn-mark { 50% { opacity: 0.45; } }
 html.still :is(.turn-btn, .turn-bar, .turn-mark path) { animation: none; }
 html.still .turn-sweep { transition: none; }
+
+/* Animated symbols on the units and sectors you can choose (Feature `choiceLook`, designer 2027-01-02, SectorMarks.tsx).
+   They take no press: the tile under them does. Only transform and opacity move. `--wave`: they play in turn across the Field. */
+.sector-mark { position: fixed; translate: -50% -50%; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; background: none; box-shadow: none; outline: none; pointer-events: none; animation: mark-in 0.3s ease-out both; transition: opacity 0.18s, scale 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes mark-in { from { opacity: 0; transform: scale(1.35); } }
+.sector-mark:disabled { opacity: 0.35; }
+.sector-mark.aside { opacity: 0.45; }
+.sector-mark:is(.aim, :focus-visible) { scale: 1.12; }
+.sector-mark.down { scale: 0.94; }
+.mk { --t: #ffc34d; } .mk-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.mk:is(.mk-damage, .mk-destroy) { --t: #ff5f4a; } .mk-fuse { --t: #ff9a3d; } .mk-resolve { --t: #ffd21f; }
+.mk:is(.mk-boost, .mk-ready) { --t: #6cc4ff; } .mk:is(.mk-bio, .mk-repair) { --t: #4fe0a6; }
+.mk:is(.mk-move, .mk-lift, .mk-jump, .mk-teleport) { --t: #3fe3cf; } .mk-swap { --t: #c3a6ff; } .mk:is(.mk-reveal, .mk-look) { --t: #9fe6ff; }
+.mk.mk-selected { --t: #4fe0a6; }
+.mk-line, .mk-under { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mk-line { stroke: color-mix(in srgb, var(--t) 86%, #fff); } .mk-under { stroke: rgb(5 9 17 / 0.62); }
+.mk-fill { fill: color-mix(in srgb, var(--t) 28%, rgb(5 9 17 / 0.55)); }
+.mk-tile { fill: rgb(16 27 46 / 0.82); } .mk-tile.mk-lit { fill: color-mix(in srgb, var(--t) 42%, rgb(16 27 46 / 0.85)); }
+.mk-dot { fill: #fff; stroke: rgb(5 9 17 / 0.62); stroke-width: 2; } .mk-iris { fill: color-mix(in srgb, var(--t) 60%, #0c1524); stroke: rgb(5 9 17 / 0.7); stroke-width: 2; }
+.mk-num { font-size: 30px; font-weight: 850; text-anchor: middle; dominant-baseline: central; fill: #fff; stroke: #3a0a06; stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
+.mark-words { position: absolute; left: 50%; top: 74%; transform: translateX(-50%); max-width: 100%; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.1; color: #fff; text-shadow: 0 0 3px #000, 0 1px 4px #000, 0 0 6px #000; }
+
+.mk-a { transform-box: view-box; transform-origin: 0 0; animation: 2.6s ease-in-out var(--wave, 0s) infinite both; }
+.mk-close { animation-name: mk-close; } .mk-ticks { animation-name: mk-ticks; }
+@keyframes mk-close { 0%, 100% { transform: scale(1.3) rotate(-40deg); opacity: 0.45; } 32%, 78% { transform: none; opacity: 1; } 40% { transform: scale(0.92); } 48% { transform: none; } }
+@keyframes mk-ticks { 0%, 14%, 100% { transform: scale(1.35); opacity: 0; } 38%, 78% { transform: none; opacity: 1; } }
+.mk-hand { animation-name: mk-hand; animation-timing-function: steps(8); } @keyframes mk-hand { to { transform: rotate(360deg); } }
+.mk-beat { animation-name: mk-beat; } @keyframes mk-beat { 0%, 50%, 100% { transform: none; opacity: 0.85; } 22% { transform: scale(1.16); opacity: 1; } }
+.mk-spin { animation-name: mk-spin; } @keyframes mk-spin { to { transform: rotate(120deg); } }
+.mk-rise { animation-name: mk-rise; animation-delay: calc(var(--wave, 0s) + var(--i) * 0.16s); } @keyframes mk-rise { 0%, 100% { transform: translateY(5px); opacity: 0.3; } 30%, 55% { transform: none; opacity: 1; } }
+.mk-flow { animation-name: mk-flow; animation-duration: 1.5s; animation-delay: calc(var(--i) * 0.2s); } @keyframes mk-flow { 0%, 100% { transform: translateY(7px); opacity: 0.22; } 35% { transform: none; opacity: 1; } 70% { transform: translateY(-4px); opacity: 0.22; } }
+.mk-off { animation-name: mk-off; } @keyframes mk-off { 0%, 30% { transform: none; opacity: 1; } 75%, 100% { transform: scale(1.4); opacity: 0; } }
+.mk-settle, .mk-land { animation-duration: 3.8s; }
+.mk-settle { animation-name: mk-settle; opacity: 0.6; } @keyframes mk-settle { 0% { transform: translateY(-20px) scale(1.25); opacity: 0; } 22%, 46% { transform: none; opacity: 0.8; } 64%, 100% { transform: none; opacity: 0; } }
+.mk-land { animation-name: mk-land; } @keyframes mk-land { 0%, 17%, 70%, 100% { transform: scale(0.82); opacity: 0.5; } 27% { transform: scale(1.08); opacity: 1; } 46% { transform: none; opacity: 0.9; } }
+.mk-leave { animation-name: mk-leave; } @keyframes mk-leave { 0%, 15% { transform: none; opacity: 1; } 65% { transform: translateY(-20px); opacity: 1; } 85%, 90% { transform: translateY(-26px); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.mk-sink { animation-name: mk-sink; } @keyframes mk-sink { 0%, 15% { transform: none; opacity: 1; } 60% { transform: translateY(15px); opacity: 1; } 80%, 88% { transform: translateY(24px); opacity: 0; } 89% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+.mk-out { animation-name: mk-out; animation-duration: 1.7s; } @keyframes mk-out { 0%, 100% { transform: translateY(6px); opacity: 0.4; } 45% { transform: translateY(-5px); opacity: 1; } }
+.mk-hop { animation-name: mk-hop; } @keyframes mk-hop { 0%, 100% { transform: translateY(-14px); opacity: 0.2; } 38% { transform: translateY(13px); opacity: 1; } 50%, 78% { transform: translateY(9px); opacity: 1; } }
+.mk-ring { animation-name: mk-ring; animation-delay: calc(var(--wave, 0s) + var(--i) * 0.9s); } @keyframes mk-ring { 0% { transform: scale(1.25); opacity: 0; } 30% { opacity: 1; } 75%, 100% { transform: scale(0.15); opacity: 0; } }
+.mk-half { animation-name: mk-half; } @keyframes mk-half { 0%, 18% { transform: none; } 62%, 100% { transform: rotate(180deg); } }
+.mk-back { animation-name: mk-back; } @keyframes mk-back { 0%, 30% { transform: none; opacity: 1; } 42% { transform: scaleX(0.04); opacity: 1; } 42.1%, 87.9% { transform: scaleX(0.04); opacity: 0; } 88% { transform: scaleX(0.04); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.mk-front { animation-name: mk-front; } @keyframes mk-front { 0%, 41.9% { transform: scaleX(0.04); opacity: 0; } 42% { transform: scaleX(0.04); opacity: 1; } 54% { transform: scale(1.1); opacity: 1; } 62%, 76% { transform: none; opacity: 1; } 88% { transform: scaleX(0.04); opacity: 1; } 88.1%, 100% { transform: scaleX(0.04); opacity: 0; } }
+.mk-eye { animation-name: mk-eye; } @keyframes mk-eye { 0%, 12%, 100% { transform: none; } 30%, 44% { transform: translateX(-9px); } 62%, 76% { transform: translateX(9px); } }
+/* Locked on under the mouse or a finger: a target closes and holds. */
+.sector-mark:is(.aim, :focus-visible) :is(.mk-close, .mk-ticks, .mk-settle, .mk-land, .mk-front, .mk-back) { animation: none; }
+.sector-mark:is(.aim, :focus-visible) .mk-settle { opacity: 0.9; } .sector-mark:is(.aim, :focus-visible) .mk-back { opacity: 0; }
+html.still :is(.sector-mark, .mk-a) { animation: none; }
+html.still .mk-back { opacity: 0; }
