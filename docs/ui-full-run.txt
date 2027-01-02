@@ -1,4 +1,4 @@
 Last full browser check (npm run test:ui, every group)
-commit: e2e17e8
-date: 2027-01-01
-result: every group passed the first time, no reruns (groups run two at a time, about 46 minutes; npm run check: 743 tests passing)
+commit: 42f2347
+date: 2027-01-02
+result: every group passed; intro missed once because its check still expected no Omega picture in Painted (O_01 has one since unit art batch 12), check updated, passed on the rerun (the test machine restarted twice, finished groups were kept; the long victory films ran film by film; npm run check: 743 tests passing)

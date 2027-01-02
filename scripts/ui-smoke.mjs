@@ -1238,10 +1238,10 @@ if (runs("intro")) for (const [name, width, height, style] of [["", 1400, 900, "
   const missionOk = noFile && maps > 3 && noF01 && fileOpen && fileClosed && threatsOk && typeRows === 4;
   if (!missionOk) console.log("mission roster", { noFile, maps, noF01, fileOpen, fileClosed, threatsOk, typeRows, width });
   // Illustrations (designer 2026-12-27): never in "All", always on a drawn unit in a type's list and in the card.
-  // Painted (the briefing's style while Features says None) holds ElevenLabs pictures only since 2026-12-30: no Omega
-  // is drawn in it yet, so the Omega box shows glyphs; S_08 is drawn.
+  // Painted (the briefing's style while Features says None) holds ElevenLabs pictures only since 2026-12-30: O_01 is
+  // drawn in it since 2027-01-01 (unit art batch 12), O_02 not yet, so it shows its glyph; S_08 is drawn.
   const pics = async (where) => pg.locator(`${where} svg[data-art]:has([data-badge=glyph])`).count();
-  const artAll = (await pics("[data-roster] [data-compact]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_01]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_02]")) === 0;
+  const artAll = (await pics("[data-roster] [data-compact]")) === 0 && (await pics("[data-vip=omega] [data-unit=O_01]")) === 1 && (await pics("[data-vip=omega] [data-unit=O_02]")) === 0;
   await pg.locator("[data-filter=Sentinel]").click();
   const artType = (await pics("[data-roster] [data-compact] [data-unit=S_08]")) === 1;
   await pg.locator("[data-roster] [data-compact] [data-unit=S_08]").click();
