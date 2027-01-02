@@ -94,11 +94,11 @@ export async function round23Check(browser, url, out) {
     if (!(moved && revealed)) fails.push(`facing: drag moved ${moved} (facing logged ${faced}), pop-up Reveal ${revealed}`);
   } else fails.push("no facing plan");
 
-  // 1b. Turning a unit (designer 2027-01-02, TurnUnit.tsx), on a touch screen: buttons on the unit (the default);
-  //     with the turn bar no button lies on the unit, a tap on the unit turns nothing, the bar's buttons do.
+  // 1b. Turning a unit (designer 2027-01-02, TurnUnit.tsx), on a touch screen: the turn bar (the default:
+  //     nothing stored) or buttons on the unit (chosen). With the turn bar no button lies on the unit, a tap on the unit turns nothing, the bar's buttons do.
   for (const mode of ["unit", "touch"]) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
-    const pg = await open({ newPage: () => ctx.newPage() }, url, 360, 780, JSON.stringify({ turnUnit: mode }));
+    const pg = await open({ newPage: () => ctx.newPage() }, url, 360, 780, JSON.stringify(mode === "unit" ? { turnUnit: mode, v: 4 } : {}));
     watch(pg);
     await paste(pg, fixture);
     await pg.waitForSelector(".turn-btn", { timeout: 8000 }).catch(() => {});

@@ -3308,13 +3308,14 @@ then: the unit's arrows turn one step; the next action keeps the facing shown, a
 note: screen only, no rule change.
 
 id: T14_TURN_02
-title: The turn bar, to try (Features, "Turning a unit")
+title: The turn bar, the standard on touch screens (Features, "Turning a unit")
 source: designer 2027-01-02 ("any suggestions how to make an alternative movement for a small screen? Sometimes it's hard to tap
       when I want to tap for unit action or tap to rotate")
-given: Features, "Turning a unit": On the unit (default), Turn bar on touch, Turn bar everywhere
-when: Turn bar on touch is chosen and a unit is revealed on a touch screen
+given: Features, "Turning a unit": Turn bar on touch (default), On the unit, Turn bar everywhere
+when: a unit is revealed on a touch screen, with the default
 then: no button lies on the unit; it has a light blue outline, and a bar with its glyph between two large turn buttons
       shows in the part of the Field where it covers the fewest tiles, never over End the Overload.
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+note: CHANGED 2027-01-02: the designer chose "Turn bar on touch screens only"; it is the default now (was: On the unit).
