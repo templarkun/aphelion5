@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Black Pearl armor test</title>
-<meta name="claude:search" content="A 3D test of an alien spaceship, the Black Pearl, whose mother-of-pearl armor plates rise in a wave and uncover five violet reactors. Compare three opening amounts up close and at battle size, drag to turn the ship, and watch the sheen shift. Dark space scene with a slider and buttons.">
+<meta name="claude:search" content="A 3D test of an alien spaceship, the Black Pearl, whose mother-of-pearl armor plates ride out on arms and uncover five violet reactors. Compare three ways to open: all together, in a wave, one by one, up close and at battle size, drag to turn the ship, and watch the sheen shift. Dark space scene with a slider and buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600&display=swap">
 <style>
@@ -26,7 +26,7 @@ header p{margin:2px 0 0;font-size:14px;color:#b9afcb}
 #bar{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;padding:10px 16px 14px;pointer-events:auto}
 #bar button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #57496f;background:#1a1426;color:#f3eefb;font:inherit;font-size:15px;cursor:pointer}
 #bar button[aria-pressed=true]{background:#d9a3ff;border-color:#d9a3ff;color:#170b22;font-weight:600}
-label{display:flex;align-items:center;gap:10px;font-size:14px;flex:0 1 320px}
+label{display:flex;align-items:center;gap:10px;font-size:14px;flex:0 1 290px}
 input{flex:1;height:44px;accent-color:#d9a3ff}
 :focus-visible{outline:3px solid #7fe3d0;outline-offset:2px}
 #err{position:fixed;inset:40% 10% auto;text-align:center}
@@ -36,18 +36,21 @@ input{flex:1;height:44px;accent-color:#d9a3ff}
 <body>
 <canvas id="c"></canvas>
 <div id="page">
-<header><h1>Black Pearl: how far should the armor open?</h1><p>Drag the ship to turn it. The three small ships are at battle size; press one to see it large.</p></header>
-<div id="main"><div data-k="0"><span>A little</span></div><div data-k="1"><span>Medium</span></div><div data-k="2"><span>Wide</span></div></div>
-<div id="small"><button data-k="0">A little</button><button data-k="1">Medium</button><button data-k="2">Wide</button></div>
-<div id="bar"><button id="all" aria-pressed="false">Side by side</button><button id="play" aria-pressed="true">Play the wave</button><label>Closed<input id="g" type="range" min="0" max="1" step="0.002" value="0" aria-label="How far the wave has run">Open</label></div>
+<header><h1>Black Pearl: how should the armor open?</h1><p>Drag the ship to turn it. The three small ships are at battle size; press one to see it large.</p></header>
+<div id="main"><div data-k="0"><span>Together</span></div><div data-k="1"><span>Wave</span></div><div data-k="2"><span>One by one</span></div></div>
+<div id="small"><button data-k="0">Together</button><button data-k="1">Wave</button><button data-k="2">One by one</button></div>
+<div id="bar"><button id="all" aria-pressed="false">Side by side</button><button id="play" aria-pressed="true">Play</button><label>Closed<input id="g" type="range" min="0" max="1" step="0.002" value="0" aria-label="How far the opening has run">Open</label><label>A little<input id="w" type="range" min="0" max="1" step="0.01" value="1" aria-label="How wide the armor opens">Wide</label></div>
 </div>
 <p id="err" hidden>This browser cannot draw the 3D test (it needs WebGL 2).</p>
 <script>
 {
 // ---------- Numbers to play with ----------
-// Each amount: how far the arms push the armour off the hull, and how far the side plates roll open (degrees).
-const AMOUNTS=[{lift:.30,roll:5},{lift:.50,roll:9},{lift:.74,roll:14}];
-const LOOP={shut:1.1,open:3.6,hold:2.6,close:2.4};
+// How far the arms push the armour off the hull, and how far the side plates roll open (degrees): from "a little" to "wide".
+const LITTLE={lift:.30,roll:5},WIDE={lift:.74,roll:14};
+// Three ways to open, in seconds. Together: the whole armour at once, a slight ripple. Wave: a crest runs from head to tail,
+// each plate rises past its place and settles (span: the part of the time one plate takes). One: pair after pair, left and right (span: in turns).
+const WAYS=[{way:"together",open:3.6,close:2.4},{way:"wave",open:4.6,close:3.2,span:.34,crest:.34},{way:"one",open:8.5,close:4.5,span:3,crest:.07}];
+const SHUT=1.1,HOLD=2.6;
 const REACTORS=[[1.02,.47],[-.20,.39],[-1.24,.32],[-2.12,.26],[-2.84,.20]]; // place along the ship, radius: exactly five a side
 const ENGINES=[[.36,.31,.22],[.36,-.31,.22],[-.27,.31,.22],[-.27,-.31,.22]]; // y, z, radius
 // ---------- Small maths ----------
@@ -106,6 +109,9 @@ for(const[deg,start,low]of[[0,0,0],[33,.55,0],[62,.15,0],[92,.6,1],[133,.1,1],[1
     if(L>.55&&X-L>STERN-.55){const w=(deg===62?.34:.37)*(1+.22*rnd())+.16*smooth(.35,0,a);plates.push(plate(X,deg*rad*s,L,w,low))}
     if(flank&&X<1.9)break;x-=.50*Math.min(1.0+3.4*Math.pow(a,.75),2.55);i++}
 }
+// Turns for "one by one": ring after ring from the head, in each ring from the spine down; left and right twins share a turn.
+const twin=p=>p.row.toFixed(0)+"/"+p.x0.toFixed(2),movers=plates.filter(p=>p.x0>3.6?smooth(3.6,5,p.x0)<1:true),ring=p=>Math.floor((BOW-(p.x0-.5*p.L))/.9);
+const turns=[...new Set(movers.sort((a,b)=>ring(a)-ring(b)||a.row-b.row||b.x0-a.x0).map(twin))];plates.forEach(p=>p.turn=Math.max(0,turns.indexOf(twin(p))));
 // Arms: two beams and an elbow under every plate that moves.
 const arms=[];
 for(const p of plates)if(p.x0<4.9)p.grips.forEach((_,i)=>{if(i&&!(p.row>50&&p.row<75||p.row>120&&p.row<145))return;const a=parts.length;for(let k=0;k<2;k++){parts.push({kind:"arm"});
@@ -228,15 +234,20 @@ const tex=(f,w,h,src,fmt,ty,filter,wrap)=>{const t=gl.createTexture();gl.bindTex
 // Soft noise that repeats, four kinds at once.
 const noise=(()=>{const n=256,o=new Uint8Array(n*n*4);for(let ch=0;ch<4;ch++){const f=new Float32Array(n*n);let amp=1;for(let c=8;c<=128;c*=2){const g=Array.from({length:c*c},rnd);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/n*c,Y=y/n*c,a=X|0,b=Y|0,s=smooth(0,1,X-a),t=smooth(0,1,Y-b),q=(i,j)=>g[(j%c)*c+i%c];f[y*n+x]+=amp*((q(a,b)*(1-s)+q(a+1,b)*s)*(1-t)+(q(a,b+1)*(1-s)+q(a+1,b+1)*s)*t)}amp*=.5}let lo=9,hi=0;for(const v of f){lo=Math.min(lo,v);hi=Math.max(hi,v)}f.forEach((v,i)=>o[i*4+ch]=255*(v-lo)/(hi-lo))}
   const t=tex(gl.RGBA8,n,n,o,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR_MIPMAP_LINEAR,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);return t})();
-const SH=2048,NP=parts.length,poses=AMOUNTS.map(a=>{const d=new Float32Array(NP*16),t=tex(gl.RGBA32F,4,NP,d,gl.RGBA,gl.FLOAT,gl.NEAREST,gl.CLAMP_TO_EDGE),s=tex(gl.DEPTH_COMPONENT24,SH,SH,null,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.LINEAR,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,s,0);gl.drawBuffers([gl.NONE]);return{a,d,t,s,fb}});
+const SH=2048,NP=parts.length,poses=WAYS.map(a=>{const d=new Float32Array(NP*16),t=tex(gl.RGBA32F,4,NP,d,gl.RGBA,gl.FLOAT,gl.NEAREST,gl.CLAMP_TO_EDGE),s=tex(gl.DEPTH_COMPONENT24,SH,SH,null,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.LINEAR,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,s,0);gl.drawBuffers([gl.NONE]);return{a,d,t,s,fb}});
 const SUN=norm([.50,.74,-.46]);const LP=(()=>{const z=SUN,x=norm(cross([0,1,0],z)),y=cross(z,x),R=7;return mat4(new Float32Array([1/R,0,0,0,0,1/R,0,0,0,0,-1/12,0,0,0,0,1]),look([.8,0,0],x,y,z))})();
 
 // ---------- The movement ----------
-function pose(o,g){const{a,d}=o;const set=(i,x,y,z,t,k=0)=>d.set([x[0],y[0],z[0],t[0],x[1],y[1],z[1],t[1],x[2],y[2],z[2],t[2],k,0,0,0],i*16);
+const rise=(l,c)=>l<.58?(1+c)*smooth(0,.58,l):1+c*(1-smooth(.58,1,l)); // up past its place by c, then settle
+function opened(w,p,m,g){
+  if(w.way==="wave"){const s=clamp((4.4-m)/7.4);return rise(clamp((g-s*(1-w.span))/w.span),w.crest)}
+  if(w.way==="one")return rise(clamp((g*(turns.length-1+w.span)-p.turn)/w.span),w.crest);
+  const l=clamp(g*1.45-.45*clamp((4.6-p.x0)/7));return l*l*(3-2*l)+.06*Math.pow(Math.sin(Math.PI*l),2)*l}
+function pose(o,g,wide){const{d}=o,a={lift:LITTLE.lift+(WIDE.lift-LITTLE.lift)*wide,roll:LITTLE.roll+(WIDE.roll-LITTLE.roll)*wide};const set=(i,x,y,z,t,k=0)=>d.set([x[0],y[0],z[0],t[0],x[1],y[1],z[1],t[1],x[2],y[2],z[2],t[2],k,0,0,0],i*16);
   const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];set(0,X,Y,Z,[0,0,0],g);
   for(const p of plates){
-    // The whole armour rides out on its arms in a quick ripple from head to tail, every plate staying in line with the hull. The head moves out a little more than the tail; only the tip of the nose stays shut.
-    const m=p.x0-.5*p.L,reach=smooth(5.0,3.6,p.x0)*(1-.38*smooth(1.5,-3,m)),delay=.45*clamp((4.6-p.x0)/7),l=clamp(g*1.45-delay),e=l*l*(3-2*l)+.06*Math.pow(Math.sin(Math.PI*l),2)*l,k=reach*e;
+    // The armour rides out on its arms in one of the three ways, every plate staying in line with the hull. The head moves out a little more than the tail; only the tip of the nose stays shut.
+    const m=p.x0-.5*p.L,reach=smooth(5.0,3.6,p.x0)*(1-.38*smooth(1.5,-3,m)),k=reach*opened(o.a,p,m,g);
     const by=p.row>50&&p.row<75?-1:p.row>120&&p.row<145?1:0,ro=p.side*by*a.roll*rad*k*1.6,f=v=>turn(v,X,ro),x=X,y=f(Y),z=f(Z),n=p.n,far=a.lift*k*(p.row>85&&p.row<100?.55:1),out=k*a.lift;p.e=k*(.45+.55*a.lift/.74);
     const h=add(add(p.hinge,n,far),[0,-by*.30*out,0]),q=add(add(mul(x,p.hinge[0]),y,p.hinge[1]),z,p.hinge[2]);
     set(p.part,x,y,z,sub(h,q),p.e);p.now=p.grips.map(c=>add(add(add(mul([1,0,0],c[0]),[0,y[1],y[2]],c[1]),[0,z[1],z[2]],c[2]),sub(h,q)))}
@@ -266,24 +277,25 @@ function view(rect,o,T,small){const k=W/innerWidth,x=Math.round(rect.left*k),w=M
 const pass=(p,src,to,extra)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.fb:null);gl.viewport(0,0,to?to.w:W,to?to.h:H);gl.useProgram(p.p);bind(p,"t",0,src.t);gl.uniform2f(p.u("px"),1/src.w,1/src.h);extra&&extra();gl.drawArrays(gl.TRIANGLES,0,3)};
 
 // ---------- The page ----------
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches,main=$("#main"),big=[...main.children],small=[...document.querySelectorAll("#small button")],slider=$("#g");
-const st={pick:1,all:false,play:!still,g:still?1:0,clock:0,drag:0};
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches,main=$("#main"),big=[...main.children],small=[...document.querySelectorAll("#small button")],slider=$("#g"),wideS=$("#w");
+const st={pick:1,all:false,play:!still,g:still?1:0,wide:1,clocks:[0,0,0],drag:0};
 const show=()=>{main.classList.toggle("all",st.all);big.forEach((b,i)=>b.classList.toggle("on",i===st.pick));small.forEach((b,i)=>b.setAttribute("aria-pressed",!st.all&&i===st.pick));$("#all").setAttribute("aria-pressed",st.all);$("#play").setAttribute("aria-pressed",st.play)};show();
-small.forEach((b,i)=>b.onclick=()=>{st.pick=i;st.all=false;show()});$("#all").onclick=()=>{st.all=!st.all;show()};$("#play").onclick=()=>{st.play=!st.play;if(st.play)st.clock=LOOP.shut+Math.max(0,st.g)*LOOP.open;show()};slider.oninput=()=>{st.play=false;st.g=+slider.value;show()};
+small.forEach((b,i)=>b.onclick=()=>{st.pick=i;st.all=false;st.clocks[i]=.5;show()});$("#all").onclick=()=>{st.all=!st.all;st.clocks.fill(.5);show()};$("#play").onclick=()=>{st.play=!st.play;if(st.play)st.clocks=WAYS.map(w=>SHUT+(st.g>.995?0:st.g)*w.open);show()};slider.oninput=()=>{st.play=false;st.g=+slider.value;show()};wideS.oninput=()=>st.wide=+wideS.value;
 main.onpointerdown=e=>{main.setPointerCapture(e.pointerId);st.drag=1;cam.yaw+=sway;sway=0;st.held=true;st.at=[e.clientX,e.clientY]};main.onpointermove=e=>{if(!st.drag)return;cam.yaw-=(e.clientX-st.at[0])*.008;cam.pitch=clamp(cam.pitch+(e.clientY-st.at[1])*.006,-1.35,1.35);st.at=[e.clientX,e.clientY]};main.onpointerup=main.onpointercancel=()=>st.drag=0;
-const gOf=t=>{t%=LOOP.shut+LOOP.open+LOOP.hold+LOOP.close;if(t<LOOP.shut)return 0;t-=LOOP.shut;if(t<LOOP.open)return t/LOOP.open;t-=LOOP.open;if(t<LOOP.hold)return 1;return 1-(t-LOOP.hold)/LOOP.close};
+// Side by side, all three start together and wait for the slowest; otherwise each repeats on its own.
+const LONG=Math.max(...WAYS.map(w=>w.open)),gOf=(t,w)=>{const wait=HOLD+(st.all?LONG-w.open:0),c=st.all?Math.max(...WAYS.map(w=>w.close)):w.close;t%=SHUT+w.open+wait+c;t-=SHUT;if(t<0)return 0;if(t<w.open)return t/w.open;t-=w.open+wait;return t<0?1:Math.max(0,1-t/w.close)};
 let before=0,slow=0,time=0;
 function frame(now){const dt=Math.min(.1,(now-before)/1000);before=now;if(!document.hidden){
   if(window.__still){Object.assign(st,window.__still);show()}
-  time+=dt;if(st.play){st.clock+=dt;st.g=gOf(st.clock);slider.value=st.g}
+  time+=dt;const gs=WAYS.map((w,i)=>st.play?gOf(st.clocks[i]+=dt,w):st.g);if(st.play){st.g=gs[st.pick];slider.value=st.g}
   if(!st.held&&!still&&!window.__still)sway=.20*Math.sin(time*.45);
   slow=dt>.040?slow+dt:Math.max(0,slow-dt*.5);if(slow>2.5&&scale>.55&&!window.__still){scale*=.82;slow=0}
-  size();gl.enable(gl.DEPTH_TEST);gl.depthMask(true);poses.forEach(o=>pose(o,st.g));
+  size();gl.enable(gl.DEPTH_TEST);gl.depthMask(true);poses.forEach((o,i)=>pose(o,gs[i],st.wide));
   gl.bindFramebuffer(gl.FRAMEBUFFER,ms.fb);gl.viewport(0,0,W,H);gl.clearColor(.0035,.003,.007,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);
   big.forEach((b,i)=>{if(st.all||i===st.pick)view(b.getBoundingClientRect(),poses[i],time)});small.forEach((b,i)=>{const r=b.getBoundingClientRect();view({left:r.left+3,top:r.top+3,width:r.width-6,height:r.height-24},poses[i],time,1)});
   gl.disable(gl.SCISSOR_TEST);gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,res.fb);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   gl.bindVertexArray(none);chain.forEach((c,i)=>pass(down,i?chain[i-1]:res,c,()=>gl.uniform1f(down.u("first"),i?0:1)));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=4;i>0;i--)pass(up,chain[i],chain[i-1],()=>gl.uniform1f(up.u("k"),.8));gl.disable(gl.BLEND);pass(last,res,null,()=>bind(last,"b",1,chain[0].t));
-  window.__info={tris:I.length/3,plates:plates.length,W,H,scale,dt,err:gl.getError()}}
+  window.__info={tris:I.length/3,plates:plates.length,turns:turns.length,gs,W,H,scale,dt,err:gl.getError()}}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
