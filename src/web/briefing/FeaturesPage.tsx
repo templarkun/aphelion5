@@ -25,7 +25,7 @@ import { isStill } from "../motion.js";
 import type { DarkLook, EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { fillsTile, unitArtUrl } from "../unitArt.js";
-import { LEVEL_AT, familyPiece, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
+import { ARROW_AT, LEVEL_AT, familyPiece, isArrowLight, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
 import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
 
@@ -523,6 +523,15 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "arrowLook")
+    body = (
+      <g>
+        <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+        {[1, -1].map((s) => (
+          <path key={s} d={id === "original" ? `M${C + s * 38},${C}L${C + s * 28},${C - 4}L${C + s * 28},${C + 4}Z` : `M${C + s * 42},${C}L${C + s * 30},${C - 6}L${C + s * 33},${C}L${C + s * 30},${C + 6}Z`} fill="#15161a" stroke={id === "original" ? "none" : "#eef1f7"} strokeWidth={1.5} />
+        ))}
+      </g>
+    );
   else if (k === "levelLook")
     body = (
       <g>
@@ -716,6 +725,31 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
         g.textBaseline = "middle";
         g.fillStyle = "#fff6e0";
         g.fillText("3", side / 2, y + r * 0.08);
+        return { pic: cv, share: 1 };
+      },
+    };
+  }
+  if (k === "arrowLook") {
+    if (!isArrowLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // Left and right on the tile's edge, as on the Field but bigger.
+    const cv = document.createElement("canvas");
+    return {
+      tile: "#5b6f94",
+      paint: (t, side) => {
+        const g = cv.getContext("2d");
+        if (!g) return undefined;
+        cv.width = cv.height = side;
+        const size = side / 2 / AURA_REACH;
+        const box = Math.round(size * ARROW_AT.r * 1.5 * 2 * TOKEN_REACH);
+        for (const turn of [Math.PI / 2, -Math.PI / 2]) {
+          const pic = paintToken(id, box, t, { turn });
+          if (!pic) return undefined;
+          g.save();
+          g.translate(side / 2, side / 2);
+          g.rotate(turn);
+          g.drawImage(pic, -box / 2, -size * (ARROW_AT.d - 0.03) - box / 2);
+          g.restore();
+        }
         return { pic: cv, share: 1 };
       },
     };

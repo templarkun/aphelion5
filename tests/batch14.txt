@@ -3385,6 +3385,21 @@ given: Command Deck, Features, "Overload End"
 when: a button is chosen, or "Play it" / "Play again" is pressed
 then: a small Field opens in the card, the button on it is pressed and its damage and the Overload's end follow.
 
+id: T14_ARROW_01
+title: New attack arrows on a unit's sides
+source: designer 2027-01-02 ("Unit arrows that are pointing in the direction of attack -> upgrade the looks")
+given: a face-up unit with arrows on the Field
+then: each arrow is a steel head lying across the tile's edge on its side, clearly longer than wide, its tip red-hot and
+      pointing at the next sector; it is not amber or blue, so it is never counted as Strength.
+then: it lies clear of the Strength row; it is readable on a phone 360 px wide, on every tile colour and over the picture.
+when: the unit turns
+then: the arrows sweep round with it as before (batch 13); the light on them still comes from the upper left.
+given: Features, "Attack arrows": Blade (default), Tracer, Chevrons or Original
+then: Blade: dark metal in a bright steel edge. Tracer: polished steel in two faces. Chevrons: two bars of light, a pulse
+      running outwards. Original: the first black triangles.
+then: the Command Deck's unit tiles and unit cards show the Blade.
+note: screen only, no rule change.
+
 id: T14_BAY3_01
 title: V1 Bay 3: units in the hand show their illustration and glyph
 source: designer 2027-01-02 ("when Units are displayed, they should have an illustration (and Glyph)"; no rule change)
