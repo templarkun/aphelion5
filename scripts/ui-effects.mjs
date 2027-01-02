@@ -137,8 +137,41 @@ export async function effectsCheck(browser, url, out) {
     await pg.close();
   };
 
+  // A unit keeps its picture while it moves (designer 2027-01-02): a Mecha carried by hand, a unit a Bay takes hold of (first versions).
+  const pictures = async () => {
+    for (const [what, file] of [["lifted", `${out}/m01-save.json`], ["stood", `${out}/baymove-save.json`]]) {
+      if (!existsSync(file)) continue;
+      const plan = JSON.parse(readFileSync(`${file}.plan.json`, "utf8"));
+      const pg = await open(1200, 820);
+      await pg.evaluate(() => localStorage.setItem("aphelion5.films", "light"));
+      await pg.getByRole("button", { name: "System options" }).click();
+      await pg.getByRole("button", { name: "Paste a save…" }).click();
+      await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
+      await pg.getByRole("button", { name: "Load" }).click();
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForTimeout(1000);
+      const box = await pg.locator(".field").boundingBox();
+      const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
+      const at = (k) => [box.x + s[k][0], box.y + s[k][1]];
+      if (what === "lifted") {
+        const [x, y] = at(plan.from);
+        await pg.mouse.move(x, y);
+        await pg.mouse.down();
+        for (let i = 1; i <= 8; i++) await pg.mouse.move(x + i * 6, y + i * 4);
+      } else {
+        await pg.mouse.click(...at(plan.from));
+        await pg.waitForTimeout(900);
+        await pg.mouse.click(...at(plan.to));
+      }
+      const got = await pg.waitForFunction((w) => document.querySelector(".field")?.dataset[w], what, { timeout: 5000 }).then((h) => h.jsonValue(), () => "nothing");
+      await pg.screenshot({ path: `${out}/ui-moving-${what}.png` });
+      if (got !== "art") fails.push(`moving (${what}): drawn with ${got}, not its picture`);
+      await pg.close();
+    }
+  };
+
   // FX_ONLY=twins: that check alone.
-  await Promise.all(process.env.FX_ONLY === "twins" ? [twins()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins()]);
+  await Promise.all(process.env.FX_ONLY === "twins" ? [twins()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins(), pictures()]);
   return fails.length ? `failed (${[...new Set(fails)].slice(0, 12).join(" | ")})` : "ok";
 }
 
