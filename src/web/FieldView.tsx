@@ -46,6 +46,7 @@ import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "
 import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
+import { glowClock, glowMesh, glowTexture } from "./gemGlow.js";
 import { isArrowLight, isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
@@ -168,6 +169,9 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
     node.addChild(mask);
     sp.mask = mask;
   }
+  // The energy inside an Energy Gyro glows (designer 2027-01-02, gemGlow.ts).
+  const glow = unitId && glowMesh(key, unitId, cx + box.dx, cy + box.dy, box.side);
+  if (glow) node.addChild(glow);
   return true;
 }
 
@@ -184,6 +188,8 @@ async function warmUnitArt(renderer: () => Renderer | undefined, style: UnitArt,
     artTextures.set(key, tex);
   }
   (renderer() as WebGLRenderer | undefined)?.texture.initSource(tex.source);
+  const glow = glowTexture(key);
+  if (glow) (renderer() as WebGLRenderer | undefined)?.texture.initSource(glow.source);
 }
 
 const badgeTextures = new Map<string, Texture>();
@@ -206,6 +212,13 @@ function addGlyphBadge(node: Container, unitId: string | undefined, cx: number, 
   if (!tex) return;
   // A little over a third of the tile's height, tucked into the corner inside the tile's edge.
   const h = Math.max(18, size * 0.38);
+  // Over a picture the badge keeps a rim of the tile's own colour, or its black frame is lost on dark art (2027-01-02).
+  const type = { F: "Flare", G: "Gyro", S: "Sentinel", P: "Sleeper", M: "Mecha", O: "Omega" }[unitId[0] ?? ""];
+  if (type && unitArtImage(features().unitArt, unitId)) {
+    const rim = new Graphics().poly(hexPoints(cx + size * 0.6, cy - size * 0.33, h * 0.57)).fill({ color: TYPE_COLOUR[type] ?? 0xcccccc });
+    rim.eventMode = "none";
+    node.addChild(rim);
+  }
   const sp = new Sprite({ texture: tex, anchor: 0.5 });
   sp.width = h * BADGE_ASPECT;
   sp.height = h;
@@ -2980,6 +2993,7 @@ export function FieldView(p: FieldProps) {
     const F = features();
     const tokensMove = isLevelLight(F.levelLook) || isArrowLight(F.arrowLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
     if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
+    glowClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
     for (const id of alertBorn.current.keys()) if (!seenNow.has(id)) alertBorn.current.delete(id);
