@@ -589,3 +589,9 @@ The designer wants to see whether the armour could be animated in 3D: five of th
 | `v2z5b_obsidian_stack` (4B) | flakes slide back into a collar at the stern | medium to hard: many flakes need room in a small space |
 | `v2z4a_whorled_unwind` (5A) | bands loosen like a screw thread | hardest: wound bands have to widen as they turn, so they must be cut into many jointed plates |
 | `v2z4b_whorled_louvre` (5B) | plates tilt up like shutter slats | easy: one hinge per plate, all the same |
+
+## Black Pearl in 3D: how far the armour opens (2 January 2027)
+
+The designer's favourite of the eighth round is Black Pearl 1A (the rising wave), and they also like how wide 3A opens, because it may show better when the ship is small. `3d-test/index.html` is a 3D test of its own (WebGL 2, no library, not part of the game): one model whose 108 plates are separate rigid parts on hinges and arms, shown with three opening amounts (`AMOUNTS` at the top of the script): as in 1A (upper plates tilt 30 degrees), wider (52), as wide as 3A (82). Large view to turn, side by side, and the three at battle size. The sheen is worked out from the angle each plate is seen at, so it slides as a plate turns. `node 3d-test/shoot.mjs <folder>` takes pictures of it. Private page with the test: https://claude.ai/artifact/HvZJ5rbqezABrKAaa1F2T5. Waiting for the designer's choice of amount.
+
+Second version, the same day: the designer did not like the first opening ("from the back. It looks like a Christmas tree or an umbrella") and asked for blades that open from the sides and evenly, like 3A. Now each blade is pushed out sideways on its arm, stands up to face the side and turns about the arm: tips above the back, or below the keel. Every blade behind the bow opens by the same amount; the three amounts turn it 26, 44 and 62 degrees. The first version is in git (commit de76767). Do not go back to plates that flare out round the stern.
