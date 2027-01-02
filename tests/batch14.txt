@@ -3288,3 +3288,13 @@ then: the piece under the finger is the unit as it lay there: illustration, Leve
 when: a Bay, Order or Module moves or swaps a unit, also with "Intro and outro films" on Light or on a slower device
 then: the unit stays where it was, with its illustration, until the beam has it, and then travels with it.
 then: the beam lets go as the unit leaves, so it does not shine over the illustration on the way.
+
+id: T14_DARK_01
+title: Dark sectors without "?", and a faint picture to choose
+source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")
+given: a Field with Dark sectors, one whose top tile you have looked at
+then: a Dark sector you have not looked at shows no writing; the one you looked at shows its unit's id, without a "?".
+given: Features, "Dark sectors (to choose)": Plain (default), Nebula, Static or Orbits
+then: Plain: one even colour, as before. The others: a faint picture in the same colour on every Dark sector.
+then: the picture on a sector stays the same whatever tiles lie in it, so it tells nothing about them.
+note: screen only, no rule change.

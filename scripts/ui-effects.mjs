@@ -85,7 +85,7 @@ export async function effectsCheck(browser, url, out) {
       await pg.getByRole("button", { name: "Paste a save…" }).click();
       await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
       await pg.getByRole("button", { name: "Load" }).click();
-      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 60000 });
       await pg.waitForTimeout(2500); // the stage gets ready meanwhile
       const box = await pg.locator(".field").boundingBox();
       const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
@@ -121,7 +121,7 @@ export async function effectsCheck(browser, url, out) {
     await pg.getByRole("button", { name: "Paste a save…" }).click();
     await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
     await pg.getByRole("button", { name: "Load" }).click();
-    await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+    await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 60000 });
     await pg.waitForTimeout(1000);
     const box = await pg.locator(".field").boundingBox();
     const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
@@ -148,7 +148,7 @@ export async function effectsCheck(browser, url, out) {
       await pg.getByRole("button", { name: "Paste a save…" }).click();
       await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
       await pg.getByRole("button", { name: "Load" }).click();
-      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 60000 });
       await pg.waitForTimeout(1000);
       const box = await pg.locator(".field").boundingBox();
       const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));

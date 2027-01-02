@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
+import { paintDark } from "../darkArt.js";
 import { PLATE_HALF, platePicture } from "../plates.js";
 import { PageShell } from "./PageShell.js";
 import { playEndBurst } from "../endBurstFx.js";
@@ -19,7 +20,7 @@ import { ALERT_REACH, isAlertLight, paintAlert } from "../alertLights.js";
 import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura, paintAura } from "../auras.js";
 import { buttonGl } from "../endButtonGl.js";
 import { isStill } from "../motion.js";
-import type { EndButton } from "../features.js";
+import type { DarkLook, EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { fillsTile, unitArtUrl } from "../unitArt.js";
 import { LEVEL_AT, familyPiece, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
@@ -323,6 +324,19 @@ function PlatePreview({ k, id, corners }: { k: "plateTexture" | "plateBorder" | 
   return pic ? <image href={pic} x={C - half} y={C - 3 - half} width={2 * half} height={2 * half} /> : <path d={hexPath(C, C - 3, 34, corners)} fill="#9d6ae0" />;
 }
 
+/** One Dark sector with the faint picture drawn as on the Field (darkArt.ts). */
+function DarkPreview({ id, corners }: { id: string; corners: Corner }) {
+  const [pic, setPic] = useState<string>();
+  useEffect(() => setPic(id === "plain" ? undefined : paintDark(id as Exclude<DarkLook, "plain">, 2, 2, [[1, 1]], 150).toDataURL()), [id]);
+  const hex = hexPath(C, C, 42 * 0.9, corners);
+  return (
+    <g>
+      <path d={hex} fill="#4a6280" />
+      {pic && <image href={pic} x={C - 42} y={C - 42} width={84} height={84} style={{ clipPath: `path("${hex}")` }} />}
+    </g>
+  );
+}
+
 /** Seven sectors leaning back at the row's angle, in perspective. */
 function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
   const a = tiltOf(id as Tilt);
@@ -470,6 +484,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   let body = tile;
   if (k === "corners") body = <path d={hexPath(C, C, R + 10, id as Corner)} className="fp-tile fp-edge" />;
   else if (k === "plateTexture" || k === "plateBorder" || k === "plateHeight") body = <PlatePreview k={k} id={id} corners={corners} />;
+  else if (k === "darkLook") body = <DarkPreview id={id} corners={corners} />;
   else if (k === "tilt") body = <TiltPreview id={id} corners={corners} />;
   else if (k === "gyroEnergy") body = <GyroPreview id={id} hex={hex} corners={corners} />;
   else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
