@@ -1448,7 +1448,7 @@ export function FieldView(p: FieldProps) {
   function bareOf(s: GameState, k: string, id: TileId): ReturnType<typeof pictureOf> {
     const n = nodes.current.get(k);
     if (!n || topTileId(s, k) !== id || sectorState(s, k) !== "occupied") return undefined;
-    const off = n.node.children.filter((x) => x.label === "tokens" || x.label === "flare-energy");
+    const off = n.node.children.filter((x) => x.label === "tokens" || x.label?.startsWith("token-") || x.label === "flare-energy");
     for (const x of off) x.visible = false;
     const had = n.node.children.length;
     const clean: GameState = { ...s, tiles: { ...s.tiles, [id]: { ...s.tiles[id]!, tokens: noTokens() } } };
@@ -3367,7 +3367,8 @@ export function FieldView(p: FieldProps) {
         // Their number is the Strength: boosted ones are part of it, broken ones are lost (designer 2027-01-02).
         const bare0 = node.children.length;
         addUnitMarks(node, str, t.tokens, cx, cy, size, hash3(cx, cy, 5));
-        for (const x of node.children.slice(bare0)) x.label = "tokens";
+        // "tokens": what bareOf hides; the pieces keep their own names ("token-..."), which writePlaces counts.
+        for (const x of node.children.slice(bare0)) if (!x.label?.startsWith("token-")) x.label = "tokens";
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).
         let lv: number | undefined;
         try {

@@ -61,7 +61,7 @@ async function symbolsCheck(browser, url, out, w, h, what, kind, errors, fails) 
       await pg.waitForTimeout(300);
       const picked = await pg.locator(".mk-selected").count();
       if (picked !== 1) fails.push(`${at}: chosen ${picked}`);
-      await pg.locator(".pick-foot .bubble.primary").click({ timeout: 4000 }).catch(() => fails.push(`${at}: no Confirm`));
+      await pg.locator(".pick-foot .bubble.primary").click({ timeout: 12000 }).catch(() => fails.push(`${at}: no Confirm`));
     }
     await pg.waitForTimeout(900);
     if ((await prompt(pg)) === asked) fails.push(`${at}: a press on the tile did not answer "${asked}"`);
@@ -113,7 +113,10 @@ export async function promptsCheck(browser, url, out) {
     {
       const pg = await open(browser, url, w, h, `${out}/anomaly-save.json`, errors);
       await pg.waitForSelector(".point-bubble", { timeout: 10000 }).catch(() => undefined);
-      const g = await gap(pg, ".point-bubble.claim", ".anomaly.met");
+      // The card springs in and the Field's first drawing can hold the page for seconds without a graphics card: the
+      // tag follows its card once that is over (2027-01-02), so wait until it is there; it fails if it never is.
+      let g = await gap(pg, ".point-bubble.claim", ".anomaly.met");
+      for (const end = Date.now() + 10000; (g.x > 12 || g.y < 0 || g.y > 30) && Date.now() < end; g = await gap(pg, ".point-bubble.claim", ".anomaly.met")) await pg.waitForTimeout(200);
       if (g.x > 12 || g.y < 0 || g.y > 30) fails.push(`${at}: the Claim tag is not under its card (${g.x.toFixed()}, ${g.y.toFixed()})`);
       // On a phone the bar lies under the Field, not over the board.
       if (w < 900) {

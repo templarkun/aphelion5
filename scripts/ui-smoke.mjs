@@ -969,6 +969,9 @@ if (has(`${out}/repair-save.json`)) {
   const n = await pg.locator(".bay-hit-bubble.repair").count();
   const big = await pg.locator(".damage-bubble.repair").count();
   const card = await pg.locator(Q).count();
+  // The counter reads 0 until its first half second is over, and the Field's first drawing can hold the page for
+  // seconds without a graphics card: wait for the first count (2027-01-02; it still fails if none ever comes).
+  await pg.waitForFunction(() => Number(document.querySelector(".fps")?.getAttribute("data-fps")) > 0, null, { timeout: 15000 }).catch(() => {});
   const fps = Number((await pg.locator(".fps").getAttribute("data-fps").catch(() => "0")) ?? 0);
   const before = await promptOf(pg);
   await pg.screenshot({ path: `${out}/ui-repair.png` });
@@ -1123,7 +1126,7 @@ if (runs("intro")) {
   await pg.reload();
   await enter(pg);
   const short = await pg.waitForSelector(".bf-intro[data-intro=short]", { timeout: 3000 }).then(() => true, () => false);
-  const gone = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 3000 }).then(() => true, () => false);
+  const gone = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 10000 }).then(() => true, () => false);
   await start(pg).catch(() => {});
   const launched = (await pg.locator(".game").count()) === 1 && (await pg.locator("[data-prep=module] [data-prep-pick]").count()) === 3;
   await pg.close();

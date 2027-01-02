@@ -86,7 +86,7 @@ export async function galleryCheck(browser, url, out) {
     if (!phone) {
       // The Mission intro.
       await play("mission-intro");
-      if (!(await pg.waitForSelector(".mi", { timeout: 4000 }).then(() => true, () => false))) fails.push(`${w}: no Mission intro`);
+      if (!(await pg.waitForSelector(".mi", { timeout: 12000 }).then(() => true, () => false))) fails.push(`${w}: no Mission intro`);
       await rests("the Mission intro");
       await back("the Mission intro", 15000);
       // A win played on a Salvage mission.

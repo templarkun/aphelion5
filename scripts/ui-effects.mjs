@@ -23,7 +23,7 @@ export async function effectsCheck(browser, url, out) {
       localStorage.setItem("aphelion5.softgl", "1");
     });
     await pg.goto(url);
-    await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 15000 });
+    await pg.waitForSelector(".brief[data-step=campaign]", { timeout: 45000 });
     return pg;
   };
 
@@ -183,7 +183,7 @@ export async function effectsCheck(browser, url, out) {
       await pg.getByRole("button", { name: "Paste a save…" }).click();
       await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
       await pg.getByRole("button", { name: "Load" }).click();
-      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+      await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 45000 });
       await pg.waitForTimeout(2000);
       const box = await pg.locator(".field").boundingBox();
       const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
@@ -229,7 +229,12 @@ export async function effectsCheck(browser, url, out) {
 
   // FX_ONLY=twins or bury: that check alone.
   const alone = { twins, bury: buried }[process.env.FX_ONLY];
-  await Promise.all(alone ? [alone()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins(), pictures(), buried()]);
+  // Three pages at a time: six together starve each other without a graphics card (2027-01-02).
+  if (alone) await alone();
+  else {
+    await Promise.all([gallery(1200, 820, 0, 2), game(), twins()]);
+    await Promise.all([gallery(390, 844, 1, 2), pictures(), buried()]);
+  }
   return fails.length ? `failed (${[...new Set(fails)].slice(0, 12).join(" | ")})` : "ok";
 }
 
