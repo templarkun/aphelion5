@@ -49,9 +49,16 @@ const B16: Record<string, string[]> = {
   "insignia-labs": ["F_04", "F_08", "F_09", "F_11", "F_12", "F_22", "F_24", "F_25"],
 };
 /** Sleepers of batch 16: every style (P_11's Insignia is batch 8's). */
-const SLEEPERS = ["P_01", "P_02", "P_03", "P_06", "P_09", "P_11", "P_22", "P_24"];
+const SLEEPERS = ["P_01", "P_02", "P_03", "P_06", "P_08", "P_09", "P_10", "P_11", "P_12", "P_13", "P_17", "P_18", "P_19", "P_22", "P_24"];
+/** Drawn in some styles so far (the rest follow). */
+const SOME: Record<string, string[]> = {
+  insignia: ["P_14", "P_16"],
+  painted: ["P_16"],
+  "insignia-gpt": ["P_16"],
+  "insignia-labs": ["P_14"],
+};
 const unitsOf = (s: string) =>
-  [...B14[s]!, ...B15[s]!, ...B16[s]!, ...CAMPAIGN_GYROS, ...SLEEPERS.filter((u) => !(s === "insignia" && u === "P_11")), ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
+  [...B14[s]!, ...B15[s]!, ...B16[s]!, ...CAMPAIGN_GYROS, ...SOME[s]!, ...SLEEPERS.filter((u) => !(s === "insignia" && u === "P_11")), ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
     : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
     : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12])].sort();
 

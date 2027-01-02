@@ -3660,7 +3660,8 @@ title: Every Sleeper has a picture
 source: designer 2027-01-02 ("generate ... all Sleepers")
 given: any style
 then: each Sleeper drawn so far shows its picture: one family of worn bone and slate armour with blue seams, each another
-      body, no weapons, no cockpit, no numbers. So far: P_01 to P_07, P_09, P_11, P_15, P_22, P_24.
+      body, no weapons, no cockpit, no numbers. So far: P_01 to P_13, P_15, P_17 to P_19, P_22, P_24
+      in every style; P_14, P_16 in some.
 note: screen only, no rule change. P_07's two pictures in Painted stay to be chosen (T14_ART_17).
 
 id: T14_GLOW_01
