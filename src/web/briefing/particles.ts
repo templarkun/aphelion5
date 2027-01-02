@@ -281,11 +281,11 @@ export function openTile(el: Element | null | undefined, rgb = briefStyle().acc)
 
 /** A mission opened on the planet: light falls on the spot and spreads over the ground. */
 export function beaconHit(x: number, y: number, rgb = briefStyle().acc): void {
-  burst(x, y, { count: 1, speed: 0, rgb, size: 20, life: 0.3, swirl: 0 });
-  gather(x, y, x, y, rgb, 26, 74, 0.34, { turn: 0.9 });
-  front(x, y, rgb, 86, { life: 0.6, delay: 0.26, size: 2.6 });
-  front(x, y, WHITE, 46, { life: 0.42, delay: 0.24, size: 1.8 });
-  burst(x, y, { count: 16, rgb, speed: 170, life: 0.8, size: 1.9, delay: 0.26, swirl: 620 });
+  burst(x, y, { count: 1, speed: 0, rgb, size: 26, life: 0.36, swirl: 0 });
+  gather(x, y, x, y, rgb, 44, 84, 0.34, { turn: 0.9, size: 2.8 });
+  front(x, y, rgb, 86, { life: 0.6, delay: 0.26, size: 4 });
+  front(x, y, WHITE, 46, { life: 0.42, delay: 0.24, size: 3 });
+  burst(x, y, { count: 28, rgb, speed: 210, life: 0.8, size: 2.5, delay: 0.26, swirl: 620 });
 }
 
 /** A chip goes into its socket: energy spirals in, the socket takes it, the charge runs round its edge. */
