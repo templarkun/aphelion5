@@ -193,7 +193,7 @@ if (runs("game")) {
   await page.waitForTimeout(350);
   closedByOutside = (await page.locator(".popup").count()) === 0;
   // Ready things breathe instead of a thick border.
-  breathing = await page.evaluate(() => [...document.querySelectorAll(".can")].every((e) => getComputedStyle(e).animationName === "can-breathe"));
+  breathing = await page.evaluate(() => [...document.querySelectorAll(".can")].every((e) => getComputedStyle(e).animationName.endsWith("-breathe")));
   await clickField(page, dark.length - 1);
   await page.screenshot({ path: `${out}/ui-popup.png` });
   await page.waitForTimeout(700);

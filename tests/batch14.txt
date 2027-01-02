@@ -3519,6 +3519,33 @@ then: Level 1 a wave; Level 2 also embers; Level 3 also lightning from the colum
 when: a step is confirmed -> a wave leaves the button and its energy streams to the middle, where the doors lock.
 when: Launch -> plasma climbs from the button.
 
+id: T14_PANEL_01
+title: Bridge glass: one dark look for the panels, the top bar and their buttons
+source: designer 2027-01-02 (the white panels "looks just not inspiring for a sci-fi game", chose "A. Bridge glass"; no rule change)
+given: a game in play, on a device set to light or to dark
+then: the same dark look on both: top bar, Flagship, Orders, Anomalies and Modules are plates of dark blue glass with a
+      thin light edge; no panel is white. Panels and everything in them stand where they stood.
+then: amber edges only on what can be used now; the left edge and tint of a Module are its energy colour, an Overload
+      Module is red glass. During an Overload the panels' headings and their pictures turn warm orange.
+then: Bays, Modules, Undo, Menu, Overhaul, the Mission bar and Heat have new pictograms; energy and unit glyphs are unchanged.
+
+id: T14_PANEL_02
+title: What an Order costs, and the Bays' health
+source: as T14_PANEL_01
+then: an Order shows one green diamond per Command token it costs ("Deal 1 damage to all units": four); the same diamonds
+      with the number stand beside the heading "Orders" (phone: at the right of the Bays) for the tokens you have.
+then: V1 Bays show their Integrity as a row of segments, V2 Bays as a bar with the numbers, on a PC under the Bay's words.
+given: a phone 360 px wide, Company V2
+then: five Bays, the Overhaul mark and the tokens stand in one row, the Orders in a row of equal plates under them.
+
+id: T14_PANEL_03
+title: Illustrations on the Bay and Order buttons
+source: designer 2027-01-02 ("ask ChatGPT on my PC to draw illustrations for buttons on the left (in PC view). For Bay and Orders")
+given: a window 1280 px wide or wider
+then: every Bay button shows a painted picture of its weapon or tool with its name at the foot, every Order button one of
+      what happens, with its diamonds at the foot. Greyed out, selected (fire outline) and dragged as before.
+then: on tablets and phones the buttons show the pictograms.
+
 id: T14_FONT_01
 title: The game's own fonts
 source: designer 2027-01-02 ("Tektur + Saira are the default fonts"); screen only, no rule change

@@ -52,6 +52,7 @@ import { newEvents } from "../engine/events.js";
 import { clearReserveHeld, energyFlights, flagshipRepaired, paidShown, reserveFlights, trophyFlights, useReserveHeld } from "./flyers.js";
 import { type ModPlan, normalise, planAnswer, planInfo } from "./modulePlan.js";
 import { Flame, HeatBar, type ModPop, ModuleCard, ModulePops } from "./Modules.js";
+import { Pictogram } from "./Pictogram.js";
 import { AnomalyStrip } from "./Anomalies.js";
 import { FlareEnergyChips } from "./FlareEnergy.js";
 import { type PickFoot, type PickItem, UnitPicks } from "./UnitPicks.js";
@@ -110,18 +111,6 @@ function useLayout(): Layout {
     return () => window.removeEventListener("resize", f);
   }, []);
   return l;
-}
-
-function useDark(): boolean {
-  const q = typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)") : undefined;
-  const [dark, setDark] = useState(q?.matches ?? false);
-  useEffect(() => {
-    if (!q) return;
-    const f = () => setDark(q.matches);
-    q.addEventListener("change", f);
-    return () => q.removeEventListener("change", f);
-  }, [q]);
-  return dark;
 }
 
 /** True while `on`, and for a while after: a score's last chord rings out before the game's music starts. */
@@ -712,7 +701,6 @@ function GameScreen(p: GameProps) {
     : undefined;
   const s = v.state;
   const c = { data, state: s };
-  const dark = useDark();
   const held = useReserveHeld();
   // The Reserve colour tapped (round 25, I33): its card, and the Modules it can pay for now lit.
   const [resCard, setResCard] = useState<{ col: "Yellow" | "Red" | "Blue"; at: Anchor } | undefined>();
@@ -1365,17 +1353,13 @@ function GameScreen(p: GameProps) {
         <span className="spacer" />
         {/* Narrow phones (designer 2026-11-08: everything in one bar on a Galaxy S24): icons instead of words. */}
         <button className="bar-btn" aria-label="Undo" onClick={p.onUndo} disabled={!p.canUndo()} title="Take back your last answer (not past new hidden information)">
-          <span className="ico" aria-hidden>
-            ↶
-          </span>
+          <Pictogram name="undo" />
           <span className="lbl">Undo</span>
         </button>
         <FullscreenButton className="bar-btn bar-full" size={18} />
         <div className="menu-wrap">
           <button className="bar-btn" aria-label="Menu" onClick={() => setMenuOpen((x) => !x)} aria-expanded={menuOpen}>
-            <span className="ico" aria-hidden>
-              ☰
-            </span>
+            <Pictogram name="menu" />
             <span className="lbl">Menu</span>
           </button>
           {menuOpen && (
@@ -1424,6 +1408,7 @@ function GameScreen(p: GameProps) {
 
       <aside className="left panel">
         <h3 className="flagship-head">
+          <Pictogram name="flagship" />
           <span>Flagship{layout === "A" ? ` — ${co.name}` : ""}</span>
           {layout !== "C" && overhaulButton}
         </h3>
@@ -1463,7 +1448,7 @@ function GameScreen(p: GameProps) {
               setHover(plain ? undefined : k);
             }}
             showHidden={s.settings.developerMode}
-            dark={dark}
+            dark
             dragFor={actors ? (u) => mechaDragPlan(data, game, v, u) : undefined}
             onDrop={(answers) => {
               setPopup(undefined);
@@ -1591,7 +1576,10 @@ function GameScreen(p: GameProps) {
       </section>
 
       <aside className="right panel" ref={modPanel} data-tight={modTight || undefined}>
-        <h3>Modules</h3>
+        <h3 className="modules-head">
+          <Pictogram name="modules" />
+          <span>Modules</span>
+        </h3>
         {sortedModules(c, s.player.modules).map((m) => {
           const d = moduleDef(c, m.id);
           const st = moduleState(m.id);

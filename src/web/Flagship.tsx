@@ -1,8 +1,8 @@
 /**
  * The Flagship's Bays and the Orders as buttons (designer 2026-11-08).
  *
- * Every Bay is a same-sized button (a placeholder picture until the
- * designer's art) with a health meter above it: Company V1 shows one pip per
+ * Every Bay is a same-sized button (a pictogram of what it does, Pictogram.tsx)
+ * with a health meter above it: Company V1 shows one segment per
  * Integrity point, Company V2 a notched bar with the numbers. A press selects
  * it: a pop-up shows its text (or "Activate"), and its outline spins in fire;
  * pressing it again fires it. A Bay or Order with a target can also be
@@ -12,12 +12,15 @@
  *   A  wide: a Flagship panel, Bays down the right, their text to the left; the pop-up says "Activate".
  *   B  medium: the panel holds only the Bays; the pop-up shows the text.
  *   C  narrow: the Bays sit along the bottom of the Field, left to right, the Orders from the right.
- * Orders work the same way. In A the button shows the tokens to pay; in B and C
- * a pill "1 : swap" (tokens : one word). A Command token meter sits above them.
+ * Orders work the same way: a pictogram and one green diamond per token to pay; in B and C
+ * one word too. The Command token meter sits beside the heading "Orders" (C: in the dock's corner).
+ * The look (dark glass plates) is in panels.css (designer 2027-01-02, "Bridge glass").
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Answer, Option, Question } from "../engine/questions.js";
+import { bayArtName, buttonArt, orderArtName } from "./buttonArt.js";
+import { Pictogram, pictoFor } from "./Pictogram.js";
 
 export type Layout = "A" | "B" | "C";
 
@@ -79,57 +82,6 @@ export function orderWord(effect: string): string {
 
 const ATTACK = /damage|Destroy/i;
 
-/** A placeholder picture for an ability (the designer's art replaces it later, spec "Art"). */
-function Icon({ text }: { text: string }) {
-  const k = /look/i.test(text) ? "eye" : /Swap/i.test(text) ? "swap" : /Tick/i.test(text) ? "tick" : /Remove \d+ damage|repair/i.test(text) ? "fix" : ATTACK.test(text) ? "hit" : /Move|Teleport/i.test(text) ? "move" : "star";
-  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden>
-      {k === "hit" && (
-        <g {...p}>
-          <circle cx="16" cy="16" r="9" />
-          <path d="M16 3v6M16 23v6M3 16h6M23 16h6" />
-          <circle cx="16" cy="16" r="2" fill="currentColor" />
-        </g>
-      )}
-      {k === "swap" && (
-        <g {...p}>
-          <path d="M6 11h18l-5-5M26 21H8l5 5" />
-        </g>
-      )}
-      {k === "eye" && (
-        <g {...p}>
-          <path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16z" />
-          <circle cx="16" cy="16" r="3.5" />
-        </g>
-      )}
-      {k === "tick" && (
-        <g {...p}>
-          <circle cx="16" cy="17" r="10" />
-          <path d="M16 11v6l4 3M13 3h6" />
-        </g>
-      )}
-      {k === "fix" && (
-        <g {...p}>
-          <path d="M16 7v18M7 16h18" />
-          <circle cx="16" cy="16" r="12" />
-        </g>
-      )}
-      {k === "move" && (
-        <g {...p}>
-          <path d="M16 4l10 6v12l-10 6-10-6V10z" />
-          <path d="M11 16h10l-4-4M21 16l-4 4" />
-        </g>
-      )}
-      {k === "star" && (
-        <g {...p}>
-          <path d="M16 4l3.5 8 8.5.8-6.4 5.6 1.9 8.4L16 22.4 8.5 26.8l1.9-8.4L4 12.8l8.5-.8z" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 /** Company V1: one pip per Integrity point (filled = left). */
 function PipMeter({ cur, max }: { cur: number; max: number }) {
   const tone = cur === 0 ? "dead" : cur / max <= 0.34 ? "low" : cur / max <= 0.67 ? "mid" : "ok";
@@ -155,6 +107,23 @@ function BarMeter({ cur, max }: { cur: number; max: number }) {
         {cur}/{max}
       </b>
     </div>
+  );
+}
+
+/** What a button shows: its illustration, or the pictogram of what it does. */
+function Face({ art, text }: { art: string | undefined; text: string }) {
+  return art ? <img className="thing-art" src={art} alt="" draggable={false} /> : <Pictogram name={pictoFor(text)} />;
+}
+
+/** What an Order costs: one diamond per Command token (more than four: one and the number). */
+function Cost({ n }: { n: number }) {
+  return (
+    <span className="order-cost" aria-hidden>
+      {Array.from({ length: n > 4 ? 1 : n }, (_, i) => (
+        <i key={i} />
+      ))}
+      {n > 4 && <b>{n}</b>}
+    </span>
   );
 }
 
@@ -244,7 +213,7 @@ export function FlagshipDock(p: {
             {...(b.split ? { onClick: b.split.onAdd } : press(key, bayItems(b), b.abilities.map((a) => a.opt), firstOpt, firstOpt ? b.abilities.find((a) => a.opt)!.text : ""))}
           >
             <span className="thing-inner">
-              <Icon text={b.abilities[0]?.text ?? ""} />
+              <Face art={p.layout === "A" ? buttonArt(bayArtName(p.company, b.n)) : undefined} text={b.abilities[0]?.text ?? ""} />
               <small>Bay {b.n}</small>
             </span>
           </button>
@@ -273,18 +242,9 @@ export function FlagshipDock(p: {
         {...press(key, items, [o.opt], o.opt, o.text)}
       >
         <span className="thing-inner">
-          {p.layout === "A" ? (
-            <>
-              <b className="order-cost">{o.tokens}</b>
-              <small>token{o.tokens === 1 ? "" : "s"}</small>
-            </>
-          ) : (
-            <span className="order-pill">
-              <b>{o.tokens}</b>
-              <i>:</i>
-              <span>{o.word}</span>
-            </span>
-          )}
+          <Face art={p.layout === "A" ? buttonArt(orderArtName(o.text)) : undefined} text={o.text} />
+          {p.layout !== "A" && <em className="order-word">{o.word}</em>}
+          <Cost n={o.tokens} />
         </span>
       </button>
     );
@@ -323,8 +283,11 @@ export function FlagshipDock(p: {
       {p.children}
       {p.orders.length > 0 && (
         <>
-          <h3 className="orders-head">Orders</h3>
-          <CommandMeter n={p.commandTokens} />
+          <h3 className="orders-head">
+            <Pictogram name="orders" />
+            <span>Orders</span>
+            <CommandMeter n={p.commandTokens} />
+          </h3>
           <div className="orders-col">{orders}</div>
         </>
       )}
@@ -456,9 +419,7 @@ export function OverhaulButton(p: { layout: Layout; used: number; slots: number;
         aria-label={`Overhaul: repair the Flagship, refill energy, swap a Module (8.8). ${left} of ${p.slots} slots left`}
         title={`Overhaul: repair the Flagship, refill energy, swap a Module, reset up to 2 units (8.8). ${left} of ${p.slots} slot${p.slots === 1 ? "" : "s"} left`}
       >
-        <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden>
-          <path d="M20.5 4.5a6.5 6.5 0 0 0-6.2 8.6L4.8 22.6a2.6 2.6 0 0 0 3.7 3.7l9.5-9.5a6.5 6.5 0 0 0 8.6-6.2l-3.6 3.6-3.6-1-1-3.6z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-        </svg>
+        <Pictogram name="repair" />
       </button>
     </span>
   );

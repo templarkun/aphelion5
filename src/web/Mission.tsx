@@ -12,6 +12,7 @@ import { UpgradeBubble } from "./Upgrade.js";
 import { UnitGlyph as UnitBadge } from "./UnitGlyph.js";
 import { useEffect, useRef, useState } from "react";
 import { type Ctx, sectorKeys, sectorState } from "../engine/field.js";
+import { Pictogram } from "./Pictogram.js";
 import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import { UnitGlyph } from "./Anomalies.js";
 
@@ -93,7 +94,7 @@ export function MissionBar({ c, phase, hold = 0 }: { c: Ctx; phase: string; hold
   return (
     <>
       <button className={`mission-bar ${done ? "done" : ""} ${Object.keys(fresh).length ? "gain" : ""}`} data-mission-bar aria-label={`${label}. Press for the objective and the Trophy pile.`} title={label} aria-expanded={open !== undefined} onClick={(e) => setOpen(open ? undefined : anchorOf(e.currentTarget))}>
-        <TrophyGlyph />
+        <Pictogram name="mission" className="trophy-glyph" />
         {groups.map((g) => (
           <span key={g.key} className={`m-group g-${g.glyph}`} data-mission-group={g.key}>
             {Array.from({ length: Math.max(g.need, g.have) }, (_, i) => {
@@ -149,13 +150,5 @@ export function MissionBar({ c, phase, hold = 0 }: { c: Ctx; phase: string; hold
         </PopCard>
       )}
     </>
-  );
-}
-
-export function TrophyGlyph() {
-  return (
-    <svg className="trophy-glyph" viewBox="0 0 20 20" aria-hidden>
-      <path d="M5 2h10v2h3v2a4 4 0 0 1-4 4h-.3A5 5 0 0 1 11 12.9V15h3v3H6v-3h3v-2.1A5 5 0 0 1 6.3 10H6a4 4 0 0 1-4-4V4h3zm-1 4a2 2 0 0 0 1 1.7V6zm12 0v1.7A2 2 0 0 0 17 6z" />
-    </svg>
   );
 }
