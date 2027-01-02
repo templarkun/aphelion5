@@ -14,9 +14,9 @@
  */
 
 import type { GameData } from "../data/index.js";
-import type { Ctx } from "./field.js";
+import { type Ctx, sectorOf } from "./field.js";
 import { type Answer, type Question, invalidReason, onlyAnswer } from "./questions.js";
-import type { GameState, LogEntry } from "./state.js";
+import type { GameState, LogEntry, SectorKey, TileId } from "./state.js";
 
 export type Effect<T = void> = Generator<Question, T, Answer>;
 
@@ -94,6 +94,21 @@ export function* asEffect<T>(c: RunCtx, body: Effect<T>): Effect<T> {
     yield* asEffect(c, next.run(c));
   }
   return result;
+}
+
+/**
+ * Run `body` as the own effect of the unit `self`, so the events of its hits say which unit dealt
+ * them (two identical units share one id). `self` undefined: no unit's effect (a Bay, an Order).
+ * `at`: where it is, or was if it has already left the Field.
+ */
+export function* asUnit<T>(c: RunCtx, self: TileId | undefined, body: Effect<T>, at: SectorKey | undefined = self === undefined ? undefined : sectorOf(c.state, self)): Effect<T> {
+  const outer = c.actor;
+  c.actor = self !== undefined && at !== undefined ? { tile: self, sector: at } : undefined;
+  try {
+    return yield* body;
+  } finally {
+    c.actor = outer;
+  }
 }
 
 /** Queue something to resolve when the innermost running effect finishes. */

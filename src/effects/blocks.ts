@@ -12,7 +12,7 @@
 
 import type { BlockEffect, Kind, Step, Target } from "../data/blocks.js";
 import type { PlayFx } from "../data/campaign.js";
-import { type Effect, type RunCtx, log } from "../engine/effect.js";
+import { type Effect, type RunCtx, asUnit, log } from "../engine/effect.js";
 import { type Ctx, canBeChosen, choosableUnits, isUnit, level, sectorKeys, sectorOf, tile, unitType } from "../engine/field.js";
 import { isOpenSector, swap, teleport } from "../engine/moves.js";
 import type { TileId } from "../engine/state.js";
@@ -222,7 +222,7 @@ function skipped(id: string, text: string): Ability {
 }
 
 function fromPlay(fx: PlayFx, id: string, programmed: () => Ability): Ability {
-  if (fx.kind === "blocks") return (c, self) => runBlocks(c, fx.effect, self, id);
+  if (fx.kind === "blocks") return (c, self) => asUnit(c, self, runBlocks(c, fx.effect, self, id));
   if (fx.kind === "skip") return skipped(id, fx.text);
   return programmed();
 }

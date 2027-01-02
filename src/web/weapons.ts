@@ -268,7 +268,7 @@ export function shotStep(look: ShotLook, colour: string, from: (t: Target) => Pt
       b = t;
       a = from(t) ?? t;
       opts.onStart?.();
-      svg = el("svg", { class: `weapon-fx look-${look}`, width: window.innerWidth, height: window.innerHeight, "aria-hidden": "true" });
+      svg = el("svg", { class: `weapon-fx look-${look}`, width: window.innerWidth, height: window.innerHeight, "aria-hidden": "true", "data-from": `${Math.round(a.x)},${Math.round(a.y)}` });
       document.body.appendChild(svg);
     },
     frame: (p) => {

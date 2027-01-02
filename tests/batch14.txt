@@ -3212,3 +3212,12 @@ then: 42 versions of 16 sounds turned off there are gone for good, and are no lo
 then: an Alert that changes nothing is heard as a classic magical fizzle, Fizzle 13-17 (falling in pitch, at most 1.4 s),
       among the kept 2 and 3.
 then: a unit that gains a Shield is heard as one of 1 and 8-13; each new one is over within 0.65 s.
+
+id: T14_TWIN_01
+title: Of two identical units, the one that acts is the one seen shooting
+source: designer 2027-01-02 ("activating an ability on one unit, other unit can produce visual effect instead"; no rule change)
+given: two M_02 on the Field
+when: its Expend ability is used on one of them
+then: the shots fly from that M_02, not from the other one (the damage was always dealt by the right one).
+then: the same for every unit whose own effect deals damage (Mecha, Sentinel, Flare, Sleeper, Gyro, Omega), to other
+      units or to your Flagship, and when that unit has moved or left the Field meanwhile.

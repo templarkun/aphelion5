@@ -106,7 +106,39 @@ export async function effectsCheck(browser, url, out) {
     }
   };
 
-  await Promise.all([gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game()]);
+  // Two M_02 on the Field: Expend is drawn from the one that used it (designer 2027-01-02). Read from the first versions, which say where a shot starts.
+  const twins = async () => {
+    const file = `${out}/twins-save.json`;
+    if (!existsSync(file)) return;
+    const plan = JSON.parse(readFileSync(`${file}.plan.json`, "utf8"));
+    const pg = await open(1200, 820);
+    await pg.evaluate(() => {
+      localStorage.setItem("aphelion5.films", "light");
+      window.__from = [];
+      new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.dataset?.from && window.__from.push(n.dataset.from.split(",").map(Number))))).observe(document.body, { childList: true });
+    });
+    await pg.getByRole("button", { name: "System options" }).click();
+    await pg.getByRole("button", { name: "Paste a save…" }).click();
+    await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
+    await pg.getByRole("button", { name: "Load" }).click();
+    await pg.waitForSelector(".game[data-prompt] .field[data-sectors] canvas", { timeout: 15000 });
+    await pg.waitForTimeout(1000);
+    const box = await pg.locator(".field").boundingBox();
+    const s = JSON.parse(await pg.locator(".field").getAttribute("data-sectors"));
+    const at = { x: box.x + s[plan.from][0], y: box.y + s[plan.from][1] };
+    await pg.mouse.click(at.x, at.y);
+    await pg.waitForTimeout(400);
+    await pg.locator(".popup [role=menuitem]", { hasText: "Expend" }).click({ timeout: 5000 }).catch(() => fails.push("twins: no Expend in the pop-up"));
+    await pg.waitForFunction(() => window.__from.length, null, { timeout: 5000 }).catch(() => {});
+    await pg.screenshot({ path: `${out}/ui-twins.png` });
+    const from = await pg.evaluate(() => window.__from);
+    if (!from.length) fails.push("twins: no shot drawn");
+    for (const [x, y] of from) if (Math.hypot(x - at.x, y - at.y) > 12) fails.push(`twins: the shot starts at ${x},${y}, not at the unit that fired (${Math.round(at.x)},${Math.round(at.y)})`);
+    await pg.close();
+  };
+
+  // FX_ONLY=twins: that check alone.
+  await Promise.all(process.env.FX_ONLY === "twins" ? [twins()] : [gallery(1200, 820, 0, 2), gallery(390, 844, 1, 2), game(), twins()]);
   return fails.length ? `failed (${[...new Set(fails)].slice(0, 12).join(" | ")})` : "ok";
 }
 

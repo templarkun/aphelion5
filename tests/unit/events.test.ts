@@ -11,6 +11,8 @@ import { boost, dealHit, placeBarrier, placeFuse, setOffFuses } from "../../src/
 import { startOverload } from "../../src/engine/command.js";
 import { turn } from "../../src/effects/kit.js";
 import { topTileId } from "../../src/engine/field.js";
+import { commandMecha } from "../../src/engine/mecha.js";
+import { scenarioState } from "../../src/engine/scenario.js";
 import { resolveAlert } from "../../src/engine/alerts.js";
 import { gainHeat, payHeat } from "../../src/engine/heat.js";
 import { A, at, data, given, play, withModules } from "./helpers.js";
@@ -65,6 +67,26 @@ describe("engine events", () => {
     const used = state.events!.find((e) => e.kind === "used");
     expect(used).toMatchObject({ what: "module", module: 6, colour: "Yellow", rule: "Module 6" });
     expect(state.events!.filter((e) => e.kind === "hit").every((e) => e.kind === "hit" && e.rule === "Module 6")).toBe(true);
+  });
+
+  // Designer 2027-01-02: of two identical units, the shot was drawn from the other one.
+  for (const [me, other, target] of [["0,0", "1,0", "0,1"], ["1,0", "0,0", "1,1"]] as const)
+    it(`a unit's own effect names the very unit that used it, also with an identical one on the Field (M_02 in ${me})`, () => {
+      const s0 = scenarioState(data(), "M1", "(0,0): M_02 > fd. (1,0): M_02 > fd. (0,1): O_02 > fd. (1,1): O_02 > fd.");
+      const mecha = at(s0, me);
+      const { state } = play(s0, (c) => commandMecha(c, mecha, "command", "ability:M_02"));
+      const hits = state.events!.filter((e) => e.kind === "hit");
+      expect(hits.some((e) => e.sector === target)).toBe(true);
+      for (const e of hits) expect(e).toMatchObject({ rule: "M_02", by: { tile: mecha, sector: me } });
+      expect(at(state, other)).toBeDefined(); // the other one is still there
+    });
+
+  it("of two identical Sentinels, the damage coming at the Flagship names the one whose Alert is resolved", () => {
+    const s0 = scenarioState(data(), "M1", "Overload under way. (0,0): S_01[AL] > fd. (1,0): S_01[AL] > fd.");
+    for (const k of ["0,0", "1,0"]) {
+      const { state } = play(s0, (c) => resolveAlert(c, at(s0, k)), [A.split({ bay3: 1 })]);
+      expect(state.events!.find((e) => e.kind === "flagship")).toMatchObject({ rule: "S_01", by: { tile: at(s0, k), sector: k } });
+    }
   });
 
   it("a hit that brings Strength to 0 reports the hit, then the unit destroyed", () => {

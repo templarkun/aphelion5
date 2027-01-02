@@ -61,6 +61,18 @@ const ROOT: Partial<Record<GameState["phase"], (c: RunCtx) => Effect>> = {
   overloadEnd: (c) => overloadEnd(c),
 };
 
+/** Every hit made by a unit's own effect says which unit made it: with identical units its shot must start from that one. */
+function checkWhoHit(s: GameState): void {
+  for (const e of s.events ?? []) {
+    if (e.kind !== "hit" && e.kind !== "flagship") continue;
+    const up = /^V\d_M(\d\d)_/.exec(e.rule ?? "");
+    const id = up ? `M_${up[1]}` : /^[A-Z]_\d+$/.test(e.rule ?? "") ? e.rule : undefined;
+    if (!id) continue;
+    const who = e.by && s.tiles[e.by.tile]?.unitId;
+    if (who !== id) throw new Error(`a ${e.kind} of ${e.rule} says it came from ${who ?? "no unit"}`);
+  }
+}
+
 export interface RunStats {
   overloads: number;
   overloadEnds: number;
@@ -89,6 +101,7 @@ export function randomRun(start: GameState, seed: number, maxSteps: number, stat
       if (res.status === "done") {
         const p = checkInvariants(ctx(res.state));
         if (p.length) throw new Error(`invariant broken: ${p.join("; ")}`);
+        checkWhoHit(res.state);
         s = res.state;
         break;
       }

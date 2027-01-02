@@ -8,7 +8,7 @@
  * (`seq`), and only the most recent ones are kept.
  */
 
-import type { Ctx } from "./field.js";
+import { type ActingUnit, type Ctx, sectorOf } from "./field.js";
 import type { EnergyColour } from "../data/units.js";
 import type { GameState, SectorKey, TileId } from "./state.js";
 import type { FuseKind } from "./rules.js";
@@ -19,8 +19,8 @@ export type GameEventBody =
   | { kind: "swapped"; a: TileId; b: TileId; from: SectorKey; to: SectorKey; rule?: string }
   /** The top tile of a Dark sector was flipped face up (8.5). */
   | { kind: "revealed"; tile: TileId; unitId: string; type: string; sector: SectorKey }
-  /** A hit landed (6.1): `damage` Damage tokens placed, `shields` Shield or Bio-shield tokens removed; or a Barrier stopped it. */
-  | { kind: "hit"; tile: TileId; unitId: string; type: string; sector: SectorKey; amount: number; damage: number; shields: number; stopped?: "barrier"; rule?: string }
+  /** A hit landed (6.1): `damage` Damage tokens placed, `shields` Shield or Bio-shield tokens removed; or a Barrier stopped it. `by`: the unit whose own effect dealt it, and where it was then. */
+  | { kind: "hit"; tile: TileId; unitId: string; type: string; sector: SectorKey; amount: number; damage: number; shields: number; stopped?: "barrier"; rule?: string; by?: ActingUnit }
   /**
    * A Bay, an Order or a Module starts its effect (8.6, 8.7). `rule` is what its hits and moves name as
    * their rule, so the screen can draw them from it (Program Spec "Weapon and aura looks").
@@ -31,7 +31,7 @@ export type GameEventBody =
   /** A Mecha Attacks (4.2): reported before the hit, so the screen can show the Mecha go first. */
   | { kind: "attack"; tile: TileId; unitId: string; from: SectorKey; target: TileId; to: SectorKey }
   /** Your Flagship is about to take damage (5.2), from `rule` (a unit's id, a Fuse token...). Shown before the Bays are chosen. */
-  | { kind: "flagship"; amount: number; rule: string }
+  | { kind: "flagship"; amount: number; rule: string; by?: ActingUnit }
   /**
    * A unit acts (designer 2026-11-09, for its particle effect): a Sleeper wakes (4.4, no Dark sector
    * left: `wake`) or its Alert is resolved (`alert`); a Gyro is drained (4.3, `drain`), before its effect.
@@ -78,10 +78,17 @@ export type GameEvent = GameEventBody & { seq: number };
 /** How many recent events the state keeps (enough for the longest single answer). */
 const KEEP = 400;
 
+/** Which unit a hit comes from: the one whose own effect is running, where it is now (or was last, if it has left the Field). */
+function actorOf(c: Ctx, e: GameEventBody): { by?: ActingUnit } {
+  if (!c.actor || (e.kind !== "hit" && e.kind !== "flagship")) return {};
+  c.actor.sector = sectorOf(c.state, c.actor.tile) ?? c.actor.sector;
+  return { by: { ...c.actor } };
+}
+
 export function emit(c: Ctx, e: GameEventBody): void {
   const list = (c.state.events ??= []);
   const seq = (list[list.length - 1]?.seq ?? 0) + 1;
-  list.push({ ...e, seq } as GameEvent);
+  list.push({ ...e, ...actorOf(c, e), seq } as GameEvent);
   if (list.length > KEEP) list.splice(0, list.length - KEEP);
   tally(c.state, e);
 }

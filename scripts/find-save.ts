@@ -54,6 +54,11 @@ const FX: Record<string, (q: Question, g: Game) => string | undefined> = {
   heatwave: (q, g) => ((q.shortcuts ?? []).some((o) => o.id === "heatWave") && sectorKeys(g.view.state).some((k) => sectorState(g.view.state, k) === "occupied" && data.units.byId.get(g.view.state.tiles[topTileId(g.view.state, k)!]!.unitId ?? "")?.type === "Bot") ? "heatWave" : undefined),
   // A unit's own effect that hits another unit (designer 2026-11-09: each unit type its own shot).
   unitshot: (q, g) => shortcutWith(q, g, (es) => es.some((e) => e.kind === "hit" && /^[SFPGO]_\d+$/.test(e.rule ?? ""))),
+  // Two identical units, and the one that shoots is not the first on the map (designer 2027-01-02: the other one was drawn shooting).
+  twins: (q, g) => {
+    const s = g.view.state;
+    return shortcutWith(q, g, (es) => es.some((e) => e.kind === "hit" && e.by !== undefined && e.sector !== e.by.sector && e.rule === "M_02" && sectorKeys(s).find((k) => sectorState(s, k) === "occupied" && s.tiles[topTileId(s, k)!]!.unitId === "M_02") !== e.by.sector), /^mecha:.*:ability:M_02$/);
+  },
   // ... and the damage is then chosen on the Bays (a wrecked Flagship has no choice to make).
   flagship: (q, g) =>
     (q.shortcuts ?? []).find((o) => {
@@ -245,6 +250,11 @@ for (let seed = 1; seed < 400; seed++) {
         writeFileSync(`${out}.plan.json`, JSON.stringify({ module: id, colour: q.energy![id] }));
       }
       if (FX[what]) writeFileSync(`${out}.plan.json`, JSON.stringify({ shortcut: FX[what]!(q, g) }));
+      if (what === "twins") {
+        const shortcut = FX.twins!(q, g)!;
+        const e = eventsOf(g, shortcut).find((x) => x.kind === "hit" && x.by);
+        writeFileSync(`${out}.plan.json`, JSON.stringify({ shortcut, from: e?.kind === "hit" ? e.by!.sector : "" }));
+      }
       if (what === "seen") {
         const st = g.view.state;
         // Round 25: Dark or Cleared sectors with nothing looked at (the mouse shows no card there).

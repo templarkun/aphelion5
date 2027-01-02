@@ -13,6 +13,13 @@ import type { GameState, SectorKey, TileId, TileState } from "./state.js";
 export interface Ctx {
   state: GameState;
   data: GameData;
+  /** The unit whose own effect is running (`asUnit` in effect.ts), and the last sector it was in: for the events only, no rule reads it. */
+  actor?: ActingUnit | undefined;
+}
+
+export interface ActingUnit {
+  tile: TileId;
+  sector: SectorKey;
 }
 
 export type SectorState = "dark" | "occupied" | "cleared";

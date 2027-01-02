@@ -27,7 +27,7 @@ import { Application, Container, Graphics, ImageSource, Matrix, PerspectiveMesh,
 import { useEffect, useRef, useState } from "react";
 import type { GameData } from "../data/index.js";
 import { type GameEvent, newEvents, type TokenChange } from "../engine/events.js";
-import { type Ctx, level, sectorKeys, sectorOf, sectorState, stack, strength, tile, topTileId, unitDef } from "../engine/field.js";
+import { type ActingUnit, type Ctx, level, sectorKeys, sectorOf, sectorState, stack, strength, tile, topTileId, unitDef } from "../engine/field.js";
 import type { Answer } from "../engine/questions.js";
 import type { GameState, TileId } from "../engine/state.js";
 import { arrowSides, fromKey } from "../geometry/hex.js";
@@ -2049,7 +2049,7 @@ export function FieldView(p: FieldProps) {
     /** Heat Wave's "−1 Heat" chip, played together with its ray. */
     let heatChip: Step | undefined;
 
-    /** Where a unit is now (or was last seen in the events), by its id. */
+    /** Where a unit is now (or was last seen in the events), by its id: only for made-up events that do not say which unit acted (`by`). */
     const whereIs = (unitId: string): string | undefined => {
       for (const k of sectorKeys(s)) {
         const t = topTileId(s, k);
@@ -2065,14 +2065,14 @@ export function FieldView(p: FieldProps) {
       }
       return undefined;
     };
-    /** The unit whose own effect a rule names (S_01, M_07, a Mecha upgrade V1_M03_U2 = M_03...). */
-    const unitOfRule = (rule: string | undefined): { look: ShotLook; colour: string; sector: string; type: string } | undefined => {
+    /** The unit whose own effect a rule names (S_01, M_07, a Mecha upgrade V1_M03_U2 = M_03...). `by`: the very unit, as identical units share one id. */
+    const unitOfRule = (rule: string | undefined, by: ActingUnit | undefined): { look: ShotLook; colour: string; sector: string; type: string } | undefined => {
       if (!rule) return undefined;
       const up = /^V\d_M(\d\d)_/.exec(rule);
       const id = up ? `M_${up[1]}` : /^[A-Z]_\d+$/.test(rule) ? rule : undefined;
       if (!id) return undefined;
       const type = props.current.data.units.byId.get(id)?.type;
-      const sector = whereIs(id);
+      const sector = by?.sector ?? whereIs(id);
       const look = type ? UNIT_SHOT[type] : undefined;
       return look && sector && type ? { ...look, sector, type } : undefined;
     };
@@ -2081,7 +2081,7 @@ export function FieldView(p: FieldProps) {
       const to = onPage(e.sector)();
       const used = from(e.rule);
       if (used && to) return edgeOf(sourceElement(used), to);
-      const k = unitOfRule(e.rule)?.sector ?? events.find((x) => x.kind === "attack" && x.target === e.tile && x.seq < e.seq && x.seq > e.seq - 6);
+      const k = unitOfRule(e.rule, e.by)?.sector ?? events.find((x) => x.kind === "attack" && x.target === e.tile && x.seq < e.seq && x.seq > e.seq - 6);
       const at = typeof k === "string" ? k : k?.kind === "attack" ? k.from : undefined;
       return at && at !== e.sector ? pagePt(at) : undefined;
     };
@@ -2175,7 +2175,7 @@ export function FieldView(p: FieldProps) {
         // (With the new effects a Tick's blast is its own scene, just before.)
         return B ? undefined : withSfx(shotStep("fuse", "#ff3b2f", (t) => t, onPage(e.sector)), "fuse-blast");
       }
-      const u = unitOfRule(e.rule);
+      const u = unitOfRule(e.rule, e.by);
       if (u && u.sector !== e.sector) return withSfx(fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e), unitSound(u.type));
       return undefined;
     }
@@ -2188,13 +2188,13 @@ export function FieldView(p: FieldProps) {
         return withSfx(fire("bomb", used.rule === "V1_BAY1" ? "#ff5a5a" : colour, sky(k), e.sector, e, { many: true, ...(k === 0 ? { onStart: () => fireGlow(used) } : {}) }), sourceSound(used, "hit"));
       }
       if (e.rule === "H7") return fire("bomb", "#ff6a2a", sky(k), e.sector, e, { many: true });
-      const u = unitOfRule(e.rule);
+      const u = unitOfRule(e.rule, e.by);
       if (u && u.sector !== e.sector) return withSfx(fire(u.look, u.colour, () => pagePt(u.sector), e.sector, e, { seed: k * 7 + 1, many: true }), unitSound(u.type));
       return undefined;
     }
 
     /** Damage coming at your Flagship (5.2): a shot from its source to the Flagship panel (or one Bay), which shakes. */
-    function flagshipShot(rule: string, i: number, bay?: number, times = 0): Step {
+    function flagshipShot(rule: string, by: ActingUnit | undefined, i: number, bay?: number, times = 0): Step {
       const panel = () => scope().querySelector<HTMLElement>(".flagship");
       const bayBox = () => (bay === undefined ? undefined : [...scope().querySelectorAll<HTMLElement>(`[data-bay="${bay}"]`)].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0));
       const to = (): Target | undefined => {
@@ -2228,7 +2228,7 @@ export function FieldView(p: FieldProps) {
       const f = rule === "6.6" ? lastFuse(i) : undefined;
       if (f) return shot("void", "#ff3b3b", () => pagePt(f.sector));
       if (rule === "H7") return shot("heat", "#ff7a2f", heatBar);
-      const u = unitOfRule(rule);
+      const u = unitOfRule(rule, by);
       if (u) return withSfx(shot(u.look, u.colour, () => pagePt(u.sector)), unitSound(u.type));
       return { ms: 300, start: shake, frame: () => {}, end: () => {} };
     }
@@ -2328,8 +2328,8 @@ export function FieldView(p: FieldProps) {
       }
       if (e.kind === "flagship") {
         // Which Bay takes it is being asked: it plays as each point is placed (`strike`).
-        if (props.current.damageAsked && !events.slice(i + 1).some((x) => x.kind === "flagship")) blow.current = { rule: e.rule, shot: (bay, times) => flagshipShot(e.rule, i, bay, times) };
-        else out.push(flagshipShot(e.rule, i));
+        if (props.current.damageAsked && !events.slice(i + 1).some((x) => x.kind === "flagship")) blow.current = { rule: e.rule, shot: (bay, times) => flagshipShot(e.rule, e.by, i, bay, times) };
+        else out.push(flagshipShot(e.rule, e.by, i));
         continue;
       }
       // Build step 5: turns, tokens, uncovered tiles, Overload start and end, Overhaul.

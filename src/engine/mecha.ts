@@ -7,7 +7,7 @@
 
 import type { CompanyDef } from "../data/company.js";
 import { ability } from "../effects/registry.js";
-import { type Effect, type RunCtx, ask, log } from "./effect.js";
+import { type Effect, type RunCtx, ask, asUnit, log } from "./effect.js";
 import { type Ctx, adjacentUnits, canBeChosen, describe, fieldMap, isUnit, sectorOf, strength, tile, unitAt, unitDef, unitType, units } from "./field.js";
 import { emit } from "./events.js";
 import { isOpenSector, move, swap } from "./moves.js";
@@ -217,8 +217,9 @@ export function* commandMecha(c: RunCtx, id: TileId, mode: CommandMode, chosen?:
     log(c, `${describe(c, id)} Attacks ${describe(c, target)}`, "4.2");
     emit(c, { kind: "attack", tile: id, unitId: unitDef(c, id).id, from: sectorOf(c.state, id)!, target, to: sectorOf(c.state, target)! });
     const hit = yield* dealHit(c, target, str, "4.2");
+    const at = sectorOf(c.state, id);
     destroy(c, id, "4.2");
-    yield* afterMechaHit(c, id, hit);
+    yield* asUnit(c, id, afterMechaHit(c, id, hit), at);
     return;
   }
   if (choice === "scrap") {

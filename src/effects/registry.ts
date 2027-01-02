@@ -5,7 +5,7 @@
  * missing card is never silently skipped.
  */
 
-import type { Effect, RunCtx } from "../engine/effect.js";
+import { type Effect, type RunCtx, asUnit } from "../engine/effect.js";
 import type { Ctx } from "../engine/field.js";
 import type { TileId } from "../engine/state.js";
 
@@ -100,13 +100,13 @@ const STAGE = { unit: 5, module: 6, ability: 5 } as const;
 export function unitEffect<K extends keyof UnitEffects>(unitId: string, kind: K): NonNullable<UnitEffects[K]> {
   const fn = unitFx.get(unitId)?.[kind];
   if (!fn) throw new NotBuiltYet(unitId, kind, STAGE.unit);
-  return fn as NonNullable<UnitEffects[K]>;
+  return ((c: RunCtx, self: TileId) => asUnit(c, self, fn(c, self))) as NonNullable<UnitEffects[K]>;
 }
 
 export function ability(id: string): Ability {
   const fn = abilityFx.get(id);
   if (!fn) throw new NotBuiltYet(id, "ability", STAGE.ability);
-  return fn;
+  return (c, self) => asUnit(c, self, fn(c, self));
 }
 
 export function hasAbility(id: string): boolean {
