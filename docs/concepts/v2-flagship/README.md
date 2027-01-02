@@ -570,3 +570,22 @@ Picture: `v2y6_glassscale`
 > Not wanted: an actual animal, no head, eyes, mouth, teeth, legs, claws, tail or fins; a fish, beetle, crab or snail; a building or station; loose parts floating without a connection; plain smooth shields without texture; a plain grey brick ship; toy, cartoon or glossy plastic looks.
 > Really built and heavy: believable joints and thickness, chips, scars and wear on the plate edges, scorch marks near the engines, one tiny shuttle near it to show the size.
 > Framing: the whole ship in view, seen from the front quarter and slightly above, bow towards the lower left, stern at the upper right, large in the frame with some empty space all round. Dark, almost empty space with a few faint stars. One hard white sun from the upper left raking across the plates so that every ridge casts a small shadow, soft violet bounce light from the right. Realistic cinematic painting, sharp, landscape 3:2. No text, no labels, no logo, no border.
+
+
+# Eighth round: the armour opened (2 January 2027)
+
+The designer wants to see whether the armour could be animated in 3D: five of the seventh round's ships (not Pitted Carapace) with the armour fully open, two takes each, every take opening another way, painted by ChatGPT over the closed picture (`REF=<closed>.png bash paint.sh <name>`), same camera. All on `sheet8.jpg` beside the closed ships; prompts in `prompts/v2z*.txt`. All eleven have five reactors at the first try. No ship is chosen yet. The 3D notes are judged from the pictures, not tested.
+
+| Picture | How it opens | As moving 3D parts |
+| --- | --- | --- |
+| `v2z2a_blackpearl_wave` (1A) | plates rise one after another towards the stern | easy: one hinge per plate, the same movement a little later each time |
+| `v2z2b_blackpearl_part` (1B) | long plates slide up and down off the middle, in stacks | medium: curved rails, plates must not cut through one another |
+| `v2z2c_blackpearl_turned` (1C) | 1A from the stern, sun from the right | study of the sheen; in 3D it is a surface whose colour depends on the viewing angle |
+| `v2z1a_growthrings_lift` (2A) | hatches swing up and down on two pistons each | easiest: few big plates, plain hinges |
+| `v2z1b_growthrings_fan` (2B) | each plate turns flat round a pivot | easy to medium: plates need their own layers; the lower ones look a little like fins |
+| `v2z3a_ridgedhorn_bristle` (3A) | every blade stands up on a ball joint | easy but many parts; the lower blades look like claws |
+| `v2z3b_ridgedhorn_split` (3B) | blades carried by long frames that swing away whole | easiest with 2A: a few big groups move, the blades stay still on them |
+| `v2z5a_obsidian_expand` (4A) | flakes pushed straight out on rods, layer by layer | easy: straight slides; the rods look thin |
+| `v2z5b_obsidian_stack` (4B) | flakes slide back into a collar at the stern | medium to hard: many flakes need room in a small space |
+| `v2z4a_whorled_unwind` (5A) | bands loosen like a screw thread | hardest: wound bands have to widen as they turn, so they must be cut into many jointed plates |
+| `v2z4b_whorled_louvre` (5B) | plates tilt up like shutter slats | easy: one hinge per plate, all the same |
