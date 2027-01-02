@@ -23,6 +23,7 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   endButton: "Overload End: the button's look",
   unitInfo: "Unit info on PC (touch: always a long tap)",
   turnUnit: "Turning a unit you just revealed",
+  choiceLook: "Choosing a unit or sector: buttons or symbols (to choose)",
   unitArt: "Unit art, test batch (M_01, M_02, M_04, S_08, S_12, Alpha, B_03)",
   tokenPlace: "Where Strength, Shields and Damage sit on a unit",
   levelLook: "Unit level badge: look",

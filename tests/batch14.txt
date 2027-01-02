@@ -3300,3 +3300,27 @@ then: no button lies on the unit; it has a light blue outline, and a bar with it
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+
+id: T14_SYM_01
+title: Animated symbols instead of the buttons, to try (Features, "Choosing a unit or sector (to choose)")
+source: designer 2027-01-02 ("those kinds of classic buttons don't look right in our design. I don't even have to press the
+      button, as the whole sector registers the choice ... instead of buttons, I think we should show players animations")
+given: Features, "Choosing a unit or sector": Buttons (default, as before) or Animated symbols
+when: Animated symbols is chosen and a question asks for a unit or a sector
+then: no button lies on the units and sectors; each that can be chosen shows a small animation of what will happen there:
+      damage = a target closing in with the amount in it; Allied Drop = the Mecha settling into the sector; a move =
+      chevrons running from the unit that moves into the sector; Reveal = a tile turning over; look = an eye; swap, Boost,
+      repair, take, to the bottom, Tick and the others each have their own.
+then: on a unit the symbol keeps clear of its glyph and its row of Strength; the symbols play in a wave, not all at once.
+then: one line says the question in words: at the foot of the Field on a PC, just under the Field on a phone.
+note: screen only, no rule change.
+
+id: T14_SYM_02
+title: Choosing with the symbols
+given: Animated symbols is chosen and a question asks for a unit or a sector
+when: the mouse rests on one that can be chosen, or a finger presses it
+then: its symbol locks on and grows a little, the others fade back.
+when: the unit or sector itself is pressed
+then: that is the answer (also when the question says "you may"; Skip stays at the foot). When several are chosen, each
+      pressed one turns into a green tick and Confirm at the foot sends them; damage split among units counts up in the target.
+then: with reduced motion the symbols stand still.

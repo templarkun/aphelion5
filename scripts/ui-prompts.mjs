@@ -6,8 +6,9 @@ import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-async function open(browser, url, w, h, file, errors) {
+async function open(browser, url, w, h, file, errors, features) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  if (features) await pg.addInitScript((f) => localStorage.setItem("aphelion5.features", f), JSON.stringify({ ...features, v: 3 }));
   pg.on("pageerror", (e) => errors.push(e.message));
   await pg.addInitScript(() => {
     localStorage.setItem("aphelion5.intro", "off");
@@ -32,10 +33,46 @@ async function gap(pg, tag, thing) {
   return a && b ? { x: Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)), y: a.y - (b.y + b.height) } : { x: 999, y: 999 };
 }
 
+/**
+ * Animated symbols instead of the buttons (Feature `choiceLook`, designer 2027-01-02): a symbol on every unit or
+ * sector that can be chosen, none of today's buttons; the symbol takes no press, a press on the tile answers.
+ */
+async function symbolsCheck(browser, url, out, w, h, what, kind, errors, fails) {
+  const pg = await open(browser, url, w, h, `${out}/${what}-save.json`, errors, { choiceLook: "symbols" });
+  const at = `symbols, ${what}, ${w} px`;
+  await pg.waitForSelector(".sector-mark", { timeout: 15000 }).catch(() => undefined);
+  const marks = await pg.locator(`.sector-mark[data-mark=${kind}]`).count();
+  const buttons = await pg.locator(".unit-pick").count();
+  await pg.screenshot({ path: `${out}/ui-symbols-${what}-${w}.png` });
+  const asked = await prompt(pg);
+  if (!(marks >= 2 && buttons === 0)) fails.push(`${at}: symbols ${marks}, buttons ${buttons}`);
+  else {
+    const centre = async (i) => {
+      const b = await pg.locator(".sector-mark").nth(i).evaluate((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+      return b;
+    };
+    const first = await centre(0);
+    await pg.mouse.move(...first);
+    await pg.waitForTimeout(250);
+    const aim = await pg.locator(".sector-mark").evaluateAll((els) => els.map((e) => (e.classList.contains("aim") ? "aim" : e.classList.contains("aside") ? "aside" : "-")));
+    if (aim[0] !== "aim" || aim.slice(1).some((x) => x !== "aside")) fails.push(`${at}: under the mouse ${aim.join()}`);
+    await pg.mouse.click(...first);
+    if (what === "pickmany") {
+      await pg.waitForTimeout(300);
+      const picked = await pg.locator(".mk-selected").count();
+      if (picked !== 1) fails.push(`${at}: chosen ${picked}`);
+      await pg.locator(".pick-foot .bubble.primary").click({ timeout: 4000 }).catch(() => fails.push(`${at}: no Confirm`));
+    }
+    await pg.waitForTimeout(900);
+    if ((await prompt(pg)) === asked) fails.push(`${at}: a press on the tile did not answer "${asked}"`);
+  }
+  await pg.close();
+}
+
 export async function promptsCheck(browser, url, out) {
   const fails = [];
   const errors = [];
-  for (const what of ["gain", "revealask", "anomaly"]) if (!existsSync(`${out}/${what}-save.json`)) fails.push(`no ${what} save`);
+  for (const what of ["gain", "revealask", "anomaly", "pickdamage", "pickmany", "allieddrop"]) if (!existsSync(`${out}/${what}-save.json`)) fails.push(`no ${what} save`);
   if (fails.length) return `failed (${fails.join("; ")})`;
   const run = async ([w, h]) => {
     const at = `${w} px`;
@@ -100,6 +137,11 @@ export async function promptsCheck(browser, url, out) {
     }
   };
   await Promise.all([run([1400, 900]), run([390, 844])]);
+  await Promise.all([
+    symbolsCheck(browser, url, out, 1400, 900, "pickdamage", "damage", errors, fails),
+    symbolsCheck(browser, url, out, 390, 844, "pickmany", "bottom", errors, fails),
+    symbolsCheck(browser, url, out, 390, 844, "allieddrop", "put", errors, fails),
+  ]);
   if (errors.length) fails.push(`page errors: ${errors.slice(0, 3).join(" | ")}`);
   return fails.length ? `failed (${fails.join("; ")})` : "ok";
 }

@@ -7,6 +7,7 @@
  * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
  */
 
+import { MarkArt } from "../SectorMarks.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
@@ -384,6 +385,27 @@ function TurnPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+function ChoicePreview({ id, corners }: { id: string; corners: Corner }) {
+  const spots = [{ x: 27, y: 34, mark: { kind: "damage", amount: "2" }, words: "2 damage" }, { x: 73, y: 34, mark: { kind: "put" }, words: "Put here" }, { x: 50, y: 74, mark: { kind: "move" }, words: "Move" }] as const;
+  return (
+    <g>
+      {spots.map((s) => (
+        <g key={s.words}>
+          <path d={hexPath(s.x, s.y, 24, corners)} className="fp-tile" />
+          {id === "symbols" ? (
+            <svg x={s.x - 24} y={s.y - 24} width={48} height={48}><g className={s.mark.kind === "damage" ? "sector-mark damage" : "sector-mark"}><MarkArt mark={s.mark} size={48} /></g></svg>
+          ) : (
+            <g>
+              <rect x={s.x - 20} y={s.y - 6} width={40} height={12} rx={3.5} fill="#14233c" stroke="#ffc34d" strokeWidth={0.8} />
+              <text x={s.x} y={s.y + 2.8} textAnchor="middle" fill="#eaf3ff" fontSize={7.5} fontWeight={700}>{s.words}</text>
+            </g>
+          )}
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
   return (
     <g>
@@ -522,6 +544,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
+  else if (k === "choiceLook") body = <ChoicePreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
