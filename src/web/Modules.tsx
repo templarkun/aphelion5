@@ -14,6 +14,7 @@
  */
 
 import { useLayoutEffect, useState } from "react";
+import { Pictogram, pictoFor } from "./Pictogram.js";
 import { type Anchor, PopCard, anchorOf } from "./PopCard.js";
 import type { ModuleDef } from "../data/modules.js";
 import type { PlanInfo, Slot } from "./modulePlan.js";
@@ -61,6 +62,7 @@ export function ModuleCard(p: {
     >
       <span className="module-inner">
         <b className="module-name">{d.name}</b>
+        {!p.folded && <Pictogram name={pictoFor(d.effect)} className="mod-ico" />}
         {!p.folded && <EnergyBar slots={p.info.slots} x={d.cost === "X"} />}
         {!p.folded && <span className="module-text">{d.effect}</span>}
         {p.children}
@@ -186,9 +188,5 @@ export function HeatBar({ heat, gain, short }: { heat: number; gain: number; sho
 }
 
 export function Flame() {
-  return (
-    <svg className="flame" viewBox="0 0 16 20" aria-hidden>
-      <path d="M8 1c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4 1-2 2-5 2-8z" />
-    </svg>
-  );
+  return <Pictogram name="heat" className="flame" />;
 }

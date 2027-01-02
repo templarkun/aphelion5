@@ -1,54 +1,21 @@
 :root {
-  --bg: #f4f2ee;
-  --panel: #ffffff;
-  --ink: #1d1d1f;
-  --muted: #6b6760;
-  --line: #ddd8cf;
-  --accent: #00806a;
-  --accent-ink: #ffffff;
-  --warn: #b42318;
-  --overload: #fbe3e1;
-  --yellow: #b88a00;
-  --red: #c0392b;
-  --blue: #2563eb;
-  --can: #e09a00;
-  --can-soft: rgb(224 154 0 / 0.14);
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #17181b;
-    --panel: #212327;
-    --ink: #e6e6e6;
-    --muted: #a3a09a;
-    --line: #34373d;
-    --accent: #2bb596;
-    --accent-ink: #0b1512;
-    --warn: #ff7b6e;
-    --overload: #3a1f1f;
-    --yellow: #e8c24a;
-    --red: #ff7b6e;
-    --blue: #7aa7ff;
-    --can: #ffc23d;
-    --can-soft: rgb(255 194 61 / 0.14);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #17181b;
-  --panel: #212327;
-  --ink: #e6e6e6;
-  --muted: #a3a09a;
-  --line: #34373d;
-  --accent: #2bb596;
-  --accent-ink: #0b1512;
-  --warn: #ff7b6e;
+  /* One look for everybody, whatever the device is set to (designer 2027-01-02, "Bridge glass"; panels.css). */
+  --bg: #050a14;
+  --panel: #101b2e;
+  --ink: #eef5ff;
+  --muted: #9fb3cf;
+  --line: rgb(130 170 220 / 0.24);
+  --accent: #6fd3ff;
+  --accent-ink: #04131f;
+  --warn: #ff9c8a;
   --overload: #3a1f1f;
-  --yellow: #e8c24a;
+  --yellow: #ffe45e;
   --red: #ff7b6e;
-  --blue: #7aa7ff;
-  --can: #ffc23d;
-  --can-soft: rgb(255 194 61 / 0.14);
+  --blue: #7fb0ff;
+  --can: #ffc34d;
+  --can-soft: rgb(255 195 77 / 0.1);
+  /* Command tokens: what an Order costs. */
+  --cmd: #63e6c2;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -90,7 +57,6 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
 .game .log, .game textarea { user-select: text; -webkit-user-select: text; }
 .bar { grid-area: bar; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .bar .phase { font-weight: 700; color: var(--accent); }
-.is-overload .bar .phase { color: var(--warn); }
 .bar .spacer { flex: 1; }
 .panel { background: var(--panel); border: 1px solid var(--line); overflow: auto; padding: 8px 12px; }
 .left { grid-area: left; }
@@ -285,11 +251,7 @@ button.mini { min-height: 0; padding: 0 8px; line-height: 1.4; }
 .thing-inner { position: relative; z-index: 1; display: grid; place-items: center; gap: 0; width: 100%; height: 100%; line-height: 1.05; }
 .thing-inner small { font-size: 10px; color: var(--muted); font-weight: 600; }
 .bay-thing.out .bay-btn { filter: grayscale(1); opacity: 0.55; }
-.order-cost { font-size: 26px; font-weight: 800; color: var(--accent); }
 .order-btn.pill { min-height: 38px; padding: 0 12px; border-radius: 999px; }
-.order-pill { display: inline-flex; align-items: baseline; gap: 5px; font-weight: 700; white-space: nowrap; }
-.order-pill b { font-size: 16px; color: var(--accent); }
-.order-pill i { font-style: normal; color: var(--muted); }
 .order-thing.off .order-btn { opacity: 0.5; }
 .orders-head { margin-bottom: 0; }
 .layout-B .orders-head, .layout-B .left > h3 { text-align: center; }
@@ -310,11 +272,6 @@ html.still .thing-btn.selected::before { animation: none; }
 .hp.bar .notch { position: absolute; top: 0; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
 .hp.bar b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; line-height: 1; color: var(--ink); text-shadow: 0 0 3px var(--panel); }
 /* Command tokens: diamonds. */
-.cmd-meter { display: flex; align-items: center; gap: 6px; justify-content: center; }
-.layout-A .cmd-meter { justify-content: flex-end; }
-.cmd-gems { display: inline-flex; flex-wrap: wrap; gap: 3px; max-width: 120px; justify-content: center; }
-.cmd-gems i { width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(135deg, #7dd3c0, var(--accent)); border-radius: 2px; box-shadow: 0 0 4px color-mix(in srgb, var(--accent) 50%, transparent); }
-.cmd-meter b { font-size: 13px; color: var(--accent); }
 /* The pop-up of a selected Bay or Order. */
 .thing-ghost { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; opacity: 0.9; box-shadow: 0 10px 26px rgb(0 0 0 / 0.35); transition: none; }
 .thing-ghost.over { box-shadow: 0 0 0 3px var(--accent), 0 10px 26px rgb(0 0 0 / 0.35); }
@@ -338,7 +295,6 @@ html.still .thing-btn.selected::before { animation: none; }
 .layout-B .left > .flagship ~ *, .layout-B .left p.small { text-align: center; }
 .anomaly-strip { display: flex; gap: 6px; align-items: flex-start; }
 .anomaly-row { flex: 1; min-width: 0; }
-.cmd-gems i.empty { background: transparent; border: 1.5px solid var(--muted); box-shadow: none; }
 
 /* Module cards (designer 2026-11-08): name, energy bar, effect text. */
 .module.rim-yellow { --rim: var(--yellow); } .module.rim-red { --rim: var(--red); } .module.rim-blue { --rim: var(--blue); }
@@ -372,7 +328,6 @@ html.still .module.selected::before, html.still .ebar .slot { animation: none; }
 .heat-long, .heat-bubble { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 32px; padding: 3px 10px 3px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, #ff6d00 45%, var(--line)); background: color-mix(in srgb, #ff6d00 8%, var(--panel)); font-variant-numeric: tabular-nums; }
 .heat-long b, .heat-bubble b { font-size: 15px; color: #e65100; min-width: 1.2em; text-align: center; }
 .heat-bubble small { font-size: 11px; font-weight: 700; color: #ff6d00; animation: slot-glow 1.2s ease-in-out infinite; }
-.flame { width: 14px; height: 18px; fill: #ff6d00; filter: drop-shadow(0 0 3px rgb(255 109 0 / 0.5)); }
 .heat-cells { display: inline-flex; gap: 2px; }
 .heat-cells i { width: 9px; height: 16px; border-radius: 3px; border: 1px solid color-mix(in srgb, #ff6d00 50%, var(--line)); background: transparent; }
 .heat-cells i.on { border-color: #e65100; background: linear-gradient(0deg, #ff3d00, #ffb300); }
@@ -390,8 +345,6 @@ html.still .module.selected::before, html.still .ebar .slot { animation: none; }
 .anomaly-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .anomaly-card-glyphs { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-weight: 600; }
 .anomaly-card .met-line { color: var(--accent); font-weight: 700; }
-.bar-btn .ico { display: none; }
-@media (max-width: 480px) { .bar-btn { min-width: 40px; padding: 0 8px; font-size: 18px; } .bar-btn .ico { display: inline; } .bar-btn .lbl { display: none; } }
 
 /* Play-test round 4 (designer 2026-11-08). */
 /* Anomalies left, the Mission bar always at the right end, the same height. */
@@ -401,7 +354,6 @@ html.still .module.selected::before, html.still .ebar .slot { animation: none; }
 .mission-bar.done { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
 .mission-bar.gain { animation: mission-glow 1.4s ease-out; }
 @keyframes mission-glow { 0% { box-shadow: 0 0 0 0 rgb(255 200 0 / 0); } 30% { box-shadow: 0 0 0 4px rgb(255 200 0 / 0.55), 0 0 20px 4px rgb(255 190 0 / 0.5); } 100% { box-shadow: 0 2px 6px rgb(0 0 0 / 0.08); } }
-.trophy-glyph { width: 16px; height: 16px; fill: #c99400; flex: none; }
 .m-group { display: inline-flex; gap: 2px; }
 .m-group + .m-group { padding-left: 6px; border-left: 1px solid var(--line); }
 .m-cell { width: 12px; height: 14px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--muted) 30%, transparent); position: relative; }
@@ -427,7 +379,6 @@ html.still .module.selected::before, html.still .ebar .slot { animation: none; }
   .anomaly { padding: 6px 16px; }
   .ug { width: 24px; height: 27px; font-size: 13px; }
   .mission-bar { padding: 6px 16px 6px 12px; gap: 10px; }
-  .trophy-glyph { width: 24px; height: 24px; }
   .m-cell { width: 20px; height: 23px; }
   .m-cell::after { inset: 2px; }
 }
@@ -849,7 +800,6 @@ html.still .sp-tile { transition: none; animation: none; }
   .game > .panel :is(.thing-pop, .thing-ghost, .mod-pops, .energy-pop) > * { zoom: 1.25; }
   .anomaly, .mission-bar, .anomaly-strip .decline { font-size: 18px; }
   .ug { width: 32px; height: 36px; font-size: 17px; }
-  .trophy-glyph { width: 32px; height: 32px; }
   .m-cell { width: 26px; height: 30px; }
   .info-bubble { width: 406px; font-size: 17.5px; padding: 12px 15px; border-radius: 16px; }
   .pop-card { width: min(435px, calc(100vw - 16px)); font-size: 19px; padding: 14px 17px; }
