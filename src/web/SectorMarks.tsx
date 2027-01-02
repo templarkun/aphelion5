@@ -1,5 +1,5 @@
 /**
- * Animated symbols in place of the buttons on units and sectors (Feature `choiceLook` "symbols", to try;
+ * Animated symbols in place of the buttons on units and sectors (Feature `choiceLook` "symbols", the default;
  * designer 2027-01-02: "those kinds of classic buttons don't look right ... the whole sector registers the
  * choice ... we should show players animations"). Each place that can be chosen shows what will happen there:
  * a target closing in with the amount, the unit settling, chevrons from the unit that moves. Nothing here takes

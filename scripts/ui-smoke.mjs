@@ -13,7 +13,7 @@ import { round26Check as runRound26Check } from "./ui-round26.mjs";
 import { round29Check as runRound29Check } from "./ui-round29.mjs";
 import { deployCheck as runDeployCheck } from "./ui-deploy.mjs";
 import { round30Check as runRound30Check } from "./ui-round30.mjs";
-import { promptsCheck as runPromptsCheck } from "./ui-prompts.mjs";
+import { pressMark, promptsCheck as runPromptsCheck } from "./ui-prompts.mjs";
 import { lossCheck as runLossCheck } from "./ui-loss.mjs";
 import { victoryCheck as runVictoryCheck } from "./ui-victory.mjs";
 import { vesselCheck as runVesselCheck } from "./ui-vessel.mjs";
@@ -489,8 +489,8 @@ if (has(`${out}/bay3-V1-save.json`)) {
   const btn = pg.locator(".bay-btn", { has: pg.locator("text=Bay 3") });
   await btn.click();
   await btn.click();
-  await pg.locator(".unit-pick").first().waitFor({ timeout: 4000 }).catch(() => {});
-  await pg.locator(".unit-pick").first().click();
+  await pg.locator(".sector-mark").first().waitFor({ timeout: 4000 }).catch(() => {});
+  await pressMark(pg, 0);
   await pg.locator("[data-stack-picker=bay3] .sp-tile.wait").nth(2).waitFor({ timeout: 6000 }).catch(() => {});
   const tiles = await pg.locator("[data-stack-picker=bay3] .sp-tile").count();
   const asked = /put them back in which order/.test(await promptOf(pg));
@@ -925,17 +925,17 @@ if (has(`${out}/pickmany-save.json`)) {
   const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   pg.on("pageerror", (e) => errors.push(e.message));
   await pasteSave(pg, `${out}/pickmany-save.json`);
-  await pg.locator(".unit-pick").first().waitFor({ timeout: 10000 }).catch(() => {});
+  await pg.locator(".sector-mark").first().waitFor({ timeout: 10000 }).catch(() => {});
   await pg.waitForTimeout(400);
-  const bubblesN = await pg.locator(".unit-pick").count();
+  const bubblesN = await pg.locator(".sector-mark").count();
   const card = await pg.locator(Q).count();
   const before = await promptOf(pg);
   const want = Number(/which (two|three)/.exec(before)?.[1] === "three" ? 3 : 2);
   for (let i = 0; i < want; i++) {
-    await pg.locator(".unit-pick").nth(i).click();
+    await pressMark(pg, i);
     await pg.waitForTimeout(150);
   }
-  const sel = await pg.locator(".unit-pick.selected").count();
+  const sel = await pg.locator(".sector-mark .mk-selected").count();
   await pg.screenshot({ path: `${out}/ui-pick.png` });
   await pg.locator(".pick-foot .bubble.primary").click();
   await pg.waitForTimeout(800);
@@ -950,9 +950,9 @@ if (has(`${out}/pickdamage-save.json`)) {
   const before = errors.length;
   pg.on("pageerror", (e) => errors.push(e.message));
   await pasteSave(pg, `${out}/pickdamage-save.json`);
-  await pg.locator(".unit-pick").first().waitFor({ timeout: 6000 }).catch(() => {});
+  await pg.locator(".sector-mark").first().waitFor({ timeout: 6000 }).catch(() => {});
   const asked = await promptOf(pg);
-  await pg.locator(".unit-pick").first().click();
+  await pressMark(pg, 0);
   await pg.waitForTimeout(1500);
   const alive = (await pg.locator(".game").count()) === 1 && (await pg.locator(".crash-card").count()) === 0;
   const after = alive ? await promptOf(pg) : "";

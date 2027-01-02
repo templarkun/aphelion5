@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 async function open(browser, url, w, h, file, errors, features) {
   const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-  if (features) await pg.addInitScript((f) => localStorage.setItem("aphelion5.features", f), JSON.stringify({ ...features, v: 3 }));
+  if (features) await pg.addInitScript((f) => localStorage.setItem("aphelion5.features", f), JSON.stringify({ ...features, v: 5 }));
   pg.on("pageerror", (e) => errors.push(e.message));
   await pg.addInitScript(() => {
     localStorage.setItem("aphelion5.intro", "off");
@@ -24,6 +24,11 @@ async function open(browser, url, w, h, file, errors, features) {
   await pg.waitForTimeout(1800);
   return pg;
 }
+/** Presses the unit or sector under a symbol: the symbol itself takes no press. */
+export async function pressMark(pg, i) {
+  const at = await pg.locator(".sector-mark").nth(i).evaluate((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+  await pg.mouse.click(...at);
+}
 const prompt = (pg) => pg.locator(".game").getAttribute("data-prompt");
 const box = (pg, sel) => pg.locator(sel).first().boundingBox();
 /** How far apart a tag and the thing it points at are, sideways and up. */
@@ -38,7 +43,7 @@ async function gap(pg, tag, thing) {
  * sector that can be chosen, none of today's buttons; the symbol takes no press, a press on the tile answers.
  */
 async function symbolsCheck(browser, url, out, w, h, what, kind, errors, fails) {
-  const pg = await open(browser, url, w, h, `${out}/${what}-save.json`, errors, { choiceLook: "symbols" });
+  const pg = await open(browser, url, w, h, `${out}/${what}-save.json`, errors);
   const at = `symbols, ${what}, ${w} px`;
   await pg.waitForSelector(".sector-mark", { timeout: 15000 }).catch(() => undefined);
   const marks = await pg.locator(`.sector-mark[data-mark=${kind}]`).count();
@@ -99,13 +104,13 @@ export async function promptsCheck(browser, url, out) {
     {
       const pg = await open(browser, url, w, h, `${out}/revealask-save.json`, errors);
       // The tags wait for the Field's first picture (a slow machine).
-      await pg.waitForSelector(".unit-pick", { timeout: 10000 }).catch(() => undefined);
-      const tags = await pg.locator(".unit-pick").count();
+      await pg.waitForSelector(".sector-mark", { timeout: 10000 }).catch(() => undefined);
+      const tags = await pg.locator(".sector-mark").count();
       const yes = await pg.locator(".ask-btn", { hasText: "Yes" }).count();
       const skip = await pg.locator(".pick-foot .bubble").count();
       const asked = await prompt(pg);
       await pg.screenshot({ path: `${out}/ui-prompt-reveal-${w}.png` });
-      await pg.locator(".unit-pick").first().click();
+      await pressMark(pg, 0);
       await pg.waitForTimeout(900);
       if (!(tags >= 1 && yes === 0 && skip === 1 && (await prompt(pg)) !== asked)) fails.push(`${at}: reveal: tags ${tags}, Yes ${yes}, Skip ${skip}, prompt after "${await prompt(pg)}"`);
       await pg.close();

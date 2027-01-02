@@ -8,7 +8,7 @@
  * are chosen, a press selects (green, ✓) and a Confirm bubble at the foot of the Field sends them;
  * a choice that may be left out has a Skip bubble there.
  *
- * Feature `choiceLook` "symbols" (designer 2027-01-02, to try): an item with a `mark` shows an animated symbol
+ * Feature `choiceLook` "symbols" (designer 2027-01-02, the default): an item with a `mark` shows an animated symbol
  * instead of the tag (SectorMarks.tsx); the unit or sector under it takes the press.
  */
 
