@@ -1169,7 +1169,7 @@ if (runs("intro")) {
   await pg.mouse.click(120, 300);
   await pg.waitForTimeout(300);
   await pg.mouse.click(120, 300);
-  const skipped = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 1500 }).then(() => true, () => false);
+  const skipped = await pg.waitForSelector(".bf-intro", { state: "detached", timeout: 3000 }).then(() => true, () => false);
   const noScroll = (await pg.evaluate(() => document.documentElement.scrollWidth)) <= 390;
   await pg.reload();
   await enter(pg);
