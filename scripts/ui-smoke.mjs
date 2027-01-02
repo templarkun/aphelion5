@@ -239,8 +239,7 @@ if (runs("game")) {
       const rot = JSON.parse((await pg.locator(".field").getAttribute("data-rotate")) ?? "[]");
       if (!rot.length) continue;
       rotateShown = true;
-      const box = await pg.locator(".field").boundingBox();
-      await pg.mouse.click(box.x + rot[1].x, box.y + rot[1].y); // turn clockwise once
+      await pg.locator('.turn-btn[data-turn="1"]').click({ timeout: 8000 }); // turn clockwise once
       await pg.waitForTimeout(150);
       await pg.screenshot({ path: `${out}/ui-facing.png` });
       if (await pg.getByRole("button", { name: "Done" }).count()) await pg.getByRole("button", { name: "Done" }).click();
