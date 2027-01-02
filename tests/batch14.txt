@@ -3620,3 +3620,40 @@ then: on a phone and on a PC the four triangles of Yellow, the five diamonds of 
       apart, in the middle of their round token: the Reserve, the energy pop-ups by the Modules, the energy on a Flare, and
       the small tokens beside an Energy Gyro on the Field.
 then: the glyph badge of an Energy Gyro (G_01-G_09) shows the same icon.
+
+id: T14_ART_18
+title: Flares as beasts, Energy Gyros with an open core
+source: designer 2027-01-02 ("Flare / Insignia looks great ... it looks very pop. Make art for Insignia, Insignia GPT, and Insignia Labs";
+      "Gyro: Looks good in both styles"; "generate the rest of G_01-G_09 in all styles"; "I wanted to say first campaign")
+given: Features, "Unit art": Insignia, then Insignia GPT, then Insignia Labs
+then: each Flare of Campaign 1 (F_04, F_08, F_09, F_11, F_12, F_24, F_25) and the Power Node F_01 is a fierce beast of energy
+      that fills the tile with its own ragged outline: F_04 a skull-headed comet, F_08 a three-eyed owl, F_09 a lion,
+      F_11 a centipede round a cracked sphere, F_24 a lightning serpent, F_01 three dragon heads. None stands on a badge,
+      a shield or a hexagon (no road signs).
+given: any style
+then: every Energy Gyro G_01-G_09 is a round dark shell torn open round a big glowing core: Yellow a whirling spiral (G_01-G_04),
+      Red a cracked molten core (G_05, G_06), Blue vents with lightning (G_07-G_09).
+then: a band of six cells runs round it, and as many are lit as it gives energy when destroyed: 2, 4, 5, 6 / 2, 4 / 1, 2, 3.
+then: the glyph badge in the upper right corner can be read over a dark picture (it has a rim in the tile's colour).
+note: screen only, no rule change. ChatGPT on the designer's PC with the prompts and method of the ElevenLabs pictures
+      (art/units/prompts-batch13.md to prompts-batch16.md). Replaced pictures: art/units-old/<style>/<ID>-b13.webp.
+
+id: T14_GLOW_01
+title: The energy inside an Energy Gyro glows
+source: designer 2027-01-02 ("Can you make gems (energy) inside those illustrations have a glow effect in gameplay?")
+given: an Energy Gyro with a picture on the Field
+then: the energy moves slowly inside its core and its lit cells, and the light round it swells and sinks; Yellow whirls,
+      Red boils, Blue runs in currents. The dark cells stay dark, so the lit ones can still be counted, also on a phone.
+then: the light stays on its own tile, and moves with the unit when it is dragged, moved or revealed.
+given: reduced motion, or "Intro and outro films: Light"
+then: the glow stands still.
+
+id: T14_PICS_01
+title: Unit pictures are files of their own
+source: 2027-01-02; the pictures of all Sleepers, Flares and Gyros in four styles no longer fit into one page
+when: the game opens
+then: only the chosen style's pictures are fetched, in the background; nothing waits for them.
+when: a unit is shown before its picture has come (a slow connection)
+then: its tile looks as with Unit art: None, and the picture appears by itself once it is there.
+when: another style is chosen in Features
+then: its pictures are fetched and the Field shows them, without leaving the mission.

@@ -1,6 +1,7 @@
 """Unit art, test batch (designer 2026-12-26): turns the generated pictures into the game's files.
 
 Usage: python3 scripts/build-unit-art.py <folder of masters>
+       python3 scripts/build-unit-art.py --glow    (only the glow maps, from the files already built)
        python3 scripts/build-unit-art.py --rekey   (takes the background out of the GPT / Labs files already built)
 Masters are named <style>_<ID>.png (style = insignia, painted: transparent; insignia-gpt, insignia-labs, painted-gpt, painted-labs
 (once insignia2, painted2; split 2026-12-30):
@@ -11,7 +12,7 @@ art/units/<style>/<ID>.webp at 384 x 384 (src/web/unitArt.ts packs them into the
 import os
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 SIDE = 384
 MARGIN = 0.04
@@ -96,6 +97,59 @@ def edge_colour(im: Image.Image) -> tuple:
     return tuple(int(v) for v in np.median(e, axis=0))
 
 
+GLOW = 192  # an Energy Gyro's glow map: small, it is soft light
+
+
+def glow_map(im: Image.Image, uid: str) -> Image.Image:
+    """Where the energy is in an Energy Gyro's picture (src/web/gemGlow.ts): red = the energy itself, green = its
+    near light, blue = its far light. Found by colour: bright and strongly yellow, red or blue (or the white-hot
+    light inside such a place); dull paint such as hazard stripes, and everything outside the sphere, is left out."""
+    a = np.asarray(im.convert("RGBA").resize((GLOW * 2, GLOW * 2), Image.LANCZOS)).astype(np.float64) / 255.0
+    r, g, b, al = (a[..., i] for i in range(4))
+    ramp = lambda v, lo, hi: np.clip((v - lo) / (hi - lo), 0.0, 1.0)
+    n = int(uid[3])
+    if n <= 4:
+        e = ramp(np.minimum(r, g * 1.15) - b, 0.28, 0.6) * ramp(g, 0.5, 0.75)
+    elif n <= 6:
+        e = ramp(r - np.maximum(b, g * 0.75), 0.3, 0.6) * ramp(r, 0.55, 0.85)
+    else:
+        e = ramp(b - r, 0.25, 0.55) * ramp(b, 0.6, 0.9)
+    lum = np.minimum(np.minimum(r, g), b)
+    blur = lambda m, s: np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s)), dtype=np.float64) / 255.0
+    white = ramp(lum, 0.7, 0.95) * ramp(blur(e, 7), 0.45, 0.75)
+    core = np.clip(e + white, 0, 1) * al
+    near = np.clip(blur(core, 5) * 1.25, 0, 1)
+    far = np.clip(blur(core, 15) * 1.5, 0, 1)
+    # on the sphere's own shell only a little of that light: its plates and the dark cells stay dark, or nobody can count them
+    shell = 1.0 - 0.62 * al * (1.0 - np.clip(blur(core, 1.5) * 1.6, 0, 1))
+    near, far = near * shell, far * shell
+    # nothing may be cut off at the edge of the square
+    y, x = np.mgrid[0 : GLOW * 2, 0 : GLOW * 2]
+    edge = np.minimum(np.minimum(x, y), np.minimum(GLOW * 2 - 1 - x, GLOW * 2 - 1 - y))
+    fade = np.clip(edge / 22.0, 0, 1)
+    out = np.dstack([blur(core, 0.8), near * fade, far * fade])
+    return Image.fromarray((out * 255).round().astype(np.uint8), "RGB").resize((GLOW, GLOW), Image.LANCZOS)
+
+
+def save_glow(path: str, style: str, uid: str) -> None:
+    if len(uid) != 4 or not uid.startswith("G_0"):
+        return
+    d = os.path.join(os.path.dirname(__file__), "..", "art", "glow", style)
+    os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, f"{uid}.webp")
+    glow_map(Image.open(path), uid).save(out, "WEBP", quality=80, method=6)
+    print("glow", style, uid, os.path.getsize(out))
+
+
+def glows() -> None:
+    root = os.path.join(os.path.dirname(__file__), "..", "art", "units")
+    for style in sorted(os.listdir(root)):
+        d = os.path.join(root, style)
+        if os.path.isdir(d):
+            for name in sorted(os.listdir(d)):
+                save_glow(os.path.join(d, name), style, name[:-5])
+
+
 def rekey() -> None:
     root = os.path.join(os.path.dirname(__file__), "..", "art", "units")
     for style in ("insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"):
@@ -143,6 +197,7 @@ def main(src: str) -> None:
             sq = key_background(sq, back)
             sq.save(os.path.join(d, f"{uid}.webp"), "WEBP", quality=88, method=6)
             print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
+            save_glow(os.path.join(d, f"{uid}.webp"), style, uid)
             continue
         box = im.getchannel("A").point(lambda a: 255 if a > 10 else 0).getbbox()
         if box:
@@ -156,10 +211,14 @@ def main(src: str) -> None:
         os.makedirs(d, exist_ok=True)
         sq.save(os.path.join(d, f"{uid}.webp"), "WEBP", quality=88, method=6)
         print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
+        save_glow(os.path.join(d, f"{uid}.webp"), style, uid)
+
 
 if __name__ == "__main__":
     sys.argv = [a for a in sys.argv if a != "--holes"]
     if sys.argv[1] == "--rekey":
         rekey()
+    elif sys.argv[1] == "--glow":
+        glows()
     else:
         main(sys.argv[1])

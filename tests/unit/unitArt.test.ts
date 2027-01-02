@@ -29,10 +29,23 @@ const B11_PAINTED = ["G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_
 const B11_LABS = ["F_01", "G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_08", "S_11", "S_24"];
 // Batch 12 (2027-01-01): O_01 in the four ElevenLabs styles (S_01, M_02, P_07 redrawn in Painted)
 const B12 = ["O_01"];
+// Since 2027-01-02 every style is drawn with ChatGPT on the designer's PC (the ElevenLabs prompts and method): batches 14-16
+const B14: Record<string, string[]> = {
+  insignia: ["F_08", "F_11", "F_24", "G_05"],
+  painted: ["F_04", "F_24", "G_05"],
+  "insignia-gpt": ["F_04", "F_08", "F_09", "F_11", "F_22", "G_05", "G_09"],
+  "insignia-labs": ["G_05"],
+};
+const B15: Record<string, string[]> = {
+  insignia: ["G_01", "G_02", "G_03", "G_07", "G_08"],
+  painted: ["G_01", "G_02", "G_03", "G_07", "G_08"],
+  "insignia-gpt": ["G_02", "G_03", "G_07", "G_08"],
+  "insignia-labs": ["G_01", "G_02", "G_03", "G_07", "G_08"],
+};
 const unitsOf = (s: string) =>
-  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
+  [...B14[s]!, ...B15[s]!, ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
     : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
-    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12]).sort();
+    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12])].sort();
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first; Painted is the default (designer 2027-01-02)", () => {
@@ -47,13 +60,12 @@ describe("unit art test batch", () => {
     vi.unstubAllGlobals();
   });
 
-  it("reads a stored Insignia 2 / Painted 2 as the GPT styles, and keeps ChatGPT pictures out of Insignia and Painted", () => {
+  it("reads a stored Insignia 2 / Painted 2 as the GPT styles, and keeps the replaced pictures out of the game", () => {
     for (const [old, now] of [["insignia2", "insignia-gpt"], ["painted2", "painted"], ["miniature", "painted"], ["painted-gpt", "painted"], ["painted-labs", "painted"], ["painted", "painted"], ["insignia", "insignia"]]) {
       vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "aphelion5.features" ? JSON.stringify({ unitArt: old }) : null) });
       expect(loadFeatures().unitArt).toBe(now);
     }
     vi.unstubAllGlobals();
-    for (const s of ["insignia", "painted"]) for (const u of GPT) if (!unitsOf(s).includes(u)) expect(existsSync(`art/units/${s}/${u}.webp`)).toBe(false);
     expect(existsSync("art/units-old/insignia/S_12-chatgpt.webp")).toBe(true);
   });
 
@@ -61,14 +73,14 @@ describe("unit art test batch", () => {
     for (const s of STYLES) {
       expect(unitArtIds(s)).toEqual(unitsOf(s));
       for (const u of unitsOf(s)) {
-        expect(unitArtUrl(s, u)).toBeTruthy();
+        expect(unitArtUrl(s, u)).toMatch(/\.webp$/); // a file of its own beside the page, not packed into it (2027-01-02)
         // a real WebP, square 384 px
         const b = readFileSync(`art/units/${s}/${u}.webp`);
         expect(b.subarray(8, 12).toString()).toBe("WEBP");
       }
     }
     expect(unitArtUrl("none", "M_01")).toBeUndefined();
-    expect(unitArtUrl("painted", "P_22")).toBeUndefined();
+    expect(unitArtUrl("painted", "P_99")).toBeUndefined();
     // the two removed styles have no pictures left (designer 2027-01-02)
     expect(existsSync("art/units/painted-gpt")).toBe(false);
     expect(existsSync("art/units/painted-labs")).toBe(false);
