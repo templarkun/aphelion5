@@ -101,14 +101,31 @@ function body(m: Mark, turn: number | undefined, count: number): ReactNode {
   }
 }
 
-/** One symbol; `turn`: degrees clockwise from straight up that a moving unit travels. */
-export function MarkArt({ mark, turn, count = 0, selected, size, onUnit }: { mark: Mark; turn?: number | undefined; count?: number; selected?: boolean | undefined; size?: number; onUnit?: boolean }) {
+interface ArtProps {
+  mark: Mark;
+  turn?: number | undefined;
+  count?: number;
+  selected?: boolean | undefined;
+  onUnit?: boolean;
+}
+
+/** One symbol as a part of a drawing (its middle at 0,0); `turn`: degrees clockwise from straight up that a moving unit travels. */
+export function MarkShape({ mark, turn, count = 0, selected, onUnit }: ArtProps) {
   return (
-    <svg className={`mk mk-${mark.kind} ${selected ? "mk-selected" : ""}`} viewBox="-50 -50 100 100" width={size} height={size} aria-hidden>
+    <g className={`mk mk-${mark.kind} ${selected ? "mk-selected" : ""}`}>
       {/* On a unit: smaller and a little higher, clear of its Level, its glyph and its row of Strength. */}
       <g transform={onUnit ? "translate(0 -5) scale(0.74)" : undefined}>
         {selected ? <><Line d={hex(29)} fill /><Line d="M-12,1L-3,10L13,-9" w={6} /></> : body(mark, turn, count)}
       </g>
+    </g>
+  );
+}
+
+/** One symbol, as big as its place. */
+export function MarkArt(p: ArtProps) {
+  return (
+    <svg className="mk-art" viewBox="-50 -50 100 100" aria-hidden>
+      <MarkShape {...p} />
     </svg>
   );
 }

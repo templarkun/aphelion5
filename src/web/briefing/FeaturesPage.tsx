@@ -7,7 +7,7 @@
  * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
  */
 
-import { MarkArt } from "../SectorMarks.js";
+import { MarkShape } from "../SectorMarks.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
@@ -393,7 +393,7 @@ function ChoicePreview({ id, corners }: { id: string; corners: Corner }) {
         <g key={s.words}>
           <path d={hexPath(s.x, s.y, 24, corners)} className="fp-tile" />
           {id === "symbols" ? (
-            <svg x={s.x - 24} y={s.y - 24} width={48} height={48}><g className={s.mark.kind === "damage" ? "sector-mark damage" : "sector-mark"}><MarkArt mark={s.mark} size={48} /></g></svg>
+            <g transform={`translate(${s.x} ${s.y}) scale(0.48)`}><MarkShape mark={s.mark} /></g>
           ) : (
             <g>
               <rect x={s.x - 20} y={s.y - 6} width={40} height={12} rx={3.5} fill="#14233c" stroke="#ffc34d" strokeWidth={0.8} />

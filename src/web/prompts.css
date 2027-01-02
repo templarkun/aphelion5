@@ -269,14 +269,14 @@ html.still .turn-sweep { transition: none; }
 
 /* Animated symbols on the units and sectors you can choose (Feature `choiceLook`, designer 2027-01-02, SectorMarks.tsx).
    They take no press: the tile under them does. Only transform and opacity move. `--wave`: they play in turn across the Field. */
-.sector-mark { --t: #ffc34d; position: fixed; translate: -50% -50%; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; background: none; box-shadow: none; outline: none; pointer-events: none; animation: mark-in 0.3s ease-out both; transition: opacity 0.18s, scale 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.sector-mark { position: fixed; translate: -50% -50%; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; background: none; box-shadow: none; outline: none; pointer-events: none; animation: mark-in 0.3s ease-out both; transition: opacity 0.18s, scale 0.18s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes mark-in { from { opacity: 0; transform: scale(1.35); } }
 .sector-mark:disabled { opacity: 0.35; }
 .sector-mark.aside { opacity: 0.45; }
 .sector-mark:is(.aim, :focus-visible) { scale: 1.12; }
 .sector-mark.down { scale: 0.94; }
-.mk { display: block; width: 100%; height: 100%; overflow: visible; }
-.sector-mark:is(.damage), .mk:is(.mk-damage, .mk-destroy) { --t: #ff5f4a; } .mk-fuse { --t: #ff9a3d; } .mk-resolve { --t: #ffd21f; }
+.mk { --t: #ffc34d; } .mk-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.mk:is(.mk-damage, .mk-destroy) { --t: #ff5f4a; } .mk-fuse { --t: #ff9a3d; } .mk-resolve { --t: #ffd21f; }
 .mk:is(.mk-boost, .mk-ready) { --t: #6cc4ff; } .mk:is(.mk-bio, .mk-repair) { --t: #4fe0a6; }
 .mk:is(.mk-move, .mk-lift, .mk-jump, .mk-teleport) { --t: #3fe3cf; } .mk-swap { --t: #c3a6ff; } .mk:is(.mk-reveal, .mk-look) { --t: #9fe6ff; }
 .mk.mk-selected { --t: #4fe0a6; }
