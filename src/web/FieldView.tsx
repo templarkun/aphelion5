@@ -2866,7 +2866,7 @@ export function FieldView(p: FieldProps) {
     alertLights.end();
     // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
     const F = features();
-    const tokensMove = isLevelLight(F.levelLook) || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
+    const tokensMove = isLevelLight(F.levelLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
     if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
@@ -3036,7 +3036,7 @@ export function FieldView(p: FieldProps) {
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
-    // Token pictures and animated tokens drawn (Features boostLook, shieldLook, damageLook), for the browser check.
+    // Token pictures and animated tokens drawn (Features tokenSet, boostLook, shieldLook, damageLook), for the browser check.
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
@@ -3233,6 +3233,7 @@ export function FieldView(p: FieldProps) {
         // A little left of centre, clear of the glyph badge in the upper right corner.
         if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).
+        // Their number is the Strength: boosted ones are part of it, broken ones are lost (designer 2027-01-02).
         addUnitMarks(node, str, t.tokens, cx, cy, size, hash3(cx, cy, 5));
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).
         let lv: number | undefined;

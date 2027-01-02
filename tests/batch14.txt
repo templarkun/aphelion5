@@ -2837,6 +2837,8 @@ then: each piece is a small solid token with a shape, border and material of its
       piece about once in five seconds; some have one slow movement more (blades turn, plates part a little, heat swells).
 then: a Bio-shield is the Shield look in green.
 then: Original stays the default; the four pictures of each kind can still be chosen.
+CHANGED 2027-01-02 (designer): Bolt, Plasma bead, Turbine, Buckler, Gate, Shot through, Leak, Burr, Original and ten of the pictures removed;
+      the others only in a Mixed set (T14_TOK_08); the gloss once in ten seconds (T14_TOK_10).
 
 id: T14_TOK_03
 title: Animated tokens: place and number
@@ -2844,6 +2846,7 @@ given: an animated look; Bottom row or Middle
 then: the pieces sit where the others do; with four or fewer in the bottom row they are a little bigger.
 given: more than fit (5 in the row)
 then: a kind with several is one piece with its middle darkened and the number on it.
+CHANGED 2027-01-02 (designer): Middle shows the same single row across the tile's middle; Shields are no longer counted twice (T14_TOK_09).
 
 id: T14_TOK_04
 title: Animated tokens go with their unit
@@ -2868,6 +2871,7 @@ source: designer 2026-12-27 ("This one is ugly. I also use "pebble" shaped tiles
 given: Features, "Unit level badge": Pebble (default), Seal, Crest, Original
 then: every unit with a Level has a small badge of dark metal in a gold edge in its tile's top corner, with a light number;
       a gloss runs over it about once in five seconds. Its place is as before; units without a Level (Flares) have none.
+CHANGED 2027-01-02 (designer): the gloss once in ten seconds, a little less bright (T14_TOK_10).
 then: Pebble: a small plate with corners as round as the tile's (tile corners Original: sharp again). Seal: round. Crest: its
       upper edge is the tile's own corner.
 then: the Command Deck's unit tiles show a badge with rounded corners too.
@@ -2882,6 +2886,34 @@ then: as it sets down, a band of pale golden dust with fine glittering grains co
       Where it took off, a fainter one.
 then: where the new effects cannot be drawn: fine pale grains only, from all sides, as short.
 note: screen only, no rule change. An Allied Drop keeps its own heavier dust.
+
+id: T14_TOK_08
+title: One family of icons for Strength, Shields and Damage
+source: designer 2027-01-02 ("Those 3 icons should all be of one family ... Damage should look based on a strength icon look")
+given: Features, "Strength, Shields and Damage": Diamond (default), Splinter, Arrowhead, Slant, Spark or Mixed
+then: Strength is an amber piece of that shape; a boosted one is the same piece in a shell of blue light (green: a Bio-shield);
+      a damaged one is the same piece dark, cracked in two, its heat gone.
+given: Mixed
+then: Strength (Amber gem, Spearhead, Ingot), Shields (Aegis, Hex weave, Bubble, Ice crystal) and Damage (Molten rock, Red shard,
+      Torn plate, Cracked shard, Impact) are each chosen in their own row.
+given: a look that was removed is stored in the browser
+then: the Diamond family shows; in a Mixed set, the default of that kind.
+
+id: T14_TOK_09
+title: Count the icons: that is the Strength
+source: designer 2027-01-02 ("boosting a 1-strength unit can't suddenly show 3 icons in total"); rules 3.3, 6.2, 6.3
+given: a Level 1 unit is Boosted once
+then: two icons: one plain, one boosted (Strength 2).
+given: a Level 3 unit with 2 Damage
+then: three icons: one plain, two broken (Strength 1).
+given: more than five icons
+then: the largest kind becomes one icon with its number.
+
+id: T14_TOK_10
+title: The shine on tokens and the Level badge
+source: designer 2027-01-02 ("Make it every 10 seconds, and make the shine just a bit less bright")
+then: a shine runs over a unit's Strength, boosted and broken pieces and its Level badge once in ten seconds, softer than before.
+note: screen only, no rule change.
 
 === THE NEW QUESTION BAR AND TAGS (designer 2026-12-27) ===
 # Checked by tests/unit/prompts.test.ts and scripts/ui-prompts.mjs (group "prompts"). Screen only, no rule change.

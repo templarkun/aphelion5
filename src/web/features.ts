@@ -40,10 +40,13 @@
  * - tokenPlace, boostLook, shieldLook, damageLook, alertLook (designer 2026-12-26): Strength / Shields / Damage
  *   moved off the unit's middle into one bottom row (default; "middle" = as before), and four ChatGPT
  *   pictures to try for Strength, Shields and Damage besides today's drawing (tokenArt.ts, unitMarks.ts, alertFx.ts).
+ * - tokenSet (designer 2027-01-02: "Those 3 icons should all be of one family"): Strength, Shields and Damage as one
+ *   shape in three states (tokenLights.ts FAMILIES). "mixed": each by its own row (boostLook, shieldLook, damageLook),
+ *   with the looks the designer did not remove that day.
  */
 
 import type { AlertLight } from "./alertLights.js";
-import type { LevelLight, TokenLight } from "./tokenLights.js";
+import type { Family, LevelLight, TokenLight } from "./tokenLights.js";
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
 export type Depth = "original" | "stack" | "stackFine" | "stackHint" | "glass";
@@ -70,8 +73,10 @@ export type UnitInfoMode = "right" | "slow" | "shift";
 export type UnitArt = "none" | "insignia" | "painted" | "insignia-gpt" | "insignia-labs";
 /** P_07's picture in Painted while the designer chooses between two (2027-01-02): A (Painted's own) or B. */
 export type P07Pick = "a" | "b";
-/** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
-export type TokenLook = "original" | "1" | "2" | "3" | "4" | TokenLight;
+/** A token's look in a mixed set: an animated piece (tokenLights.ts), or a ChatGPT picture ("1", "2": Damage only, tokenArt.ts). */
+export type TokenLook = "1" | "2" | TokenLight;
+/** Strength, Shields and Damage together: a family, or each chosen by itself. */
+export type TokenSet = Family | "mixed";
 export type TokenPlace = "bottom" | "middle";
 
 export interface Features {
@@ -96,6 +101,7 @@ export interface Features {
   p07: P07Pick;
   levelLook: LevelLook;
   tokenPlace: TokenPlace;
+  tokenSet: TokenSet;
   shieldLook: TokenLook;
   boostLook: TokenLook;
   damageLook: TokenLook;
@@ -293,64 +299,36 @@ export const P07_PICKS: { id: P07Pick; label: string; note: string }[] = [
   { id: "b", label: "P_07 B", note: "drawn from the Painted GPT picture (hooked lip, two arched legs)" },
 ];
 
-// Designer 2026-12-27: six animated tokens of the game's own for each kind (tokenLights.ts), before the four pictures.
-type TokenChoice = { id: TokenLook; label: string; note: string };
-const looks = (what: string, own: [TokenLight, string, string][], pictures: [string, string][]): TokenChoice[] => [
-  { id: "original", label: "Original", note: `the first ${what}, still` },
-  ...own.map(([id, label, note]) => ({ id, label, note })),
-  ...pictures.map(([label, note], i) => ({ id: String(i + 1) as TokenLook, label, note: `picture: ${note}` })),
+// Designer 2027-01-02: "Those 3 icons should all be of one family. They can't be different, as that just confuses."
+export const TOKEN_SETS: { id: TokenSet; label: string; note: string }[] = [
+  { id: "diamond", label: "Diamond", note: "a tall cut diamond in four faces" },
+  { id: "splinter", label: "Splinter", note: "an uneven splinter of amber crystal, leaning to one side" },
+  { id: "arrowhead", label: "Arrowhead", note: "a sharp arrowhead, one side in light" },
+  { id: "slant", label: "Slant", note: "a slanted bar, like the cells of a power gauge" },
+  { id: "spark", label: "Spark", note: "a star with four points" },
+  { id: "mixed", label: "Mixed", note: "not one family: Strength, Shields and Damage each by its own choice below" },
 ];
-export const SHIELD_LOOKS = looks(
-  "cyan deflector",
-  [
-    ["aegis", "Aegis", "a polished shield, one half in light, one in shade"],
-    ["weave", "Hex weave", "cells of light in a frame, brightening one after another"],
-    ["bubble", "Bubble", "a thin film of light in a sphere, its colours drifting"],
-    ["buckler", "Buckler", "a round shield of turned metal; the light on it slowly turns"],
-    ["gate", "Gate", "two armoured plates; light shows between them as they part a little and close"],
-    ["crystal", "Ice crystal", "a kite of ice in four faces, a star of light where they meet"],
-  ],
-  [
-    ["Deflector", "a hexagonal energy bubble over a small emitter"],
-    ["Armour plate", "a curved armour plate with glowing edges"],
-    ["Light ring", "three panels of light forming a ring"],
-    ["Crystal dome", "a faceted crystal barrier dome"],
-  ],
-);
-export const BOOST_LOOKS = looks(
-  "amber power cells",
-  [
-    ["bolt", "Bolt", "a lightning bolt on a dark plate, charge running down it"],
-    ["plasmabead", "Plasma bead", "hot plasma turning over inside a glass bead"],
-    ["gem", "Amber gem", "a cut gem; its facets catch a light that goes slowly round"],
-    ["spearhead", "Spearhead", "a polished arrowhead, its edge alive with energy"],
-    ["turbine", "Turbine", "a machined cog, blades turning slowly round a hot hub"],
-    ["ingot", "Ingot", "a forged plate with two chevrons cut into it; light climbs through them"],
-  ],
-  [
-    ["Chevrons", "three glowing upward chevrons"],
-    ["Power cell", "a power cell with a glowing plus"],
-    ["Energy arrow", "a rising arrow of energy"],
-    ["Starburst", "a starburst core with a plus in its centre"],
-  ],
-);
-export const DAMAGE_LOOKS = looks(
-  "red burst",
-  [
-    ["fissure", "Molten rock", "burnt rock; the heat in its cracks swells and dies down"],
-    ["breachhole", "Shot through", "a red plate with a hole blown in it, the torn rim still hot"],
-    ["shard", "Red shard", "a splinter of red glass, each face with its own light"],
-    ["leak", "Leak", "a heavy drop of red coolant that quivers a little"],
-    ["burr", "Burr", "a red-hot spiked star turning slowly"],
-    ["torn", "Torn plate", "a plate ripped in two, the metal glowing between the halves"],
-  ],
-  [
-    ["Cracked shard", "a cracked metal shard with a glowing fracture"],
-    ["Impact", "an impact burst"],
-    ["Broken plate", "a broken, scorched armour plate"],
-    ["Slashes", "three glowing slash marks"],
-  ],
-);
+// Each kind by itself, used only by the Mixed set. Designer 2026-12-27: animated tokens of the game's own, and pictures;
+// 2027-01-02: he removed the looks that are not listed here any more (Original among them).
+type TokenChoice = { id: TokenLook; label: string; note: string };
+export const SHIELD_LOOKS: TokenChoice[] = [
+  { id: "aegis", label: "Aegis", note: "a polished shield, one half in light, one in shade" },
+  { id: "weave", label: "Hex weave", note: "cells of light in a frame, brightening one after another" },
+  { id: "bubble", label: "Bubble", note: "a thin film of light in a sphere, its colours drifting" },
+  { id: "crystal", label: "Ice crystal", note: "a kite of ice in four faces, a star of light where they meet" },
+];
+export const BOOST_LOOKS: TokenChoice[] = [
+  { id: "gem", label: "Amber gem", note: "a cut gem; its facets catch a light that goes slowly round" },
+  { id: "spearhead", label: "Spearhead", note: "a polished arrowhead, its edge alive with energy" },
+  { id: "ingot", label: "Ingot", note: "a forged plate with two chevrons cut into it; light climbs through them" },
+];
+export const DAMAGE_LOOKS: TokenChoice[] = [
+  { id: "fissure", label: "Molten rock", note: "burnt rock; the heat in its cracks swells and dies down" },
+  { id: "shard", label: "Red shard", note: "a splinter of red glass, each face with its own light" },
+  { id: "torn", label: "Torn plate", note: "a plate ripped in two, the metal glowing between the halves" },
+  { id: "1", label: "Cracked shard", note: "picture: a cracked metal shard with a glowing fracture" },
+  { id: "2", label: "Impact", note: "picture: an impact burst" },
+];
 // Designer 2026-12-27: the four Alert pictures are gone; animated looks drawn by a shader (alertLights.ts). Later the
 // same day: Reactor core and Fuse kept and made brighter, the other four replaced by new ones.
 export const ALERT_LOOKS: { id: AlertLook; label: string; note: string }[] = [
@@ -370,8 +348,8 @@ export const LEVEL_LOOKS: { id: LevelLook; label: string; note: string }[] = [
   { id: "original", label: "Original", note: "the first badge: a black hexagon with sharp corners" },
 ];
 export const TOKEN_PLACES: { id: TokenPlace; label: string; note: string }[] = [
-  { id: "bottom", label: "Bottom row", note: "Strength, Shields and Damage in one row along the bottom of the tile, the picture's middle left clear" },
-  { id: "middle", label: "Middle", note: "as before: Strength across the middle, Shields and Damage below it" },
+  { id: "bottom", label: "Bottom row", note: "Strength, boosted and broken ones too, in one row along the bottom of the tile, the picture's middle left clear" },
+  { id: "middle", label: "Middle", note: "the same row across the middle of the tile" },
 ];
 
 const KEY = "aphelion5.features";
@@ -379,7 +357,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -414,6 +392,8 @@ export function loadFeatures(): Features {
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
+      tokenSet: TOKEN_SETS.some((x) => x.id === v.tokenSet) ? v.tokenSet! : DEFAULT.tokenSet,
+      // A look removed on 2027-01-02 (Original, Bolt ...) reads as the default of its kind.
       shieldLook: SHIELD_LOOKS.some((x) => x.id === v.shieldLook) ? v.shieldLook! : DEFAULT.shieldLook,
       boostLook: BOOST_LOOKS.some((x) => x.id === v.boostLook) ? v.boostLook! : DEFAULT.boostLook,
       damageLook: DAMAGE_LOOKS.some((x) => x.id === v.damageLook) ? v.damageLook! : DEFAULT.damageLook,
@@ -533,9 +513,10 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "p07", title: "P_07 picture (to choose)", about: "Which of the two Painted pictures shows on the Sleeper P_07, until one is chosen.", list: P07_PICKS },
   { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
-  { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces.", list: BOOST_LOOKS },
-  { key: "shieldLook", title: "Shields", about: "The look of Shield tokens; Bio-shields are the same in green.", list: SHIELD_LOOKS },
-  { key: "damageLook", title: "Damage", about: "The look of Damage tokens.", list: DAMAGE_LOOKS },
+  { key: "tokenSet", title: "Strength, Shields and Damage", about: "One family of icons. Count them to read a unit's Strength: a plain one is 1, one in a shell of light is 1 from a Boost (green: a Bio-shield), a broken one is 1 lost to Damage.", list: TOKEN_SETS },
+  { key: "boostLook", title: "Mixed set: Strength", about: "The look of a unit's Strength pieces, when the set above is Mixed.", list: BOOST_LOOKS },
+  { key: "shieldLook", title: "Mixed set: Shields", about: "The look of boosted Strength, when the set above is Mixed; Bio-shields are the same in green.", list: SHIELD_LOOKS },
+  { key: "damageLook", title: "Mixed set: Damage", about: "The look of Strength lost to Damage, when the set above is Mixed.", list: DAMAGE_LOOKS },
   { key: "alertLook", title: "Alert", about: "The Alert token on a unit's bottom corner, and the light on the card near it.", list: ALERT_LOOKS },
   { key: "corners", title: "Tile corners", about: "How round the hexagons of units and sectors are.", list: CORNERS },
   { key: "plateTexture", title: "Plate texture", about: "What the plates of units and sectors are made of.", list: PLATE_TEXTURES },
