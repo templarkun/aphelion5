@@ -38,6 +38,7 @@ import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposu
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { darkTexture } from "./darkArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
 import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
 import { warmUp, type WarmUp } from "./warmUp.js";
@@ -3167,6 +3168,8 @@ export function FieldView(p: FieldProps) {
     setBoard({ w, h, x: w / 2, y: h / 2, bw: (maxX - minX) * size, bh: (maxY - minY) * size, size, sectors: new Map(pos.map((p) => [p.k, [ox + p.x * size, oy + p.y * size]])) });
     setTilt(tiltOf(features().tilt));
     const plates = new Set<Texture>();
+    // The faint picture on Dark sectors, when one is chosen (darkArt.ts).
+    const dark = darkTexture(features().darkLook, maxX - minX, maxY - minY, pos.map((p) => [p.x - minX, p.y - minY]), size * (window.devicePixelRatio || 1));
     const slots = new Graphics();
     slots.eventMode = "none";
     slots.zIndex = -1;
@@ -3208,6 +3211,13 @@ export function FieldView(p: FieldProps) {
       } else g.poly(hexPoints(cx, cy, size * 0.9)).fill({ color: fill }).stroke({ width: isSel ? 2.5 : 1.5, color: isSel ? 0x00d39e : 0x000000 });
       g.eventMode = "none";
       node.addChild(g);
+      if (dark && st === "dark") {
+        const k = size / dark.k;
+        const pic = new Graphics().poly(hexPoints(cx, cy, size * (body ? 0.8 : 0.885))).fill({ texture: dark.texture, matrix: new Matrix(k, 0, 0, k, ox + minX * size, oy + minY * size), color: 0xffffff });
+        pic.eventMode = "none";
+        pic.label = "dark-art";
+        node.addChild(pic);
+      }
       addDepthNotches(node, cx, cy, size, depthLayers, st === "dark" || (body !== undefined && lightNotches()));
 
       const label = (text: string, y: number, sz: number, color = 0x1d1d1f, bold = false, dx = 0) => {
@@ -3222,7 +3232,8 @@ export function FieldView(p: FieldProps) {
       if (st === "cleared") label("Cleared", 0, size * 0.2, ink);
       else if (st === "dark") {
         const known = showHidden || state.seen.includes(top!);
-        label(known ? `? ${tile(state, top!).unitId ?? "?"}` : "?", -size * 0.1, size * 0.3, 0xffffff, true);
+        // No "?" (designer 2027-01-02): a Dark sector is bare until you have looked at its top tile.
+        if (known) label(tile(state, top!).unitId ?? "", -size * 0.1, size * 0.3, 0xffffff, true);
         if (features().counts === "shown") label(`${height} tile${height === 1 ? "" : "s"}`, size * 0.3, size * 0.18, 0xdfe7f1);
         if (known) addNextTile(node, tile(state, top!).unitId ?? undefined, cx, cy, size, true);
       } else {

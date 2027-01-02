@@ -2507,7 +2507,7 @@ title: The sector's next tile on the Field (trial look)
 source: designer 2026-11-21 (TEMPORARY trial look)
 given: Menu > Trial looks (temporary) > "A sector's next tile, once you have looked at it"; a sector
        whose next tile you have looked at (the tile under a unit, or a Dark sector's top tile)
-then: Original: nothing new (a Dark sector keeps "? B_01").
+then: Original: nothing new (a Dark sector keeps "? B_01"; CHANGED 2027-01-02: "B_01", without the "?").
       Corner: that tile's glyph badge in the lower left corner of the tile, with a small down mark.
       Peek: its badge just inside the tile's lower left edge, tilted along it, as if showing beneath.
       Ghost: its glyph large and faint inside the tile, behind the words.
