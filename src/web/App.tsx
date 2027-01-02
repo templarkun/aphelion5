@@ -74,6 +74,7 @@ import { SoundSettings } from "./SoundSettings.js";
 import { NowPlaying } from "./NowPlaying.js";
 import { isStill, speedFactor } from "./motion.js";
 import { features, onFeatures } from "./features.js";
+import { markOf } from "./markOf.js";
 import { TurnUnit } from "./TurnUnit.js";
 import { isRightPress } from "./unitInfo.js";
 import { holdMusic, setMusicMode } from "./music.js";
@@ -240,7 +241,7 @@ export function App() {
       {box && <TextBox {...box} onClose={() => setBox(undefined)} />}
       {intro !== "off" && <IntroSequence key={intro} mode={intro} onDone={() => setIntro("off")} />}
       {page === "stats" && <StatsPage data={data} profile={profile} onBack={() => setPage(undefined)} />}
-      {page === "features" && <FeaturesPage onBack={() => setPage(undefined)} />}
+      {page === "features" && <FeaturesPage data={data} onBack={() => setPage(undefined)} />}
       {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview || effectPreview)} />}
       {booth && (
         <SoundboothPage
@@ -1012,7 +1013,8 @@ function GameScreen(p: GameProps) {
     if (q.kind === "split") return addSplit(id);
     if ((q.kind === "option" || q.kind === "order") && pickIds.includes(id)) return send({ kind: q.kind, value: id } as Answer);
     if (q.kind !== "units" && q.kind !== "sectors") return;
-    if (q.min === 1 && q.max === 1) return send({ kind: q.kind, value: [id] } as Answer);
+    // One at most: the tap answers ("you may": the foot has Skip), as the tag on it does.
+    if (q.max === 1) return q.options.includes(id) ? send({ kind: q.kind, value: [id] } as Answer) : undefined;
     setSelected((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : xs.length < q.max ? [...xs, id] : xs));
   };
 
@@ -1253,6 +1255,12 @@ function GameScreen(p: GameProps) {
       };
     }
   }
+
+  // Animated symbols instead of the tags (Feature, designer 2027-01-02: SectorMarks.tsx).
+  const symbols = feats.choiceLook === "symbols";
+  if (symbols) for (const it of pickItems) it.mark = markOf(pickQ?.prompt ?? "", it.label, !it.id.includes(","));
+  // The unit about to move, chosen in the answer before ("move which unit?", or the Mecha's own Move).
+  const moverSector = symbols && pickItems.some((i) => i.mark?.kind === "move") ? moverOf(s, game.answers.at(-1)) : undefined;
 
   const co = data.companies.byId.get(s.player.company)!;
   const expedition = expeditionLog(s.campaign, data.campaigns.find((x) => x.prefix === s.campaign)?.missionById.get(s.mission)?.number);
@@ -1532,7 +1540,7 @@ function GameScreen(p: GameProps) {
           </>
         )}
         {hasField && <Fps />}
-        {(pickQ || (revealQ && !planQ && !win)) && <UnitPicks items={pickItems} foot={pickFoot} caption={pickCaption} onPress={pickPress} multi={pickQ !== undefined && pickQ.kind !== "option" && pickQ.kind !== "order" && !((pickQ.kind === "units" || pickQ.kind === "sectors") && pickQ.max === 1)} />}
+        {(pickQ || (revealQ && !planQ && !win)) && <UnitPicks items={pickItems} foot={pickFoot} caption={pickCaption} onPress={pickPress} from={moverSector} multi={pickQ !== undefined && pickQ.kind !== "option" && pickQ.kind !== "order" && !((pickQ.kind === "units" || pickQ.kind === "sectors") && pickQ.max === 1)} />}
         {rowQ && hasField && !planQ && <RowBubbles rows={rowQ.rows!} selected={rowSel} onSelect={setRowSel} onConfirm={(i) => send({ kind: "option", value: rowQ.options[i]!.id })} />}
         {win || upOpen ? null : planQ || prepQ ? null : rotate ? (
           // Facing (3.7): turn buttons, no card (designer 2026-11-09). "Done" only when needed.
@@ -2380,6 +2388,13 @@ function meets(c: { data: GameData; state: GameState }, terms: readonly string[]
     const type = unitType(c, c.state.field[k]!.at(-1)!);
     return terms.includes(type) || (terms.includes("non-Bot unit") && type !== "Bot");
   });
+}
+
+/** The sector of the unit named by an answer ("units" [tile], or "mecha:<tile>:..."). */
+function moverOf(s: GameState, a: Answer | undefined): string | undefined {
+  const words = a?.kind === "units" ? a.value : a?.kind === "option" ? a.value.split(/[:|]/) : [];
+  const tile = words.find((w) => s.tiles[w]);
+  return tile === undefined ? undefined : sectorKeys(s).find((k) => s.field[k]!.includes(tile));
 }
 
 /** The line at the foot for a choice made on the Field: "F_08: reveal a unit" with its source named. */

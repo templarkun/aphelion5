@@ -77,14 +77,14 @@ export async function round29Check(browser, url, out) {
           await pg.screenshot({ path: `${out}/ui-edge-${edge}.png` });
         }
         // Strike: still pouring 1.4 s after the press (it was a 0.95 s burst before round 29).
-        await choose(pg, ["overload:original", "endButton:sun", "exposure:strike"]);
+        await choose(pg, ["overload:original", "endButton:hazard"]);
         await pg.locator(".end-overload").click();
-        // CHANGED round 30: the Sun's own end (1.25 s) plays first; the stream (now 1.8 s) after it.
-        await pg.waitForTimeout(2200);
+        // CHANGED round 30: the button's own end plays first; the stream after it. CHANGED 2027-01-02: Strike belongs to Hazard.
+        await pg.waitForTimeout(1400);
         // CHANGED 2026-12-25: Exposure is drawn on the battle stage (src/web/battle/phase.ts).
         const streaming = await pg.evaluate(() => (document.querySelector("canvas.battle-fx")?.style.display === "" ? 1 : 0));
         await pg.screenshot({ path: `${out}/ui-exposure-strike-stream.png` });
-        if (streaming !== 1) bad.push(`strike not streaming at 2.2 s (${streaming})`);
+        if (streaming !== 1) bad.push(`strike not streaming at 1.4 s (${streaming})`);
       }
       await pg.close();
       if (bad.length) fails.push(`end button at ${w} px: ${bad.join(", ")}`);

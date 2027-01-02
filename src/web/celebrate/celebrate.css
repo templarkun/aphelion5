@@ -82,13 +82,10 @@ body:has(.cb-kill3d) .cb-spot { display: none; }
 .fx-pv-panel.in-red .fx-pv-source { border-color: #ff4d3d; }
 .fx-pv-panel.in-blue .fx-pv-source { border-color: #3d8bff; }
 .fx-pv-panel.at-flagship .fx-pv-source { min-height: 220px; }
-.fx-pv-panel.at-end { left: auto; right: 24px; top: auto; bottom: 20px; transform: none; }
-.fx-pv-panel.at-end .fx-pv-source { width: 104px; height: 104px; min-width: 0; padding: 8px; border-radius: 50%; text-align: center; font-size: 13px; border-color: rgb(255 180 110 / 0.8); background: radial-gradient(circle, rgb(255 190 90 / 0.5), rgb(190 50 0 / 0.35) 70%); }
 .fx-pv-panel.at-heat { top: 14px; left: 50%; transform: translateX(-50%); }
 .fx-pv-panel.at-heat .fx-pv-source { min-height: 40px; border-color: rgb(255 140 70 / 0.6); }
 @media (max-width: 700px) {
   .fx-pv-panel, .fx-pv-panel.at-flagship { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); }
   .fx-pv-panel.at-heat { top: 14px; bottom: auto; }
-  .fx-pv-panel.at-end { left: auto; right: 10px; transform: none; }
   .fx-pv-panel.at-flagship .fx-pv-source { min-height: 64px; min-width: 220px; }
 }

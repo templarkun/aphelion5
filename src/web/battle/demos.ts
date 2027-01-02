@@ -7,13 +7,13 @@
 import type { GameData } from "../../data/index.js";
 import type { GameEventBody } from "../../engine/events.js";
 import { type GameState, type SectorKey, type TileId, noTokens } from "../../engine/state.js";
-import type { EndButton, Exposure } from "../features.js";
+import type { EndButton } from "../features.js";
 import { previewField, withEvents } from "../celebrate/previewBoards.js";
 
 export type DemoGroup = "Unit triggers" | "Unit interaction" | "Attacks" | "The Overload" | "Flagship, Heat and energy";
 
 export interface Panel {
-  what: "bay" | "order" | "module" | "heat" | "flagship" | "end";
+  what: "bay" | "order" | "module" | "heat" | "flagship";
   label: string;
   /** Its number, or the Order's rule. */
   id?: number | string;
@@ -31,9 +31,7 @@ export interface Demo {
   shots: readonly [number, number, number];
   /** The thing it is fired from, beside the Field: a button, a card, the Heat counter, your Flagship. */
   panel?: Panel;
-  /** Exposure's look, where the demo shows one (else the Feature chosen). */
-  exposure?: Exposure;
-  /** The End the Overload button itself, in this look: it is pressed, and the Overload ends as it lets go. */
+  /** The End the Overload button itself, in this look: it is pressed, and its damage and the Overload's end follow. */
   button?: EndButton;
   /** The board before it, where that is not the Dark tile. */
   set?: (b: DemoBoard) => void;
@@ -303,47 +301,28 @@ DEMOS.push(
 );
 
 const EXPOSED: SectorKey[] = ["1,-1", "0,1", "1,1", "-1,2"];
-const exposed = (look: Exposure, name: string, note: string, seconds: number, shots: [number, number, number]): Demo => ({
-  id: `exposure-${look}`,
-  group: "The Overload",
-  name: `Exposure: ${name}`,
-  note,
-  seconds,
-  shots,
-  exposure: look,
-  panel: { what: "end", label: "End the Overload" },
-  set: (b) => {
-    b.s.phase = "overload";
-    b.put(HERE, "S_12");
-  },
-  play: (b) => EXPOSED.filter((k) => b.s.field[k]).map((k) => b.hit(k, 1, "9.3")),
-});
-const pressed = (look: EndButton, name: string, note: string): Demo => ({
+/** End the Overload in one look: the button is pressed, then its own damage to the units alone on their plates, then the Overload ends. */
+const pressed = (look: EndButton, name: string, note: string, shots: [number, number, number]): Demo => ({
   id: `end-${look}`,
   group: "The Overload",
-  name: `End button: ${name}`,
+  name: `End the Overload: ${name}`,
   note,
-  seconds: 2.4,
-  shots: [0.08, 0.42, 0.7],
+  seconds: 4,
+  shots,
   button: look,
   set: (b) => ((b.s.phase = "overload"), void b.put(HERE, "S_12")),
-  play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]),
+  play: (b) => ((b.s.phase = "command"), [...EXPOSED.filter((k) => b.s.field[k]).map((k) => b.hit(k, 1, "9.3")), { kind: "overload", how: "end" }]),
 });
 DEMOS.push(
   { id: "overload-start", group: "The Overload", name: "An Overload begins", note: "The light goes out of the board; then a front of fire runs in over it, sector after sector, and beats once in the middle. The space round the board turns with it.", seconds: 2.4, shots: [0.42, 0.72, 1.0], set: (b) => void b.put(HERE, "S_12"), play: (b) => ((b.s.phase = "overload"), (b.tok(HERE).alert = true), [{ kind: "overload", how: "start" }]) },
   { id: "overload-end", group: "The Overload", name: "An Overload ends", note: "Let go from the middle: a cold clean front runs out over the board and takes the fire with it.", seconds: 2.2, shots: [0.16, 0.34, 0.6], set: (b) => ((b.s.phase = "overload"), void b.put(HERE, "S_12")), play: (b) => ((b.s.phase = "command"), [{ kind: "overload", how: "end" }]) },
-  exposed("strike", "Strike", "Energy pours out of End the Overload into every unit alone on its plate, until it bursts.", 2.4, [0.5, 1.1, 1.45]),
-  exposed("drain", "Drain", "The energy is drawn out of the units into the button.", 2.4, [0.5, 1.1, 1.45]),
-  exposed("chain", "Chain", "Lightning leaps from one unit to the next.", 2.4, [0.5, 0.95, 1.4]),
-  exposed("nova", "Nova", "A wave of energy rolls out over the Field.", 2, [0.3, 0.65, 1.05]),
-  exposed("surge", "Plate surge", "The sector plates themselves flare up under them.", 2.1, [0.4, 0.85, 1.15]),
-  pressed("sun", "Sun", "Its flares fall back in; then it throws its fire over the board and the Overload ends."),
-  pressed("reactor", "Reactor", "The core draws its light in; the casing opens and a clean cold front runs out."),
-  pressed("singularity", "Singularity", "Everything round it is swallowed; then the light it held is let go."),
-  pressed("orb", "Plasma orb", "The lightning inside gathers and breaks out through the glass."),
-  pressed("hazard", "Hazard", "The lock lets go and the pressure behind it rushes out."),
-  pressed("forge", "Forge", "The melt glows white, then sprays over the board and cools as it falls."),
-  pressed("gate", "Star gate", "The marks light, the portal opens and light pours through."),
+  pressed("sun", "Sun", "It throws its fire over the board: a wave with loops of plasma standing on it. What it passes stands in flames until it bursts.", [0.42, 1.05, 1.45]),
+  pressed("reactor", "Reactor", "The casing opens; power runs along conduits to the sector plates, which surge up under the units, the core's beat in them.", [0.42, 1.2, 1.65]),
+  pressed("singularity", "Singularity", "The light it held is let go; then a small black hole opens over each unit alone on its plate, crushes it and bursts.", [0.72, 1.45, 1.98]),
+  pressed("orb", "Plasma orb", "The lightning breaks out through the glass and leaps from one unit to the next, holding each of them until all burst.", [0.42, 1.25, 1.85]),
+  pressed("hazard", "Hazard", "Warning marks close in on each unit, blinking faster, while energy pours into it; then it strikes.", [0.42, 1.35, 1.85]),
+  pressed("forge", "Forge", "Molten metal is thrown over the board onto each unit and heats it white; then a hammer of light comes down.", [0.85, 1.68, 1.92]),
+  pressed("gate", "Star gate", "The energy of the units is drawn out of them and winds up through the gate, whose marks light one by one.", [0.42, 1.35, 1.85]),
   { id: "ally-drop", group: "Flagship, Heat and energy", name: "Allied Drop", note: "Your Ally's Mecha falls out of the sky on braking jets and lands with all its weight.", seconds: 2.4, shots: [0.3, 0.47, 0.66], set: () => {}, play: (b) => (b.put(HERE, "M_07"), [{ kind: "dropped", ...b.who(HERE) } as GameEventBody]) },
   { id: "overhaul", group: "Flagship, Heat and energy", name: "Overhaul", note: "A line of light reads your Flagship from end to end; sparks fly at each Bay.", seconds: 1.9, shots: [0.3, 0.6, 0.95], panel: { what: "flagship", label: "Flagship" }, set: () => {}, play: () => [{ kind: "overhaul" }] },
   { id: "heat-paid", group: "Flagship, Heat and energy", name: "Heat paid", note: "It pours out of the Heat counter, falls and goes cold.", seconds: 1.3, shots: [0.2, 0.4, 0.62], panel: { what: "heat", label: "Heat" }, set: () => {}, play: () => [{ kind: "heat", amount: 2, rule: "H6" }] },

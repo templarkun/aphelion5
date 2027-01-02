@@ -12,7 +12,8 @@ What units, Bays, Orders and Modules do on the Field (designer 2026-12-25). Look
 - `units.ts` triggers (Reveal, Alert, wake, drain, Fuse tokens, fizzle). `acts.ts` interactions (move, walk, teleport,
   swap, turn, tokens, uncover, hit, destroyed, Wreck). `shots.ts` attacks: `FLIGHT` seconds until each weapon lands;
   the hit (`hitScene`, `shot: true`) starts that same moment. Which source has which weapon: `../weapons.ts`.
-- `phase.ts` the great turns: an Overload begins and ends, Exposure (9.3 step 2) in each look. `house.ts` what happens
+- `phase.ts` the great turns: an Overload begins and ends. `exposure.ts` Exposure (9.3 step 2), one for each
+  End the Overload button (the two are one choice, features.ts `endButton`). `house.ts` what happens
   round the board: energy flights (`comet`), Heat, the Meltdown, the Flagship struck and overhauled, the Allied Drop,
   Upgrade points; over panels it uses `loose(…, keep)`, which a tap does not end.
 - Without a Field to draw with (the Upgrade sheet, a Field at rest) the stage draws by itself while something lingers

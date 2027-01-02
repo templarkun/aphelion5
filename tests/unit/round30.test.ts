@@ -1,6 +1,6 @@
 /** Round 30 (designer 2026-11-22): wilder Features animations. */
 import { describe, expect, it } from "vitest";
-import { FEATURE_ROWS, features } from "../../src/web/features.js";
+import { FEATURE_ROWS, features, loadFeatures } from "../../src/web/features.js";
 import { END_BURST_MS, endBurstMs } from "../../src/web/endBurstFx.js";
 import { pulsarNodes, swarmCount, swarmMote } from "../../src/web/overloadPartner.js";
 import { setMotion } from "../../src/web/motion.js";
@@ -49,6 +49,27 @@ describe("round 30", () => {
       const m = swarmMote(i, 7777, w, h)!;
       expect(Math.min(m.x, w - m.x, m.y, h - m.y)).toBeLessThan(80);
       expect(swarmMote(i, 7777, w, h)).toEqual(m);
+    }
+  });
+
+  // Designer 2027-01-02: "Combine them into one option, and pair those two".
+  it("carries choices stored while the button and its damage animation were two over to the pair", () => {
+    const old = globalThis.localStorage;
+    let kept: object = {};
+    const read = (v: object) => ((kept = v), loadFeatures());
+    Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => JSON.stringify(kept) }, configurable: true });
+    try {
+      // The button was left at the first one: it follows the animation that had been picked.
+      for (const [exposure, endButton] of [["chain", "orb"], ["nova", "sun"], ["surge", "reactor"], ["drain", "gate"], ["strike", "sun"]]) expect(read({ exposure, endButton: "sun", v: 3 }).endButton, exposure).toBe(endButton);
+      expect(read({ exposure: "drain" }).endButton).toBe("gate");
+      // A button that had been picked stays, whatever the animation was.
+      for (const endButton of ids("endButton").filter((x) => x !== "sun")) for (const exposure of ["strike", "chain", "surge"]) expect(read({ exposure, endButton, v: 3 }).endButton).toBe(endButton);
+      // Stored since then, and things never heard of; the other choices are left alone.
+      expect(read({ endButton: "sun", corners: "bevel", v: 3 })).toMatchObject({ endButton: "sun", corners: "bevel" });
+      expect(read({ endButton: "toaster", exposure: "toString", v: 3 }).endButton).toBe("sun");
+      expect(read({ exposure: "chain", v: 3 })).not.toHaveProperty("exposure");
+    } finally {
+      Object.defineProperty(globalThis, "localStorage", { value: old, configurable: true });
     }
   });
 });

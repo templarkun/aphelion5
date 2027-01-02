@@ -471,21 +471,11 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-energyarc { fill: none; stroke: #ffec6e; stroke-width: 2.4; stroke-linecap: round; }
 .fp-energyhex { fill: #ffec6e; stroke: #0b0f17; stroke-width: 0.8; }
 .fp-tag { fill: #0b0f17; stroke: #ffec6e; stroke-width: 1; }
-.fp-svg circle.fp-eo { fill: #f97316; fill-opacity: 0.55; stroke: #fed7aa; stroke-width: 1.2; }
-.fp-svg circle.fp-fly { fill: #fdba74; animation: fp-fly 1.4s ease-in infinite; }
-.fp-chain { fill: none; stroke: #e9d5ff; stroke-width: 1.6; stroke-linejoin: round; animation: fp-twinkle 0.5s steps(2) infinite; }
-.fp-svg circle.fp-nova { fill: none; stroke: #fdba74; stroke-width: 2; vector-effect: non-scaling-stroke; animation: fp-nova 1.8s ease-out infinite; }
-.fp-thread { stroke: #fed7aa; stroke-width: 0.9; stroke-dasharray: 4 120; animation: fp-thread 1.8s linear infinite; }
-.fp-surge { animation: fp-surge 1.8s ease-in-out infinite; }
 @keyframes fp-outward { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 @keyframes fp-pond { from { transform: scale(0.15); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
 @keyframes fp-chase { 0% { opacity: 1; } 40%, 100% { opacity: 0.12; } }
 @keyframes fp-fall { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
 @keyframes fp-sway { from { transform: translate(-4px, -5px); } to { transform: translate(4px, 6px); } }
-@keyframes fp-fly { from { transform: translate(0, 0); opacity: 1; } 85% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
-@keyframes fp-nova { from { transform: scale(0.6); opacity: 1; } to { transform: scale(9); opacity: 0; } }
-@keyframes fp-thread { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -124; } }
-@keyframes fp-surge { 0%, 40%, 100% { stroke: #5b6b86; } 60% { stroke: #fdba74; stroke-width: 2.4; } }
 /* Round 29 previews: Comet, Fountain, Gyroscope; new Gyro rewards; Overload edges; End the Overload buttons; streams. */
 .fp-comet { animation: fp-comet 2.6s ease-in infinite; }
 @keyframes fp-comet { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 55% { transform: translate(64px, 34px); opacity: 1; } 56%, 100% { transform: translate(64px, 34px); opacity: 0; } }
@@ -518,7 +508,6 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-chevron { fill: none; stroke: #fde68a; stroke-width: 2; animation: fp-chev 1.35s linear infinite; }
 @keyframes fp-chev { from { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
 .fp-sweep { fill: #fbbf24; fill-opacity: 0.28; }
-.fp-svg circle.fp-stream { animation-duration: 1.8s; animation-timing-function: linear; }
 /* Round 30: new ready looks and the Overload edges' second parts. */
 .fp-helix { fill: none; stroke: #fbbf24; stroke-width: 2; stroke-dasharray: 3 5; animation: fp-dash 1.2s linear infinite; }
 .fp-helix.fp-rev { stroke: #fde68a; stroke-opacity: 0.6; animation-direction: reverse; }
@@ -702,8 +691,6 @@ html.film-waiting body::after { content: "GETTING READY"; position: fixed; inset
 .sb-demo .fx-pv-panel { left: 8px; }
 .sb-demo .fx-pv-source { min-width: 0; min-height: 40px; padding: 6px 10px; font-size: 13px; }
 .sb-demo .fx-pv-panel.at-flagship .fx-pv-source { min-height: 130px; min-width: 0; }
-.sb-demo .fx-pv-panel.at-end { left: auto; right: 10px; bottom: 10px; }
-.sb-demo .fx-pv-panel.at-end .fx-pv-source { width: 70px; height: 70px; font-size: 11px; }
 .sb-demo .fx-pv-panel.at-heat { left: 50%; top: 8px; }
 /* The moment the card's sound starts: its light runs round the picture for as long as it sounds. */
 .sb-pulse { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; box-shadow: inset 0 0 0 2px rgb(var(--sb)), inset 0 0 26px rgb(var(--sb) / 0.55); }
@@ -725,7 +712,7 @@ html.still .sb-stage[data-on] .sb-wave i { animation: none; transform: scaleY(0.
   .sb-stage { min-height: 84px; }
   .sb-stage[data-shows] { border-right: 0; }
   .sb-field { height: 290px; }
-  .sb-demo .fx-pv-panel:not(.at-heat, .at-end) { left: 50%; bottom: 5px; }
+  .sb-demo .fx-pv-panel:not(.at-heat) { left: 50%; bottom: 5px; }
   .sb-demo .fx-pv-panel.at-flagship .fx-pv-source { min-width: 170px; min-height: 40px; }
   .sb-mark { margin: 0; }
   .sb-wave { left: 58%; bottom: 23px; }

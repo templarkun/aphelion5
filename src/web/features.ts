@@ -27,14 +27,18 @@
  *   badge tucked just behind the unit's own badge, like a card under a card).
  * - gyroEnergy (designer 2026-11-22, round 28): how an Energy Gyro (G_01-G_09) shows the energy you gain by
  *   destroying it (its "destroyed" line in the unit list). Drawn once with the board (nothing moves).
- * - endButton (designer 2026-11-22, round 29): the End the Overload button itself (endButtonFx.ts); round 30:
- *   each look has its own end animation when pressed (endBurstFx.ts).
- * - exposure (designer 2026-11-22, round 28): the look of Exposure (9.3 step 2: every unit alone on its sector
- *   plate takes 1 damage) after End the Overload is pressed: energy from the button to those units, or drawn
- *   out of them into it, and three more (exposureFx.ts).
+ * - endButton (designer 2026-11-22, round 29): the End the Overload button (endButtonGl.ts) and what follows when it
+ *   is pressed: its own end (endBurst.ts) and its own Exposure (9.3 step 2: every unit alone on its sector plate
+ *   takes 1 damage; battle/exposure.ts). One choice since 2027-01-02 (designer: "Combine them into one option, and
+ *   pair those two"): Plasma orb + Chain, Sun + Nova, Reactor + Plate surge, Star gate + Drain, Hazard + Strike;
+ *   Singularity and Forge have new ones. `exposure` was a choice of its own before (`withPair`).
  * - unitInfo (designer 2026-12-26): how the mouse opens a unit's card text (unitInfo.ts). Touch: always a long tap.
+ * - arrowLook (designer 2027-01-02: "upgrade the looks"): the arrows on a unit's sides (tokenLights.ts ARROW_LIGHTS,
+ *   unitMarks.ts addArrow).
  * - turnUnit (designer 2027-01-02): the turn buttons of a unit just revealed or placed: on the unit, or the
  *   turn bar (TurnUnit.tsx), on touch screens or everywhere.
+ * - choiceLook (designer 2027-01-02): what marks a unit or sector you can choose: a button with words, or an
+ *   animated symbol of what will happen there (SectorMarks.tsx). Buttons stay the default until the designer picks.
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
@@ -49,7 +53,7 @@
  */
 
 import type { AlertLight } from "./alertLights.js";
-import type { Family, LevelLight, TokenLight } from "./tokenLights.js";
+import type { ArrowLight, Family, LevelLight, TokenLight } from "./tokenLights.js";
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
 export type Depth = "original" | "stack" | "stackFine" | "stackHint" | "glass";
@@ -58,6 +62,8 @@ export type ReadySector = "inner" | "converge" | "drift" | "core" | "pond" | "la
 export type BarrierLook = "shield" | "light" | "original";
 /** The Unit level badge. */
 export type LevelLook = "original" | LevelLight;
+/** The arrows on a unit's sides: where it Attacks. */
+export type ArrowLook = "original" | ArrowLight;
 export type AlertLook = "original" | AlertLight;
 export type Ready = ReadyUnit | ReadySector;
 export type Counts = "shown" | "hidden";
@@ -66,7 +72,6 @@ export type OverloadLook = "original" | "inflow" | "loops" | "tempest" | "torren
 export type GroundLook = "none" | "highlands" | "painted" | "dust" | "survey" | "faults";
 export type NextLook = "corner" | "ghost" | "chip" | "behind";
 export type GyroEnergy = "tokens" | "corner" | "ring" | "orbit" | "pips" | "honeycomb" | "chain" | "string";
-export type Exposure = "strike" | "drain" | "chain" | "nova" | "surge";
 export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "forge" | "gate";
 
 export type PlateTexture = "flat" | "worn" | "brushed" | "cells" | "glass";
@@ -89,6 +94,9 @@ export type TokenPlace = "bottom" | "middle";
 /** How a unit is turned: buttons on it, the turn bar on touch screens only, the turn bar everywhere. */
 export type TurnUnitMode = "unit" | "touch" | "bar";
 
+/** A unit or sector you can choose: a button with words, or an animated symbol. */
+export type ChoiceLook = "buttons" | "symbols";
+
 export interface Features {
   corners: Corner;
   depth: Depth;
@@ -106,13 +114,14 @@ export interface Features {
   ground: GroundLook;
   next: NextLook;
   gyroEnergy: GyroEnergy;
-  exposure: Exposure;
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   turnUnit: TurnUnitMode;
+  choiceLook: ChoiceLook;
   unitArt: UnitArt;
   p07: P07Pick;
   levelLook: LevelLook;
+  arrowLook: ArrowLook;
   tokenPlace: TokenPlace;
   tokenSet: TokenSet;
   shieldLook: TokenLook;
@@ -270,24 +279,17 @@ export const GYRO_ENERGY: { id: GyroEnergy; label: string; note: string }[] = [
   { id: "string", label: "Bead string", note: "a thin thread of the energy's colour along the left edges, one glowing bead per energy" },
 ];
 
-export const EXPOSURES: { id: Exposure; label: string; note: string }[] = [
-  { id: "strike", label: "Strike", note: "bolts of energy fly from End the Overload into each unit" },
-  { id: "drain", label: "Drain", note: "energy is pulled out of each unit and streams into End the Overload" },
-  { id: "chain", label: "Chain", note: "one bolt of lightning leaps from the button to the units, one after another" },
-  { id: "nova", label: "Nova", note: "a ring of energy rolls out from the button over the Field; each unit flares as it passes" },
-  { id: "surge", label: "Plate surge", note: "threads of energy run to each unit's sector plate, whose edge flares up into the unit" },
-];
-
 // Round 29 (designer 2026-11-22): a Feature for the End the Overload button itself (EndOverload.tsx,
-// endButtonFx.ts): its shape, colour, and the effects inside and round it.
+// endButtonFx.ts): its shape, colour, and the effects inside and round it. Since 2027-01-02 each look also brings
+// its own damage animation (Exposure).
 export const END_BUTTONS: { id: EndButton; label: string; note: string }[] = [
-  { id: "sun", label: "Sun", note: "a small burning sun with flares standing on its edge" },
-  { id: "reactor", label: "Reactor", note: "a cyan hexagon: rings of particles spin round a beating core; sparks jump from its corners" },
-  { id: "singularity", label: "Singularity", note: "a black hole: a disc of glowing matter whirls round it; motes spiral in from afar" },
-  { id: "orb", label: "Plasma orb", note: "a violet glass sphere: plasma threads wander inside; tendrils crackle out from it" },
-  { id: "hazard", label: "Hazard", note: "an amber diamond: chevrons of light rise inside; a warning beacon sweeps round it" },
-  { id: "forge", label: "Forge", note: "a molten square: churning heat inside; embers rise from it and drift away" },
-  { id: "gate", label: "Star gate", note: "a ring with a swirling portal in it; marks light one by one round its rim" },
+  { id: "sun", label: "Sun", note: "a small burning sun with flares on its edge. Damage: a wave of its fire rolls out over the Field and sets each unit alight" },
+  { id: "reactor", label: "Reactor", note: "a cyan hexagon: rings of particles spin round a beating core; sparks jump from its corners. Damage: power runs along conduits to each unit's sector plate, which surges up under it" },
+  { id: "singularity", label: "Singularity", note: "a black hole: a disc of glowing matter whirls round it; motes spiral in from afar. Damage: a small black hole opens over each unit, crushes it and bursts" },
+  { id: "orb", label: "Plasma orb", note: "a violet glass sphere: plasma threads wander inside; tendrils crackle out from it. Damage: its lightning leaps from unit to unit" },
+  { id: "hazard", label: "Hazard", note: "an amber diamond: chevrons of light rise inside; a warning beacon sweeps round it. Damage: warning marks close on each unit under a stream of energy, then it strikes" },
+  { id: "forge", label: "Forge", note: "a molten square: churning heat inside; embers rise from it and drift away. Damage: molten metal is thrown onto each unit, heats it white, and a hammer of light falls" },
+  { id: "gate", label: "Star gate", note: "a ring with a swirling portal in it; marks light one by one round its rim. Damage: the energy of each unit is drawn out of it, through the gate" },
 ];
 
 export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
@@ -304,6 +306,11 @@ export const TURN_UNITS: { id: TurnUnitMode; label: string; note: string }[] = [
   { id: "unit", label: "On the unit", note: "two small buttons on the unit itself" },
   { id: "touch", label: "Turn bar on touch", note: "on a touch screen two large buttons in a free part of the Field, so a tap on the unit is always its action; with a mouse, on the unit" },
   { id: "bar", label: "Turn bar everywhere", note: "the turn bar with a mouse too" },
+];
+
+export const CHOICE_LOOKS: { id: ChoiceLook; label: string; note: string }[] = [
+  { id: "buttons", label: "Buttons", note: "a button with words on every unit or sector you can choose" },
+  { id: "symbols", label: "Animated symbols", note: "no buttons: a target with the damage in it, the unit settling, chevrons that lead from the unit; tap the sector itself. One line at the foot says it in words" },
 ];
 
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
@@ -371,6 +378,13 @@ export const LEVEL_LOOKS: { id: LevelLook; label: string; note: string }[] = [
   { id: "crest", label: "Crest", note: "set into the tile's top corner, following its edge" },
   { id: "original", label: "Original", note: "the first badge: a black hexagon with sharp corners" },
 ];
+// Designer 2027-01-02: "Unit arrows that are pointing in the direction of attack -> upgrade the looks."
+export const ARROW_LOOKS: { id: ArrowLook; label: string; note: string }[] = [
+  { id: "blade", label: "Blade", note: "a head of dark metal in a bright steel edge, its tip red-hot" },
+  { id: "tracer", label: "Tracer", note: "a polished steel head in two faces, its tip red-hot" },
+  { id: "chevrons", label: "Chevrons", note: "two bars of light, white and red, a pulse running outwards through them" },
+  { id: "original", label: "Original", note: "the first arrows: small black triangles" },
+];
 export const TOKEN_PLACES: { id: TokenPlace; label: string; note: string }[] = [
   { id: "bottom", label: "Bottom row", note: "Strength, boosted and broken ones too, in one row along the bottom of the tile, the picture's middle left clear" },
   { id: "middle", label: "Middle", note: "the same row across the middle of the tile" },
@@ -391,15 +405,28 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "unit", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
+
+/** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
+const PAIR: Record<string, EndButton> = { chain: "orb", nova: "sun", surge: "reactor", drain: "gate", strike: "hazard" };
+/**
+ * The button's look out of a choice stored before that day. A button the player picked is kept. Where it was still
+ * the first one (Sun) but the animation had been changed, the button that animation now belongs to. (Sun with Strike
+ * was how the game came: it stays the Sun.)
+ */
+function withPair(button: EndButton | undefined, exposure: unknown): EndButton | undefined {
+  if ((button ?? "sun") !== "sun" || exposure === "strike") return button;
+  return Object.hasOwn(PAIR, String(exposure)) ? PAIR[exposure as string] : button;
+}
 
 /** The choices kept in this browser (exported for the tests). */
 export function loadFeatures(): Features {
   try {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULT;
-    const v = JSON.parse(raw) as Partial<Features> & { v?: number };
+    const v = JSON.parse(raw) as Partial<Features> & { v?: number; exposure?: unknown };
+    const button = withPair(v.endButton, v.exposure);
     // Light shell became the default Barrier on 2026-12-27; the old default was stored with every other choice.
     if (!v.v && v.barrier === "shield") delete v.barrier;
     // Painted became the default unit art on 2027-01-02 (designer); None was stored with every other choice before.
@@ -421,13 +448,14 @@ export function loadFeatures(): Features {
       ground: GROUNDS.some((x) => x.id === v.ground) ? v.ground! : DEFAULT.ground,
       next: NEXTS.some((x) => x.id === v.next) ? v.next! : DEFAULT.next,
       gyroEnergy: GYRO_ENERGY.some((x) => x.id === v.gyroEnergy) ? v.gyroEnergy! : DEFAULT.gyroEnergy,
-      exposure: EXPOSURES.some((x) => x.id === v.exposure) ? v.exposure! : DEFAULT.exposure,
-      endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
+      endButton: END_BUTTONS.some((x) => x.id === button) ? button! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       turnUnit: TURN_UNITS.some((x) => x.id === v.turnUnit) ? v.turnUnit! : DEFAULT.turnUnit,
+      choiceLook: CHOICE_LOOKS.some((x) => x.id === v.choiceLook) ? v.choiceLook! : DEFAULT.choiceLook,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
+      arrowLook: ARROW_LOOKS.some((x) => x.id === v.arrowLook) ? v.arrowLook! : DEFAULT.arrowLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
       tokenSet: TOKEN_SETS.some((x) => x.id === v.tokenSet) ? v.tokenSet! : DEFAULT.tokenSet,
       // A look removed on 2027-01-02 (Original, Bolt ...) reads as the default of its kind.
@@ -549,6 +577,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of four styles to compare. Only some units have pictures so far; the others keep today's tile.", list: UNIT_ARTS },
   { key: "p07", title: "P_07 picture (to choose)", about: "Which of the two Painted pictures shows on the Sleeper P_07, until one is chosen.", list: P07_PICKS },
   { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },
+  { key: "arrowLook", title: "Attack arrows", about: "The arrows on a unit's sides: where it Attacks.", list: ARROW_LOOKS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
   { key: "tokenSet", title: "Strength, Shields and Damage", about: "One family of icons. Count them to read a unit's Strength: a plain one is 1, one in a shell of light is 1 from a Boost (green: a Bio-shield), a broken one is 1 lost to Damage.", list: TOKEN_SETS },
   { key: "boostLook", title: "Mixed set: Strength", about: "The look of a unit's Strength pieces, when the set above is Mixed.", list: BOOST_LOOKS },
@@ -570,8 +599,8 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "overload", title: "Overload edge", about: "The energy round the Field's edge during an Overload.", list: OVERLOADS },
   { key: "next", title: "Next tile", about: "Where a sector's next tile shows once you have looked at it.", list: NEXTS },
   { key: "gyroEnergy", title: "Energy Gyro reward", about: "How an Energy Gyro shows the energy you gain by destroying it.", list: GYRO_ENERGY },
-  { key: "exposure", title: "Overload End: Exposure", about: "When the Overload ends, every unit alone on its sector plate takes 1 damage (9.3). How that is shown.", list: EXPOSURES },
-  { key: "endButton", title: "Overload End button", about: "The look of the End the Overload button: its shape, colour, and the effects inside and round it.", list: END_BUTTONS },
+  { key: "endButton", title: "Overload End", about: "The End the Overload button and the damage that follows: every unit alone on its sector plate takes 1 damage (9.3), each button in its own way. Choose one to see both.", list: END_BUTTONS },
   { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
   { key: "turnUnit", title: "Turning a unit", about: "Where the turn buttons of a unit you just revealed are.", list: TURN_UNITS },
+  { key: "choiceLook", title: "Choosing a unit or sector (to choose)", about: "What shows on the units and sectors you can choose: where to deal damage, put, move, Reveal and so on.", list: CHOICE_LOOKS },
 ] as FeatureRow[];

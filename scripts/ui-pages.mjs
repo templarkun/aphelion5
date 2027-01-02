@@ -105,9 +105,16 @@ export async function pagesCheck(browser, url, out) {
       const sw = await pg.evaluate(() => document.documentElement.scrollWidth);
       await pg.screenshot({ path: `${out}/ui-features${name}.png` });
       await pg.locator('[data-feature-pick="corners:pebble"]').click();
+      // End the Overload (2027-01-02): choosing a button plays it and its damage on a small Field in its card.
+      await pg.locator('[data-feature-pick="endButton:forge"]').click();
+      const played = await pg.waitForSelector('[data-end-stage=forge] .end-overload.going, [data-end-stage=forge] .end-overload.bursting, [data-end-stage=forge] .field[data-anim="1"]', { timeout: 20000 }).then(() => true, () => false);
+      await pg.waitForTimeout(700);
+      await pg.locator('[data-feature-card=endButton]').screenshot({ path: `${out}/ui-features-end${name}.png` });
+      if (!played) fails.push(`features at ${w} px: End the Overload not played when chosen`);
+      await pg.locator('[data-feature-pick="endButton:sun"]').click();
       await pg.locator("[data-action=page-back]").click();
       const back = (await pg.locator("[data-page=features]").count()) === 0;
-      if (!(cards === 28 && picks === 150 && svgs === 150 && pressed === "true" && kept === "round" && back && sw <= w + 2))
+      if (!(cards === 29 && picks === 151 && svgs === 151 && pressed === "true" && kept === "round" && back && sw <= w + 2))
         fails.push(`features at ${w} px: cards ${cards}, picks ${picks}, previews ${svgs}, pressed ${pressed}, kept ${kept}, back ${back}, width ${sw}`);
     }
 

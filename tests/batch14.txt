@@ -339,6 +339,8 @@ CHANGED (designer 2026-11-22, round 29: Strike and Drain "more prolonged, contin
       button swelling, then it flares (about 2.6 s). Chain, Nova and Plate surge as before.
 CHANGED (designer 2026-11-22, round 30): Strike and Drain stream for about 1.8 s in all (the same
       look, shorter). They start after the button's own end animation (T14_R30_01).
+CHANGED (designer 2027-01-02): no choice of its own any more; each End the Overload button brings its own damage
+      animation (T14_END_01).
 
 id: T14_R28_11
 title: Dust when a Mecha lands after moving
@@ -399,6 +401,8 @@ then: the button stays where it was (never over a sector), the same size, "End t
 CHANGED (designer 2026-11-22, round 30): pressing it plays the look's own end animation instead of
       the shared burst (T14_R30_01).
 CHANGED 2026-12-26 (designer, play-test): all seven buttons drawn anew (T14_PT_02).
+CHANGED (designer 2027-01-02): the row is "Overload End" and chooses the button and its damage animation together
+      (T14_END_01).
 
 id: T14_R29_04
 title: The route picked is selected in the road of missions
@@ -489,6 +493,8 @@ when: tap a choice
 then: its end animation plays over its tile (a preview).
 CHANGED 2026-12-26 (designer, play-test): every splash drawn anew and shorter; the Overload ends 0.44 s after
       the press (T14_PT_02). The ends described here are the first versions.
+CHANGED (designer 2027-01-02): choosing a button on the Features page plays it and its damage on a small Field in
+      the card (T14_END_03) instead of its end over the tile.
 
 id: T14_R30_02
 title: Ready to tap units: four new looks
@@ -1452,6 +1458,8 @@ CHANGED 2026-12-25 (later): 16 cards under Salvage milestones, the 8 in 3D and t
 CHANGED (designer 2026-12-25): one more group, Gameplay effects (75: Unit triggers, Unit interaction, Attacks,
       The Overload, Flagship Heat and energy).
       These stay open when they end: Play again, Show the first version, Previous, Next, Back (T14_FX_05).
+CHANGED (designer 2027-01-02): The Overload shows 7 cards "End the Overload: ..." (the button and its damage in one),
+      in place of 5 Exposure and 7 End button cards.
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2364,6 +2372,7 @@ source: designer 2026-12-25 ("take everything from you list")
 given: End the Overload, units alone on their sector plates
 then: the look chosen in Features (Strike, Drain, Chain, Nova, Plate surge) in particles, never over 1.9 seconds (as before),
       a deep drop as the damage lands. Each unit bursts once, not twice.
+CHANGED (designer 2027-01-02): the look belongs to the End the Overload button, seven of them (T14_END_01).
 
 id: T14_FX_09
 title: Heat, the Meltdown, energy, the Flagship, the Allied Drop
@@ -3339,6 +3348,81 @@ then: no button lies on the unit; it has a light blue outline, and a bar with it
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+
+id: T14_END_01
+title: The End the Overload button and its damage animation are one choice
+source: designer 2027-01-02 ("Every Overload button look should get a thematic exposure damage animation. Combine them into one
+        option, and pair those two")
+given: Features, "Overload End" (seven choices); an Overload with units alone on their sector plates
+when: End the Overload is pressed
+then: the button's own end plays, then its own damage animation (Exposure, 9.3) in the button's light, under 1.9 seconds:
+      Sun (was Nova): a burning wave rolls out with loops of plasma on it; what it passes stands in flames.
+      Reactor (was Plate surge): power runs along bent conduits to the plates; coils turn round them, the plates beat.
+      Plasma orb (was Chain): violet lightning leaps from unit to unit, forking; threads of it hold each unit.
+      Star gate (was Drain): each unit's energy is drawn out in two strands and winds up in the gate; nine marks light.
+      Hazard (was Strike): warning marks close in on each unit, blinking faster, under a stream with chevrons in it.
+      Singularity (new): a dark seed flies to each unit and opens into a small black hole; the unit is drawn in, it bursts.
+      Forge (new): molten metal is thrown on each unit and heats it white; a hammer of light comes down.
+then: every unit takes its 1 damage at the same moment, as before.
+given: no graphics card, or "Intro and outro films" on Light
+then: a simpler version of the same seven plays. Reduced motion or Instant: none, as before.
+note: screen only, no rule change.
+
+id: T14_END_02
+title: Choices made while they were two
+source: designer 2027-01-02 (as T14_END_01)
+given: a button other than Sun was chosen before
+then: it stays chosen, with its own new damage animation, whatever animation was chosen before.
+given: the button was still Sun and the animation had been changed
+then: the button follows the animation: Chain gives Plasma orb, Plate surge Reactor, Drain Star gate, Nova Sun.
+given: Sun and Strike, as the game came
+then: Sun.
+
+id: T14_END_03
+title: See the pair on the Features page
+source: designer 2027-01-02 (as T14_END_01)
+given: Command Deck, Features, "Overload End"
+when: a button is chosen, or "Play it" / "Play again" is pressed
+then: a small Field opens in the card, the button on it is pressed and its damage and the Overload's end follow.
+
+id: T14_SYM_01
+title: Animated symbols instead of the buttons, to try (Features, "Choosing a unit or sector (to choose)")
+source: designer 2027-01-02 ("those kinds of classic buttons don't look right in our design. I don't even have to press the
+      button, as the whole sector registers the choice ... instead of buttons, I think we should show players animations")
+given: Features, "Choosing a unit or sector": Buttons (default, as before) or Animated symbols
+when: Animated symbols is chosen and a question asks for a unit or a sector
+then: no button lies on the units and sectors; each that can be chosen shows a small animation of what will happen there:
+      damage = a target closing in with the amount in it; Allied Drop = the Mecha settling into the sector; a move =
+      chevrons running from the unit that moves into the sector; Reveal = a tile turning over; look = an eye; swap, Boost,
+      repair, take, to the bottom, Tick and the others each have their own.
+then: on a unit the symbol keeps clear of its glyph and its row of Strength; the symbols play in a wave, not all at once.
+then: one line says the question in words: at the foot of the Field on a PC, just under the Field on a phone.
+note: screen only, no rule change.
+
+id: T14_SYM_02
+title: Choosing with the symbols
+given: Animated symbols is chosen and a question asks for a unit or a sector
+when: the mouse rests on one that can be chosen, or a finger presses it
+then: its symbol locks on and grows a little, the others fade back.
+when: the unit or sector itself is pressed
+then: that is the answer (also when the question says "you may"; Skip stays at the foot). When several are chosen, each
+      pressed one turns into a green tick and Confirm at the foot sends them; damage split among units counts up in the target.
+then: with reduced motion the symbols stand still.
+
+id: T14_ARROW_01
+title: New attack arrows on a unit's sides
+source: designer 2027-01-02 ("Unit arrows that are pointing in the direction of attack -> upgrade the looks")
+given: a face-up unit with arrows on the Field
+then: each arrow is a steel head lying across the tile's edge on its side, clearly longer than wide, its tip red-hot and
+      pointing at the next sector; it is not amber or blue, so it is never counted as Strength.
+then: it lies clear of the Strength row; it is readable on a phone 360 px wide, on every tile colour and over the picture.
+when: the unit turns
+then: the arrows sweep round with it as before (batch 13); the light on them still comes from the upper left.
+given: Features, "Attack arrows": Blade (default), Tracer, Chevrons or Original
+then: Blade: dark metal in a bright steel edge. Tracer: polished steel in two faces. Chevrons: two bars of light, a pulse
+      running outwards. Original: the first black triangles.
+then: the Command Deck's unit tiles and unit cards show the Blade.
+note: screen only, no rule change.
 
 id: T14_BAY3_01
 title: V1 Bay 3: units in the hand show their illustration and glyph

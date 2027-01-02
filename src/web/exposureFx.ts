@@ -1,7 +1,12 @@
 /**
  * Exposure (Core Rules 9.3 step 2: at Overload End every unit alone on its sector plate takes 1 damage),
  * made plain to see (designer 2026-11-22, round 28; screen only, no rule). Played once, right after End
- * the Overload is pressed, before the hits themselves; the look is a Feature (features.ts `exposure`):
+ * the Overload is pressed, before the hits themselves. Since 2026-12-25 battle/ draws it (battle/exposure.ts); these
+ * are the first versions, which play where that cannot. Since 2027-01-02 the look belongs to the button
+ * (features.ts `endButton`), each in the button's light: strike = Hazard, drain = Star gate, chain = Plasma orb,
+ * nova = Sun, surge = Reactor, and two more:
+ * - hole (Singularity): motes spiral into each unit, faster and faster, until it bursts.
+ * - lob (Forge): drops of molten metal are thrown in high arcs onto each unit, which glows hotter with each.
  *
  * - strike: (round 29, designer: "more prolonged, continuous"; round 30: 1.8 s) a steady stream of energy pours from the End
  *   the Overload button into each unit for about 2 s; each unit charges up, brighter and brighter, then bursts.
@@ -18,7 +23,7 @@
  */
 
 import type { Step } from "./anim.js";
-import type { Exposure } from "./features.js";
+import type { EndButton } from "./features.js";
 
 export interface Pt {
   x: number;
@@ -33,9 +38,19 @@ export interface ExpTarget extends Pt {
 export const endOverloadAt: { x: number; y: number; r: number } = { x: NaN, y: NaN, r: 0 };
 
 /** The Animations gallery shows one look after another, whatever is chosen in Features. */
-export const shownExposure: { look: Exposure | undefined } = { look: undefined };
+export const shownExposure: { look: EndButton | undefined } = { look: undefined };
 
-const ENERGY = { hot: "255,122,42", core: "255,236,200", violet: "176,124,255" };
+type Kind = "strike" | "drain" | "chain" | "nova" | "surge" | "hole" | "lob";
+/** What each button plays, its light, its brightest light, and a third colour among the motes. */
+const OF: Record<EndButton, { kind: Kind; hot: string; core: string; violet: string }> = {
+  sun: { kind: "nova", hot: "255,122,42", core: "255,236,200", violet: "255,196,84" },
+  reactor: { kind: "surge", hot: "41,204,255", core: "220,250,255", violet: "120,160,255" },
+  singularity: { kind: "hole", hot: "168,92,255", core: "238,224,255", violet: "255,190,92" },
+  orb: { kind: "chain", hot: "184,92,255", core: "246,232,255", violet: "160,76,255" },
+  hazard: { kind: "strike", hot: "255,150,24", core: "255,240,200", violet: "255,206,84" },
+  forge: { kind: "lob", hot: "255,92,24", core: "255,232,184", violet: "255,176,64" },
+  gate: { kind: "drain", hot: "64,160,255", core: "222,240,255", violet: "132,212,255" },
+};
 
 const rnd = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -46,9 +61,10 @@ const easeIn = (t: number) => t * t;
 const easeOut = (t: number) => 1 - (1 - t) ** 2;
 
 /** How long each look plays, in ms at Normal speed, for n units. */
-export function exposureMs(look: Exposure, n: number): number {
+export function exposureMs(button: EndButton, n: number): number {
+  const look = OF[button].kind;
   if (look === "chain") return Math.min(1900, 420 + 260 * n);
-  return { strike: 1800, drain: 1800, nova: 1250, surge: 1350 }[look];
+  return { strike: 1800, drain: 1800, nova: 1250, surge: 1350, hole: 1600, lob: 1600 }[look];
 }
 
 /** Units in the order the chain reaches them: nearest to the button first, then nearest to the last. */
@@ -70,7 +86,9 @@ export function chainOrder(from: Pt, ts: Pt[]): number[] {
  * The step. `from()` and `to()` are read when it starts (the Field's layout as it is then). `onImpact(i)`
  * is called once as the energy reaches unit i (a small flash on the Field, optional).
  */
-export function exposureStep(look: Exposure, from: () => (Pt & { r: number }) | undefined, to: () => ExpTarget[], n: number): Step {
+export function exposureStep(button: EndButton, from: () => (Pt & { r: number }) | undefined, to: () => ExpTarget[], n: number): Step {
+  const ENERGY = OF[button];
+  const look = ENERGY.kind;
   let cv: HTMLCanvasElement | undefined;
   let ctx: CanvasRenderingContext2D | null = null;
   let a: Pt & { r: number } = { x: 0, y: 0, r: 30 };
@@ -152,7 +170,7 @@ export function exposureStep(look: Exposure, from: () => (Pt & { r: number }) | 
   };
 
   return {
-    ms: exposureMs(look, n),
+    ms: exposureMs(button, n),
     start: () => {
       ts = to();
       const f = from();
@@ -285,6 +303,53 @@ export function exposureStep(look: Exposure, from: () => (Pt & { r: number }) | 
         ts.forEach((t, i) => {
           const at = (Math.hypot(t.x - a.x, t.y - a.y) - a.r) / speed;
           burst(t, (p - at) / 0.3, i * 17);
+        });
+      } else if (look === "hole") {
+        ts.forEach((t, i) => {
+          const open = clamp01((p - 0.12) / 0.3) * (1 - clamp01((p - 0.76) / 0.08));
+          const path = curve(a, t, i % 2 ? 0.25 : -0.25, 20);
+          const seed = clamp01(p / 0.22);
+          if (seed < 1) for (let j = 0; j < 12; j++) dot(along(path, seed - j * 0.02).x, along(path, seed - j * 0.02).y, 5 - j * 0.35, j % 4 ? ENERGY.hot : ENERGY.violet, 0.7 * (1 - j / 12));
+          for (let j = 0; j < 60; j++) {
+            const u = (p * (1.6 + 1.6 * p) + rnd(i * 60 + j)) % 1;
+            const d = t.size * (0.25 + 1.5 * (1 - u) ** 1.5);
+            const ang = j * 2.4 + u * 4 + p * 5;
+            dot(t.x + Math.cos(ang) * d, t.y + Math.sin(ang) * d * 0.9, 1 + 1.6 * u, j % 5 ? ENERGY.hot : ENERGY.violet, 0.9 * open * Math.sin(Math.PI * u));
+          }
+          for (let j = 0; j < 40; j++) {
+            const ang = (j / 40) * Math.PI * 2 + p * 9;
+            dot(t.x + Math.cos(ang) * t.size * 0.34, t.y + Math.sin(ang) * t.size * 0.34, 2.2, ENERGY.core, 0.45 * open);
+          }
+          dot(t.x, t.y, t.size * 1.1, ENERGY.hot, 0.16 * open);
+          burst(t, (p - 0.84) / 0.16, i * 31);
+        });
+      } else if (look === "lob") {
+        ts.forEach((t, i) => {
+          let heat = 0;
+          const high = 0.25 * Math.hypot(t.x - a.x, t.y - a.y) + t.size;
+          for (let j = 0; j < 4; j++) {
+            const q = (p - 0.04 - 0.1 * j) / 0.32;
+            heat += q >= 1 ? 0.25 : 0;
+            if (q <= 0 || q >= 1.3) continue;
+            const tx = t.x + (j ? Math.cos(j * 2.1 + i) * t.size * 0.4 : 0);
+            const ty = t.y + (j ? Math.sin(j * 2.1 + i) * t.size * 0.4 : 0);
+            for (let m = 0; m < 10 && q < 1; m++) {
+              const e = q - m * 0.025;
+              if (e < 0) break;
+              dot(a.x + (tx - a.x) * e, a.y + (ty - a.y) * e - 4 * high * e * (1 - e), t.size * (0.2 - m * 0.016), m < 3 ? ENERGY.core : m < 6 ? ENERGY.violet : ENERGY.hot, 0.6 * (1 - m / 10));
+            }
+            const s = (q - 1) / 0.3;
+            if (s > 0) for (let m = 0; m < 10; m++) {
+              const ang = -Math.PI * rnd(i * 40 + j * 10 + m);
+              dot(tx + Math.cos(ang) * t.size * 0.9 * s, ty + Math.sin(ang) * t.size * 0.7 * s + t.size * 0.6 * s * s, 2 * (1 - s) + 0.4, ENERGY.violet, 1 - s);
+            }
+          }
+          const glow = heat * (1 - clamp01((p - 0.86) / 0.14));
+          dot(t.x, t.y, t.size * 0.85, ENERGY.hot, 0.35 * glow);
+          dot(t.x, t.y, t.size * 0.45, ENERGY.violet, 0.3 * glow * clamp01((p - 0.5) / 0.3));
+          hex(t, t.size * 0.92, 3, ENERGY.hot, 0.6 * glow);
+          hex(t, t.size * 0.92, 1.2, ENERGY.core, 0.6 * glow);
+          burst(t, (p - 0.84) / 0.16, i * 31);
         });
       } else {
         // Plate surge: threads, then each plate's rim flares and sparks climb into the unit.
