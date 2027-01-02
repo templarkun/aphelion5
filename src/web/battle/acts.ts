@@ -7,7 +7,7 @@
 
 import type { TokenChange } from "../../engine/events.js";
 import type { Step } from "../anim.js";
-import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, thud, touchdown, turnAbout, twice } from "./fx.js";
+import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, touchdown, turnAbout, twice, unveil } from "./fx.js";
 import { type Actor, type Tag, scene, tag } from "./scene.js";
 import { PATTERNS, type Battle, type Pic, type Quat, type Rgb } from "./stage.js";
 import { steam } from "./units.js";
@@ -430,7 +430,7 @@ export function uncoverScene(env: BattleEnv, o: { sector: string; type: string; 
       shadow(st, p.x + g * 0.8 * p.s, p.y - g * 0.2 * p.s, p.s * 0.9, 0.4 * (1 - u));
       st.slab({ x: p.x, y: p.y, size: p.s, pattern: 0, top: pic, back: pic, burn: smooth(0.35, 1, u), glow: [0.4, 0.65, 1], seed: rnd(o.seed), piece: () => ({ d: [0.95 * g, -0.75 * g, 1.1 * Math.sin((Math.PI * u) / 1.4)], q: turnAbout(0.6, 0.8, 0, 2.1 * u) }) });
     }
-    thud(st, p, t, 0.6, o.seed);
+    unveil(st, p, t, lightOf(o.type), 0.6, o.seed);
     if (t > 0.26) settle(st, p, t - 0.26, lightOf(o.type));
   });
 }

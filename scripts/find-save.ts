@@ -4,7 +4,7 @@
  * check (scripts/ui-smoke.mjs pastes it in). Usage:
  *   tsx scripts/find-save.ts rows|energy|bubbles|drag|won|prompt:<regex> ... <out.json>
  */
-import { writeFileSync } from "node:fs";
+import { readdirSync, writeFileSync } from "node:fs";
 import { loadGameData } from "../src/data/nodeLoad.js";
 import type { Question } from "../src/engine/questions.js";
 import { newRng } from "../src/engine/rng.js";
@@ -18,7 +18,7 @@ import { noUnitToTarget } from "../src/engine/command.js";
 import { revealAsk } from "../src/web/revealAsk.js";
 import { seenInSector } from "../src/web/seen.js";
 import { type GameEvent, newEvents } from "../src/engine/events.js";
-import { sectorKeys, sectorState, topTileId } from "../src/engine/field.js";
+import { sectorKeys, sectorOf, sectorState, topTileId } from "../src/engine/field.js";
 
 const data = loadGameData();
 /** A Mecha that can be dragged both to a move target and to an Attack target. */
@@ -83,6 +83,17 @@ function isFinalMission(g: Game): boolean {
   const m = camp?.missionById.get(g.view.state.mission);
   return !!camp && !!m && m.number === Math.max(...camp.missions.map((x) => x.number));
 }
+/** A Bay that moves a unit, and a unit with a picture it can move (designer 2027-01-02: seen with its picture all the way). */
+const PAINTED = new Set(readdirSync("art/units/painted").map((f) => f.slice(0, 4)));
+function bayMove(q: Question, g: Game): { unit: string; from: string; to: string } | undefined {
+  if (q.kind !== "units" || !/^(V1_BAY2|V2_P2A): move which/.test(q.prompt)) return undefined;
+  for (const unit of q.options) {
+    if (!PAINTED.has(g.view.state.tiles[unit]?.unitId ?? "")) continue;
+    const r = playAnswer(data, g, { kind: "units", value: [unit] }).result;
+    if (r.status === "question" && r.question.kind === "sectors") return { unit, from: sectorOf(g.view.state, unit)!, to: r.question.options[0]! };
+  }
+  return undefined;
+}
 const WANTED: Record<string, (q: Question, g: Game) => boolean> = {
   ...Object.fromEntries(Object.entries(FX).map(([k, f]) => [k, (q: Question, g: Game) => /choose an action/i.test(q.prompt) && f(q, g) !== undefined])),
   // End the Overload offered (its button, designer 2026-11-09).
@@ -145,6 +156,7 @@ const WANTED: Record<string, (q: Question, g: Game) => boolean> = {
   pickdamage: (q) => q.kind === "units" && q.min === 1 && q.max === 1 && /^[SFPGO]_\d+: .*damage/i.test(q.prompt) && !/Attacks/.test(q.prompt),
   // ... or several units, with a Confirm bubble.
   pickmany: (q) => q.kind === "units" && q.max >= 2 && q.options.length > q.max,
+  baymove: (q, g) => bayMove(q, g) !== undefined,
   // Dragging a Mecha (Program Spec "Interaction and animation"): blue and red targets.
   drag: (_q, g) => dragPlanOf(g) !== undefined,
   // M_03 (designer 2026-11-08): a red target reached only by moving first.
@@ -261,6 +273,7 @@ for (let seed = 1; seed < 400; seed++) {
         const plain = Object.keys(st.field).filter((k) => !st.field[k]!.some((t) => st.tiles[t]!.faceUp) && seenInSector(st, k).length === 0);
         writeFileSync(`${out}.plan.json`, JSON.stringify({ sector: seenSector(g), rows: seenInSector(st, seenSector(g)!), plain, dark: !st.tiles[st.field[seenSector(g)!]!.at(-1)!]!.faceUp, total: st.field[seenSector(g)!]!.length }));
       }
+      if (what === "baymove") writeFileSync(`${out}.plan.json`, JSON.stringify(bayMove(q, g)));
       if (what === "moddrag") writeFileSync(`${out}.plan.json`, JSON.stringify(moduleDrag(q, g)));
       if (what === "orderdrag") {
         const o = (q.shortcuts ?? []).find((x) => x.on?.kind === "order" && abilityTargets(data, g, { kind: "option", value: x.id }).length > 0)!;
