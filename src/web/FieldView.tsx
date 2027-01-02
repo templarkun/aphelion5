@@ -88,8 +88,8 @@ export interface FieldProps {
   onHover: (sector: string | undefined, held?: boolean) => void;
   showHidden: boolean;
   dark: boolean;
-  /** A facing being chosen (3.7): rotate buttons on that unit, drawn at `facing`. */
-  rotate?: { tile: TileId; facing: number; onTurn: (dir: 1 | -1) => void } | undefined;
+  /** A facing being chosen (3.7): that unit is drawn at `facing`; its buttons are TurnUnit.tsx. */
+  rotate?: { tile: TileId; facing: number } | undefined;
   /** The drag plan of a unit that can be dragged now (a Mecha on the action menu). */
   dragFor?: ((tile: TileId) => DragPlan | undefined) | undefined;
   /** A piece dropped on a lit target: send these answers. */
@@ -829,8 +829,8 @@ export function FieldView(p: FieldProps) {
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
   const geo = useRef({ size: 40 });
-  /** The turning buttons of a facing question, board places. */
-  const rotSpots = useRef<{ dir: number; x: number; y: number }[]>([]);
+  /** The unit being turned (a facing question), its place on the board. */
+  const rotSpots = useRef<{ x: number; y: number }[]>([]);
   /** What can be tapped, board places (written on `.field` as seen, `writePlaces`). */
   const hitSpots = useRef<{ k: string; id: string; x: number; y: number }[]>([]);
   /** The board leaning back (a Feature): its layers, drawn as one picture (`target`), laid down by `mesh`. */
@@ -1174,12 +1174,6 @@ export function FieldView(p: FieldProps) {
     const { x, y } = local(e);
     if (Math.hypot(x - pr.x, y - pr.y) >= 8 || !(e.target instanceof Node) || !host.current?.contains(e.target)) return;
     const P = props.current;
-    if (P.rotate) {
-      const size = geo.current.size;
-      const rot = rotSpots.current;
-      const b = rot.find((r) => Math.hypot(r.x - x, r.y - y) < Math.max(22, size * 0.2));
-      if (b) return P.rotate.onTurn(b.dir as 1 | -1);
-    }
     const k = sectorAt(x, y);
     if (k === undefined) return P.onMiss?.();
     if (P.choosable.sectors.includes(k)) return P.onPick(k);
@@ -3190,7 +3184,7 @@ export function FieldView(p: FieldProps) {
 
     // Where the clickable sectors are, in CSS pixels of the Field (for the browser check and pop-ups).
     const hits: { k: string; id: string; x: number; y: number }[] = [];
-    const rotHits: { dir: number; x: number; y: number }[] = [];
+    const rotHits: { x: number; y: number }[] = [];
     for (const p of pos) {
       const cx = ox + p.x * size;
       const cy = oy + p.y * size;
@@ -3329,24 +3323,7 @@ export function FieldView(p: FieldProps) {
           arr.eventMode = "none";
           arrows.addChild(arr);
         }
-        if (turning) {
-          // Two round buttons inside the hex: anticlockwise (left), clockwise (right).
-          for (const [dir, dx, glyph] of [[-1, -0.47, "⟲"], [1, 0.47, "⟳"]] as const) {
-            const bx = cx + dx * size;
-            const by = cy + size * 0.29; // lower corners: arrows sit on the sides, never on corners
-            const btn = new Graphics();
-            btn.circle(bx, by, size * 0.15).fill({ color: 0xffffff }).stroke({ width: 2, color: READY });
-            btn.eventMode = "none";
-            node.addChild(btn);
-            const tx = new Text({ text: glyph, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(12, size * 0.26), fill: 0x1d1d1f, fontWeight: "700" } });
-            tx.anchor.set(0.5);
-            tx.x = bx;
-            tx.y = by;
-            tx.eventMode = "none";
-            node.addChild(tx);
-            rotHits.push({ dir, x: Math.round(bx), y: Math.round(by) });
-          }
-        }
+        if (turning) rotHits.push({ x: cx, y: cy });
       }
     }
     hitSpots.current = hits;

@@ -232,3 +232,37 @@
 html.still :is(.hud, .ask-btn, .hud-socket, .point-bubble, .bay-hit-bubble, .energy-pop, .unit-pick, .popup .bubble, .popup-title, .thing-pop .bubble), html.still .unit-picks.leaving .unit-pick { animation: none; }
 .popup .bubble .chip-label, .chip-label { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; overflow: visible; }
 .popup .bubble .chip-label .chips, .chip-label .chips { display: inline-flex; flex-direction: row; align-items: center; gap: 3px; overflow: visible; }
+
+/* Turning a unit (3.7; designer 2027-01-02, TurnUnit.tsx): discs of dark glass on the unit, or the turn bar. */
+.turn-ui { --t: #5ad1ff; position: fixed; inset: 0; pointer-events: none; z-index: 9; }
+.turn-btn {
+  position: absolute; translate: -50% -50%; display: grid; place-items: center; box-sizing: border-box; margin: 0; padding: 0; min-width: 0; min-height: 0;
+  border: 1.5px solid color-mix(in srgb, var(--t) 75%, #fff); border-radius: 50%; color: #e9f8ff; cursor: pointer; pointer-events: auto;
+  background: radial-gradient(circle at 50% 22%, rgb(52 84 124 / 0.97), rgb(9 15 27 / 0.97) 72%);
+  box-shadow: 0 3px 9px rgb(0 0 0 / 0.5), 0 0 12px -2px color-mix(in srgb, var(--t) 75%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition: box-shadow 0.18s, border-color 0.18s, scale 0.12s; animation: turn-in 0.28s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.turn-btn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.turn-btn svg { width: 70%; height: 70%; overflow: visible; }
+.turn-sweep { transform-origin: 12px 12px; transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.turn-btn:is(:hover, :focus-visible) { border-color: #fff; outline: none; box-shadow: 0 3px 10px rgb(0 0 0 / 0.55), 0 0 20px 0 color-mix(in srgb, var(--t) 85%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25); }
+@media (hover: hover) { .turn-btn:hover .turn-sweep { transform: rotate(18deg); } }
+.turn-btn:active { scale: 0.92; } .turn-btn:active .turn-sweep { transform: rotate(60deg); transition-duration: 0.06s; }
+@keyframes turn-in { from { opacity: 0; scale: 0.4; } }
+.turn-bar {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; pointer-events: auto;
+  border: 1px solid color-mix(in srgb, var(--t) 48%, rgb(120 150 190 / 0.35)); border-radius: 30px; background: linear-gradient(180deg, rgb(24 38 62 / 0.94), rgb(9 15 27 / 0.95));
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.5), 0 0 22px -8px color-mix(in srgb, var(--t) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  animation: turn-in 0.28s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.turn-bar .turn-btn { position: relative; translate: none; flex: none; width: 46px; height: 46px; animation: none; }
+.turn-bar .turn-btn svg { width: 68%; height: 68%; }
+.field-area:has(.turn-bar) .fps { opacity: 0; }
+.turn-who { display: grid; place-items: center; color: #eaf3ff; font-weight: 700; }
+.turn-bar .facing-done { position: static; transform: none; min-height: 44px; padding: 8px 14px; border-radius: 22px; }
+.turn-mark { position: absolute; translate: -50% -50%; overflow: visible; }
+.turn-mark path { fill: none; stroke: var(--t); stroke-width: 2.5; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--t)); animation: turn-mark 1.8s ease-in-out infinite; }
+@keyframes turn-mark { 50% { opacity: 0.45; } }
+html.still :is(.turn-btn, .turn-bar, .turn-mark path) { animation: none; }
+html.still .turn-sweep { transition: none; }

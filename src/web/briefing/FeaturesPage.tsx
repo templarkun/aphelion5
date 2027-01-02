@@ -360,6 +360,30 @@ function TiltPreview({ id, corners }: { id: string; corners: Corner }) {
 }
 
 /** Unit info on PC: a unit, its card, and what opens it (right mouse button, a moment's rest, Shift). */
+function TurnPreview({ id, corners }: { id: string; corners: Corner }) {
+  const disc = (x: number, y: number, r: number) => (
+    <g key={x}>
+      <circle cx={x} cy={y} r={r} fill="#0c1524" stroke="#5ad1ff" strokeWidth={1.5} />
+      <path d={`M${x - r * 0.45},${y + r * 0.3} A${r * 0.52},${r * 0.52} 0 1 1 ${x + r * 0.45},${y + r * 0.3}`} fill="none" stroke="#e9f8ff" strokeWidth={r * 0.2} strokeLinecap="round" />
+    </g>
+  );
+  if (id === "unit")
+    return (
+      <g>
+        <path d={hexPath(C, C, 34, corners)} className="fp-tile" />
+        {[C - 15, C + 15].map((x) => disc(x, C, 8))}
+      </g>
+    );
+  return (
+    <g>
+      <path d={hexPath(C, C - 16, 26, corners)} className="fp-tile" style={{ stroke: "#5ad1ff", strokeWidth: 2 }} />
+      <rect x={C - 32} y={C + 18} width={64} height={24} rx={12} fill="#14233c" stroke="#5ad1ff" strokeWidth={1} />
+      {[C - 20, C + 20].map((x) => disc(x, C + 30, 9))}
+      {id === "touch" && <circle cx={C} cy={C - 16} r={6} className="fp-key" />}
+    </g>
+  );
+}
+
 function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
   return (
     <g>
@@ -510,6 +534,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
     );
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
+  else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
