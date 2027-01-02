@@ -46,7 +46,7 @@ html[data-cb-won] .mission-bar .m-cell.on { background: #ffe9a8; box-shadow: 0 0
 .cb-kill3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 42; pointer-events: none; display: block; }
 /* The 3D kills fill the whole page: nothing round the Field darkens over them. */
 body:has(.cb-kill3d) .cb-spot { display: none; }
-.cb-kill-label { position: fixed; z-index: 45; left: 50%; bottom: max(13vh, 84px); transform: translateX(-50%); display: flex; align-items: center; gap: 0.8em; white-space: nowrap; pointer-events: none; opacity: 0; color: #f3eeff; font: 800 clamp(17px, 2.7vmin, 34px) / 1 system-ui, sans-serif; letter-spacing: 0.34em; text-transform: uppercase; text-shadow: 0 0 18px rgb(150 80 255 / 0.9), 0 2px 8px rgb(0 0 0 / 0.8); transition: opacity 0.22s ease-out, letter-spacing 0.55s cubic-bezier(0.15, 0.9, 0.3, 1); }
+.cb-kill-label { position: fixed; z-index: 45; left: 50%; bottom: max(13vh, 84px); transform: translateX(-50%); display: flex; align-items: center; gap: 0.8em; white-space: nowrap; pointer-events: none; opacity: 0; color: #f3eeff; font: 800 clamp(17px, 2.7vmin, 34px) / 1 var(--font-title); letter-spacing: 0.34em; text-transform: uppercase; text-shadow: 0 0 18px rgb(150 80 255 / 0.9), 0 2px 8px rgb(0 0 0 / 0.8); transition: opacity 0.22s ease-out, letter-spacing 0.55s cubic-bezier(0.15, 0.9, 0.3, 1); }
 .cb-kill-label:not(.on) { letter-spacing: 0.75em; }
 .cb-kill-label.on { opacity: 1; }
 .cb-kill-label::before, .cb-kill-label::after { content: ""; width: clamp(24px, 9vw, 130px); height: 2px; background: linear-gradient(90deg, transparent, #b98cff); box-shadow: 0 0 10px #8b4dff; }

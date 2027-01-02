@@ -9,6 +9,7 @@
  * Placeholder looks; the designer's art can replace them later.
  */
 
+import { titleFont } from "./fonts.js";
 import { type Container, Graphics, Text } from "pixi.js";
 import type { Tokens } from "../engine/state.js";
 
@@ -86,7 +87,7 @@ export function addFuseTokens(node: Container, t: Tokens, cx: number, cy: number
     drawFuse(g, k, x, y, r);
     if (t[k] > 1) {
       g.circle(x + r * 0.85, y - r * 0.75, r * 0.5).fill({ color: 0xffffff }).stroke({ width: 1, color: BODY[k].rim });
-      const n = new Text({ text: String(t[k]), style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(8, r * 0.8), fill: 0x1d1d1f, fontWeight: "800" } });
+      const n = new Text({ text: String(t[k]), style: { fontFamily: titleFont(), fontSize: Math.max(8, r * 0.8), fill: 0x1d1d1f, fontWeight: "800" } });
       n.anchor.set(0.5);
       n.position.set(x + r * 0.85, y - r * 0.75);
       n.eventMode = "none";

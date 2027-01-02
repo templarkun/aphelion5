@@ -18,6 +18,7 @@
  */
 
 // PixiJS without eval(): the published page (and app wrappers) may forbid it.
+import { titleFont } from "./fonts.js";
 import { ENERGY, comet, dropScene, heatFlow, meltdown, overhaul, struck } from "./battle/house.js";
 import { overloadScene } from "./battle/phase.js";
 import { exposureScene } from "./battle/exposure.js";
@@ -268,7 +269,7 @@ function addNextTile(node: Container, unitId: string | undefined, cx: number, cy
     // A small dark chip at the tile's foot: the word "next" and the glyph.
     const h = Math.max(13, size * 0.22);
     const y = cy + size * (dark ? 0.6 : 0.72);
-    const t = new Text({ text: "next", style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(8, h * 0.62), fill: 0xffffff, fontWeight: "700" } });
+    const t = new Text({ text: "next", style: { fontFamily: titleFont(), fontSize: Math.max(8, h * 0.62), fill: 0xffffff, fontWeight: "700" } });
     const w = t.width + h * 1.55;
     const chip = new Graphics();
     chip.roundRect(cx - w / 2, y - h * 0.62, w, h * 1.24, h * 0.62).fill({ color: 0x0b0f17, alpha: 0.72 }).stroke({ width: 1, color: 0xffffff, alpha: 0.35 });
@@ -303,7 +304,7 @@ function addGyroEnergy(node: Container, n: number, colour: "Yellow" | "Red" | "B
     node.addChild(sp);
   };
   const num = (text: string, x: number, y: number, fs: number, anchorX = 0.5, alpha = 1) => {
-    const t = new Text({ text, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, fs), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x0b0f17, width: Math.max(2, fs * 0.22) } } });
+    const t = new Text({ text, style: { fontFamily: titleFont(), fontSize: Math.max(9, fs), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x0b0f17, width: Math.max(2, fs * 0.22) } } });
     t.anchor.set(anchorX, 0.5);
     t.position.set(x, y);
     t.alpha = alpha;
@@ -1049,7 +1050,7 @@ export function FieldView(p: FieldProps) {
   // (play-test 2026-11-08: the first tap on a touch screen only showed the hover text).
   useEffect(() => {
     const P = props.current;
-    const sig = JSON.stringify([P.choosable, P.selected, P.tones, P.rotate && [P.rotate.tile, P.rotate.facing], P.dark, P.showHidden, features()]);
+    const sig = JSON.stringify([P.choosable, P.selected, P.tones, P.rotate && [P.rotate.tile, P.rotate.facing], P.dark, P.showHidden, features(), titleFont()]);
     if (P.state === drawn.current.state && sig === drawn.current.sig) return;
     drawn.current = { state: P.state, sig };
     draw();
@@ -1268,7 +1269,7 @@ export function FieldView(p: FieldProps) {
     c.addChild(plateBody(colour, "unit", 0, 0, 0, size) ?? new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: colour }).stroke({ width: 1.5, color: 0x77736b }));
     const own = was && tile(was.state, was.id);
     if (!addUnitArt(c, unitId, 0, 0, size, own?.facing ?? 0) && features().names === "shown") {
-      const t = new Text({ text: unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
+      const t = new Text({ text: unitId, style: { fontFamily: titleFont(), fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
       t.anchor.set(0.5);
       t.position.set(-size * 0.1, -size * 0.28);
       c.addChild(t);
@@ -1937,7 +1938,7 @@ export function FieldView(p: FieldProps) {
       const g = real ? undefined : (kept ?? ghost(e.type, e.unitId));
       const flash = new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: e.stopped ? 0x9fe3ff : 0xffffff });
       const label = e.stopped ? "Barrier" : `−${e.amount}`;
-      const num = new Text({ text: label, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(14, size() * 0.42), fill: e.stopped ? 0x9fd3ff : 0xffffff, fontWeight: "800", stroke: { color: e.stopped ? 0x1d4e7a : 0x9b1c1c, width: 4 } } });
+      const num = new Text({ text: label, style: { fontFamily: titleFont(), fontSize: Math.max(14, size() * 0.42), fill: e.stopped ? 0x9fd3ff : 0xffffff, fontWeight: "800", stroke: { color: e.stopped ? 0x1d4e7a : 0x9b1c1c, width: 4 } } });
       num.anchor.set(0.5);
       const shards = e.stopped ? new Graphics() : undefined;
       return {
@@ -2053,7 +2054,7 @@ export function FieldView(p: FieldProps) {
       }
       if (e.wreck) {
         const dim = new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x1d1d1f });
-        const stamp = new Text({ text: "WRECK", style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(12, size() * 0.3), fill: 0xffffff, fontWeight: "900", stroke: { color: 0x9b1c1c, width: 4 } } });
+        const stamp = new Text({ text: "WRECK", style: { fontFamily: titleFont(), fontSize: Math.max(12, size() * 0.3), fill: 0xffffff, fontWeight: "900", stroke: { color: 0x9b1c1c, width: 4 } } });
         stamp.anchor.set(0.5);
         const smoke = new Graphics();
         return {
@@ -3213,7 +3214,7 @@ export function FieldView(p: FieldProps) {
     // The "−3" the target will take.
     if (attack && d.plan.hit !== undefined) {
       if (!L.hitText) {
-        L.hitText = new Text({ text: `−${d.plan.hit}`, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(14, size * 0.4), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x9b1c1c, width: 4 } } });
+        L.hitText = new Text({ text: `−${d.plan.hit}`, style: { fontFamily: titleFont(), fontSize: Math.max(14, size * 0.4), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x9b1c1c, width: 4 } } });
         L.hitText.anchor.set(0.5);
         L.drag.addChild(L.hitText);
       }
@@ -3341,7 +3342,7 @@ export function FieldView(p: FieldProps) {
       addDepthNotches(node, cx, cy, size, depthLayers, st === "dark" || (body !== undefined && lightNotches()));
 
       const label = (text: string, y: number, sz: number, color = 0x1d1d1f, bold = false, dx = 0) => {
-        const t = new Text({ text, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, sz), fill: color, fontWeight: bold ? "700" : "400", align: "center" } });
+        const t = new Text({ text, style: { fontFamily: titleFont(), fontSize: Math.max(9, sz), fill: color, fontWeight: bold ? "700" : "400", align: "center" } });
         t.anchor.set(0.5);
         t.x = cx + dx;
         t.y = cy + y;

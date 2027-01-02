@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { FEATURE_ROWS, onFeatures, setFeatures, features, type Features } from "./features.js";
 
 const MENU_TITLE: Partial<Record<keyof Features, string>> = {
+  fonts: "Fonts of the whole game",
   depth: "Stack depth (how many tiles are in a sector)",
   tilt: "Board tilt (the whole board leans back)",
   readyUnit: "Ready to tap: units (animation)",

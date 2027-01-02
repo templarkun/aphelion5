@@ -3518,3 +3518,21 @@ when: a Threat column is added
 then: Level 1 a wave; Level 2 also embers; Level 3 also lightning from the column and embers over the page; Level 4 a storm over the whole page.
 when: a step is confirmed -> a wave leaves the button and its energy streams to the middle, where the doors lock.
 when: Launch -> plasma climbs from the button.
+
+id: T14_FONT_01
+title: The game's own fonts
+source: designer 2027-01-02 ("Tektur + Saira are the default fonts"); screen only, no rule change
+then: titles, buttons, labels and numbers are in Tektur, card text and longer reading in Saira, on every screen, on the
+      Field and in the films, on every device alike. Tektur's Y comes from Oxanium (its own looks like a V), so 02Y and
+      02V are easy to tell apart. No text is cut off and no screen scrolls sideways, at 1400 and at 390 px.
+
+id: T14_FONT_02
+title: Choosing a font
+source: designer 2027-01-02 ("Add all font choices to the Feature screen for me to try. Also add Orbitron, Rajdhani, and
+      Michroma just to see how they look")
+when: Features, first card "Fonts" (also Menu > Features in a game)
+then: eight choices, each written in its own fonts: Tektur + Saira (chosen at first), Oxanium, Chakra Petch, Exo 2, Orbitron,
+      Rajdhani and Michroma (rules text in Exo 2), and the device's own font (the look before).
+when: one is chosen while a mission is open
+then: the whole screen changes at once, the words on the Field too, and the choice is kept in this browser.
+then: "Font licenses" at the foot of the Features page opens the fonts' names and license.

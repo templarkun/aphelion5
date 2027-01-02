@@ -19,6 +19,7 @@
  * alone (a skip, a still).
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
 import { CHART, chartOpen, cometAt, coreFlareAt, hash01, linkTimes, pullBack, starPlaces, starTimes, waveRadius } from "../timeline.js";
@@ -524,7 +525,7 @@ export function createStarChartScene({ theme, stats }: { theme: CompanyTheme; st
             g.globalCompositeOperation = "source-over";
             g.globalAlpha = ta * 0.92;
             g.fillStyle = rgba(own2, 1);
-            g.font = `600 ${Math.max(10, S * 0.075)}px system-ui, sans-serif`;
+            g.font = `600 ${Math.max(10, S * 0.075)}px ${titleFont()}`;
             g.textAlign = "center";
             const ty = y + (above ? -1 : 1) * Math.max(16, S * 0.2) + (above ? 0 : S * 0.05);
             g.fillText(m.tag, x, ty);
@@ -645,10 +646,10 @@ export function createStarChartScene({ theme, stats }: { theme: CompanyTheme; st
         g.globalAlpha = mk * 0.95;
         g.fillStyle = rgba(own2, 1);
         g.textAlign = "left";
-        g.font = `600 ${Math.max(11, fr.s * 0.024)}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(11, fr.s * 0.024)}px ${titleFont()}`;
         g.fillText(name, lx + 4, ly - 6);
         g.globalAlpha = mk * 0.7;
-        g.font = `500 ${Math.max(9, fr.s * 0.015)}px system-ui, sans-serif`;
+        g.font = `500 ${Math.max(9, fr.s * 0.015)}px ${titleFont()}`;
         g.fillText(missions.map((m) => m.tag).filter(Boolean).join(" · "), lx + 4, ly + Math.max(12, fr.s * 0.026));
         g.globalAlpha = 1;
       }
@@ -701,7 +702,7 @@ export function createStarChartScene({ theme, stats }: { theme: CompanyTheme; st
     g.setLineDash([]);
     g.globalCompositeOperation = "source-over";
     g.fillStyle = rgba(own2, 0.75 * k);
-    g.font = `500 ${Math.max(8, S * 0.045)}px system-ui, sans-serif`;
+    g.font = `500 ${Math.max(8, S * 0.045)}px ${titleFont()}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     for (let d = 0; d < 360; d += 30) {
@@ -712,7 +713,7 @@ export function createStarChartScene({ theme, stats }: { theme: CompanyTheme; st
     // The Campaign's name engraved along the top of the outer ring, letter by letter.
     const shown = Math.floor(name.length * smooth(0.35, 1, k));
     if (shown > 0) {
-      g.font = `600 ${Math.max(10, S * 0.075)}px system-ui, sans-serif`;
+      g.font = `600 ${Math.max(10, S * 0.075)}px ${titleFont()}`;
       g.fillStyle = rgba(own2, 0.95 * k);
       // Letters set by their own widths along the arc, a little spaced out.
       const rr = R3 - S * 0.09;

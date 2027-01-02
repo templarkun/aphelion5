@@ -7,12 +7,15 @@
  * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
  */
 
+import { titleFont } from "../fonts.js";
 import { MarkShape } from "../SectorMarks.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock, Play } from "lucide-react";
-import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
+import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type FontPick, type Tilt } from "../features.js";
 import { paintDark } from "../darkArt.js";
 import { PLATE_HALF, platePicture } from "../plates.js";
+import { textStack, titleStack } from "../fonts.js";
+import FONT_LICENSES from "../../../art/fonts/LICENSES.txt?raw";
 import { PageShell } from "./PageShell.js";
 import { warmBattle } from "../battle/stage.js";
 import { DemoField } from "../battle/DemoField.js";
@@ -516,6 +519,17 @@ function PlacePreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** A few words in the choice's own two fonts. */
+function FontPreview({ id }: { id: FontPick }) {
+  return (
+    <svg className="fp-svg fp-font" viewBox="0 0 100 100" aria-hidden="true">
+      <text x="50" y="34" style={{ fontFamily: titleStack(id), fontSize: 27, fontWeight: 700 }}>A5 02Y</text>
+      <text x="50" y="58" style={{ fontFamily: titleStack(id), fontSize: 16, fontWeight: 700 }}>Overload</text>
+      <text x="50" y="80" style={{ fontFamily: textStack(id), fontSize: 14.5 }}>Deal 2 damage</text>
+    </svg>
+  );
+}
+
 function Preview({ k, id, corners }: { k: keyof Features; id: string; corners: Corner }) {
   const [live] = useState(() => liveOf(k, id));
   if (live) return <LivePreview {...live} />;
@@ -543,6 +557,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
   else if (k === "choiceLook") body = <ChoicePreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
+  else if (k === "fonts") return <FontPreview id={id as FontPick} />;
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
@@ -743,7 +758,7 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
         if (!pic || !g) return undefined;
         cv.width = cv.height = side;
         g.drawImage(pic, side / 2 - box / 2, y - box / 2);
-        g.font = `900 ${Math.round(r * 1.28)}px system-ui, sans-serif`;
+        g.font = `900 ${Math.round(r * 1.28)}px ${titleFont()}`;
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillStyle = "#fff6e0";
@@ -821,7 +836,7 @@ export function FeaturesPage({ data, onBack }: { data: GameData; onBack: () => v
   const [plays, setPlays] = useState(0);
   useEffect(() => onFeatures(() => setT(features())), []);
   return (
-    <PageShell id="features" title="Features" sub="Looks of the Field · choose one of each" onBack={onBack}>
+    <PageShell id="features" title="Features" sub="Looks of the game · choose one of each" onBack={onBack}>
       <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
         {FEATURE_ROWS.map((r) => {
           const locked = !!r.unlock;
@@ -863,6 +878,12 @@ export function FeaturesPage({ data, onBack }: { data: GameData; onBack: () => v
                 ))}
               </div>
               {now && !locked && <p className="mt-2 text-[13px] text-sky-100/80">{now.note}</p>}
+              {r.key === "fonts" && (
+                <details className="mt-2 text-[13px] text-sky-100/80" data-font-licenses>
+                  <summary className="cursor-pointer">Font licenses</summary>
+                  <div className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words">{FONT_LICENSES}</div>
+                </details>
+              )}
               {r.key === "endButton" && !locked && (
                 <>
                   {plays > 0 && <EndStage data={data} look={t.endButton} turn={plays} />}

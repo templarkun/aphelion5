@@ -97,7 +97,11 @@ export type TurnUnitMode = "unit" | "touch" | "bar";
 /** A unit or sector you can choose: a button with words, or an animated symbol. */
 export type ChoiceLook = "buttons" | "symbols";
 
+/** The game's fonts (fonts.ts): titles and numbers + longer text. */
+export type FontPick = "tektur" | "oxanium" | "chakra" | "exo" | "orbitron" | "rajdhani" | "michroma" | "device";
+
 export interface Features {
+  fonts: FontPick;
   corners: Corner;
   depth: Depth;
   plateTexture: PlateTexture;
@@ -405,7 +409,19 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "symbols", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+// Designer 2027-01-02: "Add all font choices to the Feature screen for me to try ... Tektur + Saira are the default fonts."
+export const FONT_PICKS: { id: FontPick; label: string; note: string }[] = [
+  { id: "tektur", label: "Tektur + Saira", note: "cut corners and heavy letters; narrow, clear rules text" },
+  { id: "oxanium", label: "Oxanium + Exo 2", note: "squared letters with clipped corners, like a ship's display; numbers all the same width" },
+  { id: "chakra", label: "Chakra Petch + Exo 2", note: "angular and technical, a little lighter" },
+  { id: "exo", label: "Exo 2", note: "one rounded, modern font for everything" },
+  { id: "orbitron", label: "Orbitron + Exo 2", note: "the classic sci-fi letters, wide and round-cornered; drawn a little smaller so that words fit" },
+  { id: "rajdhani", label: "Rajdhani + Exo 2", note: "narrow and thin, squared; drawn a little bigger" },
+  { id: "michroma", label: "Michroma + Exo 2", note: "very wide letters in one weight only; drawn smaller so that words fit" },
+  { id: "device", label: "Device font", note: "as it was: the font of your own PC, phone or tablet" },
+];
+
+const DEFAULT: Features = { fonts: "tektur", corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "symbols", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
@@ -436,6 +452,7 @@ export function loadFeatures(): Features {
     // The animated symbols became the default that day too (designer); "Buttons" was stored with every other choice.
     if ((v.v ?? 0) < 5 && v.choiceLook === "buttons") delete v.choiceLook;
     return {
+      fonts: FONT_PICKS.some((x) => x.id === v.fonts) ? v.fonts! : DEFAULT.fonts,
       corners: CORNERS.some((x) => x.id === v.corners) ? v.corners! : DEFAULT.corners,
       depth: DEPTHS.some((x) => x.id === v.depth) ? v.depth! : DEFAULT.depth,
       plateTexture: PLATE_TEXTURES.some((x) => x.id === v.plateTexture) ? v.plateTexture! : DEFAULT.plateTexture,
@@ -486,6 +503,11 @@ export function setFeatures(t: Partial<Features>): void {
   } catch {
     // Storage blocked: the choice lasts until the page closes.
   }
+  for (const f of subs) f();
+}
+
+/** Have everything drawn from the Features drawn again, nothing chosen or stored (fonts.ts: a font is ready). */
+export function redrawFeatures(): void {
   for (const f of subs) f();
 }
 
@@ -578,6 +600,7 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 }
 
 export const FEATURE_ROWS: FeatureRow[] = [
+  { key: "fonts", title: "Fonts", about: "The letters of the whole game: the first font for titles, buttons and numbers, the second for rules and longer text.", list: FONT_PICKS },
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of four styles to compare. Only some units have pictures so far; the others keep today's tile.", list: UNIT_ARTS },
   { key: "p07", title: "P_07 picture (to choose)", about: "Which of the two Painted pictures shows on the Sleeper P_07, until one is chosen.", list: P07_PICKS },
   { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },

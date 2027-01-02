@@ -53,7 +53,7 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.4 var(--font-text); }
 button {
   font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
   border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 36px;
@@ -451,7 +451,7 @@ html.still .module.affected, html.still .m-cell.new, html.still .mission-bar.gai
 /* Weapon and aura looks (build step 3, src/web/weapons.ts): drawn over the whole page. */
 /* The gameplay effects' own canvas and the words over them (src/web/battle/, designer 2026-12-25). */
 .battle-fx { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 70; }
-.battle-tag { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 71; white-space: nowrap; font: 800 20px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 1px 3px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.6); will-change: transform; }
+.battle-tag { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 71; white-space: nowrap; font: 800 20px/1 var(--font-title); color: #fff; text-shadow: 0 0 2px #000, 0 1px 3px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.6); will-change: transform; }
 .battle-tag.dim { color: #cfd8e6; font-weight: 700; }
 .battle-tag.buried { letter-spacing: 0.04em; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 2px 8px #000, 0 0 14px #000; }
 .battle-tag.hurt { color: #fff; text-shadow: 0 0 2px #3a0000, 0 0 5px #c01010, 0 0 12px #ff2a1a; }
@@ -544,7 +544,7 @@ html.resting .game *, html.resting .game *::before, html.resting .game *::after 
   position: fixed; left: 0; right: 0; bottom: 0; top: var(--bar-h, 48px); z-index: 40;
   display: flex; flex-direction: column; color: var(--up-ink); background: #05080f; overflow: hidden;
   animation: up-enter 0.55s cubic-bezier(.2, .9, .25, 1.15) both;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-text);
 }
 @keyframes up-enter { from { opacity: 0; transform: scale(1.04); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 .up-bg {
@@ -594,7 +594,7 @@ html.resting .game *, html.resting .game *::before, html.resting .game *::after 
 .up-mbadge { flex: none; width: 38px; height: 38px; }
 .up-mbadge polygon { fill: rgba(255, 181, 71, 0.12); stroke: var(--up); stroke-width: 2; }
 .up-mbadge .inner { fill: none; stroke-width: 1; opacity: 0.5; }
-.up-mbadge text { fill: #fff; font: 700 15px system-ui; }
+.up-mbadge text { fill: #fff; font: 700 15px var(--font-title); }
 .up-mbadge .lvl { font-size: 7px; fill: var(--up); }
 .up-mbadge.is-lit { animation: up-badge-lit 1.6s ease-out; }
 @keyframes up-badge-lit { 0% { filter: drop-shadow(0 0 0 var(--up)); transform: rotate(0); } 30% { filter: drop-shadow(0 0 14px var(--up)) brightness(1.8); } 100% { filter: none; transform: rotate(360deg); } }
@@ -664,7 +664,7 @@ html.resting .game *, html.resting .game *::before, html.resting .game *::after 
 .up-kid { position: relative; min-width: 0; }
 .up-kid::before { content: ""; position: absolute; left: -12px; top: 22px; width: 12px; height: 2px; background: var(--up); opacity: 0.4; }
 .up-choose { display: inline-block; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--up); margin: 0 0 6px; }
-.up-or { position: absolute; left: -9px; top: 50%; transform: translate(-50%, -50%); z-index: 2; font: 800 11px system-ui; letter-spacing: 0.1em; text-transform: uppercase; color: #05080f; background: var(--up); padding: 3px 5px; border-radius: 4px; box-shadow: 0 0 10px var(--up); }
+.up-or { position: absolute; left: -9px; top: 50%; transform: translate(-50%, -50%); z-index: 2; font: 800 11px var(--font-title); letter-spacing: 0.1em; text-transform: uppercase; color: #05080f; background: var(--up); padding: 3px 5px; border-radius: 4px; box-shadow: 0 0 10px var(--up); }
 .up-kids.choose .up-kid + .up-kid .up-or { left: -5px; }
 .up-req-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
 
@@ -681,7 +681,7 @@ html.resting .game *, html.resting .game *::before, html.resting .game *::after 
 @keyframes up-scan { from { transform: translateX(-40px); } to { transform: translateX(400px); } }
 .up-hard .ring { fill: rgba(5, 8, 15, 0.8); stroke: #38d9ff; stroke-width: 1.5; stroke-dasharray: 4 3; transform-box: fill-box; transform-origin: center; animation: up-spin 9s linear infinite; }
 .up-hard .core { fill: rgba(56, 217, 255, 0.25); stroke: #38d9ff; stroke-width: 1; }
-.up-hard text { fill: #fff; font: 800 12px system-ui; }
+.up-hard text { fill: #fff; font: 800 12px var(--font-title); }
 .up-hard .hp { fill: rgba(255, 255, 255, 0.15); }
 .up-hard .hp.on { fill: #38d9ff; }
 .up-hard.out .core { fill: rgba(255, 80, 60, 0.35); stroke: #ff5a3c; }
@@ -786,7 +786,7 @@ html.still .overhaul-btn.must, html.still .overhaul-btn.must::before { animation
 .dock-bays .overhaul-btn svg { width: 24px; height: 24px; }
 
 /* Safety net when the screen fails to draw (designer 2026-11-16, Crash.tsx). */
-.crash-card { max-width: 640px; margin: 10vh auto; padding: 20px; background: #1d2130; color: #fff; border: 1px solid #f87171; border-radius: 12px; font: 15px system-ui, sans-serif; }
+.crash-card { max-width: 640px; margin: 10vh auto; padding: 20px; background: #1d2130; color: #fff; border: 1px solid #f87171; border-radius: 12px; font: 15px var(--font-text); }
 .crash-card pre { white-space: pre-wrap; font-size: 11px; max-height: 30vh; overflow: auto; background: #0007; padding: 8px; border-radius: 6px; }
 .crash-card button { margin: 8px 8px 0 0; padding: 8px 16px; border-radius: 8px; border: 1px solid #fff5; background: #2e3550; color: #fff; }
 /* Mission name in the Menu: "Mission 1" on wide screens, "M1" on phones (designer 2026-11-16). */

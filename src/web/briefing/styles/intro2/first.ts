@@ -16,6 +16,7 @@
  * "full": about 10 seconds.  "short": 1.5 seconds, the burn away, for a returning player.
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { IntroScene } from "../types.js";
 import { add, cameraAxes, camToWorld, clamp, cross, dot, ease, easeOut, lerp, mul, rng, seg, sub, TAU, unit, type Camera, type V3 } from "./math3.js";
 import { createRenderer, type Drawn, type Lights, type Pose } from "./mesh.js";
@@ -438,7 +439,7 @@ export function createScene(): IntroScene {
       g.globalAlpha = on * fade;
       g.shadowBlur = 4;
       const fs = Math.max(11, Math.min(15, Math.min(sh.w, sh.h) * 0.018));
-      g.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      g.font = `600 ${fs}px ${titleFont()}`;
       g.textBaseline = "top";
       const range = Math.round(lerp(18400, 420, easeOut(seg(t, LOCK_AT, BURN_AT + 0.6))));
       const rows = ["ORBIT LOCK", `RANGE  ${range.toLocaleString("en-US").replace(/,/g, " ")} km`, "VECTOR  STABLE", "INSERTION  GO"];

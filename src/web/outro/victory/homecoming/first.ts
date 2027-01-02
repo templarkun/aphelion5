@@ -10,6 +10,7 @@
  * suits any Company). Everything is worked out from the film time alone (a skip, a still).
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { clamp01, frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
 import { escortIn, escortSet, hash01, HOME, ringLit, saluteTimes, shipTravel } from "../timeline.js";
@@ -417,7 +418,7 @@ export function createHomecomingScene({ theme, stats }: { theme: CompanyTheme; s
         const a = smooth(T.DOCK_AT, T.DOCK_AT + 0.5, t);
         g.globalAlpha = a * 0.85;
         g.fillStyle = rgba(own, 1);
-        g.font = `600 ${Math.max(9, S * 0.016)}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(9, S * 0.016)}px ${titleFont()}`;
         g.textAlign = "left";
         g.fillText("BERTH 01 · CLAMPS LOCKED", X(ARM_TIP) + S * 0.02, Y(SHIP_DOCK.y) + S * 0.065);
         g.globalAlpha = 1;

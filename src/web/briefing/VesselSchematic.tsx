@@ -77,13 +77,13 @@ export function VesselSchematic({ company, bay, onBay }: { company: CompanyDef; 
             <circle r="20" fill="transparent" />
             <polygon points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" style={{ fill: on ? "#fff" : "var(--bf-node)" }} stroke="#fff" strokeWidth={on ? 2 : 1.4} />
             {on && <circle r="18" fill="none" stroke="rgb(var(--acc))" strokeWidth="0.8" strokeDasharray="4 3" className="bf-spin" />}
-            <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: on ? "var(--bf-dark-ink)" : "#fff" }} fontFamily="system-ui, sans-serif">
+            <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" style={{ fill: on ? "var(--bf-dark-ink)" : "#fff" }} fontFamily="var(--font-title)">
               {b.number}
             </text>
           </g>
         );
       })}
-      <text x="14" y="232" fontSize="8" fill="rgb(255 255 255 / 0.75)" fontFamily="system-ui, sans-serif" letterSpacing="1.2">
+      <text x="14" y="232" fontSize="8" fill="rgb(255 255 255 / 0.75)" fontFamily="var(--font-title)" letterSpacing="1.2">
         {company.id} · TOP VIEW · {company.bays.length} BAYS
       </text>
     </svg>

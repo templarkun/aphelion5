@@ -29,6 +29,7 @@
  * Screen only.
  */
 
+import { titleFont } from "../../../fonts.js";
 import { createRenderer, type Lights, type Pose } from "../../../briefing/styles/intro2/mesh.js";
 import { buildShip } from "../../../briefing/styles/intro2/ship.js";
 import { add, cross, mul, sub, unit, type V3 } from "../../../briefing/styles/intro2/math3.js";
@@ -868,7 +869,7 @@ export function createVoidSealScene({ theme, stats }: { theme: CompanyTheme; sta
         const tagA = 1 - smooth(T.TIGHT_AT, T.TIGHT_AT + 0.7, t);
         if (tagA > 0.01) {
           g.save();
-          g.font = `600 ${Math.max(10, Math.round(s * 0.022))}px system-ui, sans-serif`;
+          g.font = `600 ${Math.max(10, Math.round(s * 0.022))}px ${titleFont()}`;
           g.textAlign = "center";
           g.textBaseline = "middle";
           for (let j = 0; j < m; j++) {
@@ -1020,7 +1021,7 @@ export function createVoidSealScene({ theme, stats }: { theme: CompanyTheme; sta
           if (tagA > 0.01) {
             g.save();
             g.globalCompositeOperation = "source-over";
-            g.font = `600 ${Math.max(9, Math.round(s * 0.019))}px system-ui, sans-serif`;
+            g.font = `600 ${Math.max(9, Math.round(s * 0.019))}px ${titleFont()}`;
             g.textAlign = "center";
             g.textBaseline = "middle";
             g.globalAlpha = tagA * 0.9;

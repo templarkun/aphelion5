@@ -11,6 +11,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, rgba, rgbOf, smooth } from "../../loss/kit.js";
 import { bindTex } from "../../../briefing/styles/intro2/hd/gl.js";
@@ -559,7 +560,7 @@ export function createSunforgeHd({ theme, stats, soft }: { theme: CompanyTheme; 
         const v = a > 0.01 ? project(p) : undefined;
         if (!v || !missions[i]) return;
         g.globalAlpha = clamp(a);
-        g.font = `600 ${Math.max(10, Math.round(s * size))}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(10, Math.round(s * size))}px ${titleFont()}`;
         g.fillStyle = rgba(col.map((x) => Math.round(lerp(x, 255, 0.45))) as [number, number, number], 0.95);
         g.fillText(missions[i]!.tag || `M${i + 1}`, v[0], v[1] - dy);
       };

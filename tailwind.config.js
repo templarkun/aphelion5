@@ -16,7 +16,7 @@ export default {
         indigo: { 800: v("--bf-indigo-800"), 900: v("--bf-indigo-900"), 950: v("--bf-indigo-950") },
       },
       fontFamily: {
-        hud: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        hud: ['var(--font-text)'],
       },
     },
   },

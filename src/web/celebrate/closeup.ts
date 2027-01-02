@@ -10,6 +10,7 @@
  * Screen only: nothing here is a rule.
  */
 
+import { titleFont } from "../fonts.js";
 import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import type { NodeLook, Step } from "../anim.js";
 import { easeInOut, easeOut } from "../anim.js";
@@ -342,14 +343,14 @@ export function closeupStep<P>(env: KillEnv, k: KillTarget, piece: CloseupPiece<
     const back = new Container();
     const front = new Container();
     // The Wreck's stamp on the stand-in, when the Wreck leaves the Field later in the same answer.
-    const stamp = new Text({ text: "WRECK", resolution: dpr * 2, style: { fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: "700", fill: 0x9b1c1c } });
+    const stamp = new Text({ text: "WRECK", resolution: dpr * 2, style: { fontFamily: titleFont(), fontSize: 14, fontWeight: "700", fill: 0x9b1c1c } });
     stamp.anchor.set(0.5);
     stamp.visible = false;
     const plate = new Graphics();
     const pop = new Graphics();
     pop.blendMode = "add";
-    const title = new Text({ text: `${piece.title} ·`, resolution: dpr * 1.5, style: { fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: "800", fill: 0xffffff, letterSpacing: 2 } });
-    const num = new Text({ text: `${k.count - 1} / ${k.count}`, resolution: dpr * 1.5, style: { fontFamily: "system-ui, sans-serif", fontSize: 28, fontWeight: "900", fill: piece.ink, stroke: { color: piece.inkLine, width: 3 } } });
+    const title = new Text({ text: `${piece.title} ·`, resolution: dpr * 1.5, style: { fontFamily: titleFont(), fontSize: 16, fontWeight: "800", fill: 0xffffff, letterSpacing: 2 } });
+    const num = new Text({ text: `${k.count - 1} / ${k.count}`, resolution: dpr * 1.5, style: { fontFamily: titleFont(), fontSize: 28, fontWeight: "900", fill: piece.ink, stroke: { color: piece.inkLine, width: 3 } } });
     num.anchor.set(0.5);
     root.addChild(vig, back, stamp, front, plate, pop, title, num);
     env.layer.addChild(root);
