@@ -231,7 +231,7 @@ Each stage ends with all its tests passing and a short report to the designer. R
 - 2026-11-08: Play-test round 3 (see Decisions). Master docs unchanged (Core Rules rev 139, spec rev 40). I6 and I7 answered. `npm run test:ui` also checks Module select / Overclock / run at 360 px (`find-save.ts overclock`), M_01 tap targets (`m01`) and the Anomaly card.
 - 2026-11-08: Play-test round 4 (see Decisions). Master docs unchanged (Core Rules rev 139, spec rev 40). Save format 6. `tests/batch12.txt` DRAFT awaiting the designer. `npm run test:ui` also checks the Power Node pop-ups (`find-save.ts node`), energy pop-ups for a chosen Module (`fill`), the Mission and Heat cards and the Mission bar's place at 360 px.
 - 2027-01-02: of two identical units, the shot now comes from the one that acted (see Decisions, "Identical units and their shots"). 746 tests passing; browser groups effects (new: two M_02), game passing; artifact republished.
-- 2027-01-02 (later): no "?" on Dark sectors, three faint pictures to choose from (see Decisions, "Dark sectors without "?""). 747 tests passing; browser groups game, looks, pages, round24 passing; artifact republished. Next: the designer picks Plain, Nebula, Static or Orbits.
+- 2027-01-02 (later): no "?" on Dark sectors, three faint pictures to choose from (see Decisions, "Dark sectors without "?""). 749 tests passing; browser groups game, looks, pages, round24 passing; artifact republished. Next: the designer picks Plain, Nebula, Static or Orbits.
 
 ## Working with the designer
 
