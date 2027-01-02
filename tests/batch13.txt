@@ -988,6 +988,8 @@ then: it flies onto the sector on top of the first; the last one flies there by 
       last one put back is the top).
 note: With fewer than 2 tiles there is nothing to order (as before). Checked by
       scripts/ui-smoke.mjs (find-save.ts bay3-V1).
+CHANGED 2027-01-02 (designer): the units show their illustration with the glyph as a badge, and the last one no longer
+      goes by itself: you tap it too, so a unit put back can be returned until then (batch 14 T14_BAY3_01, T14_BAY3_02).
 
 id: T13_R18_07
 title: Every effect like it is shown the same way

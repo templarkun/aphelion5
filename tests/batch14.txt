@@ -3288,14 +3288,15 @@ then: the ground stands still.
 note: on a device without a graphics card, or with films on Light, the Field stays black.
 
 id: T14_DARK_01
-title: Dark sectors without "?", and a faint picture to choose
+title: Dark sectors without "?", and a faint picture as a Feature
 source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")
 given: a Field with Dark sectors, one whose top tile you have looked at
 then: a Dark sector you have not looked at shows no writing; the one you looked at shows its unit's id, without a "?".
-given: Features, "Dark sectors (to choose)": Plain (default), Nebula, Static or Orbits
+given: Features, "Dark sectors": Plain (default), Nebula or Orbits
 then: Plain: one even colour, as before. The others: a faint picture in the same colour on every Dark sector.
 then: the picture on a sector stays the same whatever tiles lie in it, so it tells nothing about them.
 note: screen only, no rule change.
+CHANGED 2027-01-02 (designer: "I like Nebula and Orbits. Put them in the Features for me to choose. Also leave Plain"): Static is gone; anyone who had it chosen sees Plain.
 
 id: T14_TURN_01
 title: New turn buttons on a unit just revealed or placed
@@ -3342,3 +3343,25 @@ when: the unit or sector itself is pressed
 then: that is the answer (also when the question says "you may"; Skip stays at the foot). When several are chosen, each
       pressed one turns into a green tick and Confirm at the foot sends them; damage split among units counts up in the target.
 then: with reduced motion the symbols stand still.
+
+id: T14_BAY3_01
+title: V1 Bay 3: units in the hand show their illustration and glyph
+source: designer 2027-01-02 ("when Units are displayed, they should have an illustration (and Glyph)"; no rule change)
+given: V1 Bay 3 used on a sector with 3 or more tiles
+then: each of the 3 units shows its illustration on its tile, its glyph as a badge at the upper right, its Level and arrows;
+      a unit with no picture yet shows its glyph in the middle. The style is the one under Features, "Unit art" (Painted for None).
+then: a unit put back lies on the sector with its picture too, and the units in the hand never cover that sector.
+then: the same pictures wherever tiles are shown this way (V2 Bay 3, V2_P3 / V2_P3A, an Order's look, Gravity Well).
+
+id: T14_BAY3_02
+title: V1 Bay 3: return the last unit put back
+source: designer 2027-01-02 ("an option to undo the placement/return the last placed unit (other than just an undo in the bar menu)"; no rule change)
+given: V1 Bay 3, 3 units in the hand
+then: "Return the last unit" is shown, greyed out.
+when: put one unit back, then press "Return the last unit" (or tap the sector)
+then: that unit flies back to its place in the hand; nothing is revealed, no Integrity is paid again.
+when: put two units back
+then: the third waits in the hand ("tap to finish"); each press of "Return the last unit" gives back one unit, the latest first.
+when: tap the third
+then: it lies on top and the sector is revealed; from then on nothing can be returned.
+note: the top bar's Undo cannot be used here: it never goes past a look at face-down tiles.
