@@ -518,13 +518,58 @@ if (has(`${out}/bay3-V1-save.json`)) {
   await pg.waitForTimeout(900);
   counts.push(await inHand());
   const back = counts.join() === "2,3,1,2" && off && art && /put them back in which order/.test(await promptOf(pg));
-  for (let i = 0; i < 2; i++) {
-    await pg.locator(".sp-tile.wait").first().click();
-    await pg.waitForTimeout(900);
-  }
+  // A moving unit is in front of the one lying on the sector (designer 2027-01-02: it flew behind it).
+  const inFront = await pg.evaluate(() => {
+    const t = document.querySelector(".sp-tile.wait");
+    const z = (el) => Number(getComputedStyle(el).zIndex) || 0;
+    t.click();
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(t.classList.contains("fly") && z(t) > z(document.querySelector(".sp-sector"))))));
+  });
+  await pg.waitForTimeout(900);
+  await pg.locator(".sp-tile.wait").first().click();
   await pg.waitForFunction(() => !document.querySelector("[data-stack-picker]"), null, { timeout: 6000 }).catch(() => {});
   const done = (await pg.locator("[data-stack-picker]").count()) === 0 && !/put them back/.test(await promptOf(pg));
-  stackCheck = tiles === 3 && asked && info === 1 && still && back && done ? "ok" : `failed (in hand ${counts}, button off ${off}, pictures ${art}, tiles ${tiles}, asked ${asked}, info ${info}, still asking after one ${still}, answered ${done})`;
+  stackCheck = tiles === 3 && asked && info === 1 && still && back && inFront && done ? "ok" : `failed (moving unit in front ${inFront}, in hand ${counts}, button off ${off}, pictures ${art}, tiles ${tiles}, asked ${asked}, info ${info}, still asking after one ${still}, answered ${done})`;
+  await pg.close();
+}
+// The top unit first (Feature, designer 2027-01-02), and Gravity Well with a Return of its own, either way.
+for (const [save, kind, order] of [["bay3-V1", "bay3", "top"], ["gravity", "gravity", "bottom"], ["gravity", "gravity", "top"]]) {
+  if (!/^ok|^skipped/.test(stackCheck) || !has(`${out}/${save}-save.json`)) continue;
+  const pg = await browser.newPage({ viewport: kind === "gravity" ? { width: 390, height: 844 } : { width: 1400, height: 900 } });
+  pg.on("pageerror", (e) => errors.push(e.message));
+  await pg.addInitScript((o) => localStorage.setItem("aphelion5.features", JSON.stringify({ stackOrder: o, v: 5 })), order);
+  await pasteSave(pg, `${out}/${save}-save.json`);
+  if (kind === "bay3") {
+    const btn = pg.locator(".bay-btn", { has: pg.locator("text=Bay 3") });
+    await btn.click();
+    await btn.click();
+    await pg.locator(".sector-mark").first().waitFor({ timeout: 4000 }).catch(() => {});
+    await pressMark(pg, 0);
+  }
+  const hand = pg.locator(`[data-stack-picker=${kind}] .sp-tile.wait`);
+  await hand.nth(1).waitFor({ timeout: 6000 }).catch(() => {});
+  const n = await hand.count();
+  const seen = [];
+  const names = [];
+  const tapOne = async () => {
+    names.push(await hand.first().getAttribute("data-stack-tile"));
+    await hand.first().click();
+    await pg.waitForFunction(() => !document.querySelector(".sp-tile.fly"), null, { timeout: 4000 }).catch(() => {});
+  };
+  await tapOne();
+  seen.push(await hand.count());
+  await pg.locator("[data-action=take-back]").click();
+  await pg.waitForTimeout(800);
+  seen.push(await hand.count());
+  names.length = 0;
+  while (names.length < n - 1) await tapOne();
+  // Top first: the first pick hovers in front, the later ones under it.
+  const zs = order === "top" ? await pg.evaluate((ids) => ids.map((t) => Number(getComputedStyle(document.querySelector(`[data-stack-tile="${t}"]`)).zIndex)), names) : [];
+  await pg.screenshot({ path: `${out}/ui-stack-${kind}-${order}.png` });
+  await tapOne();
+  await pg.waitForFunction(() => !document.querySelector("[data-stack-picker]"), null, { timeout: 6000 }).catch(() => {});
+  const gone = (await pg.locator("[data-stack-picker]").count()) === 0 && !/put them back|which tile goes next/.test(await promptOf(pg));
+  if (!(n >= 2 && seen.join() === `${n - 1},${n}` && zs.every((z, i) => !i || z < zs[i - 1]) && gone)) stackCheck = `failed (${kind} ${order} first: ${n} in hand, then ${seen}, layers ${zs}, answered ${gone})`;
   await pg.close();
 }
 async function bayDrag(pg) {

@@ -39,6 +39,8 @@
  *   turn bar (TurnUnit.tsx), on touch screens (the default, chosen the same day) or everywhere.
  * - choiceLook (designer 2027-01-02): what marks a unit or sector you can choose: a button with words, or an
  *   animated symbol of what will happen there (SectorMarks.tsx). Symbols are the default (designer, the same day).
+ * - stackOrder (designer 2027-01-02, to compare): tiles in the hand put back on a sector (V1 Bay 3, Gravity Well):
+ *   the bottom one picked first (default, as at the table), or the top one first (StackPicker.tsx).
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
@@ -97,6 +99,9 @@ export type TurnUnitMode = "unit" | "touch" | "bar";
 /** A unit or sector you can choose: a button with words, or an animated symbol. */
 export type ChoiceLook = "buttons" | "symbols";
 
+/** Tiles put back from the hand: which one you pick first. */
+export type StackOrder = "bottom" | "top";
+
 /** The game's fonts (fonts.ts): titles and numbers + longer text. */
 export type FontPick = "tektur" | "oxanium" | "chakra" | "exo" | "orbitron" | "rajdhani" | "michroma" | "device";
 
@@ -122,6 +127,7 @@ export interface Features {
   unitInfo: UnitInfoMode;
   turnUnit: TurnUnitMode;
   choiceLook: ChoiceLook;
+  stackOrder: StackOrder;
   unitArt: UnitArt;
   p07: P07Pick;
   levelLook: LevelLook;
@@ -317,6 +323,11 @@ export const CHOICE_LOOKS: { id: ChoiceLook; label: string; note: string }[] = [
   { id: "buttons", label: "Buttons", note: "a button with words on every unit or sector you can choose" },
 ];
 
+export const STACK_ORDERS: { id: StackOrder; label: string; note: string }[] = [
+  { id: "bottom", label: "Bottom first", note: "as at the table: each unit you pick goes on top of the one before; the last one ends up on top" },
+  { id: "top", label: "Top first", note: "the first unit you pick hovers over the sector, each next one slides in under it, then the stack lands" },
+];
+
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
   // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia: ElevenLabs only.
@@ -421,7 +432,7 @@ export const FONT_PICKS: { id: FontPick; label: string; note: string }[] = [
   { id: "device", label: "Device font", note: "as it was: the font of your own PC, phone or tablet" },
 ];
 
-const DEFAULT: Features = { fonts: "tektur", corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "symbols", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { fonts: "tektur", corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "symbols", stackOrder: "bottom", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
@@ -473,6 +484,7 @@ export function loadFeatures(): Features {
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       turnUnit: TURN_UNITS.some((x) => x.id === v.turnUnit) ? v.turnUnit! : DEFAULT.turnUnit,
       choiceLook: CHOICE_LOOKS.some((x) => x.id === v.choiceLook) ? v.choiceLook! : DEFAULT.choiceLook,
+      stackOrder: STACK_ORDERS.some((x) => x.id === v.stackOrder) ? v.stackOrder! : DEFAULT.stackOrder,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
@@ -630,4 +642,5 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
   { key: "turnUnit", title: "Turning a unit", about: "Where the turn buttons of a unit you just revealed are.", list: TURN_UNITS },
   { key: "choiceLook", title: "Choosing a unit or sector", about: "What shows on the units and sectors you can choose: where to deal damage, put, move, Reveal and so on.", list: CHOICE_LOOKS },
+  { key: "stackOrder", title: "Putting units back", about: "Which unit you pick first when you put units back on a sector (Bay 3, Gravity Well). The same stacks are possible either way.", list: STACK_ORDERS },
 ] as FeatureRow[];

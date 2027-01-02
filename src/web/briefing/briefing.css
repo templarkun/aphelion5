@@ -438,6 +438,11 @@ html.still .bf-game-skin .bf-modslot .module.selected { animation: none; }
 .fp-plasma { fill: none; stroke: #f97316; stroke-width: 5; stroke-opacity: 0.35; animation: fp-breath 3s ease-in-out infinite; }
 .fp-beam { fill: none; stroke: #fff7ed; stroke-width: 2; stroke-dasharray: 14 300; animation: fp-beam 2.4s linear infinite; }
 .fp-svg circle.fp-inflow { fill: #fdba74; animation: fp-inflow 1.8s ease-in infinite; }
+/* Putting units back: the third unit comes down on top, or slides in at the foot. */
+.fp-drop { animation: fp-drop 2.6s ease-out infinite; }
+.fp-slide { animation: fp-slide 2.6s ease-out infinite; }
+@keyframes fp-drop { 0% { transform: translateY(-14px); opacity: 0; } 30%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes fp-slide { 0% { transform: translateX(34px); opacity: 0; } 30%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 @keyframes fp-breath { 0%, 100% { stroke-opacity: 0.25; } 50% { stroke-opacity: 1; } }
 @keyframes fp-beat { 0%, 30%, 100% { stroke-opacity: 0.25; } 10%, 40% { stroke-opacity: 1; } }
 @keyframes fp-glow { 0%, 100% { fill-opacity: 0.04; } 50% { fill-opacity: 0.3; } }

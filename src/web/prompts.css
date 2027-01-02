@@ -216,7 +216,7 @@
 /* Phones: the bar lies just under the Field, over the Bays and Orders that rest while a question waits, so
    the whole board stays free. When the Bays themselves are asked for, it lies under them. */
 .game.layout-C:has(.hud, .pick-foot) .center { overflow: visible; min-width: 0; }
-.game.layout-C .field-area:has(.hud, .pick-foot) { z-index: 9; }
+.game.layout-C .field-area:has(.hud, .pick-foot, .stack-picker) { z-index: 9; }
 .game.layout-C :is(.hud, .pick-foot) { --glass: linear-gradient(180deg, #182640, #090f1b); bottom: auto; top: calc(100% + 8px); max-height: none; }
 .game.layout-C :is(.damage-bubble, .ask-bubble.alert) { top: calc(100% + 92px); }
 .game.layout-C .field-area:has(.hud) :is(.field-toast, .look-card) { bottom: 12px; }

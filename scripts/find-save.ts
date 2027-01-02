@@ -135,6 +135,8 @@ const WANTED: Record<string, (q: Question, g: Game) => boolean> = {
   yesno: (q, g) => q.kind === "yesno" && (g.view.state.phase === "command" || g.view.state.phase === "overload"),
   sectorpick: (q) => q.kind === "sectors" && q.max === 1 && q.options.length >= 3,
   gain: (q) => q.kind === "split" && q.pick === "reserve",
+  /** Gravity Well: the tiles taken are in the hand. */
+  gravity: (q) => /^Gravity Well: which tile/.test(q.prompt),
   // A sector holding a tile the player has looked at (round 24: the second hover bubble, the next-tile looks).
   seen: (q, g) => /choose an action/i.test(q.prompt) && seenSector(g) !== undefined,
   // Round 28: an Energy Gyro (G_01-G_09) on the Field at an action menu (its reward Feature).

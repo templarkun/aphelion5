@@ -3470,6 +3470,33 @@ when: tap the third
 then: it lies on top and the sector is revealed; from then on nothing can be returned.
 note: the top bar's Undo cannot be used here: it never goes past a look at face-down tiles.
 
+id: T14_BAY3_03
+title: Gravity Well: return the last tile put back
+source: designer 2027-01-02 ("Absolutely, every unit that uses it"; no rule change)
+given: Gravity Well (Module 71), 3 tiles taken, a sector chosen; the tiles in the hand
+when: tap two of them
+then: each flies onto the sector; the third waits in the hand ("tap to finish"). "Return the last tile" (or a tap on
+      the sector) gives back one tile a press, the latest first.
+when: tap the third
+then: all three lie face down on the sector, the last tapped on top, and 1 damage is removed from the Flagship.
+note: only V1 Bay 3 and Gravity Well put several tiles back in an order you choose; no Gyro, Flare or other unit does.
+
+id: T14_BAY3_04
+title: Tiles in the hand: speed and layers
+source: designer 2027-01-02 (two bugs; no rule change)
+given: the tiles of T14_BAY3_02 or T14_BAY3_03 in the hand
+then: with the speed on Slow a tile takes twice as long to fly as on Normal, on Fast half as long, on Instant no time.
+then: a flying tile, going or coming back, passes in front of the one lying on the sector, never behind it.
+
+id: T14_BAY3_05
+title: Top unit first (a Feature, to compare)
+source: designer 2027-01-02 ("okay, let's do it"; no rule change)
+given: Features > "Putting units back": Top first (Bottom first is the default)
+when: Bay 3, 3 units in the hand: tap A, B, then C
+then: A hovers over the sector; B slides in under it, then C under both; the stack comes down and A is revealed, B and C
+      lie under it in that order. With Bottom first the same stack is made by C, B, A.
+then: "Return the last unit" gives back the one that went under last. Gravity Well works the same way, its tiles face down.
+
 id: T14_MENU_01
 title: Campaign screen: the planet and its missions
 source: designer 2027-01-02 ("Look at the main campaign menu design. See if you can tweak things or upgrade the look"; no rule change)
