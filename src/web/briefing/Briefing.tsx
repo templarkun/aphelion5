@@ -19,7 +19,7 @@ import { AmbientLayer, FxLayer, ambientKick } from "./fx.js";
 import { runGate } from "./Gate.js";
 import { hoverHook, ms, tapSpark } from "./hud.js";
 import { Logo } from "./IntroSequence.js";
-import { burst, burstFrom, ring } from "./particles.js";
+import { confirmWave, launchBlast } from "./particles.js";
 import { readPref, setIntroMode } from "./prefs.js";
 import { playBack, playConfirm, playLaunch, playSelect, playTransition } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
@@ -98,8 +98,7 @@ export function Briefing(p: BriefingProps) {
   /** A confirmed choice: the logo gate closes on it, the next step is put in place behind the doors, they open. */
   function lockIn(title: string, sub: string, to: BriefStep): void {
     playConfirm();
-    ring(innerWidth / 2, innerHeight / 2, acc, 900, 0.4, 40);
-    burst(innerWidth / 2, innerHeight / 2, { count: 40, speed: 520, life: 0.5, rgb: "255 255 255", shape: "streak", size: 3 });
+    confirmWave(acc);
     setLock({ title, sub });
     runGate({
       title,
@@ -119,7 +118,7 @@ export function Briefing(p: BriefingProps) {
     else if (step === "vessel") lockIn("VESSEL LOCKED", co.name.toUpperCase(), "modules");
     else {
       playLaunch();
-      burstFrom(el, { count: 60, speed: 480, life: 0.7, rgb: "253 230 138", shape: "streak", size: 3, angle: -Math.PI / 2, spread: 2.4 });
+      launchBlast(el);
       ambientKick(1);
       setLaunching(true);
       const loadout: Loadout = {

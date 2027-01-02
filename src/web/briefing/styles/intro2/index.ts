@@ -43,6 +43,4 @@ export const intro2: BriefStyle = {
   ambient: createAmbient,
   Lock,
   // Squares become slivers of light, soft motes become plasma that swells as it cools.
-  shape: (asked) => (asked === "spark" ? "shard" : asked === "mote" ? "plasma" : asked),
-  tap: { count: 6, speed: 150, life: 0.4, rgb: "190 244 255", size: 2.2, shape: "shard" },
 };

@@ -1,6 +1,6 @@
 # Styles of the intro and the menu screens
 
-A style is a look: an intro film, a background, colours, shapes, a confirm animation, sparks.
+A style is a look: an intro film, a background, colours, shapes, a confirm animation. The light a tap sets free (`../particles.ts`) is the same in every style, in its accent colour.
 It never changes the layout, the words or a rule. The game has one, `intro2` (designer 2026-12-24);
 the choice in System options is gone, and `intro1` stays as a film in the Animations gallery.
 
@@ -12,7 +12,7 @@ the choice in System options is gone, and `intro1` stays as a film in the Animat
 ## What a style is made of
 
 ```
-styles/<id>/index.ts    the style: name, accent colour, intro film, background, lock, sparks
+styles/<id>/index.ts    the style: name, accent colour, intro film, background, lock
 styles/<id>/style.css   its colours (the --bf-* variables) and any .bf-* rule it wants different
 styles/<id>/scene.ts    the intro film, drawn on one canvas (full ~10 s, short 1.5 s)
 styles/<id>/ambient.ts  the background behind the menu panels

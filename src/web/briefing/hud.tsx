@@ -2,9 +2,8 @@
 
 import type { ReactNode } from "react";
 import { isStill, speedFactor } from "../motion.js";
-import { burst } from "./particles.js";
+import { press } from "./particles.js";
 import { playHover } from "./soundHooks.js";
-import { briefStyle } from "./styles/index.js";
 
 /** Animation length in ms at the player's speed setting; 0 with reduced motion or Instant. */
 export function ms(n: number): number {
@@ -53,7 +52,8 @@ export function hoverHook(e: React.PointerEvent): void {
   if (b && !b.contains(e.relatedTarget as Node | null)) playHover();
 }
 
-/** A press on any button: a few sparks under the finger. */
+/** A press on any button: light under the finger, and its plate takes the charge (particles.ts). */
 export function tapSpark(e: React.PointerEvent): void {
-  if ((e.target as Element).closest?.("button:not(:disabled)")) burst(e.clientX, e.clientY, briefStyle().tap);
+  const b = (e.target as Element).closest?.("button:not(:disabled)");
+  if (b && e.button === 0) press(e.clientX, e.clientY, b);
 }

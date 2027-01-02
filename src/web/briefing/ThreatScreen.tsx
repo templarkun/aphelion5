@@ -15,7 +15,7 @@ import type { GameState } from "../../engine/state.js";
 import { ambientKick } from "./fx.js";
 import { runGate } from "./Gate.js";
 import { missionLabel, objectiveText } from "./missionText.js";
-import { burst, ring, setEmitter } from "./particles.js";
+import { confirmWave, menace, menaceGone, openTile, setEmitter } from "./particles.js";
 import { playConfirm, playOpenInfo, playThreatDown, playThreatUp } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 import { THREAT_NAMES, THREAT_RGB } from "./types.js";
@@ -24,26 +24,6 @@ import { levelOf } from "./unitFacts.js";
 import { UnitTile } from "./UnitTile.js";
 
 const ICON = [Shield, Shield, Swords, Flame, Skull];
-
-/** The answer to a column added: sparks at Level 1, up to a firestorm at Level 4. */
-function menace(el: Element, level: number): void {
-  const r = el.getBoundingClientRect();
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
-  const rgb = THREAT_RGB[level]!;
-  burst(x, y, { count: 14 + level * 22, rgb, speed: 160 + level * 110, life: 0.5 + level * 0.12, size: 2 + level * 0.5, shape: level >= 3 ? "streak" : "spark", box: [r.width * 0.6, r.height * 0.4] });
-  ring(x, y, rgb, 300 + level * 160, 0.5, 20);
-  if (level >= 2) burst(x, r.bottom, { count: level * 9, rgb, speed: 90, angle: -Math.PI / 2, spread: 1.6, life: 1.2, size: 2.6, shape: "ember", grav: -90, drag: 0.5, box: [r.width, 4] });
-  if (level >= 3) {
-    setTimeout(() => ring(x, y, "255 255 255", 700, 0.45, 30), 90);
-    burst(innerWidth / 2, innerHeight, { count: level === 4 ? 90 : 36, rgb, speed: 220, angle: -Math.PI / 2, spread: 1.2, life: 1.8, size: 3, shape: "ember", grav: -140, drag: 0.55, box: [innerWidth, 10] });
-  }
-  if (level >= 4) {
-    setTimeout(() => ring(x, y, rgb, 1100, 0.7, 40), 180);
-    setTimeout(() => burst(x, y, { count: 70, rgb: "255 240 240", speed: 760, life: 0.55, size: 3.4, shape: "streak" }), 120);
-    burst(innerWidth / 2, 0, { count: 40, rgb, speed: 160, angle: Math.PI / 2, spread: 1, life: 1.4, size: 2.8, shape: "ember", grav: 120, drag: 0.6, box: [innerWidth, 10] });
-  }
-}
 
 export function ThreatScreen({ data, state, q, onAnswer, setAcc, steps }: { data: GameData; state: GameState; q: Question & { kind: "several" }; onAnswer: (cols: string[]) => void; setAcc: (rgb: string) => void; steps: React.ReactNode }) {
   const camp = data.campaigns.find((c) => c.prefix === state.campaign);
@@ -92,10 +72,10 @@ export function ThreatScreen({ data, state, q, onAnswer, setAcc, steps }: { data
     const el = panels.current.get(id);
     if (on) {
       playThreatDown(next.length);
-      if (el) burst(el.getBoundingClientRect().left + el.clientWidth / 2, el.getBoundingClientRect().bottom - 30, { count: 12, rgb: "203 213 225", speed: 70, angle: Math.PI / 2, spread: 1.4, life: 0.6, grav: 160 });
+      if (el) menaceGone(el);
     } else {
       playThreatUp(next.length);
-      if (el) menace(el, next.length);
+      if (el) menace(el, next.length, THREAT_RGB[next.length]!);
       setPulse((n) => n + 1);
       // Levels 3 and 4 shake the screen: the class is put on again by hand so the shake restarts.
       const b = body.current;
@@ -111,7 +91,7 @@ export function ThreatScreen({ data, state, q, onAnswer, setAcc, steps }: { data
     playConfirm();
     setSent(true);
     ambientKick(1);
-    ring(innerWidth / 2, innerHeight / 2, acc, 1200, 0.4, 40);
+    confirmWave(acc);
     runGate({ title: "THREAT LOCKED", sub: `${THREAT_NAMES[cols.length] ?? ""} · Threat ${[...cols].sort().join(" + ")}`, acc, onMid: () => onAnswer(cols) });
   }
 
@@ -185,7 +165,7 @@ export function ThreatScreen({ data, state, q, onAnswer, setAcc, steps }: { data
                       const u = unitOf(id);
                       if (!u) return null;
                       return (
-                        <button key={k} type="button" className="bf-unit shrink !p-0.5" data-unit={id} onClick={() => (playOpenInfo(), setOpen({ id, list: [...new Set(list)] }))} aria-label={`${u.type}: open its card`}>
+                        <button key={k} type="button" className="bf-unit shrink !p-0.5" data-unit={id} onClick={(e) => (playOpenInfo(), openTile(e.currentTarget), setOpen({ id, list: [...new Set(list)] }))} aria-label={`${u.type}: open its card`}>
                           <span className="bf-tw">
                             <UnitTile unit={u} level={levelOf(u, camp)} size={tile} />
                           </span>
@@ -210,7 +190,7 @@ export function ThreatScreen({ data, state, q, onAnswer, setAcc, steps }: { data
               {[...m.omegaPlaced.map((id) => ({ id, count: m.omegaSectors.length })), ...always].map((x) => {
                 const u = unitOf(x.id)!;
                 return (
-                  <button key={x.id} type="button" className="bf-unit" data-unit={x.id} onClick={() => (playOpenInfo(), setOpen({ id: x.id, list: [...m.omegaPlaced, ...always.map((a) => a.id)] }))} aria-label={`${u.type} ${x.id}, ${x.count}: open its card`}>
+                  <button key={x.id} type="button" className="bf-unit" data-unit={x.id} onClick={(e) => (playOpenInfo(), openTile(e.currentTarget), setOpen({ id: x.id, list: [...m.omegaPlaced, ...always.map((a) => a.id)] }))} aria-label={`${u.type} ${x.id}, ${x.count}: open its card`}>
                     <UnitTile unit={u} level={levelOf(u, camp)} size={58} />
                     {x.count > 1 && <b>×{x.count}</b>}
                   </button>
