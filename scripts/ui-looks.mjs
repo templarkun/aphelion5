@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 145 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:unit" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 140 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,endButton:sun,unitInfo:right,turnUnit:unit" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is

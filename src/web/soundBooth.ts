@@ -91,7 +91,7 @@ export const SOUND_FX: Record<string, string[]> = {
   "overload-start": ["overload-start"],
   "overload-end": ["overload-end"],
   "end-button": ["end-sun", "end-reactor", "end-singularity", "end-orb", "end-hazard", "end-forge", "end-gate"],
-  exposure: ["exposure-strike", "exposure-drain", "exposure-chain", "exposure-nova", "exposure-surge"],
+  exposure: ["end-sun", "end-reactor", "end-singularity", "end-orb", "end-hazard", "end-forge", "end-gate"],
 };
 /** Sounds the game plays quieter than their file (FieldView.tsx). */
 const QUIETER: Record<string, number> = { turn: 0.7, uncover: 0.7, "deep-drop": 0.55, "deep-boom": 0.7 };
