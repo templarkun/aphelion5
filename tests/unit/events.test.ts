@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { commandStep } from "../../src/engine/command.js";
 import { type GameEvent, newEvents } from "../../src/engine/events.js";
-import { move, openNeighbours } from "../../src/engine/moves.js";
+import { bury, move, openNeighbours } from "../../src/engine/moves.js";
 import { boost, dealHit, placeBarrier, placeFuse, setOffFuses } from "../../src/engine/tokens.js";
 import { startOverload } from "../../src/engine/command.js";
 import { turn } from "../../src/effects/kit.js";
@@ -198,5 +198,31 @@ describe("engine events", () => {
     const { state } = play(s0, (c) => resolveAlert(c, id));
     expect(kinds(state.events)).toContain("tokens");
     expect(kinds(state.events)).not.toContain("fizzled");
+  });
+
+  it("a Bury reports the unit, what it lost and the tile now on top, which is named only when it lies face up (designer 2027-01-02)", () => {
+    const s0 = given("T_TOK_01", "(0,0): S_02[AL] > fd:B_01 > fd. (0,1): B_02 > B_01.");
+    const [a, b] = [at(s0, "0,0"), at(s0, "0,1")];
+    const beneath = s0.field["0,0"]!.at(-2)!;
+    // eslint-disable-next-line require-yield
+    const { state } = play(s0, function* (c) {
+      bury(c, a, "F_10");
+      bury(c, b, "F_10");
+    });
+    expect(kinds(state.events)).toEqual(["buried", "buried", "uncovered"]);
+    expect(state.events![0]).toMatchObject({ tile: a, unitId: "S_02", type: "Sentinel", sector: "0,0", tokens: true, alert: true, deeper: 1, rule: "F_10" });
+    expect((state.events![0] as { beneath: object }).beneath).toEqual({ tile: beneath });
+    expect(topTileId(state, "0,0")).toBe(beneath);
+    expect(state.events![1]).toMatchObject({ tile: b, beneath: { unitId: "B_01", type: "Bot" }, tokens: false, alert: false, deeper: 0 });
+  });
+
+  it("a Bury with nothing beneath does nothing and reports nothing", () => {
+    const s0 = given("T_TOK_01", "(0,0): S_02[AL].");
+    const id = at(s0, "0,0");
+    // eslint-disable-next-line require-yield
+    const { state } = play(s0, function* (c) {
+      bury(c, id);
+    });
+    expect(kinds(state.events)).toEqual([]);
   });
 });

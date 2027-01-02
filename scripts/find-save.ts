@@ -70,6 +70,13 @@ const FX: Record<string, (q: Question, g: Game) => string | undefined> = {
   overloadstart: (q, g) => shortcutWith(q, g, (es) => es.some((e) => e.kind === "overload" && e.how === "start"), /^reveal:/),
   boost: (q, g) => shortcutWith(q, g, (es) => es.some((e) => e.kind === "tokens" && e.boost === true)),
   fuses: (q, g) => shortcutWith(q, g, (es) => es.some((e) => e.kind === "tokens" && (e.change === "tick" || e.change === "mortar" || e.change === "feedback"))),
+  // A unit buried, and the tile under it revealed by the same answer or not (designer 2027-01-02).
+  // Only the units that bury themselves are tried, and one with no question in between.
+  bury: (q, g) =>
+    (q.shortcuts ?? []).find((o) => {
+      const t = /^alert:([^|]+)/.exec(o.id)?.[1];
+      return t !== undefined && /^S_(05|11)$/.test(g.view.state.tiles[t]?.unitId ?? "") && eventsOf(g, o.id).some((e) => e.kind === "buried");
+    })?.id,
   uncover: (q, g) => shortcutWith(q, g, (es) => es.some((e) => e.kind === "uncovered")),
   overhaul: (q, g) => ((q.shortcuts ?? []).some((o) => o.id === "overhaul") ? "overhaul" : undefined),
   // An Alert resolved with no effect (its fizzle look, designer 2026-11-10).
@@ -201,6 +208,11 @@ function alertsOnField(g: Game): number {
   const s = g.view.state;
   return sectorKeys(s).filter((k) => sectorState(s, k) === "occupied" && s.tiles[topTileId(s, k)!]!.tokens.alert).length;
 }
+/** A mission with a unit that buries itself (S_05, S_11) somewhere on its Field. */
+function buriesItself(g: Game): boolean {
+  const s = g.view.state;
+  return Object.values(s.field).some((st) => st.some((t) => /^S_(05|11)$/.test(s.tiles[t]!.unitId ?? "")));
+}
 /** The first Module on the action menu with drag targets (its plan: no Overclock, no extra), and those targets. */
 function moduleDrag(q: Question, g: Game): { id: number; targets: string[] } | undefined {
   for (const o of q.shortcuts ?? []) {
@@ -222,7 +234,7 @@ if (!wanted) throw new Error(`unknown question kind ${what}`);
 for (let seed = 1; seed < 400; seed++) {
   const r = newRng(seed * 7 + 1);
   // The Upgrade sheet: a Developer-mode game, won at once with the Developer shortcut.
-  const dev = what.startsWith("upgrade") || what === "won" || what === "devwin" || what === "route";
+  const dev = what.startsWith("upgrade") || what === "won" || what === "devwin" || what === "route" || what === "bury";
   let g = startGame(data, { seed, date: "2026-11-07", profile: emptyProfile(), developerMode: dev, autoAnswer: true });
   for (let n = 0; n < 400 && g.view.status === "question"; n++) {
     const q = g.view.question;
@@ -273,11 +285,15 @@ for (let seed = 1; seed < 400; seed++) {
     if (dev && q.kind === "option" && /^Choose your Company/.test(q.prompt)) a = { kind: "option", value: what === "upgrade-V2" ? "V2" : "V1" };
     // The V1 ship's Bay 3 (put the tiles back one by one, designer 2026-11-16).
     if (what === "bay3-V1" && q.kind === "option" && /^Choose your Company/.test(q.prompt)) a = { kind: "option", value: "V1" };
-    if (dev && q.kind === "option" && q.options.some((o) => o.id === "devWin")) a = { kind: "option", value: "devWin" };
+    if (dev && q.kind === "option" && q.options.some((o) => o.id === "devWin") && !(what === "bury" && buriesItself(g))) a = { kind: "option", value: "devWin" };
     // On the way to the last mission: leave every Upgrade sheet at once.
-    if ((what === "won" || what === "route") && q.upgrade) a = q.kind === "yesno" ? { kind: "yesno", value: true } : { kind: "option", value: "done" };
+    if ((what === "won" || what === "route" || what === "bury") && q.upgrade) a = q.kind === "yesno" ? { kind: "yesno", value: true } : { kind: "option", value: "done" };
     if (what === "won" && q.kind === "option" && /^Choose your Company/.test(q.prompt)) a = { kind: "option", value: "V1" };
     for (let k = 0; k < 30 && a.kind === "option" && a.value === "concede"; k++) a = randomAnswer(r, q);
+    if (what === "bury" && q.shortcuts && buriesItself(g)) {
+      const go = q.shortcuts.filter((o) => o.id.startsWith("reveal:"));
+      if (go.length) a = { kind: "option", value: go[Math.floor(seed + n) % go.length]!.id };
+    }
     // Crippled: never Overhaul, Reveal as much as possible (the Flagship takes damage sooner).
     if (what === "crippled" && q.kind === "option" && q.shortcuts) {
       const rev = q.shortcuts.filter((o) => o.id.startsWith("reveal:"));

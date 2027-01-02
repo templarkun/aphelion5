@@ -435,6 +435,109 @@ export function uncoverScene(env: BattleEnv, o: { sector: string; type: string; 
   });
 }
 
+// -- Buried -------------------------------------------------------------------------------
+
+/**
+ * Seconds of each part of a Bury (designer 2027-01-02: "happens too quick, and it's unclear what happening at all"):
+ * the one effect the game waits longer for, because three things happen that must each be seen.
+ */
+export const BURY = { off: 0.3, aside: 0.72, up: 0.62, down: 1.02, under: 1.5, shut: 1.72, s: 1.95, tail: 0.8 };
+export interface BuryOpts {
+  sector: string;
+  type: string;
+  /** The unit as it lay there, and without its tokens. */
+  pic: () => Pic | undefined;
+  bare: () => Pic | undefined;
+  /** The tile that comes up from beneath it, and one that lies deeper still. */
+  next: () => Pic | undefined;
+  nextType: string | undefined;
+  deep: () => Pic | undefined;
+  tokens: boolean;
+  alert: boolean;
+  /** Which way it is drawn out: 1 right, -1 left. */
+  side: 1 | -1;
+  /** The small mark of the tile beneath shows at the tile's lower left corner (Feature "next"). */
+  mark: boolean;
+  actor: Actor;
+  seed: number;
+}
+/** Its tokens fly off; it is drawn out to the side; the tile beneath rises; it slides in under that one, which comes down on it. */
+export function buryScene(env: BattleEnv, o: BuryOpts): Step {
+  const { st } = env;
+  const c = lightOf(o.type);
+  const B = BURY;
+  const over = o.nextType ? lightOf(o.nextType) : ([0.5, 0.68, 0.95] as const);
+  let words: Tag | undefined;
+  return scene(
+    env,
+    B.s,
+    B.tail,
+    (t, look) => {
+      const p = env.at(o.sector);
+      if (look) {
+        look(o.sector).hide = true;
+        o.actor.hide(look);
+        // Up and out, down beside the stack, then in under it.
+        const goes = glide(clamp((t - B.off) / (B.aside - B.off)));
+        const back = glide(clamp((t - B.down) / (B.under - B.down)));
+        const x = o.side * 1.5 * (goes - back);
+        const sinks = smooth(B.aside, B.down, t);
+        const z = 0.5 * out(t / B.off) * (1 - sinks) - 0.2 * sinks;
+        const rises = smooth(B.up, B.down, t) * (1 - smooth(B.under, B.shut, t) ** 2);
+        const zNext = -0.2 + 0.2 * smooth(B.up, B.down, t) + 0.42 * rises;
+        /** A tile that is higher also stands a little higher on the page, so what goes under it can be seen. */
+        const lift = (h: number) => -0.3 * Math.max(0, h) * p.s;
+        const deep = o.deep();
+        if (deep) st.slab({ x: p.x, y: p.y, size: p.s, pattern: 0, top: deep, piece: () => ({ d: [0, 0, -0.42], q: FLAT }) });
+        const next = o.next();
+        if (next) st.slab({ x: p.x, y: p.y + lift(zNext), size: p.s, pattern: 0, top: next, side: o.nextType ? sideOf(o.nextType) : [0.2, 0.27, 0.36], piece: () => ({ d: [0, 0, zNext], q: FLAT }), lamp: { p: [0, 0.6, zNext - 0.4], c: mix([0, 0, 0], c, 0.5 * rises) } });
+        const pic = (t > B.off * 0.6 ? o.bare() : undefined) ?? o.pic();
+        const lean = Math.sin(Math.PI * goes) * 0.2 - Math.sin(Math.PI * back) * 0.1;
+        shadow(st, p.x + (x + 0.15) * p.s, p.y + 0.2 * p.s, p.s * 0.95, 0.5 * clamp(Math.abs(x)));
+        if (pic) st.slab({ x: p.x + x * p.s, y: p.y + lift(z), size: p.s, pattern: 0, top: pic, side: sideOf(o.type), glow: c, flash: o.tokens ? 0.55 * swell(t / B.off, 0.6) : 0, piece: () => ({ d: [0, 0, z], q: turnAbout(0, 1, 0, o.side * lean) }) });
+        // A rim of its own light goes with it, so the eye follows it all the way under.
+        const k = smooth(0, B.off, t) * (1 - smooth(B.under - 0.12, B.under, t));
+        st.bit("under", "hex", p.x + x * p.s, p.y + lift(z), 1.5 * p.s, 1.5 * p.s, c, 1, { p: [1.5 * k, 0, 9, 0.9 / 1.5] });
+        st.bit("under", "glow", p.x + x * p.s, p.y + lift(z), 1.5 * p.s, 1.5 * p.s, c, 0.5 * k);
+        // Light in the gap it goes into.
+        if (rises > 0.02) st.bit("under", "glow", p.x, p.y + 0.35 * p.s, 1.4 * p.s, 1.1 * p.s, c, 0.9 * rises);
+        words?.put(p.x + x * p.s, p.y + lift(z) + 0.74 * p.s * p.f, 0.8 + 0.2 * out((t - B.off) / 0.2), smooth(B.off, B.off + 0.15, t) * (1 - smooth(B.under - 0.22, B.under - 0.05, t)));
+      }
+      if (o.tokens) {
+        sparks(st, p, t - 0.06, { n: 26, c: WHITE, seed: o.seed, v: 3, fall: -0.6, life: 0.6, from: 0.2 });
+        motes(st, p, t - 0.06, { n: 22, c, seed: o.seed + 3, wide: 0.6, rise: 1.7, life: 0.8, over: 0.12 });
+      }
+      if (o.alert) {
+        // Its Alert gutters and goes out: that effect is cancelled, or spent.
+        const y = p.y + 0.55 * p.s * p.f;
+        st.bit("light", "glow", p.x, y, 0.6 * p.s, 0.6 * p.s, TOKEN.alertGone, 1.3 * Math.exp(-t * 7) * (0.6 + 0.4 * Math.sin(t * 95)), { p: [0.9] });
+        smoke(st, { ...p, y }, t - 0.08, { n: 4, c: [0.42, 0.43, 0.48], seed: o.seed, far: 0.16, big: 0.32, rise: 0.75, life: 0.8, k: 0.5 });
+      }
+      const b = t - B.shut;
+      if (b > 0) {
+        thud(st, p, b, 0.9, o.seed);
+        settle(st, p, b * 0.6, over);
+        // What lies under it still glows through the seam, then goes dark.
+        const k = Math.exp(-b * 3.4) * (1 - smooth(0.7, 1, b));
+        if (look) st.bit("under", "glow", p.x, p.y, 1.6 * p.s, 1.6 * p.s, c, 1.1 * k);
+        st.bit("light", "hex", p.x, p.y, 1.45 * p.s, 1.45 * p.s, c, 1, { p: [0.9 * k, 0, 9, 0.9 / 1.45] });
+        if (o.mark) {
+          // The mark that says which tile lies next lights up.
+          const m = { ...p, x: p.x - 0.6 * p.s, y: p.y + 0.3 * p.s * p.f };
+          const w = b / 0.6;
+          st.bit("light", "glow", m.x, m.y, 0.42 * p.s, 0.42 * p.s, c, 0.9 * k, { p: [0.9] });
+          if (w < 1) st.bit("light", "ring", m.x, m.y, 0.6 * p.s, 0.6 * p.s, c, 1.1 * (1 - w) ** 1.4, { seed: o.seed, t: b, p: [0.9 - 0.45 * out(w, 2), 0.06, 0.3, 0] });
+        }
+      }
+    },
+    {
+      hides: [o.sector],
+      start: () => void (words = tag("Buried", "buried", Math.max(15, env.at(o.sector).s * 0.36))),
+      end: () => words?.drop(),
+    },
+  );
+}
+
 // -- Hits -------------------------------------------------------------------------------
 
 export interface HitOpts {

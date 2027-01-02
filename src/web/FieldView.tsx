@@ -29,7 +29,7 @@ import type { GameData } from "../data/index.js";
 import { type GameEvent, newEvents, type TokenChange } from "../engine/events.js";
 import { type ActingUnit, type Ctx, level, sectorKeys, sectorOf, sectorState, stack, strength, tile, topTileId, unitDef } from "../engine/field.js";
 import type { Answer } from "../engine/questions.js";
-import type { GameState, TileId } from "../engine/state.js";
+import { type GameState, type TileId, noTokens } from "../engine/state.js";
 import { arrowSides, fromKey } from "../geometry/hex.js";
 import { type NodeLook, Player, type Step, easeInOut, easeOut, parallel } from "./anim.js";
 import { type ShotLook, type Source, type Target, UNIT_SHOT, edgeOf, fireGlow, colourOf, lookFor, shotStep, weaponStep, sourceElement } from "./weapons.js";
@@ -47,7 +47,7 @@ import { AlertLights, isAlertLight } from "./alertLights.js";
 import { isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
-import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
+import { buryStep, dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf, type UnitArt } from "./features.js";
 import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
@@ -67,7 +67,7 @@ import type { BattleEnv } from "./battle/fx.js";
 import { TilePictures } from "./battle/pictures.js";
 import type { Actor } from "./battle/scene.js";
 import { type Battle, type Pic, battleNow, giveUpBattle, warmBattle } from "./battle/stage.js";
-import { destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "./battle/acts.js";
+import { BURY, buryScene, destroyScene, hitScene, landScene, moveScene, swapScene, teleportScene, tokenScene, turnScene, uncoverScene, wreckScene } from "./battle/acts.js";
 import { alertScene, fizzleScene, FUSE_AT, fuseScene, revealScene } from "./battle/units.js";
 import { isFlat, holdFlat, onTiltHold, place, seenPart, setBoard, setTilt, stepTilt, tiltAngle, tiltGoal, toBoard, toScreen } from "./tilt.js";
 import { INFO_HINT, isRightPress, MouseInfo, takeInfoHint } from "./unitInfo.js";
@@ -1425,6 +1425,20 @@ export function FieldView(p: FieldProps) {
     node.visible = w.visible;
     return { canvas, half: half / size };
   }
+  /** A unit on the board (still drawn as `s` has it) without its tokens, for its Bury: only its own Strength is left. */
+  function bareOf(s: GameState, k: string, id: TileId): ReturnType<typeof pictureOf> {
+    const n = nodes.current.get(k);
+    if (!n || topTileId(s, k) !== id || sectorState(s, k) !== "occupied") return undefined;
+    const off = n.node.children.filter((x) => x.label === "tokens" || x.label === "flare-energy");
+    for (const x of off) x.visible = false;
+    const had = n.node.children.length;
+    const clean: GameState = { ...s, tiles: { ...s.tiles, [id]: { ...s.tiles[id]!, tokens: noTokens() } } };
+    addUnitMarks(n.node, strength({ data: props.current.data, state: clean }, id), noTokens(), n.cx, n.cy, geo.current.size, hash3(n.cx, n.cy, 5));
+    const shot = pictureOf(k);
+    for (const x of n.node.children.slice(had)) x.destroy({ children: true });
+    for (const x of off) x.visible = true;
+    return shot;
+  }
   /** The way of a Reveal once, unseen: a tile with a picture photographed, a plate and its light drawn on the stage. */
   function rehearse(): void {
     const st = battleNow();
@@ -1630,7 +1644,8 @@ export function FieldView(p: FieldProps) {
     const killEvent = kill ? events[kill.index] : undefined;
     events.forEach((e, idx) => {
       // A Wreck that also left the Field in these events (both pieces in one answer) gets a stand-in too.
-      if (e.kind !== "destroyed" || (e.wreck && e !== killEvent) || isTop(e.sector, e.tile) || standIns.has(e.tile)) return;
+      // A buried unit too, until its Bury plays (designer 2027-01-02).
+      if ((e.kind !== "destroyed" && e.kind !== "buried") || (e.kind === "destroyed" && e.wreck && e !== killEvent) || isTop(e.sector, e.tile) || standIns.has(e.tile)) return;
       const shown = events
         .slice(0, idx)
         .some((x) => ((x.kind === "revealed" || x.kind === "moved" || x.kind === "attack") && x.tile === e.tile) || (x.kind === "swapped" && (x.a === e.tile || x.b === e.tile)));
@@ -1719,6 +1734,51 @@ export function FieldView(p: FieldProps) {
         },
       };
     };
+
+    /** Bury (glossary; designer 2027-01-02): what was buried, what came up, and where it went. */
+    function buriedStep(e: GameEvent & { kind: "buried" }): Step {
+      const at = centre(e.sector);
+      // Drawn out towards the middle of the Field, where there is room.
+      const side = at.x > (host.current?.clientWidth ?? 0) / 2 ? -1 : 1;
+      const up = e.beneath;
+      // The tile now on top, if the board still shows it as it came up (not yet revealed by the same answer).
+      const still = topTileId(s, e.sector) === up.tile && (s.tiles[up.tile]?.faceUp === true) === (up.unitId !== undefined);
+      const bare = (): Container => {
+        const c = new Container();
+        c.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
+        return c;
+      };
+      const plain = (): Container => (up.unitId !== undefined ? ghost(up.type ?? "Bot", up.unitId) : bare());
+      const sounds = (st: Step, lifts: number, lands: number) => withSfx(withSfx(st, "uncover", { delay: inStep(lifts), volume: 0.8 }), "deep-drop", { delay: inStep(lands), volume: 0.55 });
+      if (!B) return sounds(buryStep(e, env, ghost(e.type, e.unitId), plain(), side, () => dropStandIn(e.tile)), 0.2, 1.6);
+      const photo = (id: string, make: () => Container) =>
+        pics.current.unit(id, () => {
+          const g = make();
+          const p = pictureOf(g);
+          g.destroy({ children: true });
+          return p;
+        });
+      const back = () => photo("dark back", bare);
+      const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
+      const step = buryScene(B, {
+        sector: e.sector,
+        type: e.type,
+        pic: actor.pic,
+        bare: () => pics.current.without(e.tile),
+        next: () => (still ? B.face(e.sector) : up.unitId !== undefined ? photo(up.unitId, plain) : back()),
+        nextType: up.type,
+        deep: () => (e.deeper > 0 ? back() : undefined),
+        tokens: e.tokens,
+        alert: e.alert,
+        side,
+        mark: still && up.unitId !== undefined && features().next === "corner",
+        actor,
+        seed: e.seq,
+      });
+      const end = step.end;
+      step.end = () => (end(), dropStandIn(e.tile));
+      return sounds(step, BURY.off, BURY.shut);
+    }
 
     /** The tile flips; Flares and Omega units charge up first; then each type's own burst (not Bots). */
     function revealSteps(e: GameEvent & { kind: "revealed" }): Step[] {
@@ -2346,6 +2406,13 @@ export function FieldView(p: FieldProps) {
         const heard = e.boost ? "boost" : TOKEN_SOUND[e.change];
         if (heard) withSfx(steps[0]!, heard);
         out.push(steps.length > 1 ? parallel(steps, 40) : steps[0]!);
+        continue;
+      }
+      if (e.kind === "buried") {
+        out.push(buriedStep(e));
+        // The tile that came up face up was shown coming up.
+        const n = events[i + 1];
+        if (n?.kind === "uncovered" && n.sector === e.sector) i++;
         continue;
       }
       if (e.kind === "uncovered") {
@@ -3136,7 +3203,7 @@ export function FieldView(p: FieldProps) {
     const c: Ctx = { data, state };
     // The tiles this answer changes, as they lie now, for the gameplay effects.
     const before0 = lastState.current;
-    if (before0 && before0 !== state && battleNow() && !stillRef.current && player.current.speed !== 0) pics.current.before(newEvents(before0.events, state.events), pictureOf, player.current.busy);
+    if (before0 && before0 !== state && battleNow() && !stillRef.current && player.current.speed !== 0) pics.current.before(newEvents(before0.events, state.events), pictureOf, player.current.busy, (k, id) => bareOf(before0, k, id));
     L.root.removeChildren().forEach((x) => x.destroy({ children: true }));
     nodes.current = new Map();
     const keys = sectorKeys(state);
@@ -3239,7 +3306,9 @@ export function FieldView(p: FieldProps) {
         if (!art && features().names === "shown") label(t.unitId ?? "?", -size * 0.28, size * 0.28, 0x1d1d1f, true, -size * 0.1);
         // Strength pips, Shield and Damage tokens as pieces (designer 2026-11-09, unitMarks.ts).
         // Their number is the Strength: boosted ones are part of it, broken ones are lost (designer 2027-01-02).
+        const bare0 = node.children.length;
         addUnitMarks(node, str, t.tokens, cx, cy, size, hash3(cx, cy, 5));
+        for (const x of node.children.slice(bare0)) x.label = "tokens";
         // Level (3.3): a hexagon badge and notches at the upper left (designer 2026-11-09).
         let lv: number | undefined;
         try {
@@ -3256,7 +3325,9 @@ export function FieldView(p: FieldProps) {
         const b = badgeText(t.tokens);
         const marked = t.tokens.shield + t.tokens.bioShield + t.tokens.damage > 0;
         if (b.length) label(b.join(" "), t.tokens.wreck ? size * 0.02 : marked ? size * 0.47 : size * 0.27, size * 0.16, 0x9b1c1c, true);
+        const fuse0 = node.children.length;
         addFuseTokens(node, t.tokens, cx, cy, size);
+        for (const x of node.children.slice(fuse0)) x.label = "tokens";
         // Above the Alert token's place at the bottom corner (designer 2026-11-09).
         if (features().counts === "shown") label(height > 1 ? `+${height - 1} beneath` : "alone", size * 0.5, size * 0.13);
         // Feature (round 24): the tile right under the unit, once looked at.

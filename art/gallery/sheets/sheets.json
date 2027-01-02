@@ -688,6 +688,14 @@
   "win-singularity-first": {
    "row": 164,
    "print": "ec29a5330379"
+  },
+  "fx-bury": {
+   "row": 172,
+   "print": "39eaf95a5505"
+  },
+  "fx-bury-unit": {
+   "row": 173,
+   "print": "c2ffe60d1040"
   }
  }
 }

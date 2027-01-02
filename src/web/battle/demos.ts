@@ -184,6 +184,19 @@ const token = (id: string, name: string, note: string, unitId: string, start: Pa
     Object.assign(b.tok(HERE), end);
     return [{ kind: "tokens", tile: w.tile, unitId: w.unitId, sector: HERE, change, n, ...(boost ? { boost: true } : {}) }];
   });
+/** The top unit changes places with the tile beneath it (Bury). */
+const bury = (b: DemoBoard): GameEventBody[] => {
+  const w = b.who(HERE);
+  const st = b.s.field[HERE]!;
+  const t = b.tok(HERE);
+  const had = { tokens: t.shield > 0, alert: t.alert };
+  b.s.tiles[w.tile]!.tokens = noTokens();
+  const up = st.at(-2)!;
+  st.splice(-2, 2, w.tile, up);
+  const u = b.s.tiles[up]!;
+  const unitId = u.unitId ?? "B_02";
+  return [{ kind: "buried", ...w, beneath: { tile: up, ...(u.faceUp ? { unitId, type: b.type(unitId) } : {}) }, ...had, deeper: st.length - 2 }];
+};
 const destroyed = (type: string, note: string): Demo =>
   demo("Unit interaction", `destroyed-${type.toLowerCase()}`, `${type} destroyed`, note, 2, [0.2, 0.42, 0.75], on(UNITS[type]!), (b) => [b.kill(HERE)]);
 
@@ -216,6 +229,8 @@ DEMOS.push(
     b.lift(HERE);
     return [{ kind: "uncovered", ...b.who(HERE) }];
   }),
+  demo("Unit interaction", "bury", "A unit is buried", "Its tokens fly off, it is drawn out to the side, the tile beneath it rises, and it slides in under that one.", 2.8, [0.55, 1.05, 1.32], on("S_12", { shield: 2, alert: true }), (b) => bury(b)),
+  demo("Unit interaction", "bury-unit", "Buried under a unit", "The tile beneath lies face up: that unit comes up and takes its place.", 2.8, [0.55, 1.05, 1.32], (b) => (b.put(HERE, "G_20"), void b.put(HERE, "M_07")), (b) => bury(b)),
   demo("Unit interaction", "hit", "A hit", "It is knocked back, its plating splits and glows, metal flies.", 1.4, [0.04, 0.12, 0.3], on("S_12"), (b) => [b.hit(HERE, 2, "demo")]),
   demo("Unit interaction", "hit-shield", "A hit on Shields", "The Shield tokens take it: their cells flare where it struck and break into light.", 1.3, [0.05, 0.16, 0.3], on("S_12", { shield: 2 }), (b) => [b.hit(HERE, 1, "demo", { damage: 0, shields: 1 })]),
   demo("Unit interaction", "hit-barrier", "A hit on a Barrier", "A wave runs over the field from where it was struck, and it shatters.", 1.4, [0.08, 0.2, 0.36], on("S_12", { barrier: true }), (b) => {

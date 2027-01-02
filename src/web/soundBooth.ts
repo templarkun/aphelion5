@@ -80,7 +80,7 @@ export const SOUND_FX: Record<string, string[]> = {
   "gyro-drain": ["drain-gyro"],
   reveal: ["reveal-bot", "reveal-sentinel", "reveal-sleeper", "reveal-gyro", "reveal-mecha", "reveal-flare"],
   "reveal-omega": ["reveal-omega"],
-  uncover: ["uncover"],
+  uncover: ["uncover", "bury", "bury-unit"],
   alert: ["overload-start"],
   "sleeper-wake": ["wake-sleeper", "alert-sleeper"],
   energy: ["energy-flight"],

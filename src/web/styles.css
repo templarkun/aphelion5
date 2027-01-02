@@ -449,6 +449,7 @@ html.still .module.affected, html.still .m-cell.new, html.still .mission-bar.gai
 .battle-fx { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 70; }
 .battle-tag { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 71; white-space: nowrap; font: 800 20px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 1px 3px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.6); will-change: transform; }
 .battle-tag.dim { color: #cfd8e6; font-weight: 700; }
+.battle-tag.buried { letter-spacing: 0.04em; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 2px 8px #000, 0 0 14px #000; }
 .battle-tag.hurt { color: #fff; text-shadow: 0 0 2px #3a0000, 0 0 5px #c01010, 0 0 12px #ff2a1a; }
 .battle-tag.held { color: #bfeaff; text-shadow: 0 0 2px #00263c, 0 0 5px #0a6fa8, 0 0 12px #35b8ff; }
 .battle-tag.gold { color: #ffe9b0; text-shadow: 0 0 2px #3a2400, 0 0 5px #b06a00, 0 0 12px #ffb020; }
