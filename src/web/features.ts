@@ -69,6 +69,8 @@ export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "
 export type PlateTexture = "flat" | "worn" | "brushed" | "cells" | "glass";
 export type PlateBorder = "none" | "bevel" | "steel" | "dark" | "lit";
 export type PlateHeight = "flat" | "low" | "high" | "stack";
+/** The picture on Dark sectors (darkArt.ts, designer 2027-01-02): samples to choose from. */
+export type DarkLook = "plain" | "nebula" | "static" | "orbits";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
@@ -93,6 +95,7 @@ export interface Features {
   tilt: Tilt;
   readyUnit: ReadyUnit;
   readySector: ReadySector;
+  darkLook: DarkLook;
   barrier: BarrierLook;
   counts: Counts;
   names: Counts;
@@ -188,6 +191,12 @@ export const READY_UNITS: { id: ReadyUnit; label: string; note: string }[] = [
 
 // Round 30 (designer 2026-11-22): Embers and Light rain removed; Warp and Nebula added.
 // Designer 2026-12-27 (later): Glow breath and Warp removed, Caustics and Iris new; Core is the default.
+export const DARK_LOOKS: { id: DarkLook; label: string; note: string }[] = [
+  { id: "plain", label: "Plain", note: "one even grey" },
+  { id: "nebula", label: "Nebula", note: "dim clouds and a few stars; neighbouring sectors join into one picture" },
+  { id: "static", label: "Static", note: "faint broken scan lines, a sensor with no signal" },
+  { id: "orbits", label: "Orbits", note: "thin orbits round a small sun, the same on every sector, as on the back of a card" },
+];
 export const READY_SECTORS: { id: ReadySector; label: string; note: string }[] = [
   { id: "inner", label: "Inner glow", note: "a soft light breathes inside the edge" },
   { id: "converge", label: "Draw in", note: "faint rings close in from the edge to the middle" },
@@ -369,7 +378,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -391,6 +400,7 @@ export function loadFeatures(): Features {
       tilt: TILTS.some((x) => x.id === v.tilt) ? v.tilt! : DEFAULT.tilt,
       readyUnit: READY_UNITS.some((x) => x.id === v.readyUnit) ? v.readyUnit! : DEFAULT.readyUnit,
       readySector: READY_SECTORS.some((x) => x.id === v.readySector) ? v.readySector! : DEFAULT.readySector,
+      darkLook: DARK_LOOKS.some((x) => x.id === v.darkLook) ? v.darkLook! : DEFAULT.darkLook,
       barrier: BARRIERS.some((x) => x.id === v.barrier) ? v.barrier! : DEFAULT.barrier,
       counts: "hidden",
       names: NAMES.some((x) => x.id === v.names) ? v.names! : DEFAULT.names,
@@ -537,6 +547,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "plateHeight", title: "Plate height", about: "How thick the plates are: their side shows under the lower edges.", list: PLATE_HEIGHTS },
   { key: "tilt", title: "Board tilt", about: "The whole board leans back, its far rows a little smaller. It lies flat for the big celebrations, then leans back again.", list: TILTS },
   { key: "depth", title: "Stack depth", about: "How deep a sector's stack looks: a few tiles or many, at a glance. Not shown while Plate height is on.", list: DEPTHS },
+  { key: "darkLook", title: "Dark sectors (to choose)", about: "The picture on a sector whose top tile is face down.", list: DARK_LOOKS },
   { key: "readyUnit", title: "Ready to tap: units", about: "The animation on a unit you can use now.", list: READY_UNITS },
   { key: "readySector", title: "Ready to tap: sectors", about: "The animation on a Dark or Cleared sector you can use now.", list: READY_SECTORS },
   { key: "barrier", title: "Barrier", about: "The field round a unit that has a Barrier.", list: BARRIERS },
