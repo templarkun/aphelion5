@@ -52,6 +52,7 @@ import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { buryStep, dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
 import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf, type UnitArt } from "./features.js";
+import { WarnLights } from "./warnLights.js";
 import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
 import { Ground } from "./ground.js";
@@ -125,6 +126,8 @@ const ENERGY_HEX: Record<string, number> = { Yellow: 0xffec6e, Red: 0xe8402f, Bl
 const ENERGY_CSS: Record<string, string> = { Yellow: "var(--yellow)", Red: "var(--red)", Blue: "var(--blue)" };
 const MOVE = 0x23c4a8;
 const ATTACK = 0xff5a36;
+/** Reduced motion: the moment of its beat at which the sight on a target stands still (warnLights.ts). */
+const STILL_BITE = 2.47;
 const READY = 0xf2b84b;
 /** What a selected Module would affect (designer 2026-11-08). */
 const AFFECT = 0x9b6bff;
@@ -771,6 +774,8 @@ interface DragState {
   tilt: number;
   touch: boolean;
   snap?: DragTarget | undefined;
+  /** When it came over the unit it is held over (fxNow); undefined: over none it can Attack. */
+  aimAt?: number | undefined;
   t0: number;
   /** Return: where it started floating back from. */
   fromX?: number;
@@ -827,7 +832,7 @@ export function FieldView(p: FieldProps) {
   const slotsRef = useRef<Graphics | undefined>(undefined);
   // The animated Alert looks (Feature alertLook), set afresh every frame.
   const [alertLights] = useState(() => new AlertLights());
-  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; auras: Auras; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
+  const layers = useRef<{ under: Container; root: Container; aura: Graphics; edge: Graphics; glow: Graphics; lights: Glows; auras: Auras; /** The signs of an Attack: on the targets, and on the Mecha held over one. */ warn: WarnLights; doom: WarnLights; fx: Container; drag: Container; tether: Graphics; piece: Container | undefined; hitText: Text | undefined; celebrate: Container } | undefined>(undefined);
   /** Each sector's container and centre, from the last draw. */
   const nodes = useRef(new Map<string, { node: Container; cx: number; cy: number; arrows?: Container }>());
   const geo = useRef({ size: 40 });
@@ -911,12 +916,14 @@ export function FieldView(p: FieldProps) {
       glow.eventMode = "none";
       const lights = new Glows();
       const auras = new Auras();
+      const warn = new WarnLights();
+      const doom = new WarnLights();
       const fx = new Container();
       fx.eventMode = "none";
       const dl = new Container();
       dl.eventMode = "none";
       const tether = new Graphics();
-      dl.addChild(tether);
+      dl.addChild(tether, doom.layer);
       // Coronal waves round the edge during an Overload (designer 2026-11-10).
       // The plasma wave round the Field's edge during an Overload (plasmaFx.ts).
       const plasma = new PlasmaWave();
@@ -927,15 +934,16 @@ export function FieldView(p: FieldProps) {
       // The mission celebrations draw on top of everything, in screen pixels (designer 2026-11-20).
       const celebrate = new Container();
       celebrate.eventMode = "none";
-      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, auras.layer, glow, alertLights.layer, fx, dl, celebrate);
+      a.stage.addChild(under, root, aura, plasma.view, edge, partnerPart.view, lights.view, auras.layer, glow, warn.layer, alertLights.layer, fx, dl, celebrate);
       lean.current = { world: new Container(), at: "", last: 0, goal: -1 };
-      layers.current = { under, root, aura, edge, glow, lights, auras, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
+      layers.current = { under, root, aura, edge, glow, lights, auras, warn, doom, fx, drag: dl, tether, piece: undefined, hitText: undefined, celebrate };
       ready.current = true;
       const warm = (warming.current = warmUp(() => !playing.current && !press.current));
       const card = () => (ready.current && app.current === a ? (a.renderer as WebGLRenderer) : undefined);
       // The big shaders are prepared by the browser beside the game: all at once, the queue does not wait for them.
       const beside = (name: string, f: () => Promise<void> | undefined) => warm.add(name, () => void f()?.catch((e) => console.warn("warm-up:", e)));
       beside("auras", () => auras.warm(card));
+      beside("warnings", () => warn.warm(card));
       beside("alerts", () => (isAlertLight(features().alertLook) ? alertLights.warm(card) : undefined));
       beside("sky", () => (sky.current ??= new PhaseSky(host.current!)).warm());
       beside("ground", () => (ground.current ??= new Ground(host.current!)).warm(features().ground));
@@ -1243,16 +1251,8 @@ export function FieldView(p: FieldProps) {
     // The unit as it lies on its sector, its picture and tokens too (designer 2027-01-02).
     const body = ghost("Mecha", plan.unitId, { state: props.current.state, id: plan.tile });
     body.addChild(new Graphics().poly(hexPoints(0, 0, size * 0.9)).stroke({ width: 1.5, color: 0xffffff, alpha: 0.85 }));
-    const crack = new Graphics()
-      .moveTo(-size * 0.35, -size * 0.5)
-      .lineTo(-size * 0.05, -size * 0.1)
-      .lineTo(-size * 0.2, size * 0.1)
-      .lineTo(size * 0.25, size * 0.5)
-      .stroke({ width: 2, color: 0x3a1a00, alpha: 0.8 });
-    crack.label = "crack";
-    crack.visible = false;
-    c.addChild(shadow, body, crack);
-    L.drag.addChild(c);
+    c.addChild(shadow, body);
+    L.drag.addChild(c, L.doom.layer); // its cracks lie over it
     L.piece = c;
     if (host.current) host.current.dataset.lifted = artOf(body); // for the browser check
   }
@@ -1415,7 +1415,7 @@ export function FieldView(p: FieldProps) {
   function zoomBoard(z: number, x: number, y: number): void {
     const L = layers.current;
     if (!L) return;
-    for (const c of [L.root, L.aura, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx]) {
+    for (const c of [L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.warn.layer, alertLights.layer, L.fx]) {
       c.scale.set(z);
       c.position.set(x, y);
     }
@@ -2805,11 +2805,9 @@ export function FieldView(p: FieldProps) {
       }
       return;
     }
-    // Attack: faster pulse (0.6 s), four corner brackets of a target sight.
-    const k = strong ? 1 : breath(now, 600);
-    L.halo(cx, cy, e, ATTACK, strong ? 1 : 0.5 + 0.45 * k);
-    L.well(cx, cy, e, ATTACK, strong ? 0.6 : 0.12 + 0.2 * k);
-    // Sparks burn off its edge.
+    // Attack (designer 2027-01-02): a gun sight closes on the tile, sparks burn off its edge (warnLights.ts).
+    const aimed = strong && drag.current ? aimOf(drag.current, now) : 0;
+    L.halo(cx, cy, e, ATTACK, strong ? 1 : 0.5 + 0.4 * breath(now, 1100));
     for (let i = 0; i < (strong ? 16 : 9); i++) {
       const life = 700 + 500 * hash3(seed, i, 3);
       const n = now / life + hash3(seed, i, 4);
@@ -2817,20 +2815,11 @@ export function FieldView(p: FieldProps) {
       const a = hash3(seed, i, Math.floor(n)) * Math.PI * 2;
       L.mote(cx + Math.cos(a) * e * (0.88 + 0.12 * q), cy + Math.sin(a) * e * (0.88 + 0.12 * q) - size * 0.22 * q, size * 0.07 * (1 - 0.6 * q), i % 3 ? 0xff7a3a : 0xffe0c0, 0.95 * Math.sin(Math.PI * Math.min(1, q * 1.2)));
     }
-    g.poly(hexPoints(cx, cy, size * 0.9)).stroke({ width: strong ? 2.5 : 1.5, color: ATTACK, alpha: 0.5 + 0.5 * k });
-    const h = size * 0.5 * (1 + 0.06 * k);
-    const arm = size * 0.17;
-    for (const [sx, sy] of [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ] as const) {
-      const x = cx + sx * h;
-      const y = cy + sy * h;
-      g.moveTo(x - sx * arm, y).lineTo(x, y).lineTo(x, y - sy * arm).stroke({ width: 2.5, color: ATTACK, alpha: 0.6 + 0.4 * k });
-    }
+    layers.current!.warn.put("target", cx, cy, size, stillRef.current ? STILL_BITE : now / 1000, seed, aimed);
   }
+
+  /** 0..1 in the first 0.22 s a Mecha is held over a unit it can Attack. */
+  const aimOf = (d: DragState, now: number): number => (d.aimAt === undefined ? 0 : stillRef.current ? 1 : Math.min(1, (now - d.aimAt) / 220));
 
   function frame(): void {
     const L = layers.current;
@@ -2945,6 +2934,8 @@ export function FieldView(p: FieldProps) {
     au.clear();
     L.lights.begin();
     L.auras.begin();
+    L.warn.begin();
+    L.doom.begin();
     alertLights.begin();
     // Something on the Field that changes over time (a breathing glow, a pulsing Alert): see pace below.
     let ambient = false;
@@ -3022,6 +3013,8 @@ export function FieldView(p: FieldProps) {
     g.clear();
     const P = props.current;
     if (d) {
+      if (d.snap?.kind !== "attack" || d.stage === "return") d.aimAt = undefined;
+      else d.aimAt ??= now;
       for (const t of d.plan.targets) {
         const n = nodes.current.get(t.sector);
         if (n) drawGlow(g, n.cx, n.cy, t.kind, now, d.snap?.sector === t.sector);
@@ -3055,6 +3048,10 @@ export function FieldView(p: FieldProps) {
     if (d) dragFrame(d, now, size);
     L.lights.end();
     L.auras.end();
+    L.warn.end();
+    L.doom.end();
+    const signs = `${L.warn.shown} ${L.doom.shown}`; // for the browser check
+    if (host.current && host.current.dataset.warnings !== signs) host.current.dataset.warnings = signs;
 
     // Frame pacing (see wakeUntil).
     const a = app.current;
@@ -3100,7 +3097,7 @@ export function FieldView(p: FieldProps) {
     const v = lean.current;
     const el = host.current;
     if (!a || !L || !v || !el || !ready.current) return;
-    const own = [L.under, L.root, L.aura, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx, L.drag];
+    const own = [L.under, L.root, L.aura, L.lights.view, L.auras.layer, L.glow, L.warn.layer, alertLights.layer, L.fx, L.drag];
     if (isFlat()) {
       if (v.mesh) {
         // Back in their order among the edge's layers.
@@ -3108,7 +3105,7 @@ export function FieldView(p: FieldProps) {
         v.mesh.destroy();
         v.target?.destroy(true);
         v.mesh = v.target = undefined;
-        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.auras.layer, L.glow, alertLights.layer, L.fx, L.drag, L.celebrate);
+        a.stage.addChild(L.under, L.root, L.aura, corona.current!.view, L.edge, partner.current!.view, L.lights.view, L.auras.layer, L.glow, L.warn.layer, alertLights.layer, L.fx, L.drag, L.celebrate);
       }
       el.setAttribute("data-tilt", "0");
       return;
@@ -3208,8 +3205,8 @@ export function FieldView(p: FieldProps) {
     const shadow = piece.getChildByLabel("shadow");
     if (shadow) shadow.alpha = d.stage === "settle" ? 0.4 : 1;
     const attack = d.snap?.kind === "attack" && d.stage !== "return";
-    const crack = piece.getChildByLabel("crack");
-    if (crack) crack.visible = attack;
+    // Attacking destroys it (Core Rules 4.2): its tile breaks open and burns while it is held there.
+    if (attack) L.doom.put("doom", d.x, d.y, size * scale, stillRef.current ? 4 : now / 1000, Math.round(anchor.x * 7 + anchor.y * 13), aimOf(d, now));
 
     // The "−3" the target will take.
     if (attack && d.plan.hit !== undefined) {
