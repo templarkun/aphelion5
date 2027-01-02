@@ -13,7 +13,7 @@ import { intro1 } from "./intro1/index.js";
 import { intro2 } from "./intro2/index.js";
 import type { BriefStyle } from "./types.js";
 
-export type { AmbientEnv, AmbientPainter, BriefStyle, IntroFilm, IntroScene, ParticleShape } from "./types.js";
+export type { AmbientEnv, AmbientPainter, BriefStyle, IntroFilm, IntroScene } from "./types.js";
 
 /** Every style with an intro film: the gallery plays them all. */
 export const STYLES: BriefStyle[] = [intro1, intro2];

@@ -7,7 +7,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { AmbientLayer, FxLayer } from "./fx.js";
-import { hoverHook } from "./hud.js";
+import { hoverHook, tapSpark } from "./hud.js";
 import { Logo } from "./IntroSequence.js";
 import { playBack } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
@@ -27,7 +27,7 @@ export function PageShell<T extends string>(p: {
 }) {
   const style = briefStyle();
   return (
-    <main className="brief flex flex-col" style={{ "--acc": style.acc } as CSSProperties} data-style={style.id} data-page={p.id} onPointerOver={hoverHook}>
+    <main className="brief flex flex-col" style={{ "--acc": style.acc } as CSSProperties} data-style={style.id} data-page={p.id} onPointerOver={hoverHook} onPointerDown={tapSpark}>
       <AmbientLayer rgb={style.acc} />
       <FxLayer />
       <header className="relative z-10 flex items-center gap-3 border-b border-white/20 bg-indigo-950/30 px-3 py-2 sm:px-5">

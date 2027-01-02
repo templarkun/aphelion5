@@ -10,6 +10,7 @@ import type { CampaignDatabase } from "../../../data/campaign.js";
 import { filmOver, onUncovered } from "../../film/cover.js";
 import { isStill } from "../../motion.js";
 import { missionGroups } from "../missionText.js";
+import { beaconHit } from "../particles.js";
 import { briefStyle } from "../styles/index.js";
 import { createPlanet, EXT, type Planet } from "./planet.js";
 import { facing, fieldOn, missionSites, onRoad, roads, seen, turned, type V3 } from "./sites.js";
@@ -268,7 +269,11 @@ export function CampaignGlobe({ campaign, focus, onPick }: { campaign: CampaignD
     // A tap: the nearest beacon.
     const r = canvas.current!.getBoundingClientRect();
     const near = v.spots.map((s) => ({ id: s.id, d: Math.hypot(r.left + s.x * r.width - e.clientX, r.top + s.y * r.height - e.clientY) })).sort((a, b) => a.d - b.d)[0];
-    if (near && near.d < 26) onPick(near.id);
+    if (near && near.d < 26) {
+      const s = v.spots.find((z) => z.id === near.id)!;
+      beaconHit(r.left + s.x * r.width, r.top + s.y * r.height);
+      onPick(near.id);
+    }
   };
 
   return (

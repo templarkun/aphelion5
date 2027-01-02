@@ -3494,6 +3494,31 @@ then: behind every menu page: coloured gas, shafts of sunlight and fine dust, le
 then: the step you are on is lit (it was greyed out); the words of Confirm campaign stay readable while its glint passes;
       the seven Campaigns still to come are small, two to a row on a PC.
 
+id: T14_MENU_04
+title: A tap on the menu sets off light, not squares and rings
+source: designer 2027-01-02 "you missed all the particle special effects that trigger on click/tap"
+when: any button on the Command Deck, its pages (Features, Statistics ...) or a Mission Preparation screen is pressed
+then: a small wave of fine sparks opens under the finger and a short run of light goes round the button's edge, in the screen's colour.
+then: no bare circle, square or sliver is drawn anywhere; nothing takes the tap away from what lies under it.
+with: reduced motion or the Instant speed -> no particles at all.
+
+id: T14_MENU_05
+title: What is chosen takes the charge
+source: as T14_MENU_04
+when: a Campaign, a Vessel, a route, a Module, an Ally or a Mecha is chosen
+then: light floods the card from the finger; two comets run round its edge both ways and lock with a flash where they meet, in about half a second.
+when: a unit is opened -> a hexagon of light runs out, over its card.
+when: a mission is opened on the planet -> light falls on that spot and a wave spreads over the ground.
+when: a chip is plugged in -> energy spirals into the socket, then a wave leaves it; unplugged -> its energy drains away downwards.
+
+id: T14_MENU_06
+title: Threat, confirm, launch
+source: as T14_MENU_04
+when: a Threat column is added
+then: Level 1 a wave; Level 2 also embers; Level 3 also lightning from the column and embers over the page; Level 4 a storm over the whole page.
+when: a step is confirmed -> a wave leaves the button and its energy streams to the middle, where the doors lock.
+when: Launch -> plasma climbs from the button.
+
 id: T14_PANEL_01
 title: Bridge glass: one dark look for the panels, the top bar and their buttons
 source: designer 2027-01-02 (the white panels "looks just not inspiring for a sci-fi game", chose "A. Bridge glass"; no rule change)

@@ -7,9 +7,10 @@
  */
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { filmOver, onUncovered } from "../film/cover.js";
 import { isStill } from "../motion.js";
-import { drawParticles, particles, stepEmitters, stepParticles } from "./particles.js";
+import { clearFx, drawParticles, fxAlive, stepEmitters, stepParticles } from "./particles.js";
 import { type AmbientPainter, briefStyle } from "./styles/index.js";
 
 let kick = 0;
@@ -102,14 +103,19 @@ export function AmbientLayer({ rgb, inFilm = false }: { rgb: string; /** Part of
 
 /** Bursts and emitters, above the page. One is enough for the whole screen. */
 export function FxLayer() {
+  const blank = useRef(false);
   const ref = useRef<HTMLCanvasElement>(null);
   // Sparks cut short by a film do not come back after it.
-  useEffect(() => onUncovered(() => void (particles.length = 0)), []);
+  useEffect(() => onUncovered(() => clearFx()), []);
   useFrames(ref, (g, w, h, dt) => {
     stepEmitters(dt);
     stepParticles(dt);
+    // Nothing there: the canvas is wiped once and left alone.
+    if (!fxAlive() && blank.current) return;
     g.clearRect(0, 0, w, h);
-    if (particles.length) drawParticles(g);
+    drawParticles(g);
+    blank.current = !fxAlive();
   });
-  return <canvas ref={ref} className="bf-fx" aria-hidden="true" />;
+  // On the page itself, so the light also shows over a unit's card.
+  return createPortal(<canvas ref={ref} className="bf-fx" aria-hidden="true" />, document.body);
 }

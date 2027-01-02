@@ -6,7 +6,7 @@ import type { GameData } from "../../data/index.js";
 import type { Profile } from "../../engine/state.js";
 import { COMPANY_SLOTS } from "./content.js";
 import { Readout, StepHead } from "./hud.js";
-import { burstFrom, setEmitter, sparkEdges } from "./particles.js";
+import { choose, openTile, setEmitter } from "./particles.js";
 import { playOpenInfo, playSelect } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 import type { Loadout } from "./types.js";
@@ -56,7 +56,7 @@ export function VesselSelect(p: { data: GameData; profile: Profile; value: strin
               role="radio"
               aria-checked={on}
               data-company={c.id}
-              onClick={(e) => (playSelect(), sparkEdges(e.currentTarget, briefStyle().acc), p.onChange(c.id), setBay(undefined))}
+              onClick={(e) => (playSelect(), choose(e.currentTarget, briefStyle().acc), p.onChange(c.id), setBay(undefined))}
               className={`bf-panel bf-rise w-[240px] shrink-0 snap-start !p-3 ${on ? "bf-sel" : ""}`}
               style={{ "--i": i } as React.CSSProperties}
             >
@@ -176,7 +176,7 @@ export function VesselSelect(p: { data: GameData; profile: Profile; value: strin
                 className="bf-panel bf-rise flex min-w-0 items-start gap-3 !p-3 text-left"
                 style={{ "--i": i } as React.CSSProperties}
                 data-unit={m.id}
-                onClick={(e) => (playOpenInfo(), burstFrom(e.currentTarget, { rgb: "253 186 116", count: 12, speed: 130 }), setOpen(m.id))}
+                onClick={(e) => (playOpenInfo(), openTile(e.currentTarget, "253 186 116"), setOpen(m.id))}
                 aria-label={`Mecha ${m.id}, ${m.count} to start: open its card`}
               >
                 <span className="shrink-0">

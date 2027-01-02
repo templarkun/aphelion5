@@ -26,6 +26,4 @@ export const intro1: BriefStyle = {
   },
   ambient: createAmbient,
   Lock,
-  shape: (asked) => asked,
-  tap: { count: 7, speed: 110, life: 0.45, rgb: "255 255 255", size: 1.8, shape: "spark" },
 };

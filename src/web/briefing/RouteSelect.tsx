@@ -17,7 +17,7 @@ import { Readout } from "./hud.js";
 import { MissionMap } from "./MissionMap.js";
 import { eventText, missionLabel, objectiveText, orderText } from "./missionText.js";
 import { MissionFile, MissionTimeline, type MissionStatus } from "./MissionTimeline.js";
-import { sparkEdges } from "./particles.js";
+import { choose } from "./particles.js";
 import { playSelect } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 
@@ -48,7 +48,7 @@ export function RoutePick(p: {
   const select = (id: string, el: Element) => {
     if (p.sent) return;
     playSelect();
-    sparkEdges(el, briefStyle().acc);
+    choose(el, briefStyle().acc);
     setPick(id);
     // Round 29 (designer 2026-11-22): the route picked is selected in the road of missions at once (its file opens there).
     setFocus(id);

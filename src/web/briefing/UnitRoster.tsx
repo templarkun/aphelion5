@@ -13,7 +13,7 @@ import type { GameData } from "../../data/index.js";
 import type { UnitDef, UnitType } from "../../data/units.js";
 import { glyphBadgeUrl } from "../glyphs.js";
 import { UnitText } from "../UnitGlyph.js";
-import { burstFrom } from "./particles.js";
+import { openTile } from "./particles.js";
 import { playOpenInfo, playSelect } from "./soundHooks.js";
 import { UnitCard } from "./UnitCard.js";
 import { campaignUnits, levelOf, unitFacts } from "./unitFacts.js";
@@ -61,7 +61,7 @@ export function UnitRoster({ data, campaign }: { data: GameData; campaign: Campa
   }, [filter]);
   const show = (u: UnitDef, list: UnitDef[], el: Element) => {
     playOpenInfo();
-    burstFrom(el, { rgb: "255 255 255", count: 10, speed: 120 });
+    openTile(el);
     setOpen({ id: u.id, list: list.map((x) => x.id) });
   };
   return (

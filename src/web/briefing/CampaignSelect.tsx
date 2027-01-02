@@ -9,7 +9,7 @@ import { CAMPAIGN_LORE, CAMPAIGN_SLOTS, FALLBACK_LORE } from "./content.js";
 import { Pips, StepHead } from "./hud.js";
 import { MissionTimeline } from "./MissionTimeline.js";
 import { missionGroups } from "./missionText.js";
-import { setEmitter, sparkEdges } from "./particles.js";
+import { setEmitter, choose } from "./particles.js";
 import { playSelect } from "./soundHooks.js";
 import { briefStyle } from "./styles/index.js";
 import { UnitRoster } from "./UnitRoster.js";
@@ -49,7 +49,7 @@ export function CampaignSelect({ data, profile, value, onChange }: { data: GameD
               role="radio"
               aria-checked={on}
               data-campaign={c.prefix}
-              onClick={(e) => (playSelect(), sparkEdges(e.currentTarget, briefStyle().acc), onChange(c.prefix), setFocus(undefined))}
+              onClick={(e) => (playSelect(), choose(e.currentTarget, briefStyle().acc), onChange(c.prefix), setFocus(undefined))}
               className={`bf-panel cd-camp bf-rise w-[250px] shrink-0 snap-start !p-3 lg:col-span-2 lg:w-auto lg:!p-4 ${on ? "bf-sel" : ""}`}
               style={{ "--i": i } as React.CSSProperties}
             >

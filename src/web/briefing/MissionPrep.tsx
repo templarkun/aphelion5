@@ -19,7 +19,7 @@ import { runGate } from "./Gate.js";
 import { hoverHook, Readout, tapSpark } from "./hud.js";
 import { isThreatQuestion } from "./launch.js";
 import { missionLabel } from "./missionText.js";
-import { burstFrom, ring, sparkEdges } from "./particles.js";
+import { choose, confirmWave, openTile } from "./particles.js";
 import { playConfirm, playOpenInfo, playSelect } from "./soundHooks.js";
 import { ThreatScreen } from "./ThreatScreen.js";
 import { ROUTE_PROMPT, RoutePick } from "./RouteSelect.js";
@@ -131,7 +131,7 @@ function useSend(onAnswer: (id: string) => void, acc: string) {
     setSent(true);
     playConfirm();
     ambientKick(1);
-    ring(innerWidth / 2, innerHeight / 2, acc, 1100, 0.4, 36);
+    confirmWave(acc);
     runGate({ title, sub, acc, onMid: () => onAnswer(id) });
   };
   return [sent, send] as const;
@@ -156,7 +156,7 @@ function ModulePick({ data, state, q, steps, setAcc, onAnswer }: { data: GameDat
     if (sent) return;
     playSelect();
     const col = moduleDef(c, Number(id)).colour;
-    sparkEdges(el, MOD_RGB[col]!);
+    choose(el, MOD_RGB[col]!);
     setPick(id);
     setAcc(MOD_RGB[col]!);
   };
@@ -217,7 +217,7 @@ function AllyPick({ data, state, q, steps, setAcc, mecha, onAnswer }: { data: Ga
   const select = (id: string, el: Element) => {
     if (sent) return;
     playSelect();
-    sparkEdges(el, "251 191 36");
+    choose(el, "251 191 36");
     setPick(id);
     setAcc("251 191 36");
   };
@@ -296,7 +296,7 @@ function AllyPick({ data, state, q, steps, setAcc, mecha, onAnswer }: { data: Ga
                           tabIndex={0}
                           className="bf-unit !p-0.5"
                           data-unit={x.id}
-                          onClick={(e) => (e.stopPropagation(), playOpenInfo(), burstFrom(e.currentTarget, { rgb: "253 186 116", count: 10, speed: 120 }), setOpen({ id: x.id, co: co.id }))}
+                          onClick={(e) => (e.stopPropagation(), playOpenInfo(), openTile(e.currentTarget, "253 186 116"), setOpen({ id: x.id, co: co.id }))}
                           aria-label={`Mecha ${x.id}: open its card`}
                         >
                           <UnitTile unit={u} level={levelOf(u)} size={60} />

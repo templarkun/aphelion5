@@ -4,7 +4,7 @@ import { Cpu, Flame, Power } from "lucide-react";
 import { EXPANSION_MODULES } from "../../engine/campaign.js";
 import { EXPANSION_INFO, EXPANSION_SLOTS } from "./content.js";
 import { StepHead } from "./hud.js";
-import { burstFrom, ring } from "./particles.js";
+import { plugIn, plugOut } from "./particles.js";
 import { playChipIn, playChipOut } from "./soundHooks.js";
 
 const ICONS: Record<string, typeof Cpu> = { heat: Flame };
@@ -14,12 +14,12 @@ export function ExpansionSelect({ value, onChange }: { value: string[]; onChange
   const empty = Math.max(0, EXPANSION_SLOTS - mods.length);
   const toggle = (id: string, el: Element) => {
     const on = value.includes(id);
-    if (on) playChipOut();
-    else {
+    if (on) {
+      playChipOut();
+      plugOut(el, "110 231 183");
+    } else {
       playChipIn();
-      burstFrom(el, { rgb: "110 231 183", count: 28, speed: 240, life: 0.6 });
-      const r = el.getBoundingClientRect();
-      ring(r.left + r.width / 2, r.top + r.height / 2, "110 231 183", 320, 0.45, 20);
+      plugIn(el, "110 231 183");
     }
     onChange(on ? value.filter((x) => x !== id) : [...value, id]);
   };

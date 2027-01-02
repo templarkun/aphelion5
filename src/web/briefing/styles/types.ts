@@ -57,9 +57,6 @@ export interface AmbientEnv {
 }
 export type AmbientPainter = (g: CanvasRenderingContext2D, w: number, h: number, dt: number, t: number, env: AmbientEnv) => void;
 
-/** How this style's sparks look: the shape drawn for each kind of particle the screens ask for. */
-export type ParticleShape = "spark" | "mote" | "ember" | "ring" | "streak" | "shard" | "plasma";
-
 export interface BriefStyle {
   id: string;
   /** Shown on its button. */
@@ -75,8 +72,4 @@ export interface BriefStyle {
   ambient(): AmbientPainter;
   /** The style's own confirm animation. Not shown since 2026-11-16: every style uses the shared logo gate (Gate.tsx). */
   Lock(p: { title: string; sub: string }): ReactElement;
-  /** The shape this style draws when a screen asks for a given one (e.g. squares become shards). */
-  shape(asked: ParticleShape): ParticleShape;
-  /** White sparks under a finger on a button: count, speed, colour. */
-  tap: { count: number; speed: number; life: number; rgb: string; size: number; shape: ParticleShape };
 }
