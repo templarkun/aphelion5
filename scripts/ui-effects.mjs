@@ -160,7 +160,8 @@ export async function effectsCheck(browser, url, out) {
         for (let i = 1; i <= 8; i++) await pg.mouse.move(x + i * 6, y + i * 4);
       } else {
         await pg.mouse.click(...at(plan.from));
-        await pg.waitForTimeout(900);
+        await pg.waitForFunction((k) => !document.querySelector(".popup") && /where/.test(document.querySelector(".game")?.dataset.prompt ?? "") && JSON.parse(document.querySelector(".field").dataset.choosable).some((h) => h.k === k), plan.to, { timeout: 8000 }).catch(() => {});
+        await pg.waitForTimeout(600); // its bubbles have sprung in
         await pg.mouse.click(...at(plan.to));
       }
       const got = await pg.waitForFunction((w) => document.querySelector(".field")?.dataset[w], what, { timeout: 5000 }).then((h) => h.jsonValue(), () => "nothing");
