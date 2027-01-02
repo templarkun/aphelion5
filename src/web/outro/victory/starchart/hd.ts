@@ -12,6 +12,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, rgba, rgbOf, smooth } from "../../loss/kit.js";
 import { bindTex, dropTarget, makeTarget, type Target } from "../../../briefing/styles/intro2/hd/gl.js";
@@ -746,14 +747,14 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         const above = P[1] > 0 || t < 5;
         g.globalAlpha = a;
         g.fillStyle = tint(i % 2 ? c2 : c1);
-        g.font = `600 ${Math.max(10, Math.round(s * 0.024))}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(10, Math.round(s * 0.024))}px ${titleFont()}`;
         g.fillText(missions[i]!.tag, v[0], v[1] + (above ? -1 : 1) * Math.max(s * 0.05, (cam.focal * 21) / v[2]));
       });
       const shown = Math.floor(name.length * smooth(0.35, 1, ch));
       if (shown > 0) {
         // Letter by letter along the top of the outer ring.
         const size = Math.max(10, s * 0.030);
-        g.font = `600 ${size}px system-ui, sans-serif`;
+        g.font = `600 ${size}px ${titleFont()}`;
         g.fillStyle = tint(c2);
         g.globalAlpha = ch;
         const R = (1.32 * U * cam.focal) / reach;
@@ -777,10 +778,10 @@ export function createStarChartHd({ theme, stats, soft }: { theme: CompanyTheme;
         g.textAlign = "left";
         g.globalAlpha = 0.96 * mk;
         g.fillStyle = tint(c2);
-        g.font = `600 ${Math.max(11, Math.round(s * 0.026))}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(11, Math.round(s * 0.026))}px ${titleFont()}`;
         g.fillText(name, x, y);
         g.globalAlpha = 0.75 * mk;
-        g.font = `500 ${Math.max(9, Math.round(s * 0.016))}px system-ui, sans-serif`;
+        g.font = `500 ${Math.max(9, Math.round(s * 0.016))}px ${titleFont()}`;
         g.fillText(missions.map((m) => m.tag).filter(Boolean).join(" · "), x, y + Math.max(14, s * 0.032));
       }
       g.restore();

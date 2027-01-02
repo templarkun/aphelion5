@@ -11,6 +11,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../fonts.js";
 import type { CompanyTheme } from "../types.js";
 import { frameOf, rgbOf, smooth } from "../loss/kit.js";
 import { bindTex } from "../../briefing/styles/intro2/hd/gl.js";
@@ -620,7 +621,7 @@ export function createOrbitalHd({ theme, soft, missions = [] }: { theme: Company
       const say = (x: number, yy: number, text: string, size: number, col: readonly number[], a: number, shown = 1) => {
         const n = Math.floor(text.length * clamp(shown));
         if (a <= 0.01 || n <= 0) return;
-        g.font = `700 ${size}px system-ui, sans-serif`;
+        g.font = `700 ${size}px ${titleFont()}`;
         g.letterSpacing = `${(size * 0.1).toFixed(1)}px`;
         g.fillStyle = css(col, a);
         g.fillText(text.slice(0, n), x, yy);
@@ -628,7 +629,7 @@ export function createOrbitalHd({ theme, soft, missions = [] }: { theme: Company
       /** Two lines to the right of a place, or to its left where there is no room. */
       const note = (p: [number, number, number] | undefined, gap: number, a: number, one: string, two: string, shown: number) => {
         if (!p || a <= 0.01) return;
-        g.font = `700 ${fs}px system-ui, sans-serif`;
+        g.font = `700 ${fs}px ${titleFont()}`;
         g.letterSpacing = `${(fs * 0.1).toFixed(1)}px`;
         const wide = Math.max(g.measureText(one).width, g.measureText(two).width);
         const room = p[0] + gap + wide < (free && kD > 0.5 ? free.x + free.w : w) - 8;
@@ -657,10 +658,10 @@ export function createOrbitalHd({ theme, soft, missions = [] }: { theme: Company
         const big = fs * 1.75;
         const a = 1 - smooth(CLAIM.BUILD_AT + 0.1, CLAIM.BUILD_AT + 0.6, t);
         const small = "SECTOR ANNEXED · ORBITAL TETHER STABLE";
-        g.font = `700 ${big}px system-ui, sans-serif`;
+        g.font = `700 ${big}px ${titleFont()}`;
         g.letterSpacing = `${(big * 0.1).toFixed(1)}px`;
         const w1 = g.measureText("ASSET SECURED").width;
-        g.font = `700 ${fs * 0.86}px system-ui, sans-serif`;
+        g.font = `700 ${fs * 0.86}px ${titleFont()}`;
         g.letterSpacing = `${(fs * 0.086).toFixed(1)}px`;
         const wide = Math.max(w1, g.measureText(small).width);
         const right = (free && kD > 0.5 ? free.x + free.w : w) - 14;

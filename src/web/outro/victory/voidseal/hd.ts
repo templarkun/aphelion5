@@ -14,6 +14,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, rgba, rgbOf, smooth, type LossScene } from "../../loss/kit.js";
 import { bindTex, makeTarget } from "../../../briefing/styles/intro2/hd/gl.js";
@@ -672,7 +673,7 @@ export function createVoidSealHd({ theme, stats, soft }: { theme: CompanyTheme; 
         const v = alpha > 0.01 ? project(p) : undefined;
         if (!v) return;
         g.globalAlpha = clamp(alpha);
-        g.font = `600 ${Math.max(10, Math.round(s * fs))}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(10, Math.round(s * fs))}px ${titleFont()}`;
         g.fillText(missions[i]?.tag || `M${i + 1}`, v[0], v[1]);
       };
       g.save();

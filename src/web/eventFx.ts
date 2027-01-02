@@ -5,6 +5,7 @@
  * Screen only; placeholders until the designer's art.
  */
 
+import { titleFont } from "./fonts.js";
 import { type Container, Graphics, Text } from "pixi.js";
 import type { GameEvent } from "../engine/events.js";
 import { type Step, easeInOut, easeOut, easeOutBack } from "./anim.js";
@@ -30,7 +31,7 @@ function hex(x: number, y: number, r: number): number[] {
 }
 
 function label(text: string, size: number, fill: number, stroke: number): Text {
-  const t = new Text({ text, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(13, size * 0.38), fill, fontWeight: "800", stroke: { color: stroke, width: 4 } } });
+  const t = new Text({ text, style: { fontFamily: titleFont(), fontSize: Math.max(13, size * 0.38), fill, fontWeight: "800", stroke: { color: stroke, width: 4 } } });
   t.anchor.set(0.5);
   t.eventMode = "none";
   return t;
@@ -158,7 +159,7 @@ export function uncoverStep(e: GameEvent & { kind: "uncovered" }, env: FxEnv): S
  */
 export function buryStep(e: GameEvent & { kind: "buried" }, env: FxEnv, unit: Container, next: Container, side: 1 | -1, drop: () => void): Step {
   const rim = new Graphics();
-  const word = new Text({ text: "Buried", style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(14, env.size() * 0.34), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x000000, width: 4 } } });
+  const word = new Text({ text: "Buried", style: { fontFamily: titleFont(), fontSize: Math.max(14, env.size() * 0.34), fill: 0xffffff, fontWeight: "800", stroke: { color: 0x000000, width: 4 } } });
   word.anchor.set(0.5);
   for (const x of [rim, word, unit, next]) x.eventMode = "none";
   let under = false;

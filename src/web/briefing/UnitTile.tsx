@@ -76,7 +76,7 @@ export function UnitTile({ unit, level, size = 88, count, dim, art }: { unit: Un
       {level !== undefined && (
         <g transform="translate(0 -45)">
           <polygon points={BADGE} fill="#14161c" stroke="#f5c451" strokeWidth="1.6" />
-          <text y="5" textAnchor="middle" fontSize={level > 9 ? 12 : 14} fontWeight="800" fill="#fff" fontFamily="system-ui, sans-serif">
+          <text y="5" textAnchor="middle" fontSize={level > 9 ? 12 : 14} fontWeight="800" fill="#fff" fontFamily="var(--font-title)">
             {level}
           </text>
         </g>
@@ -84,7 +84,7 @@ export function UnitTile({ unit, level, size = 88, count, dim, art }: { unit: Un
       {count !== undefined && count > 1 && (
         <g transform="translate(34 44)">
           <rect x="-15" y="-10" width="30" height="20" rx="10" fill="#0b1020" stroke="#fff" strokeWidth="1.2" />
-          <text y="5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff" fontFamily="system-ui, sans-serif">
+          <text y="5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff" fontFamily="var(--font-title)">
             ×{count}
           </text>
         </g>

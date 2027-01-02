@@ -10,6 +10,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../fonts.js";
 import { frameOf, rgba, rgbOf, smooth } from "../loss/kit.js";
 import { hash01 } from "../loss/timeline.js";
 import type { CompanyTheme } from "../types.js";
@@ -480,7 +481,7 @@ export function createTerraformerHd({ theme, tags, soft }: { theme: CompanyTheme
       g.textBaseline = "middle";
       g.shadowColor = "rgba(0,8,14,0.95)";
       g.shadowBlur = 8;
-      g.font = `600 ${Math.max(10, Math.round(s * 0.021))}px system-ui, sans-serif`;
+      g.font = `600 ${Math.max(10, Math.round(s * 0.021))}px ${titleFont()}`;
       tags.slice(0, n).forEach((tag, i) => {
         const a = smooth(0.2, 0.6, t - stand[i]! - BEAM_DELAY) * (1 - smooth(15.6, 16.2, t));
         const p = pylons[i];

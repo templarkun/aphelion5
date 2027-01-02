@@ -20,6 +20,7 @@
  * thing is worked out from the time alone, so any moment can be drawn by itself. Looks only.
  */
 
+import { titleFont } from "../../fonts.js";
 import { add, cameraAxes, clamp, ease, easeOut, lerp, mul, rng, seg, smooth, TAU, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
 import { createRenderer, type Lights, type Pose } from "../../briefing/styles/intro2/mesh.js";
 import { mixRgb, softSprite } from "../terraformer/pylon.js";
@@ -796,7 +797,7 @@ export function createOrbitalScene(o: SceneSetup): OrbitalScene {
     if (alpha <= 0.01) return;
     const n = Math.round(text.length * clamp(reveal));
     if (n <= 0) return;
-    g.font = `600 ${Math.round(size)}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    g.font = `600 ${Math.round(size)}px ${titleFont()}`;
     (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${(size * 0.18).toFixed(1)}px`;
     g.textAlign = align;
     g.textBaseline = "middle";
@@ -827,7 +828,7 @@ export function createOrbitalScene(o: SceneSetup): OrbitalScene {
 
   /** How wide a label is. */
   function textW(g: CanvasRenderingContext2D, text: string, size: number): number {
-    g.font = `600 ${Math.round(size)}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    g.font = `600 ${Math.round(size)}px ${titleFont()}`;
     return g.measureText(text).width + text.length * size * 0.18;
   }
   /** Where a label `wide` px across starts beside a thing at x (gap px off it): to its right, or to its left when it would run off the picture. */

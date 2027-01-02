@@ -227,7 +227,7 @@ export function ShipView({ company, bay, onBay }: { company: CompanyDef; bay: nu
               >
                 <svg viewBox="-13 -14 26 28" aria-hidden="true">
                   <polygon points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" style={{ fill: bay === b.number ? "#fff" : "var(--bf-node)" }} stroke="#fff" strokeWidth="1.4" />
-                  <text y="4" textAnchor="middle" fontSize="11.5" fontWeight="700" style={{ fill: bay === b.number ? "var(--bf-dark-ink)" : "#fff" }} fontFamily="system-ui, sans-serif">
+                  <text y="4" textAnchor="middle" fontSize="11.5" fontWeight="700" style={{ fill: bay === b.number ? "var(--bf-dark-ink)" : "#fff" }} fontFamily="var(--font-title)">
                     {b.number}
                   </text>
                 </svg>

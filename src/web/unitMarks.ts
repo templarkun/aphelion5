@@ -11,6 +11,7 @@
  * Level (3.3, designer 2026-11-09): a small badge with the number in the tile's top corner (`addLevel`).
  */
 
+import { titleFont } from "./fonts.js";
 import { type Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { features } from "./features.js";
 import { type TokenKind, tokenTexture } from "./tokenArt.js";
@@ -18,7 +19,7 @@ import { ARROW_AT, LEVEL_AT, type Piece as LightPiece, familyPiece, isArrowLight
 import type { Tokens } from "../engine/state.js";
 
 const number = (node: Container, n: number, x: number, y: number, px: number, fill = 0x1d1d1f, outline = 0) => {
-  const t = new Text({ text: String(n), style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(9, px), fill, fontWeight: "900", ...(outline ? { stroke: { color: 0x101216, width: outline } } : {}) } });
+  const t = new Text({ text: String(n), style: { fontFamily: titleFont(), fontSize: Math.max(9, px), fill, fontWeight: "900", ...(outline ? { stroke: { color: 0x101216, width: outline } } : {}) } });
   t.anchor.set(0.5);
   t.position.set(x, y);
   t.eventMode = "none";

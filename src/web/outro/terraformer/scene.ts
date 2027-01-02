@@ -19,6 +19,7 @@
  * number of pylons, their tags and the Company's colours.
  */
 
+import { titleFont } from "../../fonts.js";
 import { add, clamp, dot, ease, easeOut, lerp, mul, rng, seg, smooth, sub, TAU, unit, type V3 } from "../../briefing/styles/intro2/math3.js";
 import type { CompanyTheme } from "../types.js";
 import { createGlobe } from "./globe.js";
@@ -506,7 +507,7 @@ export function createTerraformerScene(o: SceneSetup): TerraformerScene {
         g.save();
         g.globalAlpha = shown * 0.95;
         const fs = clamp(cam.w / 100, 11, 14);
-        g.font = `800 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+        g.font = `800 ${fs}px ${titleFont()}`;
         g.textBaseline = "middle";
         const wide = g.measureText(tag).width + 10;
         const lx = tx + 10;

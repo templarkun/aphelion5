@@ -20,6 +20,7 @@
  * any Company and any Campaign. Everything is worked out from the film time alone (a skip, a still).
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, glow, grain, lerp, rgba, rgbOf, smooth, sprite, vignette, type FreeArea, type LossScene } from "../../loss/kit.js";
 import { buildShell, worldOf, type V3 } from "../forgeShell.js";
@@ -571,7 +572,7 @@ export function createSunforgeScene({ theme, stats }: { theme: CompanyTheme; sta
         if (!q) continue;
         g.globalAlpha = ta * Math.min(1, toCam * 3) * 0.95;
         g.fillStyle = rgba(own2, 1);
-        g.font = `600 ${Math.max(10, fr.s * 0.022)}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(10, fr.s * 0.022)}px ${titleFont()}`;
         g.textAlign = "center";
         g.fillText(m.tag, q[0], q[1] + fr.s * 0.05);
       }
@@ -885,7 +886,7 @@ export function createSunforgeScene({ theme, stats }: { theme: CompanyTheme; sta
           g.globalCompositeOperation = "source-over";
           g.globalAlpha = claimed * vis * 0.9;
           g.fillStyle = rgba(own2, 1);
-          g.font = `600 ${Math.max(10, S * 0.018)}px system-ui, sans-serif`;
+          g.font = `600 ${Math.max(10, S * 0.018)}px ${titleFont()}`;
           g.textAlign = "left";
           g.fillText(m.tag, q[0] + r * 2.4, q[1] - r * 1.2);
           g.globalAlpha = 1;

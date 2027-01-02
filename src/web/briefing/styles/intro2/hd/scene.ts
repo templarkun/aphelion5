@@ -16,6 +16,7 @@
  * itself, still laid out at the screen's own resolution (film/pace.ts, film/sharp.ts); one that cannot draw this at all gets the first film (../scene.ts decides).
  */
 
+import { titleFont } from "../../../../fonts.js";
 import { filmNow } from "../../../../film/FilmFps.js";
 import { filmChoice, filmRan, knownLevel } from "../../../../film/films.js";
 import { createPace } from "../../../../film/pace.js";
@@ -804,7 +805,7 @@ export function createHdScene(soft = false): HdScene | undefined {
     if (on > 0) {
       g.globalAlpha = on * fade;
       const fs = clamp(m * 0.018, 11, 15);
-      g.font = `600 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      g.font = `600 ${fs}px ${titleFont()}`;
       g.textBaseline = "top";
       const range = Math.round(lerp(18400, 420, easeOut(seg(t, LOCK_AT, BURN_AT + 0.6))));
       const rows = ["ORBIT LOCK", `RANGE  ${range.toLocaleString("en-US").replace(/,/g, " ")} km`, "VECTOR  STABLE", "INSERTION  GO"];

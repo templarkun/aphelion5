@@ -4,7 +4,7 @@
    briefing/styles/<id>/style.css; the button is the briefing's own .bf-btn). */
 
 .ou { position: fixed; inset: 0; z-index: 160; overflow: hidden; background: #02040a; color: #fff;
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  font: 15px/1.45 var(--font-text); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   animation: ou-in 0.5s ease-out both; }
 @keyframes ou-in { from { opacity: 0; } }
 :where(.ou) *, :where(.ou) *::before, :where(.ou) *::after { box-sizing: border-box; }
@@ -142,7 +142,7 @@
 
 /* A preview (System options > Play the outro): says so, over the film. */
 .ou-preview { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); z-index: 161; transform: translateX(-50%); padding: 3px 12px; pointer-events: none;
-  font: 800 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; color: #201400; background: #f5c451;
+  font: 800 12px/1.4 var(--font-title); letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; color: #201400; background: #f5c451;
   max-width: calc(100vw - 220px); overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 599px) { .ou-preview { font-size: 10px; letter-spacing: 0.08em; padding: 2px 8px; } }
 

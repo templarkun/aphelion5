@@ -11,6 +11,7 @@
  * Every moving thing is worked out from the film time alone.
  */
 
+import { titleFont } from "../../../fonts.js";
 import type { CampaignStats, CompanyTheme } from "../../types.js";
 import { frameOf, rgba, rgbOf, smooth, type LossScene } from "../../loss/kit.js";
 import { bindTex } from "../../../briefing/styles/intro2/hd/gl.js";
@@ -659,7 +660,7 @@ export function createHomecomingHd({ theme, stats, soft }: { theme: CompanyTheme
       const say = (text: string, p: [number, number, number] | undefined, alpha: number, size: number, col: readonly number[]) => {
         if (!p || alpha <= 0.01) return;
         g.globalAlpha = clamp(alpha);
-        g.font = `600 ${Math.max(10, Math.round(s * size))}px system-ui, sans-serif`;
+        g.font = `600 ${Math.max(10, Math.round(s * size))}px ${titleFont()}`;
         g.fillStyle = rgba(col.map((x) => Math.round(lerp(x, 255, 0.4))) as [number, number, number], 0.95);
         g.fillText(text, p[0], p[1]);
       };

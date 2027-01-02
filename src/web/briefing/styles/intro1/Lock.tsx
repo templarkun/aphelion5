@@ -15,7 +15,7 @@ export function Lock({ title, sub }: { title: string; sub: string }) {
         <g className="br" strokeWidth="3" strokeLinecap="round" stroke="#fff">
           <path d="M-52 -34v-18h18M52 -34v-18h-18M-52 34v18h18M52 34v18h-18" />
         </g>
-        <g className="tx" stroke="none" textAnchor="middle" fontFamily="system-ui, sans-serif">
+        <g className="tx" stroke="none" textAnchor="middle" fontFamily="var(--font-title)">
           <rect x="-86" y="-17" width="172" height="38" rx="10" fill="rgb(22 32 110 / 0.92)" stroke="#fff" strokeWidth="0.8" />
           <text y="-1" fontSize="12" fontWeight="800" letterSpacing="2" fill="#fff">
             {title}
