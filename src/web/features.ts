@@ -33,6 +33,8 @@
  *   plate takes 1 damage) after End the Overload is pressed: energy from the button to those units, or drawn
  *   out of them into it, and three more (exposureFx.ts).
  * - unitInfo (designer 2026-12-26): how the mouse opens a unit's card text (unitInfo.ts). Touch: always a long tap.
+ * - arrowLook (designer 2027-01-02: "upgrade the looks"): the arrows on a unit's sides (tokenLights.ts ARROW_LIGHTS,
+ *   unitMarks.ts addArrow).
  * - turnUnit (designer 2027-01-02): the turn buttons of a unit just revealed or placed: on the unit, or the
  *   turn bar (TurnUnit.tsx), on touch screens or everywhere.
  * - choiceLook (designer 2027-01-02): what marks a unit or sector you can choose: a button with words, or an
@@ -51,7 +53,7 @@
  */
 
 import type { AlertLight } from "./alertLights.js";
-import type { Family, LevelLight, TokenLight } from "./tokenLights.js";
+import type { ArrowLight, Family, LevelLight, TokenLight } from "./tokenLights.js";
 
 export type Corner = "original" | "soft" | "round" | "pebble" | "bevel";
 export type Depth = "original" | "stack" | "stackFine" | "stackHint" | "glass";
@@ -60,6 +62,8 @@ export type ReadySector = "inner" | "converge" | "drift" | "core" | "pond" | "la
 export type BarrierLook = "shield" | "light" | "original";
 /** The Unit level badge. */
 export type LevelLook = "original" | LevelLight;
+/** The arrows on a unit's sides: where it Attacks. */
+export type ArrowLook = "original" | ArrowLight;
 export type AlertLook = "original" | AlertLight;
 export type Ready = ReadyUnit | ReadySector;
 export type Counts = "shown" | "hidden";
@@ -119,6 +123,7 @@ export interface Features {
   unitArt: UnitArt;
   p07: P07Pick;
   levelLook: LevelLook;
+  arrowLook: ArrowLook;
   tokenPlace: TokenPlace;
   tokenSet: TokenSet;
   shieldLook: TokenLook;
@@ -382,6 +387,13 @@ export const LEVEL_LOOKS: { id: LevelLook; label: string; note: string }[] = [
   { id: "crest", label: "Crest", note: "set into the tile's top corner, following its edge" },
   { id: "original", label: "Original", note: "the first badge: a black hexagon with sharp corners" },
 ];
+// Designer 2027-01-02: "Unit arrows that are pointing in the direction of attack -> upgrade the looks."
+export const ARROW_LOOKS: { id: ArrowLook; label: string; note: string }[] = [
+  { id: "blade", label: "Blade", note: "a head of dark metal in a bright steel edge, its tip red-hot" },
+  { id: "tracer", label: "Tracer", note: "a polished steel head in two faces, its tip red-hot" },
+  { id: "chevrons", label: "Chevrons", note: "two bars of light, white and red, a pulse running outwards through them" },
+  { id: "original", label: "Original", note: "the first arrows: small black triangles" },
+];
 export const TOKEN_PLACES: { id: TokenPlace; label: string; note: string }[] = [
   { id: "bottom", label: "Bottom row", note: "Strength, boosted and broken ones too, in one row along the bottom of the tile, the picture's middle left clear" },
   { id: "middle", label: "Middle", note: "the same row across the middle of the tile" },
@@ -402,7 +414,7 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -440,6 +452,7 @@ export function loadFeatures(): Features {
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
+      arrowLook: ARROW_LOOKS.some((x) => x.id === v.arrowLook) ? v.arrowLook! : DEFAULT.arrowLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
       tokenSet: TOKEN_SETS.some((x) => x.id === v.tokenSet) ? v.tokenSet! : DEFAULT.tokenSet,
       // A look removed on 2027-01-02 (Original, Bolt ...) reads as the default of its kind.
@@ -561,6 +574,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of four styles to compare. Only some units have pictures so far; the others keep today's tile.", list: UNIT_ARTS },
   { key: "p07", title: "P_07 picture (to choose)", about: "Which of the two Painted pictures shows on the Sleeper P_07, until one is chosen.", list: P07_PICKS },
   { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },
+  { key: "arrowLook", title: "Attack arrows", about: "The arrows on a unit's sides: where it Attacks.", list: ARROW_LOOKS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
   { key: "tokenSet", title: "Strength, Shields and Damage", about: "One family of icons. Count them to read a unit's Strength: a plain one is 1, one in a shell of light is 1 from a Boost (green: a Bio-shield), a broken one is 1 lost to Damage.", list: TOKEN_SETS },
   { key: "boostLook", title: "Mixed set: Strength", about: "The look of a unit's Strength pieces, when the set above is Mixed.", list: BOOST_LOOKS },
