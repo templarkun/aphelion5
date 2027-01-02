@@ -83,19 +83,19 @@ From raw/insignia_sheet2.png:
 
 Numbers 1-4 follow the sheet: 1 top-left, 2 top-right, 3 bottom-left, 4 bottom-right.
 
-### tokens/shield_1.png to shield_4.png
+### tokens/shield_1.png to shield_4.png (removed 2027-01-02)
 
 From raw/tokens_shield.png:
 
 > A square sheet of four clearly different designs for one small sci-fi game token, in a 2x2 grid, each centred in its own quarter and filling about 70% of it, with wide empty space between them so they never touch. Shield: a protective deflector token, cool cyan and steel. Top-left: a hexagonal energy deflector bubble over a small emitter. Top-right: a curved angular armour plate with glowing edges. Bottom-left: three overlapping light panels forming a ring. Bottom-right: a faceted crystal barrier dome. Each token must read at 20-30 pixels on a coloured hexagon tile: bold simple silhouette, layered soft shading, a glowing part, slightly 3D, premium game UI quality; not a flat circle. Background: one perfectly flat, solid pure magenta colour (#FF00FF) everywhere: no shadow, no gradient, no floor, so it can be cut out cleanly. The tokens contain no magenta or pink. No text, no numbers, no letters, no grid lines, no frame.
 
-### tokens/boost_1.png to boost_4.png
+### tokens/boost_1.png to boost_4.png (removed 2027-01-02)
 
 From raw/tokens_boost.png:
 
 > A square sheet of four clearly different designs for one small sci-fi game token, in a 2x2 grid, each centred in its own quarter and filling about 70% of it, with wide empty space between them so they never touch. Boost: a +1 strength power-up token, bright gold and white. Top-left: a stack of three glowing upward chevrons. Top-right: a power cell with a plus-shaped glowing core. Bottom-left: a rising arrow made of energy. Bottom-right: a starburst power core with a plus shape in its centre. Each token must read at 20-30 pixels on a coloured hexagon tile: bold simple silhouette, layered soft shading, a glowing part, slightly 3D, premium game UI quality; not a flat circle. Background: one perfectly flat, solid pure magenta colour (#FF00FF) everywhere: no shadow, no gradient, no floor, so it can be cut out cleanly. The tokens contain no magenta or pink. No text, no numbers, no letters, no grid lines, no frame.
 
-### tokens/damage_1.png to damage_4.png
+### tokens/damage_1.png to damage_4.png (3 and 4 removed 2027-01-02)
 
 From raw/tokens_damage.png:
 

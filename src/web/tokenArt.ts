@@ -1,10 +1,9 @@
 /**
- * Token pictures, test batch (designer 2026-12-26): four ChatGPT looks for each of Shield, Boost
- * (Strength) and Damage, chosen in Features (shieldLook, boostLook, damageLook; "original" = today's
- * drawing in unitMarks.ts; the Alert's are drawn by alertLights.ts since 2026-12-27). Screen only, no rule.
+ * Token pictures (designer 2026-12-26; ten of the twelve removed by him 2027-01-02): two ChatGPT looks for Damage,
+ * chosen in Features (damageLook "1", "2", in a Mixed set). Screen only, no rule.
  *
  * Files: `art/tokens/<kind>_<n>.webp`, 128 px, transparent, trimmed and centred (prompts in
- * `art/units/prompts.md`, "Tokens"). A Bio-shield uses the Shield picture tinted green.
+ * `art/units/prompts.md`, "Tokens").
  */
 
 import { Texture } from "pixi.js";
@@ -20,9 +19,9 @@ for (const [path, url] of Object.entries(files)) {
   if (m) URLS.set(m[1]!, url);
 }
 
-/** The picture of a token look as a data URL, or undefined ("original": today's drawing). */
+/** The picture of a token look as a data URL, or undefined (an animated look). */
 export function tokenArtUrl(kind: TokenKind, look: TokenLook): string | undefined {
-  return look === "original" ? undefined : URLS.get(`${kind}_${look}`);
+  return URLS.get(`${kind}_${look}`);
 }
 
 /** Every token picture's key (`shield_1` ...), for the tests. */
@@ -48,9 +47,8 @@ export function loadTokenArt(): Promise<void> {
 }
 
 const textures = new Map<string, Texture>();
-/** The texture of a token look for the Field, or undefined (original look, or not loaded). */
+/** The texture of a token look for the Field, or undefined (an animated look, or not loaded). */
 export function tokenTexture(kind: TokenKind, look: TokenLook): Texture | undefined {
-  if (look === "original") return undefined;
   const key = `${kind}_${look}`;
   let t = textures.get(key);
   if (t) return t;

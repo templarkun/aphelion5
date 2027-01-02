@@ -25,9 +25,10 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   unitArt: "Unit art, test batch (M_01, M_02, M_04, S_08, S_12, Alpha, B_03)",
   tokenPlace: "Where Strength, Shields and Damage sit on a unit",
   levelLook: "Unit level badge: look",
-  boostLook: "Strength (Boosts): look",
-  shieldLook: "Shields: look",
-  damageLook: "Damage: look",
+  tokenSet: "Strength, Shields and Damage: icon family",
+  boostLook: "Mixed set: Strength",
+  shieldLook: "Mixed set: Shields",
+  damageLook: "Mixed set: Damage",
   alertLook: "Alert: look",
 };
 

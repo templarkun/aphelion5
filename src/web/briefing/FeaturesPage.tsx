@@ -23,7 +23,7 @@ import { isStill } from "../motion.js";
 import type { DarkLook, EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { fillsTile, unitArtUrl } from "../unitArt.js";
-import { LEVEL_AT, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
+import { LEVEL_AT, familyPiece, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
 import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
 
@@ -428,20 +428,16 @@ const P07_PICTURES: Record<string, string | undefined> = {
 
 const TOKEN_KIND: Partial<Record<keyof Features, TokenKind | "alert">> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
 
-/** Today's drawing of a token, sketched: amber cell, cyan hexagon, red burst, warning triangle. */
+/** A token sketched, where its shader cannot be drawn: amber diamond, one in a blue shell, a dark broken one; the Alert's warning triangle. */
 function TokenSketch({ kind, x, y, r }: { kind: TokenKind | "alert"; x: number; y: number; r: number }) {
-  const pts = (n: number, rr: (i: number) => number, a0: number) =>
-    Array.from({ length: n }, (_, i) => {
-      const a = a0 + (i * 2 * Math.PI) / n;
-      return `${x + Math.cos(a) * rr(i)},${y + Math.sin(a) * rr(i)}`;
-    }).join(" ");
-  if (kind === "boost") return <g><rect x={x - r * 0.55} y={y - r} width={r * 1.1} height={r * 2} rx={r * 0.3} fill="#101216" /><rect x={x - r * 0.38} y={y - r * 0.8} width={r * 0.76} height={r * 1.6} rx={r * 0.2} fill="#f2b630" /><rect x={x - r * 0.1} y={y - r * 0.6} width={r * 0.2} height={r * 1.2} fill="#fffbe6" /></g>;
-  if (kind === "shield") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(6, () => r, -Math.PI / 2)} fill="#0b2a4a" stroke="#6fe0ff" strokeWidth={r * 0.18} /></g>;
-  if (kind === "damage") return <g><circle cx={x} cy={y} r={r * 1.25} fill="#15161a" /><polygon points={pts(14, (i) => (i % 2 ? r * 0.62 : r), -Math.PI / 2)} fill="#d8352a" stroke="#4d0d08" strokeWidth={r * 0.12} /></g>;
+  const gem = `${x},${y - r * 1.1} ${x + r * 0.74},${y} ${x},${y + r * 1.1} ${x - r * 0.74},${y}`;
+  if (kind === "boost") return <polygon points={gem} fill="#f2a630" stroke="#15161a" strokeWidth={r * 0.2} />;
+  if (kind === "shield") return <g><polygon points={gem} fill="none" stroke="#15161a" strokeWidth={r * 0.7} /><polygon points={gem} fill="#ffc04a" stroke="#4db4ff" strokeWidth={r * 0.36} /></g>;
+  if (kind === "damage") return <g><polygon points={gem} fill="#2a2628" stroke="#8c2a1e" strokeWidth={r * 0.18} /><polyline points={`${x - r * 0.7},${y + r * 0.35} ${x - r * 0.15},${y} ${x + r * 0.1},${y + r * 0.15} ${x + r * 0.7},${y - r * 0.35}`} fill="none" stroke="#ff5a2a" strokeWidth={r * 0.16} /></g>;
   return <g><polygon points={`${x},${y - r * 1.1} ${x + r * 1.05},${y + r * 0.8} ${x - r * 1.05},${y + r * 0.8}`} fill="#15161a" /><polygon points={`${x},${y - r * 0.8} ${x + r * 0.78},${y + r * 0.6} ${x - r * 0.78},${y + r * 0.6}`} fill="#ffd21f" /><rect x={x - r * 0.08} y={y - r * 0.4} width={r * 0.16} height={r * 0.6} fill="#15161a" /></g>;
 }
 
-/** A token look (test batch): the picture big on a tile, or today's drawing sketched. */
+/** A token look: the picture big on a tile, or a sketch. */
 function TokenPreview({ kind, id, corners }: { kind: TokenKind | "alert"; id: string; corners: Corner }) {
   const url = kind === "alert" ? undefined : tokenArtUrl(kind, id as Parameters<typeof tokenArtUrl>[1]);
   const tile = kind === "damage" || kind === "alert" ? "fp-tile fp-sentinel-tile" : "fp-tile fp-art-tile";
@@ -453,7 +449,17 @@ function TokenPreview({ kind, id, corners }: { kind: TokenKind | "alert"; id: st
   );
 }
 
-/** Token place: the M_04 painting with three Strength cells and a Shield, in a row at the bottom or across the middle. */
+/** A family: Strength, a boosted one and a broken one side by side. */
+function SetPreview({ corners }: { corners: Corner }) {
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {(["boost", "shield", "damage"] as const).map((kind, i) => <TokenSketch key={kind} kind={kind} x={C + (i - 1) * 22} y={C} r={11} />)}
+    </g>
+  );
+}
+
+/** Token place: the M_04 painting with three Strength pieces and a boosted one, in a row at the bottom or across the middle. */
 function PlacePreview({ id, corners }: { id: string; corners: Corner }) {
   const url = unitArtUrl("painted", "M_04");
   const y = id === "bottom" ? C + 26 : C;
@@ -502,6 +508,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
         <text x={C - 4} y={C - 21} fill="#fff1c2" fontSize={14} fontWeight={900}>3</text>
       </g>
     );
+  else if (k === "tokenSet") body = <SetPreview corners={corners} />;
   else if (k === "tokenPlace") body = <PlacePreview id={id} corners={corners} />;
   else if (k === "depth") {
     const n = id === "original" ? 0 : 4;
@@ -686,6 +693,26 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
         g.textBaseline = "middle";
         g.fillStyle = "#fff6e0";
         g.fillText("3", side / 2, y + r * 0.08);
+        return { pic: cv, share: 1 };
+      },
+    };
+  }
+  if (k === "tokenSet") {
+    const row = (["boost", "shield", "damage"] as const).map((kind) => (isFamily(id) ? familyPiece(id, kind) : features()[`${kind}Look`]));
+    if (!paintToken("diamond-boost", 64, 4)) return undefined;
+    // Strength, a boosted one and a broken one (Mixed: what the three rows below say; a picture is left to its own row).
+    const cv = document.createElement("canvas");
+    return {
+      tile: "#5b6f94",
+      paint: (t, side) => {
+        const g = cv.getContext("2d");
+        if (!g) return undefined;
+        cv.width = cv.height = side;
+        const box = Math.round(side * 0.27);
+        row.forEach((look, i) => {
+          const pic = paintToken(isTokenLight(look) || isFamily(id) ? (look as Parameters<typeof paintToken>[0]) : "shard", box, t, { at: i * 0.025 });
+          if (pic) g.drawImage(pic, side / 2 - box / 2 + (i - 1) * box * 0.76, side / 2 - box / 2);
+        });
         return { pic: cv, share: 1 };
       },
     };
