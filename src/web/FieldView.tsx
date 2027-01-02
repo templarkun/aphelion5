@@ -1651,7 +1651,7 @@ export function FieldView(p: FieldProps) {
     events.forEach((e, idx) => {
       // A Wreck that also left the Field in these events (both pieces in one answer) gets a stand-in too.
       // A buried unit too, until its Bury plays (designer 2027-01-02).
-      if ((e.kind !== "destroyed" && e.kind !== "buried") || (e.kind === "destroyed" && e.wreck && e !== killEvent) || isTop(e.sector, e.tile) || standIns.has(e.tile)) return;
+      if ((e.kind !== "destroyed" && e.kind !== "buried") || (e.kind === "destroyed" && e.wreck && e !== killEvent) || (e.kind === "destroyed" && isTop(e.sector, e.tile)) || standIns.has(e.tile)) return;
       const shown = events
         .slice(0, idx)
         .some((x) => ((x.kind === "revealed" || x.kind === "moved" || x.kind === "attack") && x.tile === e.tile) || (x.kind === "swapped" && (x.a === e.tile || x.b === e.tile)));
@@ -1741,6 +1741,22 @@ export function FieldView(p: FieldProps) {
       };
     };
 
+    /** A tile's picture made for these steps (kept until the next answer). */
+    const photo = (id: string, make: () => Container) =>
+      pics.current.unit(id, () => {
+        const g = make();
+        const p = pictureOf(g);
+        g.destroy({ children: true });
+        return p;
+      });
+    const darkTile = (): Container => {
+      const c = new Container();
+      c.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
+      return c;
+    };
+    const darkBack = () => photo("dark back", darkTile);
+    /** Units buried by these events, by sector: what comes after must not show them on top any more. */
+    const buriedAt = new Map<string, () => Pic | undefined>();
     /** Bury (glossary; designer 2027-01-02): what was buried, what came up, and where it went. */
     function buriedStep(e: GameEvent & { kind: "buried" }): Step {
       const at = centre(e.sector);
@@ -1749,39 +1765,30 @@ export function FieldView(p: FieldProps) {
       const up = e.beneath;
       // The tile now on top, if the board still shows it as it came up (not yet revealed by the same answer).
       const still = topTileId(s, e.sector) === up.tile && (s.tiles[up.tile]?.faceUp === true) === (up.unitId !== undefined);
-      const bare = (): Container => {
-        const c = new Container();
-        c.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
-        return c;
-      };
-      const plain = (): Container => (up.unitId !== undefined ? ghost(up.type ?? "Bot", up.unitId) : bare());
+      const plain = (): Container => (up.unitId !== undefined ? ghost(up.type ?? "Bot", up.unitId) : darkTile());
       const sounds = (st: Step, lifts: number, lands: number) => withSfx(withSfx(st, "uncover", { delay: inStep(lifts), volume: 0.8 }), "deep-drop", { delay: inStep(lands), volume: 0.55 });
       if (!B) return sounds(buryStep(e, env, ghost(e.type, e.unitId), plain(), side, () => dropStandIn(e.tile)), 0.2, 1.6);
-      const photo = (id: string, make: () => Container) =>
-        pics.current.unit(id, () => {
-          const g = make();
-          const p = pictureOf(g);
-          g.destroy({ children: true });
-          return p;
-        });
-      const back = () => photo("dark back", bare);
-      const actor = actorOf(e.tile, e.sector, e.type, e.unitId);
+      const lay = before && topTileId(before, e.sector) === e.tile && sectorState(before, e.sector) === "occupied";
+      const pic = () => (lay ? B.was(e.sector) : undefined) ?? photo(e.unitId, () => ghost(e.type, e.unitId));
+      const bare = () => pics.current.without(e.tile) ?? pic();
+      buriedAt.set(e.sector, bare);
       const step = buryScene(B, {
         sector: e.sector,
         type: e.type,
-        pic: actor.pic,
-        bare: () => pics.current.without(e.tile),
-        next: () => (still ? B.face(e.sector) : up.unitId !== undefined ? photo(up.unitId, plain) : back()),
+        pic,
+        bare,
+        next: () => (still ? B.face(e.sector) : up.unitId !== undefined ? photo(up.unitId, plain) : darkBack()),
         nextType: up.type,
-        deep: () => (e.deeper > 0 ? back() : undefined),
+        deep: () => (e.deeper > 0 ? darkBack() : undefined),
         tokens: e.tokens,
         alert: e.alert,
         side,
         mark: still && up.unitId !== undefined && features().next === "corner",
-        actor,
         seed: e.seq,
       });
-      const end = step.end;
+      // From here on the effect draws it.
+      const [start, end] = [step.start, step.end];
+      step.start = () => (dropStandIn(e.tile), start?.());
       step.end = () => (end(), dropStandIn(e.tile));
       return sounds(step, BURY.off, BURY.shut);
     }
@@ -1796,11 +1803,25 @@ export function FieldView(p: FieldProps) {
           type: e.type,
           sector: e.sector,
           front: actor.pic,
-          back: () => pics.current.was(e.sector) ?? pics.current.dark(before, [...nodes.current.keys()], pictureOf),
+          // Right after a Bury the tile that turns over is the Dark one that came up, and the buried unit lies under it.
+          ...(buriedAt.has(e.sector) ? { below: buriedAt.get(e.sector)! } : {}),
+          back: () => (buriedAt.has(e.sector) ? darkBack() : pics.current.was(e.sector)) ?? pics.current.dark(before, [...nodes.current.keys()], pictureOf),
           more: stack(s, e.sector).length > (real ? 1 : 0),
           actor,
           seed: e.seq,
         });
+        // Revealed on top of a unit just buried and destroyed by the same answer (S_11): it stays drawn until its
+        // burst, or the buried unit beneath would seem to be the one that is hit.
+        if (!real && buriedAt.has(e.sector) && events.some((x) => x.kind === "destroyed" && !x.wreck && x.tile === e.tile && x.seq > e.seq)) {
+          const g = ghost0(e.type, e.unitId);
+          g.position.set(centre(e.sector).x, centre(e.sector).y);
+          standIns.set(e.tile, g);
+          const done = step.end;
+          step.end = () => {
+            done();
+            if (!g.destroyed) g.visible = true;
+          };
+        }
         // Its sound falls on the moment the tile comes up.
         const st = withSfx({ ...step, hides: real ? [e.sector] : [] }, e.type === "Omega" ? "reveal-omega" : "reveal");
         if (music) {
@@ -2422,7 +2443,7 @@ export function FieldView(p: FieldProps) {
         continue;
       }
       if (e.kind === "uncovered") {
-        out.push(withSfx(B ? uncoverScene(B, { sector: e.sector, type: e.type, seed: e.seq }) : uncoverStep(e, env), "uncover", { volume: 0.7 }));
+        out.push(withSfx(B ? uncoverScene(B, { sector: e.sector, type: e.type, seed: e.seq, bare: buriedAt.has(e.sector) }) : uncoverStep(e, env), "uncover", { volume: 0.7 }));
         continue;
       }
       if (e.kind === "dropped") {

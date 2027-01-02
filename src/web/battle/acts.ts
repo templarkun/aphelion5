@@ -418,12 +418,13 @@ function fuseOn(st: Battle, p: Spot, t: number, c: Rgb, seed: number): void {
 // -- Uncovered --------------------------------------------------------------------------
 
 /** The tile above is thrown off and burns away; the unit below was there all the time. */
-export function uncoverScene(env: BattleEnv, o: { sector: string; type: string; seed: number }): Step {
+export function uncoverScene(env: BattleEnv, o: { sector: string; type: string; seed: number; bare?: boolean }): Step {
   const { st } = env;
   const S = 0.3;
   return scene(env, S, 0.45, (t) => {
     const p = env.at(o.sector);
-    const pic = env.was(o.sector);
+    // `bare`: what lay on it is gone already, and is not what lay there before this answer.
+    const pic = o.bare ? undefined : env.was(o.sector);
     const u = clamp(t / (S + 0.35));
     if (pic && u < 1) {
       const g = out(u, 2);
@@ -458,7 +459,6 @@ export interface BuryOpts {
   side: 1 | -1;
   /** The small mark of the tile beneath shows at the tile's lower left corner (Feature "next"). */
   mark: boolean;
-  actor: Actor;
   seed: number;
 }
 /** Its tokens fly off; it is drawn out to the side; the tile beneath rises; it slides in under that one, which comes down on it. */
@@ -476,7 +476,6 @@ export function buryScene(env: BattleEnv, o: BuryOpts): Step {
       const p = env.at(o.sector);
       if (look) {
         look(o.sector).hide = true;
-        o.actor.hide(look);
         // Up and out, down beside the stack, then in under it.
         const goes = glide(clamp((t - B.off) / (B.aside - B.off)));
         const back = glide(clamp((t - B.down) / (B.under - B.down)));
@@ -515,8 +514,17 @@ export function buryScene(env: BattleEnv, o: BuryOpts): Step {
       }
       const b = t - B.shut;
       if (b > 0) {
-        thud(st, p, b, 0.9, o.seed);
         settle(st, p, b * 0.6, over);
+        // It shuts in light, not dust (designer 2027-01-02, of the Reveals): the outline runs out, fine sparkles from the six edges.
+        const w = b / 0.55;
+        if (w < 1) {
+          const r = 1.35 * (1 + 0.28 * out(w, 3));
+          st.bit("light", "hex", p.x, p.y, r * p.s, r * p.s, c, 1, { p: [0.7 * (1 - w) ** 1.5, 0, 9, 0.9 / 1.35] });
+        }
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          sparks(st, { ...p, x: p.x + Math.cos(a) * 0.8 * p.s, y: p.y + Math.sin(a) * 0.8 * p.s * p.f }, b, { n: 5, c, seed: o.seed + i * 7, dir: a, arc: 1.6, v: 1.1, fall: 0, life: 0.5, from: 0, size: 0.6 });
+        }
         // What lies under it still glows through the seam, then goes dark.
         const k = Math.exp(-b * 3.4) * (1 - smooth(0.7, 1, b));
         if (look) st.bit("under", "glow", p.x, p.y, 1.6 * p.s, 1.6 * p.s, c, 1.1 * k);

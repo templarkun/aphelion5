@@ -27,6 +27,8 @@ export interface RevealOpts {
   back: () => Pic | undefined;
   /** More tiles lie beneath it. */
   more: boolean;
+  /** That tile, where it is known to lie face up (a unit just buried); a Dark one when not given. */
+  below?: () => Pic | undefined;
   /** Its own tile is on the board (else `front` is a stand-in and stays until the end of the step). */
   actor: Actor;
   seed: number;
@@ -59,7 +61,7 @@ export function revealScene(env: BattleEnv, o: RevealOpts): Step {
           const a = Math.PI * (1 - turn);
           const jit = pre && u === 0 ? strain * strain * 0.035 : 0;
           const q = twice(turnAbout(1, 0, 0, Math.sin(Math.PI * u) * -0.42 + wob), turnAbout(0, 1, 0, a));
-          if (o.more) st.slab({ x: p.x, y: p.y, size: p.s, pattern: 0, top: back, piece: () => ({ d: [0, 0, -0.24], q: FLAT }), fade: 1, lamp: { p: [0, 0, 0.5 + up], c: mix(c, WHITE, 0.2).map((v) => v * 0.1 * Math.sin(Math.PI * u)) as unknown as Rgb } });
+          if (o.more) st.slab({ x: p.x, y: p.y, size: p.s, pattern: 0, top: o.below?.() ?? back, piece: () => ({ d: [0, 0, -0.24], q: FLAT }), fade: 1, lamp: { p: [0, 0, 0.5 + up], c: mix(c, WHITE, 0.2).map((v) => v * 0.1 * Math.sin(Math.PI * u)) as unknown as Rgb } });
           shadow(st, p.x + up * 0.16 * p.s, p.y + up * 0.22 * p.s, p.s * (0.8 + 0.2 * up), 0.5 * clamp(up * 2.4));
           st.slab({
             x: p.x + Math.sin(t * 91) * jit * p.s,

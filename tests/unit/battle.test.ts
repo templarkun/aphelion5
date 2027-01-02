@@ -74,7 +74,7 @@ function all(env: BattleEnv): [string, Step][] {
   out.push(["swap", swapScene(env, { from: "0,0", to: "0,1", typeA: "Mecha", typeB: "Bot", seed: 2 })]);
   out.push(["turn", turnScene(env, { sector: "0,1", by: -2, type: "Mecha", here: true, seed: 2 })]);
   out.push(["uncover", uncoverScene(env, { sector: "0,1", type: "Gyro", seed: 2 })]);
-  for (const nextType of ["Bot", undefined]) out.push([`buried under ${nextType ?? "a Dark tile"}`, buryScene(env, { sector: "0,1", type: "Sentinel", pic: () => pic, bare: () => pic, next: () => pic, nextType, deep: () => pic, tokens: true, alert: true, side: 1, mark: true, actor, seed: 2 })]);
+  for (const nextType of ["Bot", undefined]) out.push([`buried under ${nextType ?? "a Dark tile"}`, buryScene(env, { sector: "0,1", type: "Sentinel", pic: () => pic, bare: () => pic, next: () => pic, nextType, deep: () => pic, tokens: true, alert: true, side: 1, mark: true, seed: 2 })]);
   out.push(["wreck", wreckScene(env, { sector: "0,1", actor, seed: 2 })]);
   for (const change of ["shield", "bioShield", "repair", "barrier", "barrierGone", "tick", "mortar", "feedback", "fuseGone", "alertGone"] as const) out.push([`token ${change}`, tokenScene(env, { sector: "0,1", change, n: 1, boost: false, actor, seed: 3 })]);
   out.push(["boost", tokenScene(env, { sector: "0,1", change: "repair", n: 1, boost: true, actor, seed: 3 })]);

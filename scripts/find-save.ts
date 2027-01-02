@@ -262,6 +262,11 @@ for (let seed = 1; seed < 400; seed++) {
         writeFileSync(`${out}.plan.json`, JSON.stringify({ module: id, colour: q.energy![id] }));
       }
       if (FX[what]) writeFileSync(`${out}.plan.json`, JSON.stringify({ shortcut: FX[what]!(q, g) }));
+      if (what === "bury") {
+        const shortcut = FX.bury!(q, g)!;
+        const e = eventsOf(g, shortcut).find((x) => x.kind === "buried");
+        writeFileSync(`${out}.plan.json`, JSON.stringify({ shortcut, sector: e?.kind === "buried" ? e.sector : "" }));
+      }
       if (what === "twins") {
         const shortcut = FX.twins!(q, g)!;
         const e = eventsOf(g, shortcut).find((x) => x.kind === "hit" && x.by);
