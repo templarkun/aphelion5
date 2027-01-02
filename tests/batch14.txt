@@ -3507,6 +3507,7 @@ title: What is chosen takes the charge
 source: as T14_MENU_04
 when: a Campaign, a Vessel, a route, a Module, an Ally or a Mecha is chosen
 then: light floods the card from the finger; two comets run round its edge both ways and lock with a flash where they meet, in about half a second.
+then: on the Module draw they run round the card itself, not round the Cost line under it.
 when: a unit is opened -> a hexagon of light runs out, over its card.
 when: a mission is opened on the planet -> light falls on that spot and a wave spreads over the ground.
 when: a chip is plugged in -> energy spirals into the socket, then a wave leaves it; unplugged -> its energy drains away downwards.
