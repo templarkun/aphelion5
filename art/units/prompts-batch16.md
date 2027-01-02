@@ -793,3 +793,6 @@ Attached: B
 
 > A bold flat vector emblem like a military patch, two or three colours, thick clean shapes, readable at very small size, no gradients. A Sleeper, level 1: a colossal ancient alien automaton caught in this war against its will: a body like an old fountain of bone: four tall thick stems rising from the middle and bending outwards into heavy rolled scrolls at the top, two to the left and two to the right, standing on three short feet, with one small oval blue light at its heart. Worn, weathered alien alloy of dark slate and bone white with scratches and grime, strong dark outlines, high contrast; faint blue light in its seams. Ancient and not human-made: no cockpit, no numbers, no paint or markings, and no weapons of any kind (no cannons, guns, barrels, blades or missiles). Not creepy: no hair, no tentacles, no filaments, not insect-like. Square image, a single unit centred, whole unit visible with some margin. Plain flat muted blue background (not neon). No text, no frame, no hexagon border around the picture.
 
+
+Also drawn in this batch: `painted_G_06` (batch 14's prompt with the words for four lit cells) and `insignia-gpt_G_01` once more
+with batch 13's prompt. Masters: project files `art/unit-art-batch16/`.

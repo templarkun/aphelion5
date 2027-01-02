@@ -3073,6 +3073,8 @@ note: screen only, no rule change. The ChatGPT pictures taken out of Insignia an
       designer's PC, Insignia, Painted and the Labs styles with ElevenLabs gpt-image-2.6-sunburst (art/units/prompts-batch9.md).
 CHANGED (designer 2026-12-31): more ElevenLabs pictures (T14_ART_14): Insignia now 22 units (S_12 added), Painted 12
       (M_01, M_02, M_04 added), Insignia Labs and Painted Labs 11 each (B_03, M_01, M_02, M_04, S_12 added).
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_14
 title: Unit art batch 10: fourteen more ElevenLabs pictures
@@ -3090,6 +3092,8 @@ note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, q
       (art/units/prompts-batch10.md; masters in the project files art/unit-art-batch10/).
 CHANGED (designer 2026-12-31): batch 11 (T14_ART_15) filled every missing picture of 15 units: Insignia now 29 units,
       Painted 24, Insignia Labs and Painted Labs 24 each, Insignia GPT and Painted GPT 22 each.
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_15
 title: Unit art batch 11: 15 units in every style where a picture was missing
@@ -3113,6 +3117,8 @@ CHANGED (designer 2027-01-01, later): the prompt-only Painted S_01 was too thin;
 
 CHANGED (designer 2027-01-02): Painted GPT and Painted Labs removed (T14_ART_17); this scenario's Painted Labs and
       Painted GPT lines now name pictures kept only in the project files. P_07 B is offered in Painted (T14_ART_17).
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_16
 title: Unit art batch 12: the designer's picks redrawn into Painted, O_01 in every style
@@ -3128,8 +3134,8 @@ note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, q
       (art/units/prompts-batch12.md; masters in the project files art/unit-art-batch12/). The two P_07 were drawn with the
       liked picture attached as a reference; the second one (from Painted GPT) is kept as an alternative, not in the game.
       The pictures replaced are in art/units-old/painted/ (S_01-b11, M_02-b10, P_07-b11).
-
-
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_LAG_01
 title: The first Reveal of a mission does not freeze the game
@@ -3637,6 +3643,25 @@ then: a band of six cells runs round it, and as many are lit as it gives energy 
 then: the glyph badge in the upper right corner can be read over a dark picture (it has a rim in the tile's colour).
 note: screen only, no rule change. ChatGPT on the designer's PC with the prompts and method of the ElevenLabs pictures
       (art/units/prompts-batch13.md to prompts-batch16.md). Replaced pictures: art/units-old/<style>/<ID>-b13.webp.
+
+id: T14_ART_19
+title: Painted Flares with open space; Campaign 1's other Gyros
+source: designer 2027-01-02 ("Repaint Painted Flares"; "I want it to be more intricate, with empty spaces and transparency
+      in between (that's why F_01 looks good)"; "generate all the rest of the 7 gyros that in the first mission")
+given: Features, "Unit art": Painted
+then: F_04, F_08, F_09, F_11, F_12, F_24 and F_25 are each a few flames or bolts with the tile's colour clearly seen between
+      them; the yellow ones have almost black edges, so they stand out on the golden tile, also on a phone. F_01 is unchanged.
+given: any style
+then: G_20, G_22, G_24, G_26, G_28, G_29 and G_30 have a picture (Campaign 1's seven Gyros besides the Energy Gyros).
+note: screen only, no rule change. art/units/prompts-batch16.md, prompts-batch16b.md.
+
+id: T14_ART_20
+title: Every Sleeper has a picture
+source: designer 2027-01-02 ("generate ... all Sleepers")
+given: any style
+then: each Sleeper drawn so far shows its picture: one family of worn bone and slate armour with blue seams, each another
+      body, no weapons, no cockpit, no numbers. So far: P_04, P_05, P_07, P_09, P_11, P_15, P_22, P_24.
+note: screen only, no rule change. P_07's two pictures in Painted stay to be chosen (T14_ART_17).
 
 id: T14_GLOW_01
 title: The energy inside an Energy Gyro glows

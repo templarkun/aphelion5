@@ -18,7 +18,6 @@ SIDE = 384
 MARGIN = 0.04
 SIDE2 = 512  # Insignia 2 / Painted 2: the square with its background
 FIT = 0.655  # how much of the square the unit itself takes (its longer side)
-FILL = 0.72  # how much of that square the picture as drawn takes (the unit about as big as Painted's)
 
 HOLES = "--holes" in sys.argv  # also key big enclosed patches of the background (e.g. inside O_01's loop)
 
@@ -191,7 +190,7 @@ def main(src: str) -> None:
         im = Image.open(os.path.join(src, name)).convert("RGBA")
         if style.endswith(("-gpt", "-labs")):
             # Insignia 2 / Painted 2 keep their flat background. Drawn as they come the unit looked too big
-            # (designer 2026-12-27), so the picture is laid smaller (FILL of the square) on its own
+            # (designer 2026-12-27), so the unit is laid smaller (FIT of the square) on its own
             # background colour, its edge blended into it; the game still cuts the whole square to the plate.
             d = os.path.join(out_root, style)
             os.makedirs(d, exist_ok=True)
