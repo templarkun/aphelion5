@@ -32,7 +32,7 @@ const B12 = ["O_01"];
 // Since 2027-01-02 every style is drawn with ChatGPT on the designer's PC (the ElevenLabs prompts and method): batches 14-16
 const B14: Record<string, string[]> = {
   insignia: ["F_08", "F_11", "F_24", "G_05"],
-  painted: ["F_04", "F_24", "G_05"],
+  painted: ["F_24", "G_05"],
   "insignia-gpt": ["F_04", "F_08", "F_09", "F_11", "F_22", "G_05", "G_09"],
   "insignia-labs": ["G_05"],
 };
@@ -42,8 +42,15 @@ const B15: Record<string, string[]> = {
   "insignia-gpt": ["G_02", "G_03", "G_07", "G_08"],
   "insignia-labs": ["G_01", "G_02", "G_03", "G_07", "G_08"],
 };
+const CAMPAIGN_GYROS = ["G_24", "G_26", "G_28", "G_29", "G_30"]; // every style
+const B16: Record<string, string[]> = {
+  insignia: ["F_12", "F_25"],
+  painted: ["F_11", "F_12", "F_25"],
+  "insignia-gpt": ["F_12", "F_25"],
+  "insignia-labs": ["F_04", "F_08", "F_09", "F_11", "F_12", "F_22", "F_24", "F_25"],
+};
 const unitsOf = (s: string) =>
-  [...B14[s]!, ...B15[s]!, ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
+  [...B14[s]!, ...B15[s]!, ...B16[s]!, ...CAMPAIGN_GYROS, ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
     : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
     : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12])].sort();
 

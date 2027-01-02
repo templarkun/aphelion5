@@ -17,12 +17,13 @@ from PIL import Image, ImageFilter
 SIDE = 384
 MARGIN = 0.04
 SIDE2 = 512  # Insignia 2 / Painted 2: the square with its background
+FIT = 0.655  # how much of the square the unit itself takes (its longer side)
 FILL = 0.72  # how much of that square the picture as drawn takes (the unit about as big as Painted's)
 
 HOLES = "--holes" in sys.argv  # also key big enclosed patches of the background (e.g. inside O_01's loop)
 
 
-def key_background(sq: Image.Image, back: tuple) -> Image.Image:
+def key_background(sq: Image.Image, back: tuple, shadows: bool = True) -> Image.Image:
     """Insignia 2 / Painted 2: the flat background is made see-through, so the tile's own type colour shows behind the
     unit (designer 2026-12-27: the grey-brown backgrounds darkened every colour). Only background joined to the
     picture's edge goes; a soft shadow on it stays as a see-through dark shadow; edge pixels are un-mixed from it."""
@@ -35,7 +36,7 @@ def key_background(sq: Image.Image, back: tuple) -> Image.Image:
     # chroma of the pixel against the background: a shadow keeps the background's hue
     scale = np.clip(lum / lb, 0.05, 1.0)[..., None]
     hue_off = np.sqrt(((a - b * scale) ** 2).sum(-1))
-    cand = (dist < 26) | ((hue_off < 22) & (darker < 0.6))
+    cand = (dist < 26) | (shadows & (hue_off < 22) & (darker < 0.6))  # without: dark armour on a dark green background stays
     reach = np.zeros_like(cand)
     reach[0, :], reach[-1, :], reach[:, 0], reach[:, -1] = cand[0, :], cand[-1, :], cand[:, 0], cand[:, -1]
     while True:
@@ -79,7 +80,7 @@ def key_background(sq: Image.Image, back: tuple) -> Image.Image:
     alpha = np.ones(dist.shape)
     soft = np.clip((dist - 10.0) / 36.0, 0.0, 1.0)
     alpha[ring] = soft[ring]
-    shadow = reach & (darker > 0.04)
+    shadow = reach & (darker > 0.04) & shadows
     alpha[shadow] = np.clip(darker[shadow] * 1.3, 0.0, 0.75)
     out = a.astype(np.float64)
     m = ring & ~shadow & (alpha > 0.02)
@@ -89,6 +90,24 @@ def key_background(sq: Image.Image, back: tuple) -> Image.Image:
     alpha[reach & ~shadow & (dist < 10)] = 0.0
     rgba = np.dstack([out, alpha * 255.0]).round().clip(0, 255).astype(np.uint8)
     return Image.fromarray(rgba, "RGBA")
+
+
+def clean(cut: Image.Image, im: Image.Image, back: tuple) -> Image.Image:
+    """After key_background: background shut in by the unit (inside a loop of lightning, between two legs) goes too, and
+    so does the faint rest of an uneven background; only what touches the unit itself keeps its soft edge."""
+    from scipy import ndimage  # pip install scipy
+
+    a = np.asarray(cut).copy()
+    dist = np.sqrt(((np.asarray(im.convert("RGB")).astype(np.int32) - np.array(back, dtype=np.int32)) ** 2).sum(-1))
+    shut = (dist < 13) & (a[..., 3] > 0)
+    lab, n = ndimage.label(ndimage.binary_erosion(shut, iterations=3))  # not the soft line between yellow and black, which has that colour too
+    if n:
+        big = np.flatnonzero(ndimage.sum_labels(np.ones_like(lab), lab, np.arange(1, n + 1)) > dist.size * 0.0002) + 1
+        hole = ndimage.binary_dilation(ndimage.binary_dilation(np.isin(lab, big), iterations=6, mask=shut), iterations=2)
+        a[hole, 3] = np.minimum(a[hole, 3], (np.clip((dist[hole] - 12.0) / 22.0, 0, 1) * 255).astype(np.uint8))
+    near = ndimage.binary_dilation(ndimage.binary_opening(a[..., 3] > 200, iterations=1), iterations=5)
+    a[~near, 3] = 0
+    return Image.fromarray(a, "RGBA")
 
 
 def edge_colour(im: Image.Image) -> tuple:
@@ -179,22 +198,16 @@ def main(src: str) -> None:
             w, h = im.size
             s = min(w, h)
             im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)).convert("RGB")
-            inner = round(SIDE2 * FILL)
-            im = im.resize((inner, inner), Image.LANCZOS)
-            edge = [im.getpixel((x, y)) for x in range(inner) for y in (0, 1, inner - 2, inner - 1)]
-            edge += [im.getpixel((x, y)) for y in range(inner) for x in (0, 1, inner - 2, inner - 1)]
-            back = tuple(sorted(c[i] for c in edge)[len(edge) // 2] for i in range(3))
-            sq = Image.new("RGB", (SIDE2, SIDE2), back)
-            feather = max(4, inner // 16)
-            mask = Image.new("L", (inner, inner), 0)
-            px = mask.load()
-            for y in range(inner):
-                for x in range(inner):
-                    m = min(x, y, inner - 1 - x, inner - 1 - y)
-                    px[x, y] = 255 if m >= feather else int(255 * m / feather)
-            off = (SIDE2 - inner) // 2
-            sq.paste(im, (off, off), mask)
-            sq = key_background(sq, back)
+            # Since 2027-01-02 the background goes first, at twice the size, and the unit itself is then fitted to FIT of the
+            # square: nothing that comes near the picture's edge is faded, and every unit is about equally big.
+            im = im.resize((SIDE2 * 2, SIDE2 * 2), Image.LANCZOS)
+            cut = clean(key_background(im, edge_colour(im), shadows=False), im, edge_colour(im))
+            box = cut.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, *cut.size)
+            cut = cut.crop(box)
+            k = SIDE2 * FIT / max(cut.size)
+            cut = cut.convert("RGBa").resize((max(1, round(cut.width * k)), max(1, round(cut.height * k))), Image.LANCZOS).convert("RGBA")
+            sq = Image.new("RGBA", (SIDE2, SIDE2), (0, 0, 0, 0))
+            sq.paste(cut, ((SIDE2 - cut.width) // 2, (SIDE2 - cut.height) // 2))
             sq.save(os.path.join(d, f"{uid}.webp"), "WEBP", quality=88, method=6)
             print(style, uid, os.path.getsize(os.path.join(d, f"{uid}.webp")))
             save_glow(os.path.join(d, f"{uid}.webp"), style, uid)
