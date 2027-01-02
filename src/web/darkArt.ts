@@ -1,6 +1,6 @@
 /**
- * The picture on Dark sectors (Features "Dark sectors", designer 2027-01-02; samples to choose from, Plain is
- * the default). One faint picture is painted for the whole Field and every Dark sector shows its own piece of
+ * The picture on Dark sectors (Features "Dark sectors", designer 2027-01-02; Plain, without a
+ * picture, is the default). One faint picture is painted for the whole Field and every Dark sector shows its own piece of
  * it, so neighbouring sectors join up. The picture depends on where a sector lies only, never on the tiles in
  * it: face-down tiles must look identical (T8_SCR_03).
  */
@@ -68,23 +68,6 @@ function nebula(g: CanvasRenderingContext2D, w: number, h: number, k: number): v
   }
 }
 
-/** Fine scan lines that break up and brighten in drifting bands, as on a sensor with no signal. */
-function staticNoise(g: CanvasRenderingContext2D, w: number, h: number, k: number): void {
-  const r = dice(911);
-  const rows = Math.floor(h * 26);
-  for (let j = 0; j < rows; j++) {
-    const y = (j + 0.5) / 26;
-    for (let x = r() * 0.1; x < w; ) {
-      const len = 0.03 + r() * r() * 0.5;
-      const band = Math.max(0, 0.5 + 1.5 * fbm(x * 0.5, y * 1.3, 3.5, 3));
-      const a = (0.03 + 0.2 * band * r()) * (r() < 0.2 ? 1.5 : 1);
-      g.fillStyle = r() < 0.3 ? grey(SHADE, a * 1.4) : grey(LIGHT, a);
-      g.fillRect(x * k, y * k, len * k, Math.max(1, k * 0.016));
-      x += len + r() * 0.07;
-    }
-  }
-}
-
 /** Every sector the same: thin orbits round a small sun, as on the back of a card; only the planets stand differently. */
 function orbits(g: CanvasRenderingContext2D, at: readonly At[], k: number): void {
   g.lineCap = "round";
@@ -124,7 +107,6 @@ export function paintDark(look: Exclude<DarkLook, "plain">, w: number, h: number
   c.height = Math.ceil(h * k);
   const g = c.getContext("2d")!;
   if (look === "nebula") nebula(g, w, h, k);
-  else if (look === "static") staticNoise(g, w, h, k);
   else orbits(g, at, k);
   return c;
 }
