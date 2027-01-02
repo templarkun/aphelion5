@@ -247,31 +247,31 @@
   },
   "fx-reveal-bot": {
    "row": 52,
-   "print": "2d42755df4d2"
+   "print": "1cabd56cc7d6"
   },
   "fx-reveal-flare": {
    "row": 53,
-   "print": "0836717f3c1e"
+   "print": "2a1d4375e3df"
   },
   "fx-reveal-gyro": {
    "row": 54,
-   "print": "49b34091e0d6"
+   "print": "c641adc978fe"
   },
   "fx-reveal-mecha": {
    "row": 55,
-   "print": "029dae174b09"
+   "print": "4a318016f295"
   },
   "fx-reveal-omega": {
    "row": 56,
-   "print": "994fa8bc10bd"
+   "print": "8754722953f7"
   },
   "fx-reveal-sentinel": {
    "row": 57,
-   "print": "bc0fe73eb6f9"
+   "print": "e3ff3c98157e"
   },
   "fx-reveal-sleeper": {
    "row": 58,
-   "print": "828eb621d798"
+   "print": "57d74482c174"
   },
   "fx-shield": {
    "row": 59,
@@ -315,7 +315,7 @@
   },
   "fx-uncover": {
    "row": 69,
-   "print": "f32a2cb2ccdb"
+   "print": "4e109a05dc1a"
   },
   "fx-wake-sleeper": {
    "row": 70,

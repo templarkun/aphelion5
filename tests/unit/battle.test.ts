@@ -27,10 +27,12 @@ function paper(f = 1) {
   let n = 0;
   const loose: { s: number; draw: (t: number) => void }[] = [];
   const num = (what: string, ...x: number[]) => void (x.every(Number.isFinite) || bad.push(`${what}: ${x.join(", ")}`));
+  const kinds = new Set<string>();
   const st = {
     now: 0,
     bit(_s: string, kind: string, x: number, y: number, hx: number, hy: number, c: number[], k = 1, o: { rot?: number; seed?: number; p?: number[] } = {}) {
       n++;
+      kinds.add(kind);
       num(kind, x, y, hx, hy, k, ...c, o.rot ?? 0, o.seed ?? 0, ...(o.p ?? []));
     },
     slab(s: { x: number; y: number; size: number; piece: (i: number, m: [number, number]) => { d: number[]; q: number[]; s?: number; heat?: number; fade?: number } }) {
@@ -44,7 +46,7 @@ function paper(f = 1) {
     loose: (s: number, draw: (t: number) => void) => void loose.push({ s, draw }),
   };
   const env: BattleEnv = { st: st as unknown as Battle, at: (k) => ({ x: SPOTS[k]![0], y: SPOTS[k]![1], s: 40, f }), keys: () => Object.keys(SPOTS), face: () => pic, was: () => pic };
-  return { env, bad, loose, count: () => n };
+  return { env, bad, loose, kinds, count: () => n };
 }
 const looks = () => {
   const m = new Map<string, NodeLook>();
@@ -116,6 +118,19 @@ describe("Gameplay effects", () => {
         expect(count() - was, `${what} draws something`).toBeGreaterThan(20);
       }
     });
+
+  it("a Reveal is light only: no dust, steam or smoke (designer 2027-01-02)", () => {
+    for (const type of [...TYPES, "uncover"]) {
+      const { env, loose, kinds } = paper();
+      const step = type === "uncover" ? uncoverScene(env, { sector: "0,1", type: "Gyro", seed: 2 }) : revealScene(env, { type, sector: "0,1", front: () => pic, back: () => pic, more: true, actor, seed: 3 });
+      step.start?.();
+      for (let p = 0; p <= 1.0001; p += 0.04) step.frame(Math.min(1, p), looks());
+      step.end();
+      for (const l of loose) for (let t = 0; t <= l.s; t += 0.03) l.draw(t);
+      expect(kinds.has("hex"), type).toBe(true);
+      expect(kinds.has("smoke") || kinds.has("skirt"), type).toBe(false);
+    }
+  });
 
   it("never keeps the game waiting: under a second each, and what lingers is gone within two", () => {
     const { env, loose } = paper();

@@ -7,7 +7,7 @@
 
 import type { TokenChange } from "../../engine/events.js";
 import type { Step } from "../anim.js";
-import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, thud, touchdown, turnAbout, twice } from "./fx.js";
+import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, touchdown, turnAbout, twice, unveil } from "./fx.js";
 import { type Actor, type Tag, scene, tag } from "./scene.js";
 import { PATTERNS, type Battle, type Pic, type Quat, type Rgb } from "./stage.js";
 import { steam } from "./units.js";
@@ -431,7 +431,7 @@ export function uncoverScene(env: BattleEnv, o: { sector: string; type: string; 
       shadow(st, p.x + g * 0.8 * p.s, p.y - g * 0.2 * p.s, p.s * 0.9, 0.4 * (1 - u));
       st.slab({ x: p.x, y: p.y, size: p.s, pattern: 0, top: pic, back: pic, burn: smooth(0.35, 1, u), glow: [0.4, 0.65, 1], seed: rnd(o.seed), piece: () => ({ d: [0.95 * g, -0.75 * g, 1.1 * Math.sin((Math.PI * u) / 1.4)], q: turnAbout(0.6, 0.8, 0, 2.1 * u) }) });
     }
-    thud(st, p, t, 0.6, o.seed);
+    unveil(st, p, t, lightOf(o.type), 0.6, o.seed);
     if (t > 0.26) settle(st, p, t - 0.26, lightOf(o.type));
   });
 }
@@ -515,16 +515,8 @@ export function buryScene(env: BattleEnv, o: BuryOpts): Step {
       const b = t - B.shut;
       if (b > 0) {
         settle(st, p, b * 0.6, over);
-        // It shuts in light, not dust (designer 2027-01-02, of the Reveals): the outline runs out, fine sparkles from the six edges.
-        const w = b / 0.55;
-        if (w < 1) {
-          const r = 1.35 * (1 + 0.28 * out(w, 3));
-          st.bit("light", "hex", p.x, p.y, r * p.s, r * p.s, c, 1, { p: [0.7 * (1 - w) ** 1.5, 0, 9, 0.9 / 1.35] });
-        }
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3;
-          sparks(st, { ...p, x: p.x + Math.cos(a) * 0.8 * p.s, y: p.y + Math.sin(a) * 0.8 * p.s * p.f }, b, { n: 5, c, seed: o.seed + i * 7, dir: a, arc: 1.6, v: 1.1, fall: 0, life: 0.5, from: 0, size: 0.6 });
-        }
+        // It shuts in light, as a Reveal ends.
+        unveil(st, p, b, c, 0.8, o.seed);
         // What lies under it still glows through the seam, then goes dark.
         const k = Math.exp(-b * 3.4) * (1 - smooth(0.7, 1, b));
         if (look) st.bit("under", "glow", p.x, p.y, 1.6 * p.s, 1.6 * p.s, c, 1.1 * k);

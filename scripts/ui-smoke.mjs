@@ -479,7 +479,8 @@ if (has(`${out}/bay3-save.json`)) {
   await pg2.close();
 }
 // V1 Bay 3 (designer 2026-11-16): the three tiles rise out of the sector, a tap puts each back on top,
-// the last one goes by itself and is revealed; only then the engine's order question is answered.
+// the last one put back is revealed; only then the engine's order question is answered. Designer 2027-01-02:
+// illustrations with the glyph as a badge, and "Return the last unit" (or a tap on the sector) before that.
 let stackCheck = "skipped (no save)";
 if (has(`${out}/bay3-V1-save.json`)) {
   const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });
@@ -500,10 +501,30 @@ if (has(`${out}/bay3-V1-save.json`)) {
   await pg.locator(".sp-tile.wait").nth(1).click();
   await pg.waitForTimeout(900);
   const still = /put them back in which order/.test(await promptOf(pg));
-  await pg.locator(".sp-tile.wait").first().click();
+  const inHand = () => pg.locator("[data-stack-picker=bay3] .sp-tile.wait").count();
+  const art = (await pg.locator(".sp-tile.wait [data-art] [data-badge=glyph]").count()) === 2;
+  await pg.screenshot({ path: `${out}/ui-bay3-v1-one.png` });
+  const counts = [await inHand()];
+  await pg.locator("[data-action=take-back]").click(); // the button brings it back
+  await pg.waitForTimeout(900);
+  counts.push(await inHand());
+  const off = await pg.locator("[data-action=take-back]").isDisabled();
+  for (let i = 0; i < 2; i++) {
+    await pg.locator(".sp-tile.wait").first().click();
+    await pg.waitForTimeout(900);
+  }
+  counts.push(await inHand()); // the last one waits for its own tap
+  await pg.locator(".sp-sector").click(); // a tap on the sector brings back the second
+  await pg.waitForTimeout(900);
+  counts.push(await inHand());
+  const back = counts.join() === "2,3,1,2" && off && art && /put them back in which order/.test(await promptOf(pg));
+  for (let i = 0; i < 2; i++) {
+    await pg.locator(".sp-tile.wait").first().click();
+    await pg.waitForTimeout(900);
+  }
   await pg.waitForFunction(() => !document.querySelector("[data-stack-picker]"), null, { timeout: 6000 }).catch(() => {});
   const done = (await pg.locator("[data-stack-picker]").count()) === 0 && !/put them back/.test(await promptOf(pg));
-  stackCheck = tiles === 3 && asked && info === 1 && still && done ? "ok" : `failed (tiles ${tiles}, asked ${asked}, info ${info}, still asking after one ${still}, answered ${done})`;
+  stackCheck = tiles === 3 && asked && info === 1 && still && back && done ? "ok" : `failed (in hand ${counts}, button off ${off}, pictures ${art}, tiles ${tiles}, asked ${asked}, info ${info}, still asking after one ${still}, answered ${done})`;
   await pg.close();
 }
 async function bayDrag(pg) {
