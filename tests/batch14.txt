@@ -3070,6 +3070,9 @@ CHANGED (designer 2027-01-01): batch 12 (T14_ART_16) redrew S_01, M_02 and P_07 
 CHANGED (designer 2027-01-01, later): the prompt-only Painted S_01 was too thin; it is drawn again with the Painted Labs
       S_01 attached as a reference, as wide and heavy as that one (the thin one kept in art/units-old/painted/S_01-b12).
 
+CHANGED (designer 2027-01-02): Painted GPT and Painted Labs removed (T14_ART_17); this scenario's Painted Labs and
+      Painted GPT lines now name pictures kept only in the project files. P_07 B is offered in Painted (T14_ART_17).
+
 id: T14_ART_16
 title: Unit art batch 12: the designer's picks redrawn into Painted, O_01 in every style
 source: designer 2027-01-01 ("S_01 from Painted Labs, into Painted ... M_02 from Painted GPT, into Painted ... P_07 from Painted Labs, into Painted. P_07 from Painted GPT, into Painted ... Some of the styles don't have O_01, generate it.")
@@ -3221,3 +3224,15 @@ when: its Expend ability is used on one of them
 then: the shots fly from that M_02, not from the other one (the damage was always dealt by the right one).
 then: the same for every unit whose own effect deals damage (Mecha, Sentinel, Flare, Sleeper, Gyro, Omega), to other
       units or to your Flagship, and when that unit has moved or left the Field meanwhile.
+
+id: T14_ART_17
+title: Four unit art styles, Painted the default; P_07 A or B in Painted
+source: designer 2027-01-02 ("Painted is our new default style. Instead, remove "Painted Labs" and "Painted GPT". Also leave two P_07 A and B for now.")
+given: Features, "Unit art"
+then: the choices are None, Insignia, Painted, Insignia GPT, Insignia Labs; Painted GPT and Painted Labs are gone.
+then: a new player, and anyone who had None stored from before 2027-01-02, sees Painted; a None chosen since stays None.
+then: anyone who had Painted GPT or Painted Labs chosen now sees Painted.
+given: Features, "P_07 picture (to choose)": P_07 A (default) or P_07 B; Unit art: Painted
+then: the Sleeper P_07 shows picture A (from the Painted Labs pose) or B (from the Painted GPT pose), on the Field
+      and on the Command Deck; in the other styles P_07 keeps its own picture.
+note: screen only, no rule change. The removed pictures are kept in the project files art/unit-art-removed-styles/.

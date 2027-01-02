@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 153 && pressed === "unitArt:none,levelLook:pebble,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 153 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,boostLook:original,shieldLook:original,damageLook:original,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 5. The solid plates and the tilted board (designer 2026-12-25), at 1180 and 390 px: chosen in the Menu the Field is
@@ -205,12 +205,12 @@ export async function looksCheck(browser, url, out) {
 
   // 6. Unit art, test batch (designer 2026-12-26): each style puts pictures on the units that have one (M_01 ... B_03),
   //    the Field looks different in each, and None (the default) draws none.
-  const ART_STYLES = ["insignia", "painted", "insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"];
+  const ART_STYLES = ["insignia", "painted", "insignia-gpt", "insignia-labs"]; // Painted GPT, Painted Labs removed 2027-01-02
   if (existsSync(`${out}/m03-save.json`)) {
     const seen = {};
     for (const style of ["none", ...ART_STYLES]) {
       for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
-        const pg = await open(browser, url, w, h, JSON.stringify({ unitArt: style }));
+        const pg = await open(browser, url, w, h, JSON.stringify({ unitArt: style, v: 3 }));
         watch(pg);
         await paste(pg, `${out}/m03-save.json`);
         await pg.waitForTimeout(500);
@@ -221,7 +221,7 @@ export async function looksCheck(browser, url, out) {
         seen[style + name] = { art, pic };
       }
     }
-    const differ = new Set(["none", ...ART_STYLES].map((s) => seen[s].pic)).size === 7;
+    const differ = new Set(["none", ...ART_STYLES].map((s) => seen[s].pic)).size === 5;
     const counts = Object.entries(seen).map(([k, v]) => `${k} ${v.art}`).join(", ");
     const ok = seen.none.art === 0 && seen["none-phone"].art === 0 && ART_STYLES.every((s) => seen[s].art > 0 && seen[s].art === seen[s + "-phone"].art);
     if (!(ok && differ)) fails.push(`unit art: ${counts}, pictures differ ${differ}`);
@@ -237,7 +237,7 @@ export async function looksCheck(browser, url, out) {
     const runs = [["original", "bottom"], ["1", "bottom"], ["2", "bottom"], ["3", "bottom"], ["4", "bottom"], ["original", "middle"], ["2", "middle"], ...OWN.map((_, i) => [`own${i}`, "bottom"]), ["own0", "middle"]];
     for (const [look, place] of runs) {
       for (const [w, h, name] of [[1400, 900, ""], [390, 844, "-phone"]]) {
-        const f = { tokenPlace: place, boostLook: look, shieldLook: look, damageLook: look, alertLook: ALERT_OF[look], unitArt: look === "original" ? "none" : "painted" };
+        const f = { tokenPlace: place, boostLook: look, shieldLook: look, damageLook: look, alertLook: ALERT_OF[look], unitArt: look === "original" ? "none" : "painted", v: 3 };
         const own = look.startsWith("own") ? OWN[Number(look.slice(3))] : undefined;
         if (own) [f.boostLook, f.shieldLook, f.damageLook, f.alertLook] = own;
         const pg = await open(browser, url, w, h, JSON.stringify(f));

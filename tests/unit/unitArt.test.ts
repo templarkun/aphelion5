@@ -1,15 +1,15 @@
 // Unit art (designer 2026-12-26): six styles since 2026-12-30, kept apart by where the pictures were made (ChatGPT or ElevenLabs), chosen in Features.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { FEATURE_ROWS, features, loadFeatures } from "../../src/web/features.js";
+import { FEATURE_ROWS, features, loadFeatures, setFeatures } from "../../src/web/features.js";
 import { artTileColour, BOT_ART_TILE, briefingArt, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
 import { TOKEN_LIGHTS, isTokenLight } from "../../src/web/tokenLights.js";
 import { piecesOf } from "../../src/web/unitMarks.js";
 
-// Six styles (designer 2026-12-30), kept apart by where the pictures were made.
-const STYLES = ["insignia", "painted", "insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"] as const;
-const FILLS = ["insignia-gpt", "insignia-labs", "painted-gpt", "painted-labs"] as const;
+// Six styles (designer 2026-12-30), kept apart by where the pictures were made; Painted GPT and Painted Labs removed 2027-01-02.
+const STYLES = ["insignia", "painted", "insignia-gpt", "insignia-labs"] as const;
+const FILLS = ["insignia-gpt", "insignia-labs"] as const;
 // ElevenLabs gpt-image-2.6-sunburst: batch 7 (2026-12-28) in every ElevenLabs style
 const LABS = ["B_01", "B_02", "G_06", "G_09", "M_03", "S_25"];
 // ChatGPT on the designer's PC (2026-12-26 / 27): the GPT styles
@@ -35,14 +35,20 @@ const unitsOf = (s: string) =>
     : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12]).sort();
 
 describe("unit art test batch", () => {
-  it("is a Features row with today's tile first and the default", () => {
+  it("is a Features row with today's tile first; Painted is the default (designer 2027-01-02)", () => {
     const row = FEATURE_ROWS.find((r) => r.key === "unitArt")!;
     expect(row.list.map((x) => x.id)).toEqual(["none", ...STYLES]);
-    expect(features().unitArt).toBe("none");
+    expect(features().unitArt).toBe("painted");
+    // None stored before 2027-01-02 (with every other choice) reads as Painted once; chosen since, it stays None
+    for (const [v, now] of [[undefined, "painted"], [2, "painted"], [3, "none"]] as const) {
+      vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "aphelion5.features" ? JSON.stringify({ unitArt: "none", v }) : null) });
+      expect(loadFeatures().unitArt).toBe(now);
+    }
+    vi.unstubAllGlobals();
   });
 
   it("reads a stored Insignia 2 / Painted 2 as the GPT styles, and keeps ChatGPT pictures out of Insignia and Painted", () => {
-    for (const [old, now] of [["insignia2", "insignia-gpt"], ["painted2", "painted-gpt"], ["miniature", "none"], ["painted-labs", "painted-labs"]]) {
+    for (const [old, now] of [["insignia2", "insignia-gpt"], ["painted2", "painted"], ["miniature", "painted"], ["painted-gpt", "painted"], ["painted-labs", "painted"], ["painted", "painted"], ["insignia", "insignia"]]) {
       vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "aphelion5.features" ? JSON.stringify({ unitArt: old }) : null) });
       expect(loadFeatures().unitArt).toBe(now);
     }
@@ -63,12 +69,34 @@ describe("unit art test batch", () => {
     }
     expect(unitArtUrl("none", "M_01")).toBeUndefined();
     expect(unitArtUrl("painted", "P_22")).toBeUndefined();
+    // the two removed styles have no pictures left (designer 2027-01-02)
+    expect(existsSync("art/units/painted-gpt")).toBe(false);
+    expect(existsSync("art/units/painted-labs")).toBe(false);
     expect(existsSync("art/units/prompts.md")).toBe(true);
   });
 
-  it("shows Painted on the briefing screens while Features says None (designer 2026-12-27)", () => {
-    expect(features().unitArt).toBe("none");
+  it("shows P_07 A (Painted's own) or B in Painted while the designer chooses (2027-01-02)", () => {
+    expect(features().p07).toBe("a");
+    expect(existsSync("art/p07/B.webp")).toBe(true);
+    const a = unitArtUrl("painted", "P_07");
+    const ins = unitArtUrl("insignia", "P_07");
+    expect(a).toBeTruthy();
+    setFeatures({ p07: "b" });
+    const b = unitArtUrl("painted", "P_07");
+    expect(b).toBeTruthy();
+    expect(b).not.toBe(a);
+    expect(unitArtUrl("insignia", "P_07")).toBe(ins); // only in Painted
+    expect(unitArtUrl("painted", "S_01")).toBeTruthy(); // other units untouched
+    setFeatures({ p07: "a" });
+    expect(unitArtUrl("painted", "P_07")).toBe(a);
+  });
+
+  it("shows Painted on the briefing screens, the default style since 2027-01-02, and while Features says None", () => {
+    expect(features().unitArt).toBe("painted");
     expect(briefingArt()).toBe("painted");
+    setFeatures({ unitArt: "none" });
+    expect(briefingArt()).toBe("painted");
+    setFeatures({ unitArt: "painted" });
   });
 
   it("sits inside the tile, a little low, clear of the Level badge, upright", () => {
@@ -87,7 +115,7 @@ describe("unit art test batch", () => {
         expect(b.dy).toBe(0);
       }
     }
-    expect(unitArtBox(50, "painted", "S_08").dy).toBeGreaterThan(0);
+    expect(unitArtBox(50, "insignia", "S_08").dy).toBeGreaterThan(0);
   });
 
   it("Bots get a lighter grey tile in every picture style, other types keep theirs, None changes nothing", () => {

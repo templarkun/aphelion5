@@ -67,7 +67,9 @@ export type PlateHeight = "flat" | "low" | "high" | "stack";
 export type Tilt = "flat" | "slight" | "medium" | "strong";
 
 export type UnitInfoMode = "right" | "slow" | "shift";
-export type UnitArt = "none" | "insignia" | "painted" | "insignia-gpt" | "insignia-labs" | "painted-gpt" | "painted-labs";
+export type UnitArt = "none" | "insignia" | "painted" | "insignia-gpt" | "insignia-labs";
+/** P_07's picture in Painted while the designer chooses between two (2027-01-02): A (Painted's own) or B. */
+export type P07Pick = "a" | "b";
 /** A token's look (designer 2026-12-26): today's drawing, or one of four ChatGPT pictures (tokenArt.ts). */
 export type TokenLook = "original" | "1" | "2" | "3" | "4" | TokenLight;
 export type TokenPlace = "bottom" | "middle";
@@ -91,6 +93,7 @@ export interface Features {
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   unitArt: UnitArt;
+  p07: P07Pick;
   levelLook: LevelLook;
   tokenPlace: TokenPlace;
   shieldLook: TokenLook;
@@ -270,18 +273,24 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
 ];
 
 /** Choices stored before the split of 2026-12-30: Insignia 2 / Painted 2 were mostly ChatGPT pictures. */
-const OLD_UNIT_ART: Record<string, UnitArt> = { insignia2: "insignia-gpt", painted2: "painted-gpt" };
+// Painted GPT and Painted Labs removed (designer 2027-01-02): a stored one reads as Painted, the default style.
+const OLD_UNIT_ART: Record<string, UnitArt> = { insignia2: "insignia-gpt", painted2: "painted", "painted-gpt": "painted", "painted-labs": "painted" };
 
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
-  // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia and Painted: ElevenLabs only.
+  // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia: ElevenLabs only.
+  // Painted GPT and Painted Labs removed 2027-01-02 (designer); Painted is the default style since then.
   // "GPT": ChatGPT on the designer's PC, after his example pictures; "Labs": ElevenLabs gpt-image-2.6-sunburst.
   { id: "insignia", label: "Insignia", note: "a bold flat emblem, like a military patch (ElevenLabs)" },
   { id: "painted", label: "Painted", note: "painted concept art with strong outlines and wear (ElevenLabs)" },
   { id: "insignia-gpt", label: "Insignia GPT", note: "a flat military-patch emblem filling the tile, made with ChatGPT after the designer's examples" },
   { id: "insignia-labs", label: "Insignia Labs", note: "a flat military-patch emblem filling the tile, made with ElevenLabs" },
-  { id: "painted-gpt", label: "Painted GPT", note: "painted concept art filling the tile, made with ChatGPT after the designer's examples" },
-  { id: "painted-labs", label: "Painted Labs", note: "painted concept art filling the tile, made with ElevenLabs" },
+];
+
+// Designer 2027-01-02: P_07 was drawn twice into Painted with a reference (batch 12); both stay until the designer picks one.
+export const P07_PICKS: { id: P07Pick; label: string; note: string }[] = [
+  { id: "a", label: "P_07 A", note: "drawn from the Painted Labs picture (hunched shell, two thick legs)" },
+  { id: "b", label: "P_07 B", note: "drawn from the Painted GPT picture (hooked lip, two arched legs)" },
 ];
 
 // Designer 2026-12-27: six animated tokens of the game's own for each kind (tokenLights.ts), before the four pictures.
@@ -370,7 +379,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "none", levelLook: "pebble", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", shieldLook: "original", boostLook: "original", damageLook: "original", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -381,6 +390,8 @@ export function loadFeatures(): Features {
     const v = JSON.parse(raw) as Partial<Features> & { v?: number };
     // Light shell became the default Barrier on 2026-12-27; the old default was stored with every other choice.
     if (!v.v && v.barrier === "shield") delete v.barrier;
+    // Painted became the default unit art on 2027-01-02 (designer); None was stored with every other choice before.
+    if ((v.v ?? 0) < 3 && v.unitArt === "none") delete v.unitArt;
     return {
       corners: CORNERS.some((x) => x.id === v.corners) ? v.corners! : DEFAULT.corners,
       depth: DEPTHS.some((x) => x.id === v.depth) ? v.depth! : DEFAULT.depth,
@@ -400,6 +411,7 @@ export function loadFeatures(): Features {
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
+      p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
       tokenPlace: TOKEN_PLACES.some((x) => x.id === v.tokenPlace) ? v.tokenPlace! : DEFAULT.tokenPlace,
       shieldLook: SHIELD_LOOKS.some((x) => x.id === v.shieldLook) ? v.shieldLook! : DEFAULT.shieldLook,
@@ -421,7 +433,7 @@ export function features(): Features {
 export function setFeatures(t: Partial<Features>): void {
   cur = { ...cur, ...t };
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...cur, v: 2 }));
+    localStorage.setItem(KEY, JSON.stringify({ ...cur, v: 3 }));
   } catch {
     // Storage blocked: the choice lasts until the page closes.
   }
@@ -518,6 +530,7 @@ export interface FeatureRow<K extends keyof Features = keyof Features> {
 
 export const FEATURE_ROWS: FeatureRow[] = [
   { key: "unitArt", title: "Unit art (test batch)", about: "A picture of the unit on its tile, in one of four styles to compare. Only some units have pictures so far; the others keep today's tile.", list: UNIT_ARTS },
+  { key: "p07", title: "P_07 picture (to choose)", about: "Which of the two Painted pictures shows on the Sleeper P_07, until one is chosen.", list: P07_PICKS },
   { key: "levelLook", title: "Unit level badge", about: "The badge with a unit's Level in its tile's top corner.", list: LEVEL_LOOKS },
   { key: "tokenPlace", title: "Token place", about: "Where a unit's Strength, Shields and Damage sit on its tile.", list: TOKEN_PLACES },
   { key: "boostLook", title: "Strength (Boosts)", about: "The look of a unit's Strength pieces.", list: BOOST_LOOKS },

@@ -397,6 +397,21 @@ function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+/** P_07 in Painted (2027-01-02): A (Painted's own picture) or B. */
+function P07Preview({ id, corners }: { id: string; corners: Corner }) {
+  const url = P07_PICTURES[id];
+  return (
+    <g>
+      <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+      {url ? <image href={url} x={C - 30} y={C - 26} width={60} height={60} /> : <text x={C - 14} y={C + 4} className="fp-name">P_07</text>}
+    </g>
+  );
+}
+const P07_PICTURES: Record<string, string | undefined> = {
+  a: (import.meta.glob("../../../art/units/painted/P_07.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>)["../../../art/units/painted/P_07.webp"],
+  b: (import.meta.glob("../../../art/p07/B.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>)["../../../art/p07/B.webp"],
+};
+
 const TOKEN_KIND: Partial<Record<keyof Features, TokenKind | "alert">> = { shieldLook: "shield", boostLook: "boost", damageLook: "damage", alertLook: "alert" };
 
 /** Today's drawing of a token, sketched: amber cell, cyan hexagon, red burst, warning triangle. */
@@ -462,6 +477,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
+  else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
   else if (k === "levelLook")
     body = (

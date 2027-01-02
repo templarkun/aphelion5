@@ -15,7 +15,9 @@
  * Six styles since 2026-12-30 (designer), kept apart by where they were made: Insignia and Painted (ElevenLabs
  * gpt-image-2.6-sunburst only), Insignia GPT / Painted GPT (ChatGPT on the designer's PC, once Insignia 2 /
  * Painted 2), Insignia Labs / Painted Labs (ElevenLabs). The ChatGPT pictures taken out of Insignia and Painted
- * are kept in `art/units-old/<style>/<ID>-chatgpt.webp` (not packed).
+ * are kept in `art/units-old/<style>/<ID>-chatgpt.webp` (not packed). Painted GPT and Painted Labs were removed
+ * 2027-01-02 (designer; Painted the default since then); their pictures are kept in the project files
+ * `art/unit-art-removed-styles/`.
  *
  * Pictures are drawn upright whatever the unit's facing (Miniatures, which turned with the arrows, were
  * removed 2026-12-27).
@@ -24,6 +26,23 @@
 import { features, type UnitArt } from "./features.js";
 
 const files = import.meta.glob("../../art/units/*/*.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
+
+// P_07 in Painted (designer 2027-01-02): A is Painted's own picture, B (from the Painted GPT pose) is kept beside it
+// and shown instead while Features says so, until the designer picks one.
+const picks = import.meta.glob("../../art/p07/*.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
+const PICK_URLS = new Map<string, string>();
+for (const [path, url] of Object.entries(picks)) {
+  const m = /\/art\/p07\/(B)\.webp$/.exec(path);
+  if (m) PICK_URLS.set(`p07/${m[1]}`, url);
+}
+/** The key of P_07's chosen picture, or undefined (the style's own, or not P_07, or None). */
+function pickKey(style: UnitArt, unitId: string | undefined): string | undefined {
+  return style === "painted" && unitId === "P_07" && features().p07 === "b" ? "p07/B" : undefined;
+}
+/** The key a unit's picture is kept under (changes when P_07's pick does). */
+export function artKey(style: UnitArt, unitId: string | undefined): string {
+  return pickKey(style, unitId) ?? `${style}/${unitId}`;
+}
 
 const URLS = new Map<string, string>();
 for (const [path, url] of Object.entries(files)) {
@@ -34,7 +53,8 @@ for (const [path, url] of Object.entries(files)) {
 /** The picture of a unit in a style, as a data URL, or undefined (no picture: today's tile). */
 export function unitArtUrl(style: UnitArt, unitId: string | undefined): string | undefined {
   if (style === "none" || !unitId) return undefined;
-  return URLS.get(`${style}/${unitId}`);
+  const pick = pickKey(style, unitId);
+  return pick ? PICK_URLS.get(pick) : URLS.get(`${style}/${unitId}`);
 }
 
 /**
@@ -51,7 +71,7 @@ let ready: Promise<void> | undefined;
 /** Loads every picture once (they are inside the page); main.tsx waits for it with the glyphs. */
 export function loadUnitArt(): Promise<void> {
   return (ready ??= Promise.all(
-    [...URLS.entries()].map(
+    [...URLS.entries(), ...PICK_URLS.entries()].map(
       ([key, url]) =>
         new Promise<void>((done) => {
           const img = new Image();
@@ -66,7 +86,7 @@ export function loadUnitArt(): Promise<void> {
 /** The loaded picture of a unit in a style, or undefined (none, or not loaded). */
 export function unitArtImage(style: UnitArt, unitId: string | undefined): HTMLImageElement | undefined {
   if (style === "none" || !unitId) return undefined;
-  const img = images.get(`${style}/${unitId}`);
+  const img = images.get(artKey(style, unitId));
   return img?.complete && img.naturalWidth ? img : undefined;
 }
 
@@ -107,7 +127,7 @@ export function fillsTile(style: UnitArt): boolean {
 export function unitArtBox(size: number, style: UnitArt = "painted", unitId?: string): { dx: number; dy: number; side: number; turns: boolean; clip: boolean } {
   // (Miniatures, which turned with the unit's arrows, were removed 2026-12-27; `turns` is kept for a style that may.)
   // A picture with its own background covers the whole plate (radius 0.9 size) and is cut to it.
-  if (fillsTile(style)) return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
+  if (fillsTile(style) && !pickKey(style, unitId)) return { dx: 0, dy: 0, side: size * 1.9, turns: false, clip: true };
   const flare = unitId?.startsWith("F_") ?? false;
   return { dx: 0, dy: flare ? 0 : size * 0.08, side: size * 1.32, turns: false, clip: false };
 }

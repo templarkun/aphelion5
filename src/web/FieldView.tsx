@@ -39,7 +39,7 @@ import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
 import { addLevel, addUnitMarks } from "./unitMarks.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
-import { artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
+import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
 import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
@@ -137,7 +137,7 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
   const style = features().unitArt;
   const img = unitArtImage(style, unitId);
   if (!img) return false;
-  const key = `${style}/${unitId}`;
+  const key = artKey(style, unitId);
   let tex = artTextures.get(key);
   if (!tex) {
     tex = Texture.from(img);
@@ -166,7 +166,7 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
 
 /** The unit's picture unpacked and on the graphics card before it is first shown (designer 2026-12-28). */
 async function warmUnitArt(renderer: () => Renderer | undefined, style: UnitArt, unitId: string): Promise<void> {
-  const key = `${style}/${unitId}`;
+  const key = artKey(style, unitId);
   let tex = artTextures.get(key);
   if (!tex) {
     const bmp = await unitArtBitmap(style, unitId);
