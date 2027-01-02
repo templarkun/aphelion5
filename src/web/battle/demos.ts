@@ -130,7 +130,7 @@ export const DEMOS: Demo[] = [
   reveal("Sentinel", "Rings of light lock round it and a dome of energy cells closes over the tile and rings once.", 1.9, [0.2, 0.8, 1.15]),
   reveal("Sleeper", "Cold breath rolls off it over the board, and two slow heartbeats of blue light.", 2, [0.2, 0.75, 1.1]),
   reveal("Gyro", "Its rings spin up round it and throw off green sparks.", 1.8, [0.2, 0.7, 0.95]),
-  reveal("Mecha", "Steam bursts out of every joint and its frame lights up.", 1.5, [0.2, 0.62, 0.85]),
+  reveal("Mecha", "Its frame lights up, a line of light reads it and sparks run off it.", 1.5, [0.2, 0.62, 0.85]),
   reveal("Flare", "The Dark tile strains and cracks with light, turns over, and the sun breaks out of it in loops of fire.", 2.5, [0.42, 1.02, 1.25]),
   reveal("Omega", "Light is dragged in from all round; it slams down, space folds and lightning lashes the sectors near it.", 2.5, [0.44, 1.05, 1.3]),
   act("Sentinel", "alert-sentinel", "Sentinel Alert", "alert", "Its sights close on their mark, its light flares and strikes out.", 1.4, [0.2, 0.38, 0.55]),

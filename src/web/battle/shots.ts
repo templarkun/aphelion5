@@ -205,7 +205,7 @@ const SHOTS: Record<FiredLook, Shot> = {
   tractor: (st, w, t, T) => {
     muzzle(st, w, t, w.c, 0.7);
     const reach = smooth(0.02, T * 0.6, t);
-    const k = smooth(0, 0.06, t) * (1 - smooth(T + 0.05, T + 0.4, t));
+    const k = smooth(0, 0.06, t) * (1 - smooth(T + 0.02, T + 0.2, t)); // it lets go as the unit leaves: nothing over its picture
     if (k <= 0) return;
     between(st, "beam", w.a, w.b, 0.62 * w.s, w.c, 0.62 * k, [0, reach, 0.7, -2.2], w.seed);
     between(st, "beam", w.a, w.b, 0.2 * w.s, w.c, 0.7 * k, [0, reach, 0.3, -4], w.seed + 2);

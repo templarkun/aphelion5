@@ -7,7 +7,7 @@
 
 import type { FuseKind } from "../../engine/rules.js";
 import type { Step } from "../anim.js";
-import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, quake, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, thud, turnAbout, twice } from "./fx.js";
+import { type BattleEnv, FLAT, type Spot, WHITE, between, blast, clamp, gather, lightOf, mix, motes, out, quake, rnd, shadow, shove, shrapnel, smoke, smooth, sparks, swell, turnAbout, twice, unveil } from "./fx.js";
 import { type Actor, type LookOf, scene, tag } from "./scene.js";
 import type { Battle, Pic, Rgb } from "./stage.js";
 
@@ -88,7 +88,7 @@ export function revealScene(env: BattleEnv, o: RevealOpts): Step {
       }
       const b = t - land;
       if (b <= 0) return;
-      thud(st, p, b, pre ? 1.5 : 1, o.seed);
+      unveil(st, p, b, c, pre ? 1.4 : 1, o.seed);
       BURST[o.type]?.(env, p, b, c, o.seed);
     },
   );
@@ -123,7 +123,7 @@ const BURST: Record<string, Burst> = {
   },
   /** A Flare: the sun breaks out of it. */
   Flare: ({ st }, p, t, c, seed) => {
-    blast(st, p, t, { c: [1, 0.55, 0.12], big: 1.35, seed, sparks: 34, smoke: 0.35 });
+    blast(st, p, t, { c: [1, 0.55, 0.12], big: 1.35, seed, sparks: 34, smoke: 0 });
     st.bit("light", "rays", p.x, p.y, 3.1 * p.s, 3.1 * p.s, [1, 0.62, 0.18], 1.15 * Math.exp(-t * 3.4), { seed, t, rot: t * 0.25, p: [9, 0.1] });
     // Loops of fire thrown out, bending back like prominences.
     for (let i = 0; i < 5; i++) {
@@ -145,9 +145,8 @@ const BURST: Record<string, Burst> = {
     motes(st, p, t - 0.1, { n: 20, c: [1, 0.6, 0.2], seed: seed + 8, wide: 1.2, rise: 1.3, life: 1.2 });
     lit(st, p, c, 1.2 * Math.exp(-t * 2.6), 0.35 * Math.exp(-t * 5));
   },
-  /** A Sleeper: cold breath rolls off it, two slow heartbeats of blue. */
+  /** A Sleeper: cold motes rise off it, two slow heartbeats of blue. */
   Sleeper: ({ st }, p, t, c, seed) => {
-    smoke(st, p, t, { n: 10, c: [0.42, 0.6, 0.86], seed, far: 1.25, big: 0.62, rise: 0.05, life: 1.55, k: 0.36 });
     for (let i = 0; i < 2; i++) {
       const u = (t - 0.05 - i * 0.34) / 0.85;
       if (u > 0 && u < 1) st.bit("light", "ring", p.x, p.y, 1.9 * p.s, 1.9 * p.s, c, 0.75 * (1 - u) ** 1.3, { seed: seed + i, t, p: [0.42 + 0.55 * out(u, 2), 0.05, 0.35, 0.5] });
@@ -174,7 +173,7 @@ const BURST: Record<string, Burst> = {
       st.bit("light", "ring", p.x, p.y, 5.2 * p.s, 5.2 * p.s, c, 1.25 * (1 - w) ** 1.5, { seed, t, p: [0.12 + 0.85 * u, 0.03, 0.8, 0.45] });
       st.bit("light", "whirl", p.x, p.y, 2.5 * p.s, 2.5 * p.s, c, 1.05 * swell(w, 0.12), { seed, rot: t, p: [1.6 - w, 0, 3.4, 0.5] });
     }
-    blast(st, p, t, { c, big: 1.25, seed, fire: 0.75, sparks: 30, smoke: 0.5 });
+    blast(st, p, t, { c, big: 1.25, seed, fire: 0.75, sparks: 30, smoke: 0 });
     // Lightning to whatever stands near.
     const near = env
       .keys()
@@ -192,9 +191,8 @@ const BURST: Record<string, Burst> = {
     lit(st, p, c, 1.5 * Math.exp(-t * 2.4), 0.4 * Math.exp(-t * 5));
     motes(st, p, t, { n: 26, c, seed: seed + 5, wide: 1.5, rise: 1, life: 1.5 });
   },
-  /** A Mecha: steam out of every joint, its frame lights up. */
+  /** A Mecha: its frame lights up, a line of light reads it, sparks run off it. */
   Mecha: ({ st }, p, t, c, seed) => {
-    steam(st, p, t, seed);
     lit(st, p, c, 1.1 * swell(t / 0.9, 0.15), 0.1 * swell(t / 0.5, 0.2), t > 0.08 && t < 0.5 ? 1.05 - ((t - 0.08) / 0.42) * 2.1 : 9);
     sparks(st, p, t, { n: 18, c, seed, from: 0.85, v: 2.6, life: 0.55, fall: 2.5 });
   },
