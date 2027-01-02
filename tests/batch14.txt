@@ -339,6 +339,8 @@ CHANGED (designer 2026-11-22, round 29: Strike and Drain "more prolonged, contin
       button swelling, then it flares (about 2.6 s). Chain, Nova and Plate surge as before.
 CHANGED (designer 2026-11-22, round 30): Strike and Drain stream for about 1.8 s in all (the same
       look, shorter). They start after the button's own end animation (T14_R30_01).
+CHANGED (designer 2027-01-02): no choice of its own any more; each End the Overload button brings its own damage
+      animation (T14_END_01).
 
 id: T14_R28_11
 title: Dust when a Mecha lands after moving
@@ -399,6 +401,8 @@ then: the button stays where it was (never over a sector), the same size, "End t
 CHANGED (designer 2026-11-22, round 30): pressing it plays the look's own end animation instead of
       the shared burst (T14_R30_01).
 CHANGED 2026-12-26 (designer, play-test): all seven buttons drawn anew (T14_PT_02).
+CHANGED (designer 2027-01-02): the row is "Overload End" and chooses the button and its damage animation together
+      (T14_END_01).
 
 id: T14_R29_04
 title: The route picked is selected in the road of missions
@@ -489,6 +493,8 @@ when: tap a choice
 then: its end animation plays over its tile (a preview).
 CHANGED 2026-12-26 (designer, play-test): every splash drawn anew and shorter; the Overload ends 0.44 s after
       the press (T14_PT_02). The ends described here are the first versions.
+CHANGED (designer 2027-01-02): choosing a button on the Features page plays it and its damage on a small Field in
+      the card (T14_END_03) instead of its end over the tile.
 
 id: T14_R30_02
 title: Ready to tap units: four new looks
@@ -1452,6 +1458,8 @@ CHANGED 2026-12-25 (later): 16 cards under Salvage milestones, the 8 in 3D and t
 CHANGED (designer 2026-12-25): one more group, Gameplay effects (75: Unit triggers, Unit interaction, Attacks,
       The Overload, Flagship Heat and energy).
       These stay open when they end: Play again, Show the first version, Previous, Next, Back (T14_FX_05).
+CHANGED (designer 2027-01-02): The Overload shows 7 cards "End the Overload: ..." (the button and its damage in one),
+      in place of 5 Exposure and 7 End button cards.
 
 id: T14_ANIM_02
 title: A card plays its animation, then the gallery comes back
@@ -2364,6 +2372,7 @@ source: designer 2026-12-25 ("take everything from you list")
 given: End the Overload, units alone on their sector plates
 then: the look chosen in Features (Strike, Drain, Chain, Nova, Plate surge) in particles, never over 1.9 seconds (as before),
       a deep drop as the damage lands. Each unit bursts once, not twice.
+CHANGED (designer 2027-01-02): the look belongs to the End the Overload button, seven of them (T14_END_01).
 
 id: T14_FX_09
 title: Heat, the Meltdown, energy, the Flagship, the Allied Drop
@@ -3269,6 +3278,24 @@ then: the Sleeper P_07 shows picture A (from the Painted Labs pose) or B (from t
       and on the Command Deck; in the other styles P_07 keeps its own picture.
 note: screen only, no rule change. The removed pictures are kept in the project files art/unit-art-removed-styles/.
 
+id: T14_GROUND_01
+title: The ground of the planet round the sectors (samples to choose from)
+source: designer 2027-01-02 ("It is supposed to be a terrain (as battle is happening on a planet's terrain) ... Create several variants; what do you think would look good but not distracting"; no rule change)
+given: Features, "Field background (to choose)"
+then: the choices are None, Highlands, Painted, Dust wind, Survey map, Fault lines; None is the default: the black Field
+      exactly as before, in the Command phase and in an Overload.
+when: another one is chosen
+then: the land is seen dimly from straight above round and between the sectors, darkest beside the tiles; no tile,
+      number, glow or animation is covered or changed.
+then: Highlands stands still. Painted: cloud shadows cross it slowly. Dust wind: dust in gusts. Survey map: a sweep about
+      every 17 seconds. Fault lines: heat breathes in the cracks.
+when: an Overload starts
+then: its sky burns over the ground as before, the ground takes its colour (violet with Ion tempest and Void rift), and
+      the cracks of Fault lines flare up; at the Overload's end the ground goes back to its dim look.
+given: reduced motion
+then: the ground stands still.
+note: on a device without a graphics card, or with films on Light, the Field stays black.
+
 id: T14_DARK_01
 title: Dark sectors without "?", and a faint picture to choose
 source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")
@@ -3300,3 +3327,39 @@ then: no button lies on the unit; it has a light blue outline, and a bar with it
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+
+id: T14_END_01
+title: The End the Overload button and its damage animation are one choice
+source: designer 2027-01-02 ("Every Overload button look should get a thematic exposure damage animation. Combine them into one
+        option, and pair those two")
+given: Features, "Overload End" (seven choices); an Overload with units alone on their sector plates
+when: End the Overload is pressed
+then: the button's own end plays, then its own damage animation (Exposure, 9.3) in the button's light, under 1.9 seconds:
+      Sun (was Nova): a burning wave rolls out with loops of plasma on it; what it passes stands in flames.
+      Reactor (was Plate surge): power runs along bent conduits to the plates; coils turn round them, the plates beat.
+      Plasma orb (was Chain): violet lightning leaps from unit to unit, forking; threads of it hold each unit.
+      Star gate (was Drain): each unit's energy is drawn out in two strands and winds up in the gate; nine marks light.
+      Hazard (was Strike): warning marks close in on each unit, blinking faster, under a stream with chevrons in it.
+      Singularity (new): a dark seed flies to each unit and opens into a small black hole; the unit is drawn in, it bursts.
+      Forge (new): molten metal is thrown on each unit and heats it white; a hammer of light comes down.
+then: every unit takes its 1 damage at the same moment, as before.
+given: no graphics card, or "Intro and outro films" on Light
+then: a simpler version of the same seven plays. Reduced motion or Instant: none, as before.
+note: screen only, no rule change.
+
+id: T14_END_02
+title: Choices made while they were two
+source: designer 2027-01-02 (as T14_END_01)
+given: a button other than Sun was chosen before
+then: it stays chosen, with its own new damage animation, whatever animation was chosen before.
+given: the button was still Sun and the animation had been changed
+then: the button follows the animation: Chain gives Plasma orb, Plate surge Reactor, Drain Star gate, Nova Sun.
+given: Sun and Strike, as the game came
+then: Sun.
+
+id: T14_END_03
+title: See the pair on the Features page
+source: designer 2027-01-02 (as T14_END_01)
+given: Command Deck, Features, "Overload End"
+when: a button is chosen, or "Play it" / "Play again" is pressed
+then: a small Field opens in the card, the button on it is pressed and its damage and the Overload's end follow.

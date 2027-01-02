@@ -19,6 +19,7 @@
  * - overload: the Overload's look round the Field's edge (designer 2026-11-21): Original (the plasma
  *   wave drifting in and the plasma beams racing round the edge), or Inflow (the plasma wave kept, the
  *   racing beams replaced by streams of energy particles flowing in from the edge).
+ * - ground (designer 2027-01-02, samples to choose from): the planet's ground round the sectors (ground.ts). Default None.
  * - next: where a sector's very next tile shows once the player has looked at it (designer
  *   2026-11-21, round 24): the tile under a unit, or a Dark sector's top tile. Corner (its glyph badge in
  *   the lower left corner; the default since round 25, when Original and Peek were removed), Ghost (its glyph faint and large in
@@ -61,6 +62,8 @@ export type AlertLook = "original" | AlertLight;
 export type Ready = ReadyUnit | ReadySector;
 export type Counts = "shown" | "hidden";
 export type OverloadLook = "original" | "inflow" | "loops" | "tempest" | "torrent" | "breath" | "embers" | "rift" | "pulsar" | "swarm";
+/** What lies round and between the sectors (ground.ts). */
+export type GroundLook = "none" | "highlands" | "painted" | "dust" | "survey" | "faults";
 export type NextLook = "corner" | "ghost" | "chip" | "behind";
 export type GyroEnergy = "tokens" | "corner" | "ring" | "orbit" | "pips" | "honeycomb" | "chain" | "string";
 export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "forge" | "gate";
@@ -99,6 +102,7 @@ export interface Features {
   counts: Counts;
   names: Counts;
   overload: OverloadLook;
+  ground: GroundLook;
   next: NextLook;
   gyroEnergy: GyroEnergy;
   endButton: EndButton;
@@ -369,7 +373,17 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+/** The ground round the sectors (designer 2027-01-02, samples to choose from; ground.ts). */
+export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
+  { id: "none", label: "None", note: "the black Field, as it was" },
+  { id: "highlands", label: "Highlands", note: "ridges and old craters in low light; nothing moves" },
+  { id: "painted", label: "Painted", note: "a painted view of the planet; cloud shadows cross it slowly" },
+  { id: "dust", label: "Dust wind", note: "dunes, with dust blown over them in gusts" },
+  { id: "survey", label: "Survey map", note: "height lines of the land; a sweep passes over them now and then" },
+  { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
+];
+
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
@@ -409,6 +423,7 @@ export function loadFeatures(): Features {
       counts: "hidden",
       names: NAMES.some((x) => x.id === v.names) ? v.names! : DEFAULT.names,
       overload: OVERLOADS.some((x) => x.id === v.overload) ? v.overload! : DEFAULT.overload,
+      ground: GROUNDS.some((x) => x.id === v.ground) ? v.ground! : DEFAULT.ground,
       next: NEXTS.some((x) => x.id === v.next) ? v.next! : DEFAULT.next,
       gyroEnergy: GYRO_ENERGY.some((x) => x.id === v.gyroEnergy) ? v.gyroEnergy! : DEFAULT.gyroEnergy,
       endButton: END_BUTTONS.some((x) => x.id === button) ? button! : DEFAULT.endButton,
@@ -555,6 +570,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "readySector", title: "Ready to tap: sectors", about: "The animation on a Dark or Cleared sector you can use now.", list: READY_SECTORS },
   { key: "barrier", title: "Barrier", about: "The field round a unit that has a Barrier.", list: BARRIERS },
   { key: "names", title: "Unit names", about: "The unit's name (B_03, S_12 ...) on its tile.", list: NAMES },
+  { key: "ground", title: "Field background (to choose)", about: "The ground of Aphelion 5 round the sectors, seen from above. None keeps the black Field.", list: GROUNDS },
   { key: "overload", title: "Overload edge", about: "The energy round the Field's edge during an Overload.", list: OVERLOADS },
   { key: "next", title: "Next tile", about: "Where a sector's next tile shows once you have looked at it.", list: NEXTS },
   { key: "gyroEnergy", title: "Energy Gyro reward", about: "How an Energy Gyro shows the energy you gain by destroying it.", list: GYRO_ENERGY },

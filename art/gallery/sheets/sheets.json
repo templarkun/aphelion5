@@ -87,55 +87,35 @@
   },
   "fx-end-forge": {
    "row": 165,
-   "print": "ed0f8ac8b612"
+   "print": "d0c721cf9a34"
   },
   "fx-end-gate": {
    "row": 166,
-   "print": "e3b34806d389"
+   "print": "12c416ac7b35"
   },
   "fx-end-hazard": {
    "row": 167,
-   "print": "e9f16e728de6"
+   "print": "44393802b3af"
   },
   "fx-end-orb": {
    "row": 168,
-   "print": "ead0f5eaea56"
+   "print": "a61db45b05af"
   },
   "fx-end-reactor": {
    "row": 169,
-   "print": "0d523320d431"
+   "print": "af2781c44b8b"
   },
   "fx-end-singularity": {
    "row": 170,
-   "print": "89b3aa29e1c6"
+   "print": "f5cb3aed288b"
   },
   "fx-end-sun": {
    "row": 171,
-   "print": "2fba9f7344bd"
+   "print": "c3123d5a14d4"
   },
   "fx-energy-flight": {
    "row": 21,
    "print": "77ccbf7f88d5"
-  },
-  "fx-exposure-chain": {
-   "row": 22,
-   "print": "7b2bde3bc2b9"
-  },
-  "fx-exposure-drain": {
-   "row": 23,
-   "print": "f0661af051a8"
-  },
-  "fx-exposure-nova": {
-   "row": 24,
-   "print": "0f2b023ee5aa"
-  },
-  "fx-exposure-strike": {
-   "row": 25,
-   "print": "113a8b1c8517"
-  },
-  "fx-exposure-surge": {
-   "row": 26,
-   "print": "b6745746e811"
   },
   "fx-fizzle": {
    "row": 27,
