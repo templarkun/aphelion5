@@ -14,7 +14,7 @@
 import { type Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { features } from "./features.js";
 import { type TokenKind, tokenTexture } from "./tokenArt.js";
-import { LEVEL_AT, type Piece as LightPiece, familyPiece, isLevelLight, isTokenLight, tokenMesh } from "./tokenLights.js";
+import { ARROW_AT, LEVEL_AT, type Piece as LightPiece, familyPiece, isArrowLight, isLevelLight, isTokenLight, tokenMesh } from "./tokenLights.js";
 import type { Tokens } from "../engine/state.js";
 
 const number = (node: Container, n: number, x: number, y: number, px: number, fill = 0x1d1d1f, outline = 0) => {
@@ -158,4 +158,28 @@ export function addLevel(node: Container, level: number | undefined, cx: number,
   g.poly(hexPts(bx, by, r * 1.18)).fill({ color: 0x000000, alpha: 0.45 });
   g.poly(hexPts(bx, by, r)).fill({ color: 0x15161a }).stroke({ width: Math.max(1.5, r * 0.16), color: 0xffd36b, alpha: 1 });
   number(node, level, bx, by + r * 0.04, r * (level > 9 ? 1.05 : 1.35), 0xfff1c2);
+}
+
+/**
+ * One attack arrow on the tile's side at screen angle `ang` (radians, anticlockwise from the right; Feature arrowLook,
+ * designer 2027-01-02: "upgrade the looks"). It lies across the tile's edge, its tip in the gap to the next sector,
+ * clear of the Strength row. `turn`: the unit's own moment for the shine, as for its other marks.
+ */
+export function addArrow(node: Container, ang: number, cx: number, cy: number, size: number, turn = 0): void {
+  const look = features().arrowLook;
+  const at = (d: number, off = 0): [number, number] => [cx + (Math.cos(ang) * d - Math.sin(ang) * off) * size, cy - (Math.sin(ang) * d + Math.cos(ang) * off) * size];
+  if (isArrowLight(look)) {
+    const [x, y] = at(ARROW_AT.d);
+    const rot = Math.PI / 2 - ang;
+    const m = tokenMesh(look, x, y, size * ARROW_AT.r, { at: turn, turn: rot });
+    m.rotation = rot;
+    m.label = "unit-arrow";
+    node.addChild(m);
+    return;
+  }
+  const g = new Graphics();
+  g.poly([...at(0.82), ...at(0.6, 0.08), ...at(0.6, -0.08)]).fill({ color: 0x1d1d1f });
+  g.eventMode = "none";
+  g.label = "unit-arrow";
+  node.addChild(g);
 }

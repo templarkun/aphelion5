@@ -7,6 +7,7 @@
  * now every Feature is open. The previews are small sketches of each look, or the look itself where its own shader can paint it (`LivePreview`).
  */
 
+import { MarkShape } from "../SectorMarks.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
@@ -23,7 +24,7 @@ import { isStill } from "../motion.js";
 import type { DarkLook, EndButton } from "../features.js";
 import { playSelect } from "./soundHooks.js";
 import { fillsTile, unitArtUrl } from "../unitArt.js";
-import { LEVEL_AT, familyPiece, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
+import { ARROW_AT, LEVEL_AT, familyPiece, isArrowLight, isFamily, isLevelLight, isTokenLight, paintToken, TOKEN_REACH } from "../tokenLights.js";
 import { tokenArtUrl, type TokenKind } from "../tokenArt.js";
 import type { UnitArt } from "../features.js";
 
@@ -384,6 +385,27 @@ function TurnPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+function ChoicePreview({ id, corners }: { id: string; corners: Corner }) {
+  const spots = [{ x: 27, y: 34, mark: { kind: "damage", amount: "2" }, words: "2 damage" }, { x: 73, y: 34, mark: { kind: "put" }, words: "Put here" }, { x: 50, y: 74, mark: { kind: "move" }, words: "Move" }] as const;
+  return (
+    <g>
+      {spots.map((s) => (
+        <g key={s.words}>
+          <path d={hexPath(s.x, s.y, 24, corners)} className="fp-tile" />
+          {id === "symbols" ? (
+            <g transform={`translate(${s.x} ${s.y}) scale(0.48)`}><MarkShape mark={s.mark} /></g>
+          ) : (
+            <g>
+              <rect x={s.x - 20} y={s.y - 6} width={40} height={12} rx={3.5} fill="#14233c" stroke="#ffc34d" strokeWidth={0.8} />
+              <text x={s.x} y={s.y + 2.8} textAnchor="middle" fill="#eaf3ff" fontSize={7.5} fontWeight={700}>{s.words}</text>
+            </g>
+          )}
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function InfoPreview({ id, corners }: { id: string; corners: Corner }) {
   return (
     <g>
@@ -535,10 +557,20 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "endButton") body = <EndButtonPreview id={id} />;
   else if (k === "unitInfo") body = <InfoPreview id={id} corners={corners} />;
   else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
+  else if (k === "choiceLook") body = <ChoicePreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
   else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
+  else if (k === "arrowLook")
+    body = (
+      <g>
+        <path d={hexPath(C, C, R + 8, corners)} className="fp-tile fp-art-tile" />
+        {[1, -1].map((s) => (
+          <path key={s} d={id === "original" ? `M${C + s * 38},${C}L${C + s * 28},${C - 4}L${C + s * 28},${C + 4}Z` : `M${C + s * 42},${C}L${C + s * 30},${C - 6}L${C + s * 33},${C}L${C + s * 30},${C + 6}Z`} fill="#15161a" stroke={id === "original" ? "none" : "#eef1f7"} strokeWidth={1.5} />
+        ))}
+      </g>
+    );
   else if (k === "levelLook")
     body = (
       <g>
@@ -732,6 +764,31 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
         g.textBaseline = "middle";
         g.fillStyle = "#fff6e0";
         g.fillText("3", side / 2, y + r * 0.08);
+        return { pic: cv, share: 1 };
+      },
+    };
+  }
+  if (k === "arrowLook") {
+    if (!isArrowLight(id) || !paintToken(id, 64, 4)) return undefined;
+    // Left and right on the tile's edge, as on the Field but bigger.
+    const cv = document.createElement("canvas");
+    return {
+      tile: "#5b6f94",
+      paint: (t, side) => {
+        const g = cv.getContext("2d");
+        if (!g) return undefined;
+        cv.width = cv.height = side;
+        const size = side / 2 / AURA_REACH;
+        const box = Math.round(size * ARROW_AT.r * 1.5 * 2 * TOKEN_REACH);
+        for (const turn of [Math.PI / 2, -Math.PI / 2]) {
+          const pic = paintToken(id, box, t, { turn });
+          if (!pic) return undefined;
+          g.save();
+          g.translate(side / 2, side / 2);
+          g.rotate(turn);
+          g.drawImage(pic, -box / 2, -size * (ARROW_AT.d - 0.03) - box / 2);
+          g.restore();
+        }
         return { pic: cv, share: 1 };
       },
     };

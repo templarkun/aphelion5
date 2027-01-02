@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 150 && pressed === "unitArt:painted,p07:a,levelLook:pebble,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:unit" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 156 && pressed === "unitArt:painted,p07:a,levelLook:pebble,arrowLook:blade,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:unit,choiceLook:buttons" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 4b. The ground round the sectors (designer 2027-01-02, samples): none unless chosen; each choice is drawn, in an
@@ -290,6 +290,28 @@ export async function looksCheck(browser, url, out) {
       new Set(LOOKS.map((l) => seen[`${l}-bottom`].pic)).size === LOOKS.length;
     if (!ok) fails.push(`token looks: ${rows}`);
   } else fails.push("no alert save for token looks");
+
+  // 8. The attack arrows (designer 2027-01-02): a Field with three units that have two arrows each; every look draws all
+  //    six and looks different. PC and phone.
+  {
+    const ARROWS = ["blade", "tracer", "chevrons", "original"];
+    const seen = {};
+    for (const [w, h, name] of [[1180, 820, ""], [360, 780, "-phone"]]) {
+      await Promise.all(ARROWS.map(async (look) => {
+        const pg = await open(browser, url, w, h, JSON.stringify({ arrowLook: look, v: 3 }));
+        watch(pg);
+        await paste(pg, "tests/fixtures/save-2027-01-02-arrows.json");
+        await pg.waitForTimeout(700);
+        const arrows = await pg.locator(".field").getAttribute("data-arrows");
+        const pic = (await pg.locator(".field canvas:not(.phase-sky)").screenshot()).toString("base64");
+        await pg.screenshot({ path: `${out}/ui-arrows-${look}${name}.png` });
+        await pg.close();
+        seen[look + name] = { arrows, pic };
+      }));
+    }
+    const ok = ARROWS.every((l) => seen[l].arrows === `${l} 6` && seen[`${l}-phone`].arrows === `${l} 6`) && new Set(ARROWS.map((l) => seen[l].pic)).size === ARROWS.length;
+    if (!ok) fails.push(`attack arrows: ${Object.entries(seen).map(([k, v]) => `${k}: ${v.arrows}`).join(", ")}`);
+  }
 
   if (errors.length) fails.push(`page errors: ${errors.join(" | ")}`);
   return fails.length ? `failed (${fails.join(" | ")})` : "ok";
