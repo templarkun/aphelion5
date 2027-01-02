@@ -457,6 +457,19 @@ function ArtPreview({ id, corners }: { id: string; corners: Corner }) {
   );
 }
 
+const GROUND_THUMBS = import.meta.glob("../../../art/ground/thumb-*.webp", { eager: true, query: "?inline", import: "default" }) as Record<string, string>;
+/** The ground round a sector (ground.ts): a piece of the Field, a little brighter than in play. */
+function GroundPreview({ id, corners }: { id: string; corners: Corner }) {
+  const url = GROUND_THUMBS[`../../../art/ground/thumb-${id}.webp`];
+  return (
+    <g>
+      <rect x={2} y={8} width={96} height={84} rx={6} fill="#000" />
+      {url && <image href={url} x={2} y={8} width={96} height={84} preserveAspectRatio="xMidYMid slice" style={{ clipPath: "inset(0 round 6px)" }} />}
+      <path d={hexPath(C, C + 12, R * 0.62, corners)} className="fp-tile fp-art-tile" />
+    </g>
+  );
+}
+
 /** P_07 in Painted (2027-01-02): A (Painted's own picture) or B. */
 function P07Preview({ id, corners }: { id: string; corners: Corner }) {
   const url = P07_PICTURES[id];
@@ -546,6 +559,7 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "turnUnit") body = <TurnPreview id={id} corners={corners} />;
   else if (k === "choiceLook") body = <ChoicePreview id={id} corners={corners} />;
   else if (k === "unitArt") body = <ArtPreview id={id} corners={corners} />;
+  else if (k === "ground") body = <GroundPreview id={id} corners={corners} />;
   else if (k === "p07") body = <P07Preview id={id} corners={corners} />;
   else if (TOKEN_KIND[k]) body = <TokenPreview kind={TOKEN_KIND[k]!} id={id} corners={corners} />;
   else if (k === "levelLook")
