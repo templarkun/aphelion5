@@ -391,6 +391,8 @@ if (has(`${out}/drag-save.json`)) {
   const target = plan.targets.find((t) => t.kind === "move" && !t.next);
   const red = plan.targets.find((t) => t.kind === "attack");
   await dragMouse(pg, from, await sectorPoint(pg, red.sector));
+  // The signs of an Attack (designer 2027-01-02, warnLights.ts): a sight on each target, cracks on the Mecha held over one.
+  const signs = (await pg.locator(".field").getAttribute("data-warnings")) ?? "";
   await pg.screenshot({ path: `${out}/ui-drag-attack-aim.png` });
   // Still holding: carry on to the blue target and let go there.
   const tp = await sectorPoint(pg, target.sector);
@@ -399,8 +401,9 @@ if (has(`${out}/drag-save.json`)) {
   const anim = await pg.waitForFunction(() => document.querySelector(".field")?.getAttribute("data-anim") === "1", null, { timeout: 1500 }).then(() => "1").catch(() => "0");
   await pg.waitForTimeout(900);
   const log = await logText(pg);
+  const signed = signs === `${plan.targets.filter((t) => t.kind === "attack").length} 1`;
   const moved = log.includes(`${plan.unitId} moves from (${plan.from}) to (${target.sector})`) || log.includes(`from (${plan.from})`);
-  dragCheck = /cannot go there/.test(note) && stayed && moved && homeQuiet ? "ok" : `failed (note "${note}", stayed ${stayed}, moved ${moved}, anim ${anim}, home drop quiet ${homeQuiet} "${homeNote}")`;
+  dragCheck = /cannot go there/.test(note) && stayed && moved && homeQuiet && signed ? "ok" : `failed (signs "${signs}", note "${note}", stayed ${stayed}, moved ${moved}, anim ${anim}, home drop quiet ${homeQuiet} "${homeNote}")`;
   await pg.close();
 }
 let drag2Check = "skipped (no M_03/M_06 save)";
