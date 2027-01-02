@@ -42,11 +42,12 @@ import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealF
 import { addArrow, addLevel, addUnitMarks } from "./unitMarks.js";
 import { darkTexture } from "./darkArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
-import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
+import { artKey, artTileColour, unitArtArrived, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
 import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
-import { isArrowLight, isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
+import { glowClock, glowMesh, glowTexture } from "./gemGlow.js";
+import { tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { buryStep, dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
@@ -168,6 +169,9 @@ function addUnitArt(node: Container, unitId: string | undefined, cx: number, cy:
     node.addChild(mask);
     sp.mask = mask;
   }
+  // The energy inside an Energy Gyro glows (designer 2027-01-02, gemGlow.ts).
+  const glow = unitId && glowMesh(key, unitId, cx + box.dx, cy + box.dy, box.side);
+  if (glow) node.addChild(glow);
   return true;
 }
 
@@ -184,6 +188,8 @@ async function warmUnitArt(renderer: () => Renderer | undefined, style: UnitArt,
     artTextures.set(key, tex);
   }
   (renderer() as WebGLRenderer | undefined)?.texture.initSource(tex.source);
+  const glow = glowTexture(key);
+  if (glow) (renderer() as WebGLRenderer | undefined)?.texture.initSource(glow.source);
 }
 
 const badgeTextures = new Map<string, Texture>();
@@ -206,6 +212,13 @@ function addGlyphBadge(node: Container, unitId: string | undefined, cx: number, 
   if (!tex) return;
   // A little over a third of the tile's height, tucked into the corner inside the tile's edge.
   const h = Math.max(18, size * 0.38);
+  // Over a picture the badge keeps a rim of the tile's own colour, or its black frame is lost on dark art (2027-01-02).
+  const type = { F: "Flare", G: "Gyro", S: "Sentinel", P: "Sleeper", M: "Mecha", O: "Omega" }[unitId[0] ?? ""];
+  if (type && unitArtImage(features().unitArt, unitId)) {
+    const rim = new Graphics().poly(hexPoints(cx + size * 0.6, cy - size * 0.33, h * 0.57)).fill({ color: TYPE_COLOUR[type] ?? 0xcccccc });
+    rim.eventMode = "none";
+    node.addChild(rim);
+  }
   const sp = new Sprite({ texture: tex, anchor: 0.5 });
   sp.width = h * BADGE_ASPECT;
   sp.height = h;
@@ -1065,7 +1078,7 @@ export function FieldView(p: FieldProps) {
   // (play-test 2026-11-08: the first tap on a touch screen only showed the hover text).
   useEffect(() => {
     const P = props.current;
-    const sig = JSON.stringify([P.choosable, P.selected, P.tones, P.rotate && [P.rotate.tile, P.rotate.facing], P.dark, P.showHidden, features(), titleFont()]);
+    const sig = JSON.stringify([P.choosable, P.selected, P.tones, P.rotate && [P.rotate.tile, P.rotate.facing], P.dark, P.showHidden, features(), titleFont(), unitArtArrived()]);
     if (P.state === drawn.current.state && sig === drawn.current.sig) return;
     drawn.current = { state: P.state, sig };
     draw();
@@ -2904,7 +2917,6 @@ export function FieldView(p: FieldProps) {
     // An Overload fills the space round the board and burns along the Field's edge (phaseSky.ts).
     const olLook = features().overload;
     let skyShows = false;
-    let groundMoves = false;
     const box = host.current;
     if (box) {
       sky.current ??= new PhaseSky(box);
@@ -2912,7 +2924,7 @@ export function FieldView(p: FieldProps) {
       const spots = () => [...nodes.current.keys()].map((k) => place(k)).filter((x) => x !== undefined);
       const mark = `${nodes.current.size}:${geo.current.size.toFixed(1)}:${tiltAngle().toFixed(3)}`;
       ground.current ??= new Ground(box);
-      groundMoves = ground.current.update({ w: box.clientWidth, h: box.clientHeight, t: now / 1000, look: features().ground, overload: inIt, edge: olLook, still: stillRef.current, spots, mark });
+      ground.current.update({ w: box.clientWidth, h: box.clientHeight, t: now / 1000, look: features().ground, overload: inIt, edge: olLook, still: stillRef.current, spots, mark });
       const shows = sky.current.update({
         w: box.clientWidth,
         h: box.clientHeight,
@@ -2984,9 +2996,8 @@ export function FieldView(p: FieldProps) {
     }
     alertLights.end();
     // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
-    const F = features();
-    const tokensMove = isLevelLight(F.levelLook) || isArrowLight(F.arrowLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
-    if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
+    tokenClock(stillRef.current ? 4 : now / 1000);
+    glowClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
     for (const id of alertBorn.current.keys()) if (!seenNow.has(id)) alertBorn.current.delete(id);
@@ -3076,7 +3087,7 @@ export function FieldView(p: FieldProps) {
         L.under.children.length > 0 ||
         (st.phase === "overload" && !still);
       playing.current = player.current.busy || !!d || shook || !!stage?.busy || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
-      const fps = fast ? 0 : still ? 10 : ambient ? 30 : tokensMove || groundMoves ? 20 : 10;
+      const fps = fast ? 0 : still ? 10 : ambient ? 30 : 20;
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
     }
@@ -3161,7 +3172,7 @@ export function FieldView(p: FieldProps) {
     el.dataset.rotate = JSON.stringify(rotSpots.current.map(seen));
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
-    // Token pictures and animated tokens drawn (Features tokenSet, boostLook, shieldLook, damageLook), for the browser check.
+    // Attack arrows, and Strength, Shield and Damage pieces drawn (Feature tokenSet), for the browser check.
     el.dataset.arrows = `${features().arrowLook} ${[...nodes.current.values()].reduce((a, n) => a + (n.arrows?.children.length ?? 0), 0)}`;
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.

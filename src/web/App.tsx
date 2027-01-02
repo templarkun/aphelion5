@@ -21,6 +21,7 @@ import { ENERGY_PER_COLOUR } from "../engine/rules.js";
 import type { Answer, Option, Question } from "../engine/questions.js";
 import { Briefing } from "./briefing/Briefing.js";
 import { shadersEarly } from "./shaderAhead.js";
+import { glowProgram } from "./gemGlow.js";
 import { tokenProgram } from "./tokenLights.js";
 import { Auras } from "./auras.js";
 import { WarnLights } from "./warnLights.js";
@@ -142,7 +143,7 @@ export function App() {
   // The Field's big shaders, prepared while the player is in the briefing (designer 2026-12-28: lag on a Reveal); not under the intro film.
   useEffect(() => {
     if (intro !== "off") return;
-    const id = setTimeout(() => void shadersEarly(() => [tokenProgram(), new Auras().programOf(), new WarnLights().programOf(), new AlertLights().programOf()]), 400);
+    const id = setTimeout(() => void shadersEarly(() => [tokenProgram(), glowProgram(), new Auras().programOf(), new WarnLights().programOf(), new AlertLights().programOf()]), 400);
     return () => clearTimeout(id);
   }, [intro]);
   // An outro looked at from System options (made-up numbers; no game is touched).

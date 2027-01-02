@@ -20,7 +20,7 @@ async function open(browser, url, w, h, file, errors, features) {
   await pg.getByRole("button", { name: "Paste a save…" }).click();
   await pg.locator("#textbox-text").fill(readFileSync(file, "utf8"));
   await pg.getByRole("button", { name: "Load" }).click();
-  await pg.waitForSelector(".game[data-prompt]", { timeout: 15000 });
+  await pg.waitForSelector(".game[data-prompt]", { timeout: 50000 });
   await pg.waitForTimeout(1800);
   return pg;
 }

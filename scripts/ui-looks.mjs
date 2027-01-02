@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 161 && pressed === "fonts:tektur,unitArt:painted,p07:a,levelLook:pebble,arrowLook:blade,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,endButton:sun,unitInfo:right,turnUnit:touch,choiceLook:symbols,stackOrder:bottom" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 148 && pressed === "fonts:tektur,unitArt:painted,p07:a,levelLook:pebble,arrowLook:blade,tokenPlace:bottom,tokenSet:diamond,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,endButton:sun,unitInfo:right,turnUnit:touch,choiceLook:symbols,stackOrder:bottom" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 4b. The ground round the sectors (designer 2027-01-02, samples): none unless chosen; each choice is drawn, in an
@@ -247,12 +247,11 @@ export async function looksCheck(browser, url, out) {
     if (!(ok && differ)) fails.push(`unit art: ${counts}, pictures differ ${differ}`);
   } else fails.push("no m03 save for unit art");
 
-  // 7. Strength, Shields and Damage (families since 2027-01-02) and their place: every family and every Mixed set puts the
+  // 7. Strength, Shields and Damage (families since 2027-01-02) and their place: every family puts the
   //    same number of pieces on the Field (the number is the Strength, 3.3) and looks different; the animated Alerts
   //    (2026-12-27) each show on every ready Alert; the bottom row and the middle look different. PC and phone.
   if (existsSync(`${out}/alert-save.json`)) {
     const seen = {};
-    const mixed = (boostLook, shieldLook, damageLook) => ({ tokenSet: "mixed", boostLook, shieldLook, damageLook });
     const SETS = {
       plain: [{}, "original"],
       diamond: [{ tokenSet: "diamond" }, "core"],
@@ -260,9 +259,7 @@ export async function looksCheck(browser, url, out) {
       arrowhead: [{ tokenSet: "arrowhead" }, "overcharge"],
       slant: [{ tokenSet: "slant" }, "eclipse"],
       spark: [{ tokenSet: "spark" }, "detonator"],
-      mix1: [mixed("gem", "aegis", "fissure"), "breach"],
-      mix2: [mixed("spearhead", "weave", "1"), "core"],
-      mix3: [mixed("ingot", "bubble", "torn"), "core"],
+      gone: [{ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2" }, "breach"], // stored before 2027-01-02: Diamond
     };
     const LOOKS = Object.keys(SETS).filter((x) => x !== "plain");
     const runs = [...Object.keys(SETS).map((x) => [x, "bottom"]), ["diamond", "middle"]];

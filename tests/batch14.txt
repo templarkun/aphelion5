@@ -2671,6 +2671,7 @@ note: screen only, no rule change. Pictures in art/tokens/, prompts in art/units
 CHANGED 2026-12-27 (designer: "I don't like the look"): the four Alert pictures are gone; six animated Alerts instead
       (T14_TONE_04). Strength, Shields and Damage as above.
 CHANGED 2026-12-27 (designer): six animated tokens more for each kind, before the pictures (T14_TOK_02-04).
+CHANGED 2027-01-02 (designer): every separate look and the pictures in art/tokens/ are gone; one family instead (T14_TOK_08).
 
 id: T14_ART_05
 title: Unit art: Insignia 2 and Painted 2, after the designer's own example pictures
@@ -2847,7 +2848,7 @@ then: each piece is a small solid token with a shape, border and material of its
 then: a Bio-shield is the Shield look in green.
 then: Original stays the default; the four pictures of each kind can still be chosen.
 CHANGED 2027-01-02 (designer): Bolt, Plasma bead, Turbine, Buckler, Gate, Shot through, Leak, Burr, Original and ten of the pictures removed;
-      the others only in a Mixed set (T14_TOK_08); the gloss once in ten seconds (T14_TOK_10).
+      all of them removed later that day (T14_TOK_08); the gloss once in ten seconds (T14_TOK_10).
 
 id: T14_TOK_03
 title: Animated tokens: place and number
@@ -2899,14 +2900,13 @@ note: screen only, no rule change. An Allied Drop keeps its own heavier dust.
 id: T14_TOK_08
 title: One family of icons for Strength, Shields and Damage
 source: designer 2027-01-02 ("Those 3 icons should all be of one family ... Damage should look based on a strength icon look")
-given: Features, "Strength, Shields and Damage": Diamond (default), Splinter, Arrowhead, Slant, Spark or Mixed
+given: Features, "Strength, Shields and Damage": Diamond (default), Splinter, Arrowhead, Slant or Spark
 then: Strength is an amber piece of that shape; a boosted one is the same piece in a shell of blue light (green: a Bio-shield);
       a damaged one is the same piece dark, cracked in two, its heat gone.
-given: Mixed
-then: Strength (Amber gem, Spearhead, Ingot), Shields (Aegis, Hex weave, Bubble, Ice crystal) and Damage (Molten rock, Red shard,
-      Torn plate, Cracked shard, Impact) are each chosen in their own row.
-given: a look that was removed is stored in the browser
-then: the Diamond family shows; in a Mixed set, the default of that kind.
+given: Mixed, or a separate look of Strength, Shields or Damage, is stored in the browser
+then: the Diamond family shows.
+CHANGED 2027-01-02, later (designer: "Mix doesn't look as good. Remove mixed and all individual options"): the Mixed set and its
+      three rows are gone.
 
 id: T14_TOK_09
 title: Count the icons: that is the Strength
@@ -3073,6 +3073,8 @@ note: screen only, no rule change. The ChatGPT pictures taken out of Insignia an
       designer's PC, Insignia, Painted and the Labs styles with ElevenLabs gpt-image-2.6-sunburst (art/units/prompts-batch9.md).
 CHANGED (designer 2026-12-31): more ElevenLabs pictures (T14_ART_14): Insignia now 22 units (S_12 added), Painted 12
       (M_01, M_02, M_04 added), Insignia Labs and Painted Labs 11 each (B_03, M_01, M_02, M_04, S_12 added).
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_14
 title: Unit art batch 10: fourteen more ElevenLabs pictures
@@ -3090,6 +3092,8 @@ note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, q
       (art/units/prompts-batch10.md; masters in the project files art/unit-art-batch10/).
 CHANGED (designer 2026-12-31): batch 11 (T14_ART_15) filled every missing picture of 15 units: Insignia now 29 units,
       Painted 24, Insignia Labs and Painted Labs 24 each, Insignia GPT and Painted GPT 22 each.
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_15
 title: Unit art batch 11: 15 units in every style where a picture was missing
@@ -3113,6 +3117,8 @@ CHANGED (designer 2027-01-01, later): the prompt-only Painted S_01 was too thin;
 
 CHANGED (designer 2027-01-02): Painted GPT and Painted Labs removed (T14_ART_17); this scenario's Painted Labs and
       Painted GPT lines now name pictures kept only in the project files. P_07 B is offered in Painted (T14_ART_17).
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_ART_16
 title: Unit art batch 12: the designer's picks redrawn into Painted, O_01 in every style
@@ -3128,8 +3134,8 @@ note: screen only, no rule change. ElevenLabs gpt-image-2.6-sunburst, 1:1, 1K, q
       (art/units/prompts-batch12.md; masters in the project files art/unit-art-batch12/). The two P_07 were drawn with the
       liked picture attached as a reference; the second one (from Painted GPT) is kept as an alternative, not in the game.
       The pictures replaced are in art/units-old/painted/ (S_01-b11, M_02-b10, P_07-b11).
-
-
+CHANGED (designer 2027-01-02): all styles are drawn with ChatGPT from now on (T14_ART_18 to 20); more units have
+      pictures, and the Flares and G_01-G_09 named here were drawn anew.
 
 id: T14_LAG_01
 title: The first Reveal of a mission does not freeze the game
@@ -3620,3 +3626,60 @@ then: on a phone and on a PC the four triangles of Yellow, the five diamonds of 
       apart, in the middle of their round token: the Reserve, the energy pop-ups by the Modules, the energy on a Flare, and
       the small tokens beside an Energy Gyro on the Field.
 then: the glyph badge of an Energy Gyro (G_01-G_09) shows the same icon.
+
+id: T14_ART_18
+title: Flares as beasts, Energy Gyros with an open core
+source: designer 2027-01-02 ("Flare / Insignia looks great ... it looks very pop. Make art for Insignia, Insignia GPT, and Insignia Labs";
+      "Gyro: Looks good in both styles"; "generate the rest of G_01-G_09 in all styles"; "I wanted to say first campaign")
+given: Features, "Unit art": Insignia, then Insignia GPT, then Insignia Labs
+then: each Flare of Campaign 1 (F_04, F_08, F_09, F_11, F_12, F_24, F_25) and the Power Node F_01 is a fierce beast of energy
+      that fills the tile with its own ragged outline: F_04 a skull-headed comet, F_08 a three-eyed owl, F_09 a lion,
+      F_11 a centipede round a cracked sphere, F_24 a lightning serpent, F_01 three dragon heads. None stands on a badge,
+      a shield or a hexagon (no road signs).
+given: any style
+then: every Energy Gyro G_01-G_09 is a round dark shell torn open round a big glowing core: Yellow a whirling spiral (G_01-G_04),
+      Red a cracked molten core (G_05, G_06), Blue vents with lightning (G_07-G_09).
+then: a band of six cells runs round it, and as many are lit as it gives energy when destroyed: 2, 4, 5, 6 / 2, 4 / 1, 2, 3.
+then: the glyph badge in the upper right corner can be read over a dark picture (it has a rim in the tile's colour).
+note: screen only, no rule change. ChatGPT on the designer's PC with the prompts and method of the ElevenLabs pictures
+      (art/units/prompts-batch13.md to prompts-batch16.md). Replaced pictures: art/units-old/<style>/<ID>-b13.webp.
+
+id: T14_ART_19
+title: Painted Flares with open space; Campaign 1's other Gyros
+source: designer 2027-01-02 ("Repaint Painted Flares"; "I want it to be more intricate, with empty spaces and transparency
+      in between (that's why F_01 looks good)"; "generate all the rest of the 7 gyros that in the first mission")
+given: Features, "Unit art": Painted
+then: F_04, F_08, F_09, F_11, F_12, F_24 and F_25 are each a few flames or bolts with the tile's colour clearly seen between
+      them; the yellow ones have almost black edges, so they stand out on the golden tile, also on a phone. F_01 is unchanged.
+given: any style
+then: G_20, G_22, G_24, G_26, G_28, G_29 and G_30 have a picture (Campaign 1's seven Gyros besides the Energy Gyros).
+note: screen only, no rule change. art/units/prompts-batch16.md, prompts-batch16b.md.
+
+id: T14_ART_20
+title: Every Sleeper has a picture
+source: designer 2027-01-02 ("generate ... all Sleepers")
+given: any style
+then: each Sleeper drawn so far shows its picture: one family of worn bone and slate armour with blue seams, each another
+      body, no weapons, no cockpit, no numbers. So far: P_01 to P_13, P_15, P_17 to P_19, P_22, P_24
+      in every style; P_14, P_16 in some.
+note: screen only, no rule change. P_07's two pictures in Painted stay to be chosen (T14_ART_17).
+
+id: T14_GLOW_01
+title: The energy inside an Energy Gyro glows
+source: designer 2027-01-02 ("Can you make gems (energy) inside those illustrations have a glow effect in gameplay?")
+given: an Energy Gyro with a picture on the Field
+then: the energy moves slowly inside its core and its lit cells, and the light round it swells and sinks; Yellow whirls,
+      Red boils, Blue runs in currents. The dark cells stay dark, so the lit ones can still be counted, also on a phone.
+then: the light stays on its own tile, and moves with the unit when it is dragged, moved or revealed.
+given: reduced motion, or "Intro and outro films: Light"
+then: the glow stands still.
+
+id: T14_PICS_01
+title: Unit pictures are files of their own
+source: 2027-01-02; the pictures of all Sleepers, Flares and Gyros in four styles no longer fit into one page
+when: the game opens
+then: only the chosen style's pictures are fetched, in the background; nothing waits for them.
+when: a unit is shown before its picture has come (a slow connection)
+then: its tile looks as with Unit art: None, and the picture appears by itself once it is there.
+when: another style is chosen in Features
+then: its pictures are fetched and the Field shows them, without leaving the mission.

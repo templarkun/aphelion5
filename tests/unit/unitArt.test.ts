@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { FEATURE_ROWS, features, loadFeatures, setFeatures } from "../../src/web/features.js";
 import { artTileColour, BOT_ART_TILE, briefingArt, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
-import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
-import { FAMILIES, TOKEN_LIGHTS } from "../../src/web/tokenLights.js";
+import { FAMILIES } from "../../src/web/tokenLights.js";
 import { piecesOf, strengthGroups } from "../../src/web/unitMarks.js";
 
 // Six styles (designer 2026-12-30), kept apart by where the pictures were made; Painted GPT and Painted Labs removed 2027-01-02.
@@ -29,10 +28,39 @@ const B11_PAINTED = ["G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_
 const B11_LABS = ["F_01", "G_04", "G_20", "G_22", "G_25", "P_04", "P_05", "P_07", "P_15", "S_01", "S_08", "S_11", "S_24"];
 // Batch 12 (2027-01-01): O_01 in the four ElevenLabs styles (S_01, M_02, P_07 redrawn in Painted)
 const B12 = ["O_01"];
+// Since 2027-01-02 every style is drawn with ChatGPT on the designer's PC (the ElevenLabs prompts and method): batches 14-16
+const B14: Record<string, string[]> = {
+  insignia: ["F_08", "F_11", "F_24", "G_05"],
+  painted: ["F_24", "G_05"],
+  "insignia-gpt": ["F_04", "F_08", "F_09", "F_11", "F_22", "G_05", "G_09"],
+  "insignia-labs": ["G_05"],
+};
+const B15: Record<string, string[]> = {
+  insignia: ["G_01", "G_02", "G_03", "G_07", "G_08"],
+  painted: ["G_01", "G_02", "G_03", "G_07", "G_08"],
+  "insignia-gpt": ["G_02", "G_03", "G_07", "G_08"],
+  "insignia-labs": ["G_01", "G_02", "G_03", "G_07", "G_08"],
+};
+const CAMPAIGN_GYROS = ["G_24", "G_26", "G_28", "G_29", "G_30"]; // every style
+const B16: Record<string, string[]> = {
+  insignia: ["F_12", "F_25"],
+  painted: ["F_04", "F_08", "F_09", "F_11", "F_12", "F_25"],
+  "insignia-gpt": ["F_12", "F_25"],
+  "insignia-labs": ["F_04", "F_08", "F_09", "F_11", "F_12", "F_22", "F_24", "F_25"],
+};
+/** Sleepers of batch 16: every style (P_11's Insignia is batch 8's). */
+const SLEEPERS = ["P_01", "P_02", "P_03", "P_06", "P_08", "P_09", "P_10", "P_11", "P_12", "P_13", "P_17", "P_18", "P_19", "P_22", "P_24"];
+/** Drawn in some styles so far (the rest follow). */
+const SOME: Record<string, string[]> = {
+  insignia: ["P_14", "P_16"],
+  painted: ["P_16"],
+  "insignia-gpt": ["P_16"],
+  "insignia-labs": ["P_14"],
+};
 const unitsOf = (s: string) =>
-  (s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
+  [...B14[s]!, ...B15[s]!, ...B16[s]!, ...CAMPAIGN_GYROS, ...SOME[s]!, ...SLEEPERS.filter((u) => !(s === "insignia" && u === "P_11")), ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
     : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
-    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12]).sort();
+    : s.endsWith("-gpt") ? GPT : [...LABS, ...B10_LABS, ...B11_LABS, ...B12])].sort();
 
 describe("unit art test batch", () => {
   it("is a Features row with today's tile first; Painted is the default (designer 2027-01-02)", () => {
@@ -47,13 +75,12 @@ describe("unit art test batch", () => {
     vi.unstubAllGlobals();
   });
 
-  it("reads a stored Insignia 2 / Painted 2 as the GPT styles, and keeps ChatGPT pictures out of Insignia and Painted", () => {
+  it("reads a stored Insignia 2 / Painted 2 as the GPT styles, and keeps the replaced pictures out of the game", () => {
     for (const [old, now] of [["insignia2", "insignia-gpt"], ["painted2", "painted"], ["miniature", "painted"], ["painted-gpt", "painted"], ["painted-labs", "painted"], ["painted", "painted"], ["insignia", "insignia"]]) {
       vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "aphelion5.features" ? JSON.stringify({ unitArt: old }) : null) });
       expect(loadFeatures().unitArt).toBe(now);
     }
     vi.unstubAllGlobals();
-    for (const s of ["insignia", "painted"]) for (const u of GPT) if (!unitsOf(s).includes(u)) expect(existsSync(`art/units/${s}/${u}.webp`)).toBe(false);
     expect(existsSync("art/units-old/insignia/S_12-chatgpt.webp")).toBe(true);
   });
 
@@ -61,14 +88,14 @@ describe("unit art test batch", () => {
     for (const s of STYLES) {
       expect(unitArtIds(s)).toEqual(unitsOf(s));
       for (const u of unitsOf(s)) {
-        expect(unitArtUrl(s, u)).toBeTruthy();
+        expect(unitArtUrl(s, u)).toMatch(/\.webp$/); // a file of its own beside the page, not packed into it (2027-01-02)
         // a real WebP, square 384 px
         const b = readFileSync(`art/units/${s}/${u}.webp`);
         expect(b.subarray(8, 12).toString()).toBe("WEBP");
       }
     }
     expect(unitArtUrl("none", "M_01")).toBeUndefined();
-    expect(unitArtUrl("painted", "P_22")).toBeUndefined();
+    expect(unitArtUrl("painted", "P_99")).toBeUndefined();
     // the two removed styles have no pictures left (designer 2027-01-02)
     expect(existsSync("art/units/painted-gpt")).toBe(false);
     expect(existsSync("art/units/painted-labs")).toBe(false);
@@ -150,40 +177,29 @@ describe("unit art test batch", () => {
 
 // Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
 describe("token looks and place", () => {
-  // CHANGED 2027-01-02 (designer): one family for Strength, Shields and Damage; the looks he listed are gone.
-  it("offers families of three matching pieces, and the looks that are left in a Mixed set", () => {
+  // CHANGED 2027-01-02 (designer): one family for Strength, Shields and Damage; every separate look and the Mixed set are gone.
+  it("offers families of three matching pieces only", () => {
     const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id);
-    expect(ids("tokenSet")).toEqual([...FAMILIES, "mixed"]);
-    expect(ids("boostLook")).toEqual([...TOKEN_LIGHTS.boost]);
-    expect(ids("shieldLook")).toEqual([...TOKEN_LIGHTS.shield]);
-    expect(ids("damageLook")).toEqual([...TOKEN_LIGHTS.damage, "1", "2"]);
+    expect(ids("tokenSet")).toEqual([...FAMILIES]);
+    for (const k of ["boostLook", "shieldLook", "damageLook"]) expect(FEATURE_ROWS.some((r) => r.key === k)).toBe(false);
     expect(features().tokenSet).toBe("diamond");
     expect(features().tokenPlace).toBe("bottom");
   });
 
-  it("reads a removed look that was stored as one that is left, and keeps one that is", () => {
+  it("reads a stored Mixed set as Diamond, and keeps a stored family", () => {
     const old = globalThis.localStorage;
     const store = (v: object) => Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => JSON.stringify(v) }, configurable: true });
-    const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id as string);
     try {
-      for (const gone of ["original", "bolt", "plasmabead", "turbine", "buckler", "gate", "breachhole", "leak", "burr", "3", "4"]) {
-        store({ boostLook: gone, shieldLook: gone, damageLook: gone, v: 3 });
-        const f = loadFeatures();
-        expect(f.tokenSet).toBe("diamond");
-        for (const k of ["boostLook", "shieldLook", "damageLook"] as const) expect(ids(k)).toContain(f[k]);
+      store({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2", v: 5 });
+      expect(loadFeatures().tokenSet).toBe("diamond");
+      expect(loadFeatures()).not.toHaveProperty("boostLook");
+      for (const f of FAMILIES) {
+        store({ tokenSet: f, v: 5 });
+        expect(loadFeatures().tokenSet).toBe(f);
       }
-      store({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2", v: 3 });
-      expect(loadFeatures()).toMatchObject({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "crystal", damageLook: "2" });
     } finally {
       Object.defineProperty(globalThis, "localStorage", { value: old, configurable: true });
     }
-  });
-
-  it("has the two pictures that are left, and none for an animated look", () => {
-    expect(tokenArtKeys()).toEqual(["damage_1", "damage_2"]);
-    for (const k of tokenArtKeys()) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
-    expect(tokenArtUrl("shield", "crystal")).toBeUndefined();
-    expect(tokenArtUrl("damage", "2")).toBeTruthy();
   });
 
   it("shows one icon for each point of Strength: a Boost is not counted twice (3.3, 6.2)", () => {
