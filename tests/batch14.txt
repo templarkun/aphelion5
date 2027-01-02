@@ -3269,6 +3269,26 @@ then: the Sleeper P_07 shows picture A (from the Painted Labs pose) or B (from t
       and on the Command Deck; in the other styles P_07 keeps its own picture.
 note: screen only, no rule change. The removed pictures are kept in the project files art/unit-art-removed-styles/.
 
+id: T14_RVL_01
+title: A Reveal ends in light, not dust
+source: designer 2027-01-02 ("When a unit is Revealed, animation produces a very nasty dirty dust effect in all corners. Change it to something nice."; no rule change)
+given: a Dark sector; effects in 3D (a device with fast graphics)
+when: its unit is Revealed, of any type
+then: as the tile comes down, its own outline runs out from it twice as thin light in the unit's colour, and fine
+      sparkles leave all six edges alike, rise a little and twinkle out within about a second.
+then: no grey dust, steam or smoke (the Mecha's steam, the Sleeper's breath and the smoke of Flares and Omega units are
+      gone too); what else each type does stays as it was. A unit uncovered by a tile leaving gets the same light, fainter.
+
+id: T14_MOVE_01
+title: A unit keeps its illustration while it moves
+source: designer 2027-01-02 ("When I move any unit (for example, mecha, or any unit by Bay effect), the illustration disappears during movement"; no rule change)
+given: Unit art Painted (or any style with pictures)
+when: a Mecha with an illustration is dragged
+then: the piece under the finger is the unit as it lay there: illustration, Level, Strength and other tokens, glyph badge.
+when: a Bay, Order or Module moves or swaps a unit, also with "Intro and outro films" on Light or on a slower device
+then: the unit stays where it was, with its illustration, until the beam has it, and then travels with it.
+then: the beam lets go as the unit leaves, so it does not shine over the illustration on the way.
+
 id: T14_GROUND_01
 title: The ground of the planet round the sectors (samples to choose from)
 source: designer 2027-01-02 ("It is supposed to be a terrain (as battle is happening on a planet's terrain) ... Create several variants; what do you think would look good but not distracting"; no rule change)
@@ -3288,14 +3308,15 @@ then: the ground stands still.
 note: on a device without a graphics card, or with films on Light, the Field stays black.
 
 id: T14_DARK_01
-title: Dark sectors without "?", and a faint picture to choose
+title: Dark sectors without "?", and a faint picture as a Feature
 source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")
 given: a Field with Dark sectors, one whose top tile you have looked at
 then: a Dark sector you have not looked at shows no writing; the one you looked at shows its unit's id, without a "?".
-given: Features, "Dark sectors (to choose)": Plain (default), Nebula, Static or Orbits
+given: Features, "Dark sectors": Plain (default), Nebula or Orbits
 then: Plain: one even colour, as before. The others: a faint picture in the same colour on every Dark sector.
 then: the picture on a sector stays the same whatever tiles lie in it, so it tells nothing about them.
 note: screen only, no rule change.
+CHANGED 2027-01-02 (designer: "I like Nebula and Orbits. Put them in the Features for me to choose. Also leave Plain"): Static is gone; anyone who had it chosen sees Plain.
 
 id: T14_TURN_01
 title: New turn buttons on a unit just revealed or placed
@@ -3319,3 +3340,40 @@ then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
 note: CHANGED 2027-01-02: the designer chose "Turn bar on touch screens only"; it is the default now (was: On the unit).
+
+id: T14_ARROW_01
+title: New attack arrows on a unit's sides
+source: designer 2027-01-02 ("Unit arrows that are pointing in the direction of attack -> upgrade the looks")
+given: a face-up unit with arrows on the Field
+then: each arrow is a steel head lying across the tile's edge on its side, clearly longer than wide, its tip red-hot and
+      pointing at the next sector; it is not amber or blue, so it is never counted as Strength.
+then: it lies clear of the Strength row; it is readable on a phone 360 px wide, on every tile colour and over the picture.
+when: the unit turns
+then: the arrows sweep round with it as before (batch 13); the light on them still comes from the upper left.
+given: Features, "Attack arrows": Blade (default), Tracer, Chevrons or Original
+then: Blade: dark metal in a bright steel edge. Tracer: polished steel in two faces. Chevrons: two bars of light, a pulse
+      running outwards. Original: the first black triangles.
+then: the Command Deck's unit tiles and unit cards show the Blade.
+note: screen only, no rule change.
+
+id: T14_BAY3_01
+title: V1 Bay 3: units in the hand show their illustration and glyph
+source: designer 2027-01-02 ("when Units are displayed, they should have an illustration (and Glyph)"; no rule change)
+given: V1 Bay 3 used on a sector with 3 or more tiles
+then: each of the 3 units shows its illustration on its tile, its glyph as a badge at the upper right, its Level and arrows;
+      a unit with no picture yet shows its glyph in the middle. The style is the one under Features, "Unit art" (Painted for None).
+then: a unit put back lies on the sector with its picture too, and the units in the hand never cover that sector.
+then: the same pictures wherever tiles are shown this way (V2 Bay 3, V2_P3 / V2_P3A, an Order's look, Gravity Well).
+
+id: T14_BAY3_02
+title: V1 Bay 3: return the last unit put back
+source: designer 2027-01-02 ("an option to undo the placement/return the last placed unit (other than just an undo in the bar menu)"; no rule change)
+given: V1 Bay 3, 3 units in the hand
+then: "Return the last unit" is shown, greyed out.
+when: put one unit back, then press "Return the last unit" (or tap the sector)
+then: that unit flies back to its place in the hand; nothing is revealed, no Integrity is paid again.
+when: put two units back
+then: the third waits in the hand ("tap to finish"); each press of "Return the last unit" gives back one unit, the latest first.
+when: tap the third
+then: it lies on top and the sector is revealed; from then on nothing can be returned.
+note: the top bar's Undo cannot be used here: it never goes past a look at face-down tiles.

@@ -37,14 +37,14 @@ import { type FiredLook, attackScene, shotScene } from "./battle/shots.js";
 import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposureFx.js";
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
-import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { addArrow, addLevel, addUnitMarks } from "./unitMarks.js";
 import { darkTexture } from "./darkArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
 import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
 import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
-import { isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
+import { isArrowLight, isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
@@ -1238,11 +1238,9 @@ export function FieldView(p: FieldProps) {
     const c = new Container();
     const shadow = new Graphics().poly(hexPoints(6, 14, size * 0.9)).fill({ color: 0x000000, alpha: 0.22 });
     shadow.label = "shadow";
-    const body = new Container();
-    const plate = plateBody(TYPE_COLOUR.Mecha!, "unit", 0, 0, 0, size);
-    if (plate) body.addChild(plate);
-    const rim = new Graphics().poly(hexPoints(0, 0, size * 0.9));
-    body.addChild((plate ? rim : rim.fill({ color: TYPE_COLOUR.Mecha! })).stroke({ width: 1.5, color: 0xffffff, alpha: 0.85 }));
+    // The unit as it lies on its sector, its picture and tokens too (designer 2027-01-02).
+    const body = ghost("Mecha", plan.unitId, { state: props.current.state, id: plan.tile });
+    body.addChild(new Graphics().poly(hexPoints(0, 0, size * 0.9)).stroke({ width: 1.5, color: 0xffffff, alpha: 0.85 }));
     const crack = new Graphics()
       .moveTo(-size * 0.35, -size * 0.5)
       .lineTo(-size * 0.05, -size * 0.1)
@@ -1251,26 +1249,40 @@ export function FieldView(p: FieldProps) {
       .stroke({ width: 2, color: 0x3a1a00, alpha: 0.8 });
     crack.label = "crack";
     crack.visible = false;
-    const t = new Text({ text: plan.unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
-    t.anchor.set(0.5);
-    t.y = -size * 0.1;
-    c.addChild(shadow, body, crack, t);
+    c.addChild(shadow, body, crack);
     L.drag.addChild(c);
     L.piece = c;
+    if (host.current) host.current.dataset.lifted = artOf(body); // for the browser check
   }
 
   // ---------------------------------------------------------------------------
   // Animation steps from engine events (spec "How things look when they happen").
 
-  function ghost(type: string, unitId: string): Container {
+  const artOf = (c: Container) => (c.getChildByLabel("unit-art") ? "art" : "plain");
+  /** A unit's tile drawn apart from the board, with its picture; `was`: its Level and tokens as in that state. */
+  function ghost(type: string, unitId: string, was?: { state: GameState; id: TileId }): Container {
     const size = geo.current.size;
     const c = new Container();
     const colour = artTileColour(type, features().unitArt, TYPE_COLOUR[type] ?? 0xcccccc);
     c.addChild(plateBody(colour, "unit", 0, 0, 0, size) ?? new Graphics().poly(hexPoints(0, 0, size * 0.9)).fill({ color: colour }).stroke({ width: 1.5, color: 0x77736b }));
-    const t = new Text({ text: unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
-    t.anchor.set(0.5);
-    t.y = -size * 0.1;
-    c.addChild(t);
+    const own = was && tile(was.state, was.id);
+    if (!addUnitArt(c, unitId, 0, 0, size, own?.facing ?? 0) && features().names === "shown") {
+      const t = new Text({ text: unitId, style: { fontFamily: "system-ui, sans-serif", fontSize: Math.max(10, size * 0.28), fill: 0x1d1d1f, fontWeight: "700" } });
+      t.anchor.set(0.5);
+      t.position.set(-size * 0.1, -size * 0.28);
+      c.addChild(t);
+    }
+    if (was && own) {
+      const ctx: Ctx = { data: props.current.data, state: was.state };
+      addUnitMarks(c, strength(ctx, was.id), own.tokens, 0, 0, size);
+      let lv: number | undefined;
+      try {
+        lv = level(ctx, was.id);
+      } catch {
+        lv = undefined;
+      }
+      addLevel(c, lv, 0, 0, size);
+    }
     // Its glyph badge, as on the tile (designer 2026-11-10).
     addGlyphBadge(c, unitId, 0, 0, size);
     return c;
@@ -1436,7 +1448,6 @@ export function FieldView(p: FieldProps) {
     const st = battleNow();
     if (!st || !app.current) return;
     const g = ghost("Mecha", "M_01");
-    addUnitArt(g, "M_01", 0, 0, geo.current.size, 0);
     const shot = pictureOf(g);
     g.destroy({ children: true });
     if (!shot) return;
@@ -2126,14 +2137,28 @@ export function FieldView(p: FieldProps) {
     }
     const BOMB: Record<string, string> = { bay: "#7af4ff", order: "#ffb347", Yellow: "#f2c230", Red: "#ff4d3d", Blue: "#3d8bff" };
 
+    /** The same for the first versions, which take no pictures of the board: drawn anew (designer 2027-01-02). */
+    const stoodAt = (id: TileId, k: string): Container | undefined => {
+      const unitId = before && topTileId(before, k) === id && sectorState(before, k) === "occupied" ? tile(before, id).unitId : undefined;
+      if (!before || !unitId) return undefined;
+      const g = ghost(typeOf(unitId), unitId, { state: before, id });
+      if (host.current) host.current.dataset.stood = artOf(g); // for the browser check
+      return g;
+    };
+    const darkAt = (k: string): Container | undefined => {
+      if (!before || sectorState(before, k) !== "dark") return undefined;
+      const c = new Container();
+      c.addChild(plateBody(0x4a6280, "dark", 0, 0, 0, size()) ?? new Graphics().poly(hexPoints(0, 0, size() * 0.9)).fill({ color: 0x4a6280 }));
+      return c;
+    };
     /** Units about to be moved stay drawn on the sectors they are still on while the step plays (new effects). */
     function standing(step: Step, units: [TileId, string][], to?: string): Step {
       const kept = units.flatMap(([id, k]) => {
-        const g = standIns.has(id) ? undefined : lastSeen(id, k);
+        const g = standIns.has(id) ? undefined : (lastSeen(id, k) ?? (B ? undefined : stoodAt(id, k)));
         return g ? [{ g, k }] : [];
       });
       // Where it will go lies as it did.
-      const there = B && to !== undefined ? asBefore(to) : undefined;
+      const there = to === undefined ? undefined : B ? asBefore(to) : darkAt(to);
       if (there) kept.push({ g: there, k: to! });
       if (!kept.length) return step;
       const hold: Step = {
@@ -2872,7 +2897,7 @@ export function FieldView(p: FieldProps) {
     alertLights.end();
     // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
     const F = features();
-    const tokensMove = isLevelLight(F.levelLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
+    const tokensMove = isLevelLight(F.levelLook) || isArrowLight(F.arrowLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
     if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
@@ -3043,6 +3068,7 @@ export function FieldView(p: FieldProps) {
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
     // Token pictures and animated tokens drawn (Features tokenSet, boostLook, shieldLook, damageLook), for the browser check.
+    el.dataset.arrows = `${features().arrowLook} ${[...nodes.current.values()].reduce((a, n) => a + (n.arrows?.children.length ?? 0), 0)}`;
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
@@ -3310,19 +3336,7 @@ export function FieldView(p: FieldProps) {
         arrows.position.set(cx, cy);
         node.addChild(arrows);
         nodes.current.get(p.k)!.arrows = arrows;
-        for (const s of sides) {
-          const ang = SIDE_ANGLE[s]!;
-          const ex = cx + Math.cos(ang) * size * 0.82;
-          const ey = cy - Math.sin(ang) * size * 0.82;
-          const bx = cx + Math.cos(ang) * size * 0.6;
-          const by = cy - Math.sin(ang) * size * 0.6;
-          const px = -Math.sin(ang) * size * 0.08;
-          const py = -Math.cos(ang) * size * 0.08;
-          const arr = new Graphics();
-          arr.poly([ex, ey, bx + px, by + py, bx - px, by - py]).fill({ color: 0x1d1d1f });
-          arr.eventMode = "none";
-          arrows.addChild(arr);
-        }
+        for (const s of sides) addArrow(arrows, SIDE_ANGLE[s]!, cx, cy, size, hash3(cx, cy, 7));
         if (turning) rotHits.push({ x: cx, y: cy });
       }
     }

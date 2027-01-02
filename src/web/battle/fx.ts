@@ -243,6 +243,37 @@ export function touchdown(st: Battle, p: Spot, t: number, c: Rgb, k = 1, seed = 
   }
 }
 
+/**
+ * A tile has come up (designer 2027-01-02, of the dust and steam before it: "a very nasty dirty dust effect in all
+ * corners. Change it to something nice"): its own outline runs out from it twice as thin light in the unit's colour,
+ * and fine sparkles leave its edges evenly, rise a little and twinkle out. Light only, nothing dark.
+ */
+export const UNVEIL = { life: 1.05, grains: 54 };
+export function unveil(st: Battle, p: Spot, t: number, c: Rgb, k = 1, seed = 2): void {
+  if (t <= 0 || t >= UNVEIL.life * 1.2) return;
+  for (let i = 0; i < 2; i++) {
+    const u = (t - 0.11 * i) / 0.7;
+    if (u <= 0 || u >= 1) continue;
+    const r = 1.35 * (1 + (0.3 + 0.12 * k) * out(u, 3)) * p.s;
+    st.bit("light", "hex", p.x, p.y, r, r, mix(c, WHITE, 0.3), 1, { p: [(i ? 0.5 : 0.85) * k * (1 - u) ** 2, 0, 9, 0.9 / 1.35] });
+  }
+  for (let i = 0; i < UNVEIL.grains; i++) {
+    const r1 = rnd(seed + i * 2.3);
+    const r2 = rnd(seed + i * 5.7 + 13);
+    const r3 = rnd(seed + i * 9.1 + 37);
+    const u = (t - 0.08 * r1) / (UNVEIL.life * (0.55 + 0.55 * r2));
+    if (u <= 0 || u >= 1) continue;
+    const a = ((i % 6) * Math.PI) / 3;
+    const along = ((Math.floor(i / 6) + r1) / (UNVEIL.grains / 6) - 0.5) * 0.9;
+    const h = 0.8 + (0.12 + 0.34 * r3) * k * out(u, 3);
+    const x = Math.cos(a) * h - Math.sin(a) * along;
+    const y = (Math.sin(a) * h + Math.cos(a) * along) * p.f - 0.3 * u * u * (0.4 + r2);
+    const w = (0.035 + 0.04 * r3) * (1 - 0.4 * u);
+    const twinkle = 0.7 + 0.3 * Math.sin(t * (14 + 10 * r2) + i * 1.9);
+    st.bit("light", "glow", p.x + x * p.s, p.y + y * p.s, w * p.s * 1.5, w * p.s * 1.5, mix(c, WHITE, 0.35 + 0.5 * r1), 1.35 * k * twinkle * smooth(0, 0.1, u) * (1 - u) ** 1.2, { p: [0.9] });
+  }
+}
+
 /** Torn metal thrown out, tumbling, hot at first, falling back. */
 export function shrapnel(st: Battle, p: Spot, t: number, o: { n: number; c: Rgb; seed?: number; v?: number; life?: number; size?: number; hot?: number }): void {
   const seed = o.seed ?? 4;

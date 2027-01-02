@@ -6,9 +6,12 @@
  * three tiles rise out of the sector (the Field shows what is left there: the fourth tile, or a
  * Cleared sector), and stand in a row as units. Hover (mouse) or a long press (touch, 0.5 s) shows
  * a unit's card text. A tap puts that unit back on top of the sector (it flies there); the next tap
- * puts the next one on top of it, and so on; the last one goes by itself and is revealed. Only then
+ * puts the next one on top of it, and so on; the last one is tapped too, and is revealed. Only then
  * is the engine's one question ("put them back in which order, top first?") answered, with the
- * order the player built.
+ * order the player built. Until the last one is tapped (designer 2027-01-02) "Return the last unit",
+ * or a tap on the sector, brings the unit put back last into the hand again, one after another: the
+ * engine has no answer yet, and the top bar's Undo cannot go past the look. The units in the hand show
+ * their illustration, with the glyph as a badge, as on the Field.
  *
  * Gravity Well (Module 71: "face down on top of one Dark or Cleared sector, in any order"): the
  * same row of the tiles taken; each tap answers the engine's "which tile goes next (from the
@@ -46,7 +49,7 @@ export function stackAskOf(q: Question | undefined, state: GameState): StackAsk 
       sector,
       tiles: st.slice(-some.length).reverse(),
       title: "Bay 3: put them back",
-      help: `Tap the units one by one: each goes on top of (${sector}). The last one is revealed.`,
+      help: `Tap the units one by one: each goes on top of (${sector}). The last one ${st.slice(-some.length).every((t) => !state.tiles[t]!.faceUp) ? "is revealed" : "ends up on top"}.`,
     };
   }
   const g = /^Gravity Well: which tile goes next \(from the bottom up\) on \(([^)]+)\)\?/.exec(q.prompt);
@@ -189,9 +192,9 @@ export function StackPicker(p: {
     }
     setPeek(undefined);
     busy.current = true;
-    const rest = left.filter((x) => x !== t);
     if (ask.kind === "gravity") {
       // The engine places the last one by itself: it flies too, then the answer goes.
+      const rest = left.filter((x) => x !== t);
       put(t, () => {
         if (rest.length === 1) put(rest[0]!, () => p.onAnswer(t));
         else {
@@ -202,30 +205,60 @@ export function StackPicker(p: {
       return;
     }
     put(t, () => {
-      if (rest.length === 1) {
-        // The last one goes by itself, then the order (top first) is sent: the engine reveals it.
-        put(rest[0]!, () => {
-          const order = [...placed, t, rest[0]!].reverse();
-          window.setTimeout(() => p.onAnswer(order.join(">")), ms(120));
-        });
-      } else busy.current = false;
+      const all = [...placed, t];
+      // The last one is on top: the order (top first) is sent and the engine reveals it.
+      if (all.length === ask.tiles.length) window.setTimeout(() => p.onAnswer(all.reverse().join(">")), ms(120));
+      else busy.current = false;
     });
   };
 
+  /** Bay 3: the unit put back last leaves the sector again and flies to its place in the hand. */
+  const takeBack = () => {
+    const t = placed.at(-1);
+    if (ask.kind !== "bay3" || busy.current || !t) return;
+    busy.current = true;
+    const next = placed.slice(0, -1);
+    setPlaced(next);
+    p.onShow(ask.sector, [...base.current, ...next]);
+    setPhase((o) => ({ ...o, [t]: "in" }));
+    window.setTimeout(() => {
+      setPhase((o) => ({ ...o, [t]: "wait" }));
+      busy.current = false;
+    }, 30);
+  };
+
   if (!field) return null;
-  const size = Math.max(64, Math.min(116, field.tile * 0.95));
-  const gap = 14;
   const n = ask.tiles.length;
-  const rowW = n * size + (n - 1) * gap;
   const fieldEl = document.querySelector<HTMLElement>(".field");
   const fw = fieldEl?.clientWidth ?? 600;
   const fh = fieldEl?.clientHeight ?? 400;
-  // The row stands on the half of the Field away from the sector, so the sector stays in sight.
-  const headRoom = ask.kind === "look" ? 104 : 72;
-  const rowY = field.sector[1] > fh / 2 ? Math.max(headRoom, fh * 0.2) : Math.max(headRoom, Math.min(fh - size * 1.25 - 20, fh * 0.62));
+  // Big enough for the illustrations; five tiles on a phone still fit side by side.
+  const gap = fw < 480 ? 8 : 14;
+  const widest = Math.min((fw - 16 - (n - 1) * gap) / n, Math.max(84, Math.min(136, field.tile * 1.1)));
+  // The row stands on the roomier side of the sector (above or below it), its heading over it, so the sector
+  // stays in sight. Where both do not fit there (a phone), the heading goes to the sector's other side.
+  const HEAD = ask.kind === "gravity" ? 64 : 100;
+  const LABEL = 20;
+  const AIR = 10;
+  const above = field.sector[1] - field.tile * 0.56;
+  const below = fh - field.sector[1] - field.tile * 0.56;
+  const low = below > above;
+  const room = Math.max(above, below);
+  const sizeFor = (h: number) => Math.min(widest, (h - LABEL - AIR) / 1.12);
+  const split = sizeFor(room - HEAD - AIR) < 64;
+  const size = Math.max(Math.min(64, widest), sizeFor(split ? room : room - HEAD - AIR));
+  const tileH = size * 1.12 + LABEL;
+  const rowW = n * size + (n - 1) * gap;
+  const blockH = split ? tileH : HEAD + AIR + tileH;
+  const blockTop = (low ? fh - room : 0) + Math.max(0, (room - blockH) / 2);
+  const rowTop = split ? blockTop : blockTop + HEAD + AIR;
+  const headBottom = !split ? rowTop - AIR : low ? Math.max(HEAD + 4, above - 4) : fh - 4;
   const rowX = Math.max(8, Math.min(fw - rowW - 8, fw / 2 - rowW / 2));
+  // The card text under the row, or over it where the page ends.
+  const infoUnder = field.y + rowTop + tileH + 170 < window.innerHeight;
   const sx = field.x + field.sector[0];
   const sy = field.y + field.sector[1];
+  const top = p.data.units.byId.get(p.state.tiles[placed.at(-1) ?? ""]?.unitId ?? "");
 
   return (
     <div className="stack-picker" role="group" aria-label={ask.title} data-stack-picker={ask.kind}>
@@ -240,12 +273,17 @@ export function StackPicker(p: {
           background: `radial-gradient(circle at ${field.sector[0]}px ${field.sector[1]}px, transparent ${field.tile * 0.5}px, rgb(4 6 12 / 0.62) ${field.tile * 0.62}px)`,
         }}
       />
-      <div className="sp-head" style={{ left: field.x + fw / 2, top: field.y + rowY - 4 }}>
+      <div className="sp-head" style={{ left: field.x + fw / 2, top: field.y + headBottom }}>
         <b>{ask.title}</b>
         <span>{ask.help}</span>
         {ask.kind === "look" && (
           <button type="button" className="bubble primary sp-back" onClick={putAllBack} data-action="put-back">
             Put them back
+          </button>
+        )}
+        {ask.kind === "bay3" && (
+          <button type="button" className="bubble sp-back" onClick={takeBack} disabled={!placed.length} data-action="take-back">
+            ↩ Return the last unit
           </button>
         )}
       </div>
@@ -255,7 +293,7 @@ export function StackPicker(p: {
         const unitId = p.state.tiles[t]?.unitId ?? "";
         const u = p.data.units.byId.get(unitId);
         const slotX = field.x + rowX + i * (size + gap) + size / 2;
-        const slotY = field.y + rowY + size / 2;
+        const slotY = field.y + rowTop + tileH / 2;
         const atSector = ph === "in" || ph === "fly";
         const shrink = field.tile / size;
         const style: React.CSSProperties = {
@@ -263,7 +301,7 @@ export function StackPicker(p: {
           top: atSector ? sy : slotY,
           width: size,
           transform: `translate(-50%, -50%) scale(${atSector ? shrink * 0.9 : 1})`,
-          opacity: ph === "fly" ? 0.15 : ph === "in" && ask.kind === "gravity" ? 0 : 1,
+          opacity: ph === "fly" ? (ask.kind === "bay3" ? 1 : 0.15) : ph === "in" && ask.kind === "gravity" ? 0 : 1,
           transitionDuration: ph === "fly" ? `${ms(FLY_MS)}ms` : `${ms(LIFT_MS)}ms`,
           transitionDelay: ph === "wait" ? `${ms(i * 90)}ms` : "0ms",
         };
@@ -297,17 +335,23 @@ export function StackPicker(p: {
               press(t);
             }}
           >
-            {u ? <UnitTile unit={u} level={typeof u.level === "number" ? u.level : undefined} size={size} /> : <span className="sp-unknown">?</span>}
-            {ask.kind !== "gravity" && ph === "wait" && <span className="sp-order">{i === 0 ? (ask.kind === "look" ? "on top" : "was on top") : `${ask.kind === "look" ? "" : "was "}${i + 1}${i === 1 ? "nd" : i === 2 ? "rd" : "th"}`}</span>}
+            {u ? <UnitTile unit={u} level={typeof u.level === "number" ? u.level : undefined} size={size} art /> : <span className="sp-unknown">?</span>}
+            {ask.kind !== "gravity" && ph === "wait" && <span className="sp-order">{ask.kind === "bay3" && left.length === 1 ? "tap to finish" : i === 0 ? (ask.kind === "look" ? "on top" : "was on top") : `${ask.kind === "look" ? "" : "was "}${i + 1}${i === 1 ? "nd" : i === 2 ? "rd" : "th"}`}</span>}
           </button>
         );
       })}
       {peek && phase[peek] === "wait" && (
-        <div className="info-bubble sp-info" style={{ left: Math.max(8, Math.min(window.innerWidth - 296, field.x + rowX + ask.tiles.indexOf(peek) * (size + gap) + size / 2 - 140)), top: field.y + rowY + size * 1.12 + 22 }}>
+        <div className="info-bubble sp-info" style={{ left: Math.max(8, Math.min(window.innerWidth - 296, field.x + rowX + ask.tiles.indexOf(peek) * (size + gap) + size / 2 - 140)), ...(infoUnder ? { top: field.y + rowTop + tileH + 8 } : { bottom: window.innerHeight - field.y - rowTop + 8 }) }}>
           {p.info(peek)}
         </div>
       )}
-      {ask.kind === "bay3" && placed.length > 0 && <div className="sp-count" style={{ left: sx, top: sy - field.tile * 0.62 }}>{placed.length} back</div>}
+      {ask.kind === "bay3" && placed.length > 0 && (
+        // The unit put back last lies on the sector with its picture; a tap there gives it back too.
+        <button type="button" className="sp-sector" style={{ left: sx, top: sy }} onClick={takeBack} aria-label="Return the last unit to your hand">
+          {top && <UnitTile unit={top} level={typeof top.level === "number" ? top.level : undefined} size={field.tile * 0.9} art />}
+          <span className="sp-count">↩ {placed.length} back</span>
+        </button>
+      )}
     </div>
   );
 }
