@@ -16,6 +16,7 @@ const MENU_TITLE: Partial<Record<keyof Features, string>> = {
   barrier: "Barrier on a unit",
   names: "Unit names on the tiles",
   overload: "Overload: the Field's edge (animation)",
+  ground: "Field background: the ground round the sectors (to choose)",
   next: "A sector's next tile, once you have looked at it",
   gyroEnergy: "Energy Gyros: the energy you gain by destroying one",
   exposure: "Overload End: Exposure damage (animation)",
