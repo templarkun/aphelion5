@@ -37,6 +37,7 @@ then: pointy-top hexes laid out as Core Rules 3.8; units coloured by type with t
       Strength and token badges (D, S, BS, BAR, ALERT, WRECK, TICK, MOR, FB); arrows drawn on
       their sides as turned by the facing; a Dark sector shows "?" and its tile count; a Cleared
       sector shows the plate.
+CHANGED 2027-01-02 (designer): a Dark sector shows no "?" (T14_DARK_01).
 
 id: T8_SCR_03
 title: Face-down tiles look identical; known tiles are remembered
@@ -45,6 +46,7 @@ given: two Dark sectors, one whose top tile you looked at with V1 Bay 3.
 when: look at the Field
 then: an unseen Dark sector shows only "?"; the one you looked at shows "? <its id>" until its
       stack changes. In Developer mode every face-down top tile shows its id.
+CHANGED 2027-01-02 (designer): no "?": an unseen Dark sector shows no writing; the one you looked at shows its id alone.
 
 id: T8_SCR_04
 title: Hover (or tap) shows the full card text and the stack
