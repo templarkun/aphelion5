@@ -63,7 +63,15 @@ export function UnitTile({ unit, level, size = 88, count, dim, art }: { unit: Un
       {unit.arrows.map((s) => {
         const a = SIDE_ANGLE[s]!;
         const p = (r: number, off: number) => `${(Math.cos(a) * r - Math.sin(a) * off).toFixed(1)},${(-Math.sin(a) * r - Math.cos(a) * off).toFixed(1)}`;
-        return <polygon key={s} points={`${p(47, 0)} ${p(34, 5.5)} ${p(34, -5.5)}`} fill="#14161c" stroke="#fff" strokeWidth="0.8" />;
+        // As on the Field (Feature arrowLook's Blade, designer 2027-01-02): dark metal in a steel edge, the tip red-hot.
+        const head = `${p(50, 0)} ${p(36.5, 6.8)} ${p(39.5, 0)} ${p(36.5, -6.8)}`;
+        return (
+          <g key={s} data-arrow={s} strokeLinejoin="round">
+            <polygon points={head} fill="#0b1020" stroke="#0b1020" strokeWidth="4.5" />
+            <polygon points={head} fill="#1b1e28" stroke="#eef1f7" strokeWidth="1.8" />
+            <polygon points={`${p(48, 0)} ${p(42.5, 2.6)} ${p(42.5, -2.6)}`} fill="#ff4a22" />
+          </g>
+        );
       })}
       {level !== undefined && (
         <g transform="translate(0 -45)">

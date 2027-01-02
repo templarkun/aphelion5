@@ -37,14 +37,14 @@ import { type FiredLook, attackScene, shotScene } from "./battle/shots.js";
 import { chainOrder, endOverloadAt, exposureStep, shownExposure } from "./exposureFx.js";
 import { gyroReward } from "./gyroEnergy.js";
 import { BIG_REVEAL, chargeLook, drawOverloadRing, gyroBreak, gyroDrain, revealFxStep, sleeperActivate } from "./revealFx.js";
-import { addLevel, addUnitMarks } from "./unitMarks.js";
+import { addArrow, addLevel, addUnitMarks } from "./unitMarks.js";
 import { darkTexture } from "./darkArt.js";
 import { forgetPlates, lightNotches, PLATE_HALF, plateTexture, type PlateKind } from "./plates.js";
 import { artKey, artTileColour, unitArtBitmap, unitArtBox, unitArtImage } from "./unitArt.js";
 import { warmUp, type WarmUp } from "./warmUp.js";
 import { BADGE_ASPECT, CLEARED_COLOUR, energyGlyphImage, glyphBadge, TYPE_COLOUR } from "./glyphs.js";
 import { AlertLights, isAlertLight } from "./alertLights.js";
-import { isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
+import { isArrowLight, isLevelLight, isTokenLight, tokenClock } from "./tokenLights.js";
 import { alertPop, drawAlert, drawEnergyBorder, flareEnergySpots } from "./alertFx.js";
 import { addFuseTokens, drawBarrier } from "./tokensFx.js";
 import { dropStep, fizzleStep, landingDust, overhaulStep, overloadStep, tokenStep, turnStep, uncoverStep } from "./eventFx.js";
@@ -2872,7 +2872,7 @@ export function FieldView(p: FieldProps) {
     alertLights.end();
     // The animated Strength, Shield and Damage tokens sit on their tiles; only their clock moves (tokenLights.ts).
     const F = features();
-    const tokensMove = isLevelLight(F.levelLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
+    const tokensMove = isLevelLight(F.levelLook) || isArrowLight(F.arrowLook) || F.tokenSet !== "mixed" || [F.boostLook, F.shieldLook, F.damageLook].some(isTokenLight);
     if (tokensMove) tokenClock(stillRef.current ? 4 : now / 1000);
     const hostEl = host.current;
     if (hostEl && hostEl.dataset.alertLights !== String(alertLights.shown)) hostEl.dataset.alertLights = String(alertLights.shown);
@@ -3043,6 +3043,7 @@ export function FieldView(p: FieldProps) {
     // Units drawn with a picture (Feature "Unit art"), for the browser check.
     el.dataset.art = String([...nodes.current.values()].filter((n) => n.node.children.some((c) => c.label === "unit-art")).length);
     // Token pictures and animated tokens drawn (Features tokenSet, boostLook, shieldLook, damageLook), for the browser check.
+    el.dataset.arrows = `${features().arrowLook} ${[...nodes.current.values()].reduce((a, n) => a + (n.arrows?.children.length ?? 0), 0)}`;
     el.dataset.tokenPics = String([...nodes.current.values()].reduce((a, n) => a + n.node.children.filter((c) => c.label?.startsWith("token-")).length, 0));
     // The height of a whole tile on screen (pointy-top hex: two radii), for placing pop-ups.
     el.dataset.tile = String(Math.round(2 * geo.current.size * toScreen(el.clientWidth / 2, el.clientHeight / 2, goal).k));
@@ -3310,19 +3311,7 @@ export function FieldView(p: FieldProps) {
         arrows.position.set(cx, cy);
         node.addChild(arrows);
         nodes.current.get(p.k)!.arrows = arrows;
-        for (const s of sides) {
-          const ang = SIDE_ANGLE[s]!;
-          const ex = cx + Math.cos(ang) * size * 0.82;
-          const ey = cy - Math.sin(ang) * size * 0.82;
-          const bx = cx + Math.cos(ang) * size * 0.6;
-          const by = cy - Math.sin(ang) * size * 0.6;
-          const px = -Math.sin(ang) * size * 0.08;
-          const py = -Math.cos(ang) * size * 0.08;
-          const arr = new Graphics();
-          arr.poly([ex, ey, bx + px, by + py, bx - px, by - py]).fill({ color: 0x1d1d1f });
-          arr.eventMode = "none";
-          arrows.addChild(arr);
-        }
+        for (const s of sides) addArrow(arrows, SIDE_ANGLE[s]!, cx, cy, size, hash3(cx, cy, 7));
         if (turning) rotHits.push({ x: cx, y: cy });
       }
     }

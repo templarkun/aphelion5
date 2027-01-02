@@ -3318,3 +3318,18 @@ then: no button lies on the unit; it has a light blue outline, and a bar with it
 then: a tap on the unit is its action and never turns it; only the bar turns it.
 then: with a mouse the buttons stay on the unit; with Turn bar everywhere the bar shows there too.
 then: when a tag ("1 damage") lies over the unit being turned, the bar shows in every setting.
+
+id: T14_ARROW_01
+title: New attack arrows on a unit's sides
+source: designer 2027-01-02 ("Unit arrows that are pointing in the direction of attack -> upgrade the looks")
+given: a face-up unit with arrows on the Field
+then: each arrow is a steel head lying across the tile's edge on its side, clearly longer than wide, its tip red-hot and
+      pointing at the next sector; it is not amber or blue, so it is never counted as Strength.
+then: it lies clear of the Strength row; it is readable on a phone 360 px wide, on every tile colour and over the picture.
+when: the unit turns
+then: the arrows sweep round with it as before (batch 13); the light on them still comes from the upper left.
+given: Features, "Attack arrows": Blade (default), Tracer, Chevrons or Original
+then: Blade: dark metal in a bright steel edge. Tracer: polished steel in two faces. Chevrons: two bars of light, a pulse
+      running outwards. Original: the first black triangles.
+then: the Command Deck's unit tiles and unit cards show the Blade.
+note: screen only, no rule change.
