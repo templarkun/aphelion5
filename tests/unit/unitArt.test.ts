@@ -50,7 +50,7 @@ const B16: Record<string, string[]> = {
   "insignia-labs": ["F_04", "F_08", "F_09", "F_11", "F_12", "F_22", "F_24", "F_25"],
 };
 /** Sleepers of batch 16: every style (P_11's Insignia is batch 8's). */
-const SLEEPERS = ["P_09", "P_11", "P_22", "P_24"];
+const SLEEPERS = ["P_01", "P_02", "P_03", "P_06", "P_09", "P_11", "P_22", "P_24"];
 const unitsOf = (s: string) =>
   [...B14[s]!, ...B15[s]!, ...B16[s]!, ...CAMPAIGN_GYROS, ...SLEEPERS.filter((u) => !(s === "insignia" && u === "P_11")), ...(s === "insignia" ? [...LABS, ...BATCH8, ...BATCH9, ...B10_INSIGNIA, ...B11_INSIGNIA, ...B12]
     : s === "painted" ? [...LABS, ...BATCH9, ...B10_PAINTED, ...B11_PAINTED, ...B12]
