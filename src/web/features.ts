@@ -27,11 +27,11 @@
  *   badge tucked just behind the unit's own badge, like a card under a card).
  * - gyroEnergy (designer 2026-11-22, round 28): how an Energy Gyro (G_01-G_09) shows the energy you gain by
  *   destroying it (its "destroyed" line in the unit list). Drawn once with the board (nothing moves).
- * - endButton (designer 2026-11-22, round 29): the End the Overload button itself (endButtonFx.ts); round 30:
- *   each look has its own end animation when pressed (endBurstFx.ts).
- * - exposure (designer 2026-11-22, round 28): the look of Exposure (9.3 step 2: every unit alone on its sector
- *   plate takes 1 damage) after End the Overload is pressed: energy from the button to those units, or drawn
- *   out of them into it, and three more (exposureFx.ts).
+ * - endButton (designer 2026-11-22, round 29): the End the Overload button (endButtonGl.ts) and what follows when it
+ *   is pressed: its own end (endBurst.ts) and its own Exposure (9.3 step 2: every unit alone on its sector plate
+ *   takes 1 damage; battle/exposure.ts). One choice since 2027-01-02 (designer: "Combine them into one option, and
+ *   pair those two"): Plasma orb + Chain, Sun + Nova, Reactor + Plate surge, Star gate + Drain, Hazard + Strike;
+ *   Singularity and Forge have new ones. `exposure` was a choice of its own before (`withPair`).
  * - unitInfo (designer 2026-12-26): how the mouse opens a unit's card text (unitInfo.ts). Touch: always a long tap.
  * - arrowLook (designer 2027-01-02: "upgrade the looks"): the arrows on a unit's sides (tokenLights.ts ARROW_LIGHTS,
  *   unitMarks.ts addArrow).
@@ -72,7 +72,6 @@ export type OverloadLook = "original" | "inflow" | "loops" | "tempest" | "torren
 export type GroundLook = "none" | "highlands" | "painted" | "dust" | "survey" | "faults";
 export type NextLook = "corner" | "ghost" | "chip" | "behind";
 export type GyroEnergy = "tokens" | "corner" | "ring" | "orbit" | "pips" | "honeycomb" | "chain" | "string";
-export type Exposure = "strike" | "drain" | "chain" | "nova" | "surge";
 export type EndButton = "sun" | "reactor" | "singularity" | "orb" | "hazard" | "forge" | "gate";
 
 export type PlateTexture = "flat" | "worn" | "brushed" | "cells" | "glass";
@@ -115,7 +114,6 @@ export interface Features {
   ground: GroundLook;
   next: NextLook;
   gyroEnergy: GyroEnergy;
-  exposure: Exposure;
   endButton: EndButton;
   unitInfo: UnitInfoMode;
   turnUnit: TurnUnitMode;
@@ -281,24 +279,17 @@ export const GYRO_ENERGY: { id: GyroEnergy; label: string; note: string }[] = [
   { id: "string", label: "Bead string", note: "a thin thread of the energy's colour along the left edges, one glowing bead per energy" },
 ];
 
-export const EXPOSURES: { id: Exposure; label: string; note: string }[] = [
-  { id: "strike", label: "Strike", note: "bolts of energy fly from End the Overload into each unit" },
-  { id: "drain", label: "Drain", note: "energy is pulled out of each unit and streams into End the Overload" },
-  { id: "chain", label: "Chain", note: "one bolt of lightning leaps from the button to the units, one after another" },
-  { id: "nova", label: "Nova", note: "a ring of energy rolls out from the button over the Field; each unit flares as it passes" },
-  { id: "surge", label: "Plate surge", note: "threads of energy run to each unit's sector plate, whose edge flares up into the unit" },
-];
-
 // Round 29 (designer 2026-11-22): a Feature for the End the Overload button itself (EndOverload.tsx,
-// endButtonFx.ts): its shape, colour, and the effects inside and round it.
+// endButtonFx.ts): its shape, colour, and the effects inside and round it. Since 2027-01-02 each look also brings
+// its own damage animation (Exposure).
 export const END_BUTTONS: { id: EndButton; label: string; note: string }[] = [
-  { id: "sun", label: "Sun", note: "a small burning sun with flares standing on its edge" },
-  { id: "reactor", label: "Reactor", note: "a cyan hexagon: rings of particles spin round a beating core; sparks jump from its corners" },
-  { id: "singularity", label: "Singularity", note: "a black hole: a disc of glowing matter whirls round it; motes spiral in from afar" },
-  { id: "orb", label: "Plasma orb", note: "a violet glass sphere: plasma threads wander inside; tendrils crackle out from it" },
-  { id: "hazard", label: "Hazard", note: "an amber diamond: chevrons of light rise inside; a warning beacon sweeps round it" },
-  { id: "forge", label: "Forge", note: "a molten square: churning heat inside; embers rise from it and drift away" },
-  { id: "gate", label: "Star gate", note: "a ring with a swirling portal in it; marks light one by one round its rim" },
+  { id: "sun", label: "Sun", note: "a small burning sun with flares on its edge. Damage: a wave of its fire rolls out over the Field and sets each unit alight" },
+  { id: "reactor", label: "Reactor", note: "a cyan hexagon: rings of particles spin round a beating core; sparks jump from its corners. Damage: power runs along conduits to each unit's sector plate, which surges up under it" },
+  { id: "singularity", label: "Singularity", note: "a black hole: a disc of glowing matter whirls round it; motes spiral in from afar. Damage: a small black hole opens over each unit, crushes it and bursts" },
+  { id: "orb", label: "Plasma orb", note: "a violet glass sphere: plasma threads wander inside; tendrils crackle out from it. Damage: its lightning leaps from unit to unit" },
+  { id: "hazard", label: "Hazard", note: "an amber diamond: chevrons of light rise inside; a warning beacon sweeps round it. Damage: warning marks close on each unit under a stream of energy, then it strikes" },
+  { id: "forge", label: "Forge", note: "a molten square: churning heat inside; embers rise from it and drift away. Damage: molten metal is thrown onto each unit, heats it white, and a hammer of light falls" },
+  { id: "gate", label: "Star gate", note: "a ring with a swirling portal in it; marks light one by one round its rim. Damage: the energy of each unit is drawn out of it, through the gate" },
 ];
 
 export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
@@ -414,15 +405,28 @@ export const GROUNDS: { id: GroundLook; label: string; note: string }[] = [
   { id: "faults", label: "Fault lines", note: "broken ground; heat breathes in the cracks and flares up in an Overload" },
 ];
 
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", darkLook: "plain", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", ground: "none", next: "corner", gyroEnergy: "tokens", endButton: "sun", unitInfo: "right", turnUnit: "touch", choiceLook: "buttons", unitArt: "painted", p07: "a", levelLook: "pebble", arrowLook: "blade", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
+
+/** Which button look each damage animation went to when the two choices became one (designer 2027-01-02). */
+const PAIR: Record<string, EndButton> = { chain: "orb", nova: "sun", surge: "reactor", drain: "gate", strike: "hazard" };
+/**
+ * The button's look out of a choice stored before that day. A button the player picked is kept. Where it was still
+ * the first one (Sun) but the animation had been changed, the button that animation now belongs to. (Sun with Strike
+ * was how the game came: it stays the Sun.)
+ */
+function withPair(button: EndButton | undefined, exposure: unknown): EndButton | undefined {
+  if ((button ?? "sun") !== "sun" || exposure === "strike") return button;
+  return Object.hasOwn(PAIR, String(exposure)) ? PAIR[exposure as string] : button;
+}
 
 /** The choices kept in this browser (exported for the tests). */
 export function loadFeatures(): Features {
   try {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULT;
-    const v = JSON.parse(raw) as Partial<Features> & { v?: number };
+    const v = JSON.parse(raw) as Partial<Features> & { v?: number; exposure?: unknown };
+    const button = withPair(v.endButton, v.exposure);
     // Light shell became the default Barrier on 2026-12-27; the old default was stored with every other choice.
     if (!v.v && v.barrier === "shield") delete v.barrier;
     // Painted became the default unit art on 2027-01-02 (designer); None was stored with every other choice before.
@@ -446,8 +450,7 @@ export function loadFeatures(): Features {
       ground: GROUNDS.some((x) => x.id === v.ground) ? v.ground! : DEFAULT.ground,
       next: NEXTS.some((x) => x.id === v.next) ? v.next! : DEFAULT.next,
       gyroEnergy: GYRO_ENERGY.some((x) => x.id === v.gyroEnergy) ? v.gyroEnergy! : DEFAULT.gyroEnergy,
-      exposure: EXPOSURES.some((x) => x.id === v.exposure) ? v.exposure! : DEFAULT.exposure,
-      endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
+      endButton: END_BUTTONS.some((x) => x.id === button) ? button! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
       turnUnit: TURN_UNITS.some((x) => x.id === v.turnUnit) ? v.turnUnit! : DEFAULT.turnUnit,
       choiceLook: CHOICE_LOOKS.some((x) => x.id === v.choiceLook) ? v.choiceLook! : DEFAULT.choiceLook,
@@ -598,8 +601,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "overload", title: "Overload edge", about: "The energy round the Field's edge during an Overload.", list: OVERLOADS },
   { key: "next", title: "Next tile", about: "Where a sector's next tile shows once you have looked at it.", list: NEXTS },
   { key: "gyroEnergy", title: "Energy Gyro reward", about: "How an Energy Gyro shows the energy you gain by destroying it.", list: GYRO_ENERGY },
-  { key: "exposure", title: "Overload End: Exposure", about: "When the Overload ends, every unit alone on its sector plate takes 1 damage (9.3). How that is shown.", list: EXPOSURES },
-  { key: "endButton", title: "Overload End button", about: "The look of the End the Overload button: its shape, colour, and the effects inside and round it.", list: END_BUTTONS },
+  { key: "endButton", title: "Overload End", about: "The End the Overload button and the damage that follows: every unit alone on its sector plate takes 1 damage (9.3), each button in its own way. Choose one to see both.", list: END_BUTTONS },
   { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
   { key: "turnUnit", title: "Turning a unit", about: "Where the turn buttons of a unit you just revealed are.", list: TURN_UNITS },
   { key: "choiceLook", title: "Choosing a unit or sector (to choose)", about: "What shows on the units and sectors you can choose: where to deal damage, put, move, Reveal and so on.", list: CHOICE_LOOKS },

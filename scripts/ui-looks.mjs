@@ -136,7 +136,7 @@ export async function looksCheck(browser, url, out) {
     await pg.screenshot({ path: `${out}/ui-features-menu.png` });
     await pg.close();
     const okKept = /"corners":"round"/.test(kept ?? "") && /stackFine/.test(kept ?? "") && /arcs/.test(kept ?? "") && /pools/.test(kept ?? "") && /"names":"hidden"/.test(kept ?? "");
-    if (!(offered === 156 && pressed === "unitArt:painted,p07:a,levelLook:pebble,arrowLook:blade,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,exposure:strike,endButton:sun,unitInfo:right,turnUnit:touch,choiceLook:buttons" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
+    if (!(offered === 151 && pressed === "unitArt:painted,p07:a,levelLook:pebble,arrowLook:blade,tokenPlace:bottom,tokenSet:diamond,boostLook:gem,shieldLook:crystal,damageLook:shard,alertLook:original,corners:round,plateTexture:flat,plateBorder:none,plateHeight:flat,tilt:flat,depth:stackFine,darkLook:plain,readyUnit:arcs,readySector:pools,barrier:light,names:hidden,ground:none,overload:inflow,next:corner,gyroEnergy:tokens,endButton:sun,unitInfo:right,turnUnit:touch,choiceLook:buttons" && before !== after && okKept)) fails.push(`features: offered ${offered}, pressed ${pressed}, redrawn ${before !== after}, kept ${kept}`);
   }
 
   // 4b. The ground round the sectors (designer 2027-01-02, samples): none unless chosen; each choice is drawn, in an

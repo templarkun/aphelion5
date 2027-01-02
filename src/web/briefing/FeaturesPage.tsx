@@ -9,14 +9,16 @@
 
 import { MarkShape } from "../SectorMarks.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Lock } from "lucide-react";
+import { Lock, Play } from "lucide-react";
 import { FEATURE_ROWS, features, hexOutline, onFeatures, setFeatures, tiltOf, type Corner, type Features, type Tilt } from "../features.js";
 import { paintDark } from "../darkArt.js";
 import { PLATE_HALF, platePicture } from "../plates.js";
 import { PageShell } from "./PageShell.js";
-import { playEndBurst } from "../endBurstFx.js";
-import { battleNow, warmBattle } from "../battle/stage.js";
-import { endSplash } from "../battle/endBurst.js";
+import { warmBattle } from "../battle/stage.js";
+import { DemoField } from "../battle/DemoField.js";
+import { DEMOS } from "../battle/demos.js";
+import type { GameData } from "../../data/index.js";
+import { useCut } from "./BoothStage.js";
 import { ALERT_REACH, isAlertLight, paintAlert } from "../alertLights.js";
 import { AURA_REACH, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura, paintAura } from "../auras.js";
 import { buttonGl } from "../endButtonGl.js";
@@ -283,34 +285,17 @@ function EndButtonPreview({ id }: { id: string }) {
   );
 }
 
-/** Exposure looks (round 28): End the Overload (bottom right) and three units alone on their plates. */
-function ExposurePreview({ id, corners }: { id: string; corners: Corner }) {
-  const btn = { x: 84, y: 84 };
-  const units = [
-    { x: 26, y: 30 },
-    { x: 58, y: 22 },
-    { x: 30, y: 66 },
-  ];
+/**
+ * End the Overload on a small Field (designer 2027-01-02: the button and its damage animation are one choice): the
+ * button chosen is pressed and its damage follows, by the game's own code, as on a Soundbooth card.
+ */
+function EndStage({ data, look, turn }: { data: GameData; look: EndButton; turn: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  useCut(box);
   return (
-    <g>
-      <rect x={4} y={4} width={92} height={92} rx={6} className="fp-field" />
-      {units.map((u, i) => (
-        <path key={i} d={hexPath(u.x, u.y, 11, corners)} className={`fp-tile ${id === "surge" ? "fp-surge" : ""}`} style={{ animationDelay: `${0.6 + i * 0.1}s` }} />
-      ))}
-      <circle cx={btn.x} cy={btn.y} r={8} className="fp-eo" />
-      {(id === "strike" || id === "drain") &&
-        units.flatMap((u, i) =>
-          // Round 29: a steady stream (many motes, evenly spaced), not one quick burst.
-          [0, 1, 2, 3, 4, 5].map((j) => {
-            const a = id === "strike" ? btn : u;
-            const b = id === "strike" ? u : btn;
-            return <circle key={`${i}-${j}`} cx={a.x} cy={a.y} r={1.8} className="fp-fly fp-stream" style={{ "--dx": `${b.x - a.x}px`, "--dy": `${b.y - a.y}px`, animationDelay: `${(j * 0.3 + i * 0.07).toFixed(2)}s` } as CSSProperties} />;
-          }),
-        )}
-      {id === "chain" && <polyline points={`${btn.x},${btn.y} 66,52 ${units[1]!.x},${units[1]!.y} 44,26 ${units[0]!.x},${units[0]!.y} 22,48 ${units[2]!.x},${units[2]!.y}`} className="fp-chain" />}
-      {id === "nova" && <circle cx={btn.x} cy={btn.y} r={10} className="fp-nova" style={{ transformOrigin: `${btn.x}px ${btn.y}px` }} />}
-      {id === "surge" && units.map((u, i) => <line key={i} x1={btn.x} y1={btn.y} x2={u.x} y2={u.y} className="fp-thread" />)}
-    </g>
+    <div className="sb-field mt-3 rounded-lg" ref={box} data-scope data-end-stage={look}>
+      <DemoField className="sb-demo" data={data} company={data.companies.companies[0]!.id} d={DEMOS.find((d) => d.button === look)!} turn={turn} />
+    </div>
   );
 }
 
@@ -546,7 +531,6 @@ function Sketch({ k, id, corners }: { k: keyof Features; id: string; corners: Co
   else if (k === "darkLook") body = <DarkPreview id={id} corners={corners} />;
   else if (k === "tilt") body = <TiltPreview id={id} corners={corners} />;
   else if (k === "gyroEnergy") body = <GyroPreview id={id} hex={hex} corners={corners} />;
-  else if (k === "exposure") body = <ExposurePreview id={id} corners={corners} />;
   else if (k === "barrier")
     body = (
       <g>
@@ -830,9 +814,11 @@ function liveOf(k: keyof Features, id: string): { paint: Live["paint"]; tile?: s
   };
 }
 
-export function FeaturesPage({ onBack }: { onBack: () => void }) {
+export function FeaturesPage({ data, onBack }: { data: GameData; onBack: () => void }) {
   useEffect(warmBattle, []);
   const [t, setT] = useState(features());
+  /** How often End the Overload was played on its small Field; 0: not shown yet. */
+  const [plays, setPlays] = useState(0);
   useEffect(() => onFeatures(() => setT(features())), []);
   return (
     <PageShell id="features" title="Features" sub="Looks of the Field · choose one of each" onBack={onBack}>
@@ -864,17 +850,11 @@ export function FeaturesPage({ onBack }: { onBack: () => void }) {
                     title={x.note}
                     className="fp-choice"
                     style={{ "--fp": t[r.key] === x.id ? "1" : "0" } as CSSProperties}
-                    onClick={(ev) => {
+                    onClick={() => {
                       playSelect();
                       setFeatures({ [r.key]: x.id } as Partial<Features>);
-                      // Round 30: choosing a button look plays its end animation over the tile.
-                      if (r.key === "endButton" && !isStill()) {
-                        const b = ev.currentTarget.querySelector("svg, canvas")?.getBoundingClientRect();
-                        const at = b && { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width * 0.22 };
-                        const st = battleNow();
-                        if (at && st) endSplash(st, x.id as EndButton, at, { x: window.innerWidth / 2, y: window.innerHeight / 2, r: 200 });
-                        else if (at) playEndBurst(x.id as EndButton, at.x, at.y, at.r);
-                      }
+                      // Choosing a button plays it with its damage (2027-01-02; round 30 played its end over the tile).
+                      if (r.key === "endButton") setPlays((n) => n + 1);
                     }}
                   >
                     <Preview k={r.key} id={x.id} corners={t.corners} />
@@ -883,6 +863,14 @@ export function FeaturesPage({ onBack }: { onBack: () => void }) {
                 ))}
               </div>
               {now && !locked && <p className="mt-2 text-[13px] text-sky-100/80">{now.note}</p>}
+              {r.key === "endButton" && !locked && (
+                <>
+                  {plays > 0 && <EndStage data={data} look={t.endButton} turn={plays} />}
+                  <button type="button" className="sb-btn sb-again mt-2" data-action="end-play" onClick={() => setPlays((n) => n + 1)}>
+                    <Play size={15} /> {plays ? "Play again" : "Play it"}
+                  </button>
+                </>
+              )}
             </section>
           );
         })}

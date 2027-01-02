@@ -35,9 +35,9 @@ describe("round 29", () => {
   });
 
   it("plays Strike and Drain as a long, steady stream (CHANGED round 30: about 1.8 s), the others as before", () => {
-    expect(exposureMs("strike", 3)).toBe(1800);
-    expect(exposureMs("drain", 3)).toBe(1800);
-    expect(exposureMs("nova", 3)).toBe(1250);
+    expect(exposureMs("hazard", 3)).toBe(1800);
+    expect(exposureMs("gate", 3)).toBe(1800);
+    expect(exposureMs("sun", 3)).toBe(1250);
   });
 
   it("counts the game under way, merges Lost and Conceded, and splits every number per Campaign", () => {

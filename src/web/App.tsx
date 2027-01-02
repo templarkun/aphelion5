@@ -241,7 +241,7 @@ export function App() {
       {box && <TextBox {...box} onClose={() => setBox(undefined)} />}
       {intro !== "off" && <IntroSequence key={intro} mode={intro} onDone={() => setIntro("off")} />}
       {page === "stats" && <StatsPage data={data} profile={profile} onBack={() => setPage(undefined)} />}
-      {page === "features" && <FeaturesPage onBack={() => setPage(undefined)} />}
+      {page === "features" && <FeaturesPage data={data} onBack={() => setPage(undefined)} />}
       {page === "animations" && <AnimationsPage data={data} onBack={() => setPage(undefined)} onPlay={playFromGallery} busy={!!(outroPreview || celebPreview || introPreview || missionIntroPreview || effectPreview)} />}
       {booth && (
         <SoundboothPage

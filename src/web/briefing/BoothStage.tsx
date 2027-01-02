@@ -5,7 +5,7 @@
  * the whole page) is cut to this area. It closes when it is scrolled away.
  */
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw, Volume1, Volume2, X } from "lucide-react";
 import type { GameData } from "../../data/index.js";
 import { DemoField } from "../battle/DemoField.js";
@@ -14,25 +14,8 @@ import type { Demo } from "../battle/demos.js";
 /** The page-wide canvases of the effects, new and first versions. */
 const OVER = ".battle-fx, .exposure-fx, .end-burst-fx";
 
-export function BoothStage({ data, demos, at, turn, version, only, heard, onAt, onAgain, onAnyVersion, onOnly, onClose }: {
-  data: GameData;
-  demos: Demo[];
-  at: number;
-  turn: number;
-  /** "Version 2", when one version was asked for. */
-  version: string | undefined;
-  only: boolean;
-  heard: boolean;
-  onAt: (at: number) => void;
-  onAgain: () => void;
-  onAnyVersion: () => void;
-  onOnly: () => void;
-  onClose: () => void;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const d = demos[at]!;
-  const many = demos.length > 1;
-
+/** What the effects draw over the whole page is cut to `box`, as far as it is in view, while it is there. */
+export function useCut(box: RefObject<HTMLDivElement | null>): void {
   useLayoutEffect(() => {
     const el = box.current!;
     const page = el.closest(".bf-scroll");
@@ -53,7 +36,29 @@ export function BoothStage({ data, demos, at, turn, version, only, heard, onAt, 
       cancelAnimationFrame(raf);
       for (const c of document.querySelectorAll<HTMLElement>(OVER)) c.style.clipPath = "";
     };
-  }, []);
+  }, [box]);
+}
+
+export function BoothStage({ data, demos, at, turn, version, only, heard, onAt, onAgain, onAnyVersion, onOnly, onClose }: {
+  data: GameData;
+  demos: Demo[];
+  at: number;
+  turn: number;
+  /** "Version 2", when one version was asked for. */
+  version: string | undefined;
+  only: boolean;
+  heard: boolean;
+  onAt: (at: number) => void;
+  onAgain: () => void;
+  onAnyVersion: () => void;
+  onOnly: () => void;
+  onClose: () => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const d = demos[at]!;
+  const many = demos.length > 1;
+
+  useCut(box);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {

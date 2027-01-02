@@ -51,7 +51,7 @@ export async function round30Check(browser, url, out) {
       const pg = await open(browser, url, 1400, 900, light);
       watch(pg);
       await paste(pg, `${out}/exposure-save.json`);
-      await choose(pg, [`endButton:${look}`, "exposure:strike"]);
+      await choose(pg, [`endButton:${look}`]);
       // The page itself keeps the brightest picture: a slow machine can miss the whole second from outside.
       await pg.evaluate(() => {
         window.__end = { look: null, lit: -1 };

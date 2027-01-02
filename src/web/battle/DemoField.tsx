@@ -9,7 +9,7 @@ import type { GameData } from "../../data/index.js";
 import type { GameState } from "../../engine/state.js";
 import { EndOverload } from "../EndOverload.js";
 import { FieldView } from "../FieldView.js";
-import { endOverloadAt, shownExposure } from "../exposureFx.js";
+import { shownExposure } from "../exposureFx.js";
 import { type Demo, demoBoards, type Panel as DemoPanel } from "./demos.js";
 import { firstVersions } from "./stage.js";
 
@@ -34,10 +34,8 @@ export function DemoField({ data, company, d, turn, first = false, className }: 
   useMemo(() => firstVersions(first), [first]);
   useEffect(() => () => firstVersions(false), []);
   useEffect(() => {
-    // Exposure starts from End the Overload, in the look this effect is about.
-    shownExposure.look = d.exposure;
-    const r = d.panel?.what === "end" ? root.current?.querySelector(".fx-pv-source")?.getBoundingClientRect() : undefined;
-    if (r) Object.assign(endOverloadAt, { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 });
+    // Exposure plays in the look of the button this effect is about.
+    shownExposure.look = d.button;
     return () => void (shownExposure.look = undefined);
   }, [d, turn, first]);
   useEffect(() => {
