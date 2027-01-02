@@ -3289,6 +3289,24 @@ when: a Bay, Order or Module moves or swaps a unit, also with "Intro and outro f
 then: the unit stays where it was, with its illustration, until the beam has it, and then travels with it.
 then: the beam lets go as the unit leaves, so it does not shine over the illustration on the way.
 
+id: T14_GROUND_01
+title: The ground of the planet round the sectors (samples to choose from)
+source: designer 2027-01-02 ("It is supposed to be a terrain (as battle is happening on a planet's terrain) ... Create several variants; what do you think would look good but not distracting"; no rule change)
+given: Features, "Field background (to choose)"
+then: the choices are None, Highlands, Painted, Dust wind, Survey map, Fault lines; None is the default: the black Field
+      exactly as before, in the Command phase and in an Overload.
+when: another one is chosen
+then: the land is seen dimly from straight above round and between the sectors, darkest beside the tiles; no tile,
+      number, glow or animation is covered or changed.
+then: Highlands stands still. Painted: cloud shadows cross it slowly. Dust wind: dust in gusts. Survey map: a sweep about
+      every 17 seconds. Fault lines: heat breathes in the cracks.
+when: an Overload starts
+then: its sky burns over the ground as before, the ground takes its colour (violet with Ion tempest and Void rift), and
+      the cracks of Fault lines flare up; at the Overload's end the ground goes back to its dim look.
+given: reduced motion
+then: the ground stands still.
+note: on a device without a graphics card, or with films on Light, the Field stays black.
+
 id: T14_DARK_01
 title: Dark sectors without "?", and a faint picture to choose
 source: designer 2027-01-02 ("Remove the "?" from the Dark sectors. Do you think we should add some sort of illustration ...")

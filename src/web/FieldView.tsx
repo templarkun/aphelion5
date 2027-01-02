@@ -52,6 +52,7 @@ import { isStill, onMotion, speedFactor } from "./motion.js";
 import { alongOutline, hexOutline, onFeatures, features, tiltOf, type UnitArt } from "./features.js";
 import { Auras, BARRIER_LIGHT, SECTOR_LIGHT, VEIL, barrierCalm, isAura } from "./auras.js";
 import { PlasmaWave } from "./plasmaFx.js";
+import { Ground } from "./ground.js";
 import { PhaseSky } from "./phaseSky.js";
 import { inScope, scope } from "./scope.js";
 import { warmButton } from "./endButtonGl.js";
@@ -840,6 +841,8 @@ export function FieldView(p: FieldProps) {
   const partner = useRef<EdgePartner | undefined>(undefined);
   /** The space round the board while an Overload lasts (phaseSky.ts). */
   const sky = useRef<PhaseSky | undefined>(undefined);
+  /** The planet's ground round the board, under that (ground.ts). */
+  const ground = useRef<Ground | undefined>(undefined);
   const lastState = useRef<GameState | undefined>(undefined);
   const drag = useRef<DragState | undefined>(undefined);
   const press = useRef<{ k: string | undefined; unit: TileId | undefined; x: number; y: number; touch: boolean; held: boolean } | undefined>(undefined);
@@ -933,6 +936,7 @@ export function FieldView(p: FieldProps) {
       beside("auras", () => auras.warm(card));
       beside("alerts", () => (isAlertLight(features().alertLook) ? alertLights.warm(card) : undefined));
       beside("sky", () => (sky.current ??= new PhaseSky(host.current!)).warm());
+      beside("ground", () => (ground.current ??= new Ground(host.current!)).warm(features().ground));
       beside("end button", warmButton);
       draw();
       a.ticker.add(frame);
@@ -1006,6 +1010,8 @@ export function FieldView(p: FieldProps) {
       warming.current = undefined;
       sky.current?.destroy();
       sky.current = undefined;
+      ground.current?.destroy();
+      ground.current = undefined;
       battleNow()?.wipe();
       pics.current.clear();
       offInfo();
@@ -2812,10 +2818,15 @@ export function FieldView(p: FieldProps) {
     // An Overload fills the space round the board and burns along the Field's edge (phaseSky.ts).
     const olLook = features().overload;
     let skyShows = false;
+    let groundMoves = false;
     const box = host.current;
     if (box) {
       sky.current ??= new PhaseSky(box);
       const inIt = props.current.state.phase === "overload";
+      const spots = () => [...nodes.current.keys()].map((k) => place(k)).filter((x) => x !== undefined);
+      const mark = `${nodes.current.size}:${geo.current.size.toFixed(1)}:${tiltAngle().toFixed(3)}`;
+      ground.current ??= new Ground(box);
+      groundMoves = ground.current.update({ w: box.clientWidth, h: box.clientHeight, t: now / 1000, look: features().ground, overload: inIt, edge: olLook, still: stillRef.current, spots, mark });
       const shows = sky.current.update({
         w: box.clientWidth,
         h: box.clientHeight,
@@ -2823,8 +2834,8 @@ export function FieldView(p: FieldProps) {
         look: olLook,
         on: inIt,
         still: stillRef.current,
-        spots: () => [...nodes.current.keys()].map((k) => place(k)).filter((x) => x !== undefined),
-        mark: `${nodes.current.size}:${geo.current.size.toFixed(1)}:${tiltAngle().toFixed(3)}`,
+        spots,
+        mark,
       });
       // While it is blown away the Field keeps its full pace.
       if (shows && !inIt) wakeUntil.current = Math.max(wakeUntil.current, now + 100);
@@ -2971,7 +2982,7 @@ export function FieldView(p: FieldProps) {
         L.under.children.length > 0 ||
         (st.phase === "overload" && !still);
       playing.current = player.current.busy || !!d || shook || !!stage?.busy || L.fx.children.length > 0 || L.celebrate.children.length > 0 || L.under.children.length > 0;
-      const fps = fast ? 0 : still ? 10 : ambient ? 30 : tokensMove ? 20 : 10;
+      const fps = fast ? 0 : still ? 10 : ambient ? 30 : tokensMove || groundMoves ? 20 : 10;
       if (a.ticker.maxFPS !== fps) a.ticker.maxFPS = fps;
       host.current?.setAttribute("data-pace", String(fps));
     }
