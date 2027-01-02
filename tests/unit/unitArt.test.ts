@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { FEATURE_ROWS, features, loadFeatures, setFeatures } from "../../src/web/features.js";
 import { artTileColour, BOT_ART_TILE, briefingArt, unitArtBox, unitArtIds, unitArtUrl } from "../../src/web/unitArt.js";
 import { tokenArtKeys, tokenArtUrl } from "../../src/web/tokenArt.js";
-import { TOKEN_LIGHTS, isTokenLight } from "../../src/web/tokenLights.js";
-import { piecesOf } from "../../src/web/unitMarks.js";
+import { FAMILIES, TOKEN_LIGHTS } from "../../src/web/tokenLights.js";
+import { piecesOf, strengthGroups } from "../../src/web/unitMarks.js";
 
 // Six styles (designer 2026-12-30), kept apart by where the pictures were made; Painted GPT and Painted Labs removed 2027-01-02.
 const STYLES = ["insignia", "painted", "insignia-gpt", "insignia-labs"] as const;
@@ -150,22 +150,49 @@ describe("unit art test batch", () => {
 
 // Token looks and place (designer 2026-12-26, later): four ChatGPT pictures per token, a bottom row.
 describe("token looks and place", () => {
-  it("offers Original, six animated tokens and four pictures for each token, Original the default; the bottom row by default", () => {
-    for (const k of ["boostLook", "shieldLook", "damageLook"] as const) {
-      const row = FEATURE_ROWS.find((r) => r.key === k)!;
-      expect(row.list.map((x) => x.id)).toEqual(["original", ...TOKEN_LIGHTS[k.slice(0, -4) as keyof typeof TOKEN_LIGHTS], "1", "2", "3", "4"]);
-      expect(TOKEN_LIGHTS[k.slice(0, -4) as keyof typeof TOKEN_LIGHTS].every(isTokenLight)).toBe(true);
-      expect(features()[k]).toBe("original");
-    }
+  // CHANGED 2027-01-02 (designer): one family for Strength, Shields and Damage; the looks he listed are gone.
+  it("offers families of three matching pieces, and the looks that are left in a Mixed set", () => {
+    const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id);
+    expect(ids("tokenSet")).toEqual([...FAMILIES, "mixed"]);
+    expect(ids("boostLook")).toEqual([...TOKEN_LIGHTS.boost]);
+    expect(ids("shieldLook")).toEqual([...TOKEN_LIGHTS.shield]);
+    expect(ids("damageLook")).toEqual([...TOKEN_LIGHTS.damage, "1", "2"]);
+    expect(features().tokenSet).toBe("diamond");
     expect(features().tokenPlace).toBe("bottom");
   });
 
-  it("has every picture, and none for Original", () => {
-    const keys = ["boost", "damage", "shield"].flatMap((k) => [1, 2, 3, 4].map((i) => `${k}_${i}`));
-    expect(tokenArtKeys()).toEqual(keys);
-    for (const k of keys) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
-    expect(tokenArtUrl("shield", "original")).toBeUndefined();
-    expect(tokenArtUrl("damage", "4")).toBeTruthy();
+  it("reads a removed look that was stored as one that is left, and keeps one that is", () => {
+    const old = globalThis.localStorage;
+    const store = (v: object) => Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => JSON.stringify(v) }, configurable: true });
+    const ids = (k: string) => FEATURE_ROWS.find((r) => r.key === k)!.list.map((x) => x.id as string);
+    try {
+      for (const gone of ["original", "bolt", "plasmabead", "turbine", "buckler", "gate", "breachhole", "leak", "burr", "3", "4"]) {
+        store({ boostLook: gone, shieldLook: gone, damageLook: gone, v: 3 });
+        const f = loadFeatures();
+        expect(f.tokenSet).toBe("diamond");
+        for (const k of ["boostLook", "shieldLook", "damageLook"] as const) expect(ids(k)).toContain(f[k]);
+      }
+      store({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "1", damageLook: "2", v: 3 });
+      expect(loadFeatures()).toMatchObject({ tokenSet: "mixed", boostLook: "ingot", shieldLook: "crystal", damageLook: "2" });
+    } finally {
+      Object.defineProperty(globalThis, "localStorage", { value: old, configurable: true });
+    }
+  });
+
+  it("has the two pictures that are left, and none for an animated look", () => {
+    expect(tokenArtKeys()).toEqual(["damage_1", "damage_2"]);
+    for (const k of tokenArtKeys()) expect(readFileSync(`art/tokens/${k}.webp`).subarray(8, 12).toString()).toBe("WEBP");
+    expect(tokenArtUrl("shield", "crystal")).toBeUndefined();
+    expect(tokenArtUrl("damage", "2")).toBeTruthy();
+  });
+
+  it("shows one icon for each point of Strength: a Boost is not counted twice (3.3, 6.2)", () => {
+    const g = (s: number | undefined, t: { shield?: number; bioShield?: number; damage?: number }) => strengthGroups(s, { shield: 0, bioShield: 0, damage: 0, ...t }).map((x) => `${x.n} ${x.kind}`);
+    expect(g(1, {})).toEqual(["1 boost"]);
+    expect(g(2, { shield: 1 })).toEqual(["1 boost", "1 shield"]); // a Level 1 unit Boosted once: two icons
+    expect(g(4, { shield: 1, bioShield: 1 })).toEqual(["2 boost", "1 shield", "1 bio"]);
+    expect(g(1, { damage: 2 })).toEqual(["1 boost", "2 damage"]); // Level 3 with 2 Damage: three icons, two broken
+    expect(g(undefined, {})).toEqual([]);
   });
 
   it("keeps the bottom row to five pieces: a kind with several becomes one numbered piece, biggest first", () => {
