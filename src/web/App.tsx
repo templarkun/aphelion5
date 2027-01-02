@@ -73,6 +73,8 @@ import { MotionSettings } from "./MotionSettings.js";
 import { SoundSettings } from "./SoundSettings.js";
 import { NowPlaying } from "./NowPlaying.js";
 import { isStill, speedFactor } from "./motion.js";
+import { features, onFeatures } from "./features.js";
+import { TurnUnit } from "./TurnUnit.js";
 import { isRightPress } from "./unitInfo.js";
 import { holdMusic, setMusicMode } from "./music.js";
 import { sfx } from "./sound.js";
@@ -672,6 +674,8 @@ function GameScreen(p: GameProps) {
     return () => ro.disconnect();
   }, [real.state.settings.heatModule]);
   const layout = useLayout();
+  const [feats, setFeats] = useState(features());
+  useEffect(() => onFeatures(() => setFeats(features())), []);
   // A Bay or Order being dragged: its targets light up on the Field.
   const [abilityDrag, setAbilityDrag] = useState<{ list: DropTarget[]; attack: boolean } | undefined>();
   // Tiles the player just looked at (a Bay, a Module...): a card on the Field until the next answer (play-test 2026-11-08).
@@ -1531,12 +1535,18 @@ function GameScreen(p: GameProps) {
         {(pickQ || (revealQ && !planQ && !win)) && <UnitPicks items={pickItems} foot={pickFoot} caption={pickCaption} onPress={pickPress} multi={pickQ !== undefined && pickQ.kind !== "option" && pickQ.kind !== "order" && !((pickQ.kind === "units" || pickQ.kind === "sectors") && pickQ.max === 1)} />}
         {rowQ && hasField && !planQ && <RowBubbles rows={rowQ.rows!} selected={rowSel} onSelect={setRowSel} onConfirm={(i) => send({ kind: "option", value: rowQ.options[i]!.id })} />}
         {win || upOpen ? null : planQ || prepQ ? null : rotate ? (
-          // Facing (3.7): the turn buttons are on the unit; no card (designer 2026-11-09). "Done" only when needed.
-          rotate.done ? (
-            <button className="primary facing-done" onClick={rotate.done}>
-              <HudIcon text="Done" /> Done
-            </button>
-          ) : null
+          // Facing (3.7): turn buttons, no card (designer 2026-11-09). "Done" only when needed.
+          hasField && (
+            <TurnUnit
+              key={rotate.tile}
+              unitId={s.tiles[rotate.tile]?.unitId ?? ""}
+              facing={rotate.facing}
+              mode={feats.turnUnit}
+              covered={pickItems.some((i) => i.id === rotate.tile)}
+              onTurn={rotate.onTurn}
+              done={rotate.done}
+            />
+          )
         ) : !q ? (
           // Game End (10.3). A won Campaign gets its Company's outro and the Debrief (below); a loss or a concede a loss outro (designer 2026-11-24); this card only for a game with no score.
           hasOutro(s) ? null : (

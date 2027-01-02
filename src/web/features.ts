@@ -32,6 +32,8 @@
  *   plate takes 1 damage) after End the Overload is pressed: energy from the button to those units, or drawn
  *   out of them into it, and three more (exposureFx.ts).
  * - unitInfo (designer 2026-12-26): how the mouse opens a unit's card text (unitInfo.ts). Touch: always a long tap.
+ * - turnUnit (designer 2027-01-02): the turn buttons of a unit just revealed or placed: on the unit, or the
+ *   turn bar (TurnUnit.tsx), on touch screens or everywhere.
  * - unitArt (designer 2026-12-26, test batch): a picture of the unit on its tile in one of three styles from the
  *   Unit art style guide: Tactical miniatures, Insignia, Painted concept art (unitArt.ts). Only the test units
  *   have pictures (M_01, M_02, M_04, S_08, S_12, O_01, B_03); the others keep today's tile. Default: None.
@@ -79,6 +81,9 @@ export type TokenLook = "1" | "2" | TokenLight;
 export type TokenSet = Family | "mixed";
 export type TokenPlace = "bottom" | "middle";
 
+/** How a unit is turned: buttons on it, the turn bar on touch screens only, the turn bar everywhere. */
+export type TurnUnitMode = "unit" | "touch" | "bar";
+
 export interface Features {
   corners: Corner;
   depth: Depth;
@@ -97,6 +102,7 @@ export interface Features {
   exposure: Exposure;
   endButton: EndButton;
   unitInfo: UnitInfoMode;
+  turnUnit: TurnUnitMode;
   unitArt: UnitArt;
   p07: P07Pick;
   levelLook: LevelLook;
@@ -282,6 +288,12 @@ export const UNIT_INFOS: { id: UnitInfoMode; label: string; note: string }[] = [
 // Painted GPT and Painted Labs removed (designer 2027-01-02): a stored one reads as Painted, the default style.
 const OLD_UNIT_ART: Record<string, UnitArt> = { insignia2: "insignia-gpt", painted2: "painted", "painted-gpt": "painted", "painted-labs": "painted" };
 
+export const TURN_UNITS: { id: TurnUnitMode; label: string; note: string }[] = [
+  { id: "unit", label: "On the unit", note: "two small buttons on the unit itself" },
+  { id: "touch", label: "Turn bar on touch", note: "on a touch screen two large buttons in a free part of the Field, so a tap on the unit is always its action; with a mouse, on the unit" },
+  { id: "bar", label: "Turn bar everywhere", note: "the turn bar with a mouse too" },
+];
+
 export const UNIT_ARTS: { id: UnitArt; label: string; note: string }[] = [
   { id: "none", label: "None", note: "today's tile: colour, glyph badge and name, no picture" },
   // Designer 2026-12-30: six styles, kept apart by where they were made. Insignia: ElevenLabs only.
@@ -357,7 +369,7 @@ const KEY = "aphelion5.features";
 const OLD_KEY = "aphelion5.trialLooks";
 // Designer 2026-11-21 (round 25): Pebble corners and the Corner next tile are the defaults; the
 // tile-count words are hidden for good (their row left the Menu).
-const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
+const DEFAULT: Features = { corners: "pebble", depth: "original", plateTexture: "flat", plateBorder: "none", plateHeight: "flat", tilt: "flat", readyUnit: "brackets", readySector: "core", barrier: "light", counts: "hidden", names: "shown", overload: "inflow", next: "corner", gyroEnergy: "tokens", exposure: "strike", endButton: "sun", unitInfo: "right", turnUnit: "unit", unitArt: "painted", p07: "a", levelLook: "pebble", tokenPlace: "bottom", tokenSet: "diamond", shieldLook: "crystal", boostLook: "gem", damageLook: "shard", alertLook: "original" };
 const subs = new Set<() => void>();
 
 /** The choices kept in this browser (exported for the tests). */
@@ -388,6 +400,7 @@ export function loadFeatures(): Features {
       exposure: EXPOSURES.some((x) => x.id === v.exposure) ? v.exposure! : DEFAULT.exposure,
       endButton: END_BUTTONS.some((x) => x.id === v.endButton) ? v.endButton! : DEFAULT.endButton,
       unitInfo: UNIT_INFOS.some((x) => x.id === v.unitInfo) ? v.unitInfo! : DEFAULT.unitInfo,
+      turnUnit: TURN_UNITS.some((x) => x.id === v.turnUnit) ? v.turnUnit! : DEFAULT.turnUnit,
       unitArt: UNIT_ARTS.some((x) => x.id === v.unitArt) ? v.unitArt! : (OLD_UNIT_ART[v.unitArt as string] ?? DEFAULT.unitArt),
       p07: P07_PICKS.some((x) => x.id === v.p07) ? v.p07! : DEFAULT.p07,
       levelLook: LEVEL_LOOKS.some((x) => x.id === v.levelLook) ? v.levelLook! : DEFAULT.levelLook,
@@ -534,4 +547,5 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { key: "exposure", title: "Overload End: Exposure", about: "When the Overload ends, every unit alone on its sector plate takes 1 damage (9.3). How that is shown.", list: EXPOSURES },
   { key: "endButton", title: "Overload End button", about: "The look of the End the Overload button: its shape, colour, and the effects inside and round it.", list: END_BUTTONS },
   { key: "unitInfo", title: "Unit info on PC", about: "How the mouse opens a unit's card. On a touch screen it is always a long tap.", list: UNIT_INFOS },
+  { key: "turnUnit", title: "Turning a unit", about: "Where the turn buttons of a unit you just revealed are.", list: TURN_UNITS },
 ] as FeatureRow[];

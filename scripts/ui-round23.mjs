@@ -94,6 +94,39 @@ export async function round23Check(browser, url, out) {
     if (!(moved && revealed)) fails.push(`facing: drag moved ${moved} (facing logged ${faced}), pop-up Reveal ${revealed}`);
   } else fails.push("no facing plan");
 
+  // 1b. Turning a unit (designer 2027-01-02, TurnUnit.tsx), on a touch screen: buttons on the unit (the default);
+  //     with the turn bar no button lies on the unit, a tap on the unit turns nothing, the bar's buttons do.
+  for (const mode of ["unit", "touch"]) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+    const pg = await open({ newPage: () => ctx.newPage() }, url, 360, 780, JSON.stringify({ turnUnit: mode }));
+    watch(pg);
+    await paste(pg, fixture);
+    await pg.waitForSelector(".turn-btn", { timeout: 8000 }).catch(() => {});
+    const unit = async () => {
+      const box = await pg.locator(".field").boundingBox();
+      const s = JSON.parse((await pg.locator(".field").getAttribute("data-rotate")) ?? "[]")[0];
+      const tile = Number(await pg.locator(".field").getAttribute("data-tile"));
+      return { x: box.x + s.x, y: box.y + s.y, tile };
+    };
+    const u = await unit();
+const shot = () => pg.locator(".turn-ui").getAttribute("data-facing");
+    const centres = await pg.locator(".turn-btn").evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; }));
+    const onUnit = centres.filter(([x, y]) => Math.hypot(x - u.x, y - u.y) < u.tile / 2).length;
+    const inside = centres.every(([x, y, w]) => x - w / 2 >= 0 && x + w / 2 <= 360 && y - w / 2 >= 0);
+    const bar = await pg.locator(".turn-bar").count();
+    await pg.screenshot({ path: `${out}/ui-turn-${mode}.png` });
+    const a = await shot();
+    await pg.touchscreen.tap(u.x, u.y - (mode === "unit" ? u.tile * 0.4 : 0));
+    await pg.waitForTimeout(400);
+    const tapped = (await shot()) !== a;
+    await pg.locator('.turn-btn[data-turn="1"]').tap({ timeout: 4000 }).catch(() => {});
+    await pg.waitForTimeout(400);
+    const turned = (await shot()) !== a;
+    const ok = centres.length === 2 && inside && !tapped && turned && (mode === "unit" ? onUnit === 2 && bar === 0 : onUnit === 0 && bar === 1 && centres.every((c) => c[2] >= 44));
+    if (!ok) fails.push(`turning (${mode}): buttons ${JSON.stringify(centres)}, on the unit ${onUnit}, bar ${bar}, a tap on the unit turned it ${tapped}, the button turned it ${turned}`);
+    await ctx.close();
+  }
+
   // 2. The Reserve while a Module is selected: one less per chip out, back again when it is let go.
   if (existsSync(`${out}/overclock-save.json`)) {
     const pg = await open(browser, url, 1400, 900);
